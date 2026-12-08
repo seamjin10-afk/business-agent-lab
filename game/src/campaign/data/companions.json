@@ -84,6 +84,30 @@
           "slips": 3
         }
       }
+    },
+    "dorin": {
+      "name": "도린",
+      "species": "Dwarf",
+      "careerId": "58",
+      "xp": 300,
+      "align": {
+        "law": 1,
+        "good": 1
+      },
+      "about": "[초안] 사고의 누명을 쓴 드워프 기술자(견습 기술자). 체면보다 사고 원인을 먼저 밝히려 한다. 룬을 새기지는 못한다.",
+      "region": "karaz"
+    },
+    "garm": {
+      "name": "가름",
+      "species": "Dwarf",
+      "careerId": "94",
+      "xp": 600,
+      "align": {
+        "law": 0,
+        "good": 1
+      },
+      "about": "[초안] 돌아오지 못한 탐사대의 행방을 쫓는 트롤 슬레이어. 죽으려고 동료를 버리는 맹세를 한 것은 아니라고 말한다.",
+      "region": "karaz"
     }
   },
   "recruit": {

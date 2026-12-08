@@ -2,7 +2,8 @@
 //   npm run campaign-check            data references + 200 runs with real (auto) battles
 //   npm run campaign-check -- --n 2000 --fast   fights decided by a coin weighted by party size
 // Prints: broken references, events never seen, endings reached, deaths, Doom, warnings.
-import { D } from "../src/rules/engine.js";
+import { D, E } from "../src/rules/engine.js";
+import R from "../src/rules/rules.json";
 import * as G from "../src/campaign/engine";
 import { autoBattle } from "../src/campaign/battle";
 
@@ -25,6 +26,9 @@ const checkFx = (where: string, fx: any) => {
   if (fx.move && fx.move !== "random" && !G.regions[fx.move]) problems.push(`${where}: move → 없는 지역 ${fx.move}`);
   if (fx.doom < 0 && !where.startsWith("major")) problems.push(`${where}: Doom 감소는 대형 퀘스트에서만 (${fx.doom})`);
   if (fx.doom > 0 && !/^(main|major|doom):/.test(where)) problems.push(`${where}: Doom 상승은 메인·대형·파멸 사건에서만 (${fx.doom})`);
+  for (const x of [fx.companion ?? []].flat()) if (!G.companionConfig.companions[x.id]) problems.push(`${where}: 없는 동료 ${x.id}`);
+  for (const b of [fx.bond ?? []].flat()) if (!G.companionConfig.companions[b.id]) problems.push(`${where}: 없는 동료 관계 ${b.id}`);
+  for (const n of fx.nextBy ?? []) if (!ids.has(n.id)) problems.push(`${where}: nextBy → 없는 사건 ${n.id}`);
   const f = fx.fight;
   if (f) {
     for (const e of f.enemies || []) if (!enemyIds.has(e)) problems.push(`${where}: 없는 적 ${e}`);
@@ -38,9 +42,11 @@ for (const e of G.events) {
   seenIds.add(e.id);
   if (e.region && e.region !== "any" && !G.regions[e.region]) problems.push(`${e.id}: 없는 지역 ${e.region}`);
   if (!e.choices?.length) problems.push(`${e.id}: 선택지 없음`);
+  if ((e.kind === "main" || e.chain) && e.choices.every(c => c.req)) problems.push(`${e.id}: 조건 없는 선택지가 없음 (이야기가 멈출 수 있음)`);
   e.choices.forEach((c, i) => {
     const w = `${["main", "major", "doom"].includes(e.kind) ? e.kind + ":" : ""}${e.id}#${i + 1}`;
     if (c.check && !c.fail) problems.push(`${w}: 판정이 있으면 fail이 필요`);
+    if (c.check?.skill && !E.skillInfo(R, c.check.skill)) problems.push(`${w}: 없는 기술 ${c.check.skill}`);
     checkFx(w, c.ok?.fx); checkFx(w + "/fail", c.fail?.fx);
   });
 }

@@ -57,9 +57,11 @@ export interface Fx {
   fate?: number;           // Fate points for every member
   magicItem?: { type?: string; name?: string };   // a magic item rolled on the v54 Archives tables (type: weapon, armour, shield, wand, ring, talisman, oddity, arrow, staff, scroll, random)
   barding?: "mail" | "plate" | "ithilmar";        // barding for the hero's mount
-  companion?: { id: string; do: "meet" | "join" | "leave" | "accept" | "part" };  // quest companion story
+  companion?: CompanionFx | CompanionFx[];  // quest companion story (several at once: a list)
   bond?: { id: string; n: number; key: string; why?: string } | { id: string; n: number; key: string; why?: string }[];
 }
+
+export interface CompanionFx { id: string; do: "meet" | "join" | "leave" | "accept" | "part" }
 
 export interface FightDef {
   enemies?: string[];      // D.ENEMY_PROFILES ids
@@ -589,7 +591,7 @@ export function hintsFor(c: ChoiceDef, kind: string): string[] {
     if (fx.doom && fx.doom > 0 && DOOM_KINDS.includes(kind)) note("세상이 위태로워질 수 있다", sure);
     if (fx.gear || fx.magicItem || fx.rune) note("보상", sure);
     for (const b of fx.bond ? [fx.bond].flat() : []) if (b.n) note(`${(COMP as any).companions[b.id]?.name ?? b.id}의 마음 ${b.n > 0 ? "▲" : "▼"}`, sure);
-    if (fx.companion?.do === "join" || fx.companion?.do === "accept") note(`${(COMP as any).companions[fx.companion.id]?.name ?? fx.companion.id} 동행`, sure);
+    for (const x of [fx.companion ?? []].flat()) if (x.do === "join" || x.do === "accept") note(`${(COMP as any).companions[x.id]?.name ?? x.id} 동행`, sure);
     if (fx.corruption) note("오염될 수 있다", sure);
     // a chain event with a single choice is where this choice really lands: hint its effects too
     const after = fx.next ? EV_BY.get(fx.next) : undefined;
@@ -682,7 +684,7 @@ function act(run: Run, c: ChoiceDef, chips: string[]): Outcome {
   if (a.kind === "move") {
     run.region = a.region;
     if (!run.visited.includes(a.region)) run.visited.push(a.region);
-    chips.push(`이동 → ${regionName(a.region)}`);
+    chips.push(`이동 → ${regionName(a.region)}`, ...regionTemps(run));
     log(run, `${regionName(a.region)}(으)로 떠났다.`, "move");
     return { text: REGIONS[a.region].intro ?? "", chips };
   }
@@ -875,7 +877,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
     chips.push(run.rep.dwarf >= need ? engraveRune(hero(run), fx.rune) : `드워프 평판 ${need} 이상이어야 룬을 새겨 준다 (지금 ${run.rep.dwarf})`);
   }
   if (fx.magicItem) chips.push(giveMagicItem(run, hero(run), fx.magicItem));
-  if (fx.companion) chips.push(...companionStep(run, fx.companion.id, fx.companion.do));
+  for (const x of [fx.companion ?? []].flat()) chips.push(...companionStep(run, x.id, x.do));
   for (const b of [fx.bond ?? []].flat()) chips.push(...bondChange(run, b.id, b.n, b.key, b.why));
   if (fx.barding) {
     const s = hero(run).state;
@@ -889,7 +891,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   if (fx.move) {
     const to = fx.move === "random" ? pick(run, Object.keys(REGIONS).filter(r => r !== run.region)) : fx.move;
     run.region = to; if (!run.visited.includes(to)) run.visited.push(to);
-    chips.push(`이동 → ${regionName(to)}`);
+    chips.push(`이동 → ${regionName(to)}`, ...regionTemps(run));
   }
   if (fx.end) { finish(run, endingById(fx.end)); return null; }
   if (run.doom >= config.doom.max) { finish(run, endingById("doom")); return null; }
@@ -1179,6 +1181,8 @@ function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "
   if (step === "meet") return [`${d.name}을(를) 만났다`];
   if (step === "join") {
     if (inParty || c.stage === "parted") return [];
+    // wary (bond under the second word) companions keep their distance: others pass on what they know
+    if (c.stage !== "joined" && c.bond < (COMP as any).bond.words[1][0]) return [`${d.name}은(는) 함께하지 않는다 (관계: ${bondWord(c.bond)})`];
     const state = c.state ?? companionCharacter(id);
     const m = addMember(run, state, false, { ...d.align }, undefined);
     m.companion = id; m.temp = c.stage !== "joined";
@@ -1214,10 +1218,17 @@ function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "
   return [`${d.name}과(와) 각자의 길로`];
 }
 
+/** Temporary companions stay in their own region's story: moving away sends them back (they can meet us again there). */
+function regionTemps(run: Run): string[] {
+  const out: string[] = [];
+  for (const m of [...run.members]) if (m.temp && m.companion && CDEF[m.companion]?.region && CDEF[m.companion].region !== run.region) out.push(...companionStep(run, m.companion, "leave"));
+  return out;
+}
+
 /** A bond change tied to one concrete deed; the same deed never counts twice. */
 function bondChange(run: Run, id: string, n: number, key: string, why?: string): string[] {
   const d = CDEF[id];
-  if (!d || !n) return [];
+  if (!d || !n || !run.companions?.[id]) return [];   // only someone we have met can hear of what we did
   const c = companionState(run, id);
   if (c.keys.includes(key)) return [];
   c.keys.push(key);
