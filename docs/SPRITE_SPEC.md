@@ -1,4 +1,70 @@
-# 도트 제작 규격 (GPT 작업용)
+# 전투 그림 제작 규격 (GPT 작업용)
+
+> **2026-12-08 변경: 도트·리깅을 쓰지 않습니다.** v55 리그의 화풍(굵은 검은 외곽선, 손으로 칠한 듯한 다크 판타지)으로
+> **포즈마다 완성된 그림 1장**을 GPT에 받아 그대로 씁니다. 아래 0절이 현재 규격이고, 1~7절의 도트 규격은 예전 기록입니다.
+
+## 0. 현재 규격 — 화풍 그림 (리깅 없음)
+
+| 항목 | 내용 |
+|---|---|
+| 화풍 | v55 리그와 같은 그림체. 참고 그림 `docs/art/style/style-reference.png`를 **매번 첨부** |
+| 시점 | 옆에서 약간 비스듬히 본 전신 (참고 그림과 같은 각도) |
+| 방향 | **오른쪽을 보는 그림만.** 왼쪽은 게임이 뒤집습니다 |
+| 배경 | 투명 PNG. 투명이 안 되면 단색 마젠타 `#FF00FF` |
+| 캔버스 | 정사각형 1024×1024 (일반 크기). 대형 괴물도 같은 캔버스에 꽉 차게 — 크기 차이는 게임이 맞춥니다 |
+| 구도 | 발바닥이 캔버스 아래쪽 5% 지점, 머리·무기 끝이 잘리지 않게, 캐릭터 1명만 |
+| 금지 | 바닥 그림자, 배경, 글자, 테두리, 여러 포즈를 한 장에 |
+
+### 포즈 (파일 이름)
+
+| 파일 | 동작 | 필요한 유닛 |
+|---|---|---|
+| `idle.png` | 무기를 들고 선 대기 자세 | 전부 (필수, 이것만 있어도 게임에 나옴) |
+| `attack.png` | 앞으로 내딛으며 휘두르거나 찌르는 순간 | 전부 |
+| `hit.png` | 맞고 뒤로 젖혀지는 자세 | 전부 |
+| `death.png` | 쓰러져 누운 자세 | 전부 |
+| `cast.png` | 주문을 거는 자세 (손에 빛) | 시전자만 |
+| `ranged.png` | 활·쇠뇌·총을 겨누는 자세 | 원거리 유닛만 |
+
+### 프롬프트 템플릿
+
+첫 장 (idle):
+
+```
+Use the attached image as the art style reference: thick black ink outlines, hand-painted
+dark fantasy look, muted earthy colours, rough painterly texture, same side-on 3/4 view.
+Draw ONE new character in exactly this style: [캐릭터 묘사].
+Full body from head to feet, facing right, [포즈 묘사].
+Transparent background, no ground shadow, no text, no border.
+Square image, the feet near the bottom edge, nothing cut off.
+```
+
+두 번째 포즈부터 (같은 대화에서, 처음 만든 idle 그림을 첨부):
+
+```
+Same character as the attached image: identical outfit, colours, proportions and art style.
+Now [포즈 묘사]. Facing right, full body, transparent background, no shadow, no text.
+```
+
+| 포즈 | 영어 문구 |
+|---|---|
+| idle | standing ready in a combat stance, weapon held |
+| attack | lunging forward mid-strike, weapon swinging toward the right |
+| hit | recoiling backward from a blow, flinching |
+| death | collapsed lying on the ground, defeated |
+| cast | casting a spell, one hand thrust forward glowing with magic |
+| ranged | aiming the [bow / crossbow / handgun] to the right |
+
+### 올리는 위치
+
+```
+art_src/<유닛 id>/idle.png, attack.png, hit.png, death.png ...
+```
+
+크기 조정·여백 자르기·발 위치 맞추기는 제가 합니다.
+
+---
+
 
 ## 1. 정해진 것
 
