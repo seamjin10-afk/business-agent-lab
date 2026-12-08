@@ -21,4 +21,60 @@ derive("elf", "cult-noble", { name: "쾌락 컬트 귀족", faction: "chaos", st
 derive("human", "bandit", { name: "산적", faction: "humans", stats: { WS: 30, BS: 25 }, maxWounds: 11, weapons: [weapon("몽둥이", 5)] });
 derive("human", "norse-raider", { name: "노스카 약탈자", faction: "chaos", stats: { WS: 40, S: 40, T: 40 }, maxWounds: 15, weapons: [weapon("도끼", 8)] });
 
+// [임시 수치] 위 derive()는 원서 스탯이 없는 적만 쓴다.
 export const CAMPAIGN_ENEMIES = ["cult-acolyte", "cult-noble", "bandit", "norse-raider"];
+
+// ---------------------------------------------------------------- 원서 스탯 (번역 자료)
+// docs/warhammer-campaign-inputs/2026-12-08/sources/WFRP_제국_젠취컬트와시나리오_전문.md
+// (scripts/extract-bestiary.py로 뽑은 data/bestiary.json에서 골라 옮김). 무기 피해는 원문의
+// "무기 +N"(근력 보너스 포함 최종값) 그대로, 갑옷은 원문의 방어 수치.
+
+type Stat = [number, number, number, number, number, number, number, number, number, number, number, number]; // M WS BS S T I Ag Dex Int WP Fel W
+const KEYS = ["WS", "BS", "S", "T", "I", "Ag", "Dex", "Int", "WP", "Fel"];
+const AP = (all: number, legs = all) => ({ head: all, body: all, leftArm: all, rightArm: all, leftLeg: legs, rightLeg: legs });
+function book(id: string, name: string, faction: string, page: number, st: Stat, extra: Record<string, any>) {
+  if (D.ENEMY_PROFILES.some((p: any) => p.id === id)) return;
+  const stats: Record<string, number> = {};
+  KEYS.forEach((k, i) => { stats[k] = st[i + 1]; });
+  D.ENEMY_PROFILES.push({
+    id, name, faction, m: st[0], stats, maxWounds: st[11], size: "Average",
+    armour: AP(0), weapons: [], skills: {}, talents: {}, traits: {},
+    source: { book: "번역 자료 · 왕좌 뒤의 권력 외", page }, ...extra,
+  });
+}
+const ranged = (name: string, damage: number, group: string, range = 30, extra: Record<string, any> = {}) =>
+  ({ id: name, name, damage, sb: false, qualities: {}, group, reach: "Average", ranged: true, range, runes: [], loaded: true, ...extra });
+
+book("ph-cultist", "보라색 손 사교도", "chaos", 28, [4, 43, 44, 36, 39, 33, 35, 29, 39, 37, 26, 12], {
+  weapons: [weapon("도끼", 7), ranged("쇠뇌", 9, "Crossbow", 60, { qualities: { Reload: 1 } })],
+  skills: { "Melee (Basic)": 54, Dodge: 45, Athletics: 45, "Ranged (Crossbow)": 54 },
+});
+book("ph-magus", "보라색 손 사교단 마구스", "chaos", 28, [4, 33, 34, 36, 41, 55, 44, 35, 44, 54, 51, 16], {
+  weapons: [weapon("곤봉", 7)], traits: { Fear: 2 },
+  skills: { "Melee (Basic)": 44, Dodge: 65, Perception: 65 },
+});
+book("tzeentch-lesser", "젠취의 하급 악마", "chaos", 43, [4, 60, 50, 40, 30, 75, 60, 35, 50, 70, 45, 17], {
+  weapons: [weapon("발톱", 9, { group: "Brawling" })], traits: { Champion: 1, Daemonic: 8, Fear: 2, NightVision: 1, Unstable: 1 },
+});
+book("stormvermin", "스톰버민", "skaven", 91, [5, 55, 25, 35, 35, 55, 50, 30, 30, 25, 20, 11], {
+  weapons: [weapon("짧은 창", 7, { group: "Polearm", reach: "Long" })], armour: AP(3), traits: { Infected: 1, NightVision: 1 },
+  shield: 2,
+});
+book("skaven-warrior", "스케이븐 전사", "skaven", 91, [5, 30, 30, 30, 30, 40, 35, 30, 30, 20, 20, 11], {
+  weapons: [weapon("검", 7), ranged("투석구", 7, "Sling", 24)], armour: AP(2), traits: { Infected: 1, NightVision: 1, Afraid: 1 },
+});
+book("thug", "폭력배", "humans", 94, [4, 42, 28, 56, 41, 35, 36, 29, 33, 25, 23, 12], {
+  weapons: [weapon("곤봉", 9)],
+});
+book("pit-fighter", "투기장 투사", "humans", 110, [4, 51, 36, 53, 47, 58, 38, 33, 21, 28, 28, 19], {
+  weapons: [weapon("군용 도리깨", 11, { group: "Flail", qualities: { Distract: 1, Wrap: 1 } })], armour: AP(4, 2),
+});
+book("minotaur", "미노타우르", "chaos", 67, [6, 65, 25, 51, 50, 25, 35, 25, 20, 30, 15, 36], {
+  weapons: [weapon("몽둥이", 9), weapon("뿔", 9, { group: "Brawling" })], size: "Large",
+  traits: { Belligerent: 1, Fury: 1, Horns: 9, NightVision: 1 },
+});
+book("doppelganger", "도플갱어", "chaos", 148, [4, 40, 35, 40, 30, 30, 35, 35, 45, 30, 10, 13], {
+  weapons: [weapon("발톱", 7, { group: "Brawling" })],
+});
+
+export const BOOK_ENEMIES = ["ph-cultist", "ph-magus", "tzeentch-lesser", "stormvermin", "skaven-warrior", "thug", "pit-fighter", "minotaur", "doppelganger"];

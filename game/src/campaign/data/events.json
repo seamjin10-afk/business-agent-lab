@@ -73,7 +73,7 @@
             "fx": {
               "fight": {
                 "enemies": [
-                  "cultist",
+                  "ph-cultist",
                   "cultist"
                 ],
                 "label": "밤의 자객",
@@ -495,8 +495,8 @@
             "fx": {
               "fight": {
                 "enemies": [
-                  "clanrat",
-                  "clanrat"
+                  "skaven-warrior",
+                  "skaven-warrior"
                 ],
                 "label": "스케이븐 굴",
                 "ally": "dwarf",
@@ -583,9 +583,9 @@
             "fx": {
               "fight": {
                 "enemies": [
-                  "chaos-warrior",
-                  "cultist-swarm",
-                  "cultist"
+                  "ph-magus",
+                  "ph-cultist",
+                  "ph-cultist"
                 ],
                 "label": "퍼플핸드의 수장",
                 "ally": "human",
@@ -764,8 +764,8 @@
               "fight": {
                 "enemies": [
                   "queek",
-                  "clanrat-swarm",
-                  "clanrat"
+                  "stormvermin",
+                  "skaven-warrior"
                 ],
                 "label": "퀵 헤드테이커",
                 "ally": "dwarf",

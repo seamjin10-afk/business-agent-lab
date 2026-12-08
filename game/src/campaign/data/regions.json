@@ -19,23 +19,24 @@
       ],
       "encounters": [
         [
-          { "max": 40, "enemies": ["bandit", "bandit"] },
-          { "max": 75, "enemies": ["cultist", "cultist"] },
-          { "max": 100, "enemies": ["goblin-swarm", "goblin"] }
+          { "max": 35, "enemies": ["bandit", "bandit"] },
+          { "max": 70, "enemies": ["thug", "bandit"] },
+          { "max": 100, "enemies": ["cultist", "cultist"] }
         ],
         [
-          { "max": 40, "enemies": ["cultist-swarm", "cultist"] },
+          { "max": 40, "enemies": ["ph-cultist", "cultist"] },
           { "max": 75, "enemies": ["norse-raider", "bandit"] },
-          { "max": 100, "enemies": ["orc", "goblin"] }
+          { "max": 100, "enemies": ["thug", "thug"] }
         ],
         [
-          { "max": 40, "enemies": ["chaos-warrior", "cultist"] },
-          { "max": 75, "enemies": ["cultist-swarm", "cultist", "cultist"] },
-          { "max": 100, "enemies": ["orc", "goblin-swarm"] }
+          { "max": 40, "enemies": ["ph-cultist", "ph-cultist", "cultist"] },
+          { "max": 70, "enemies": ["chaos-warrior", "cultist"] },
+          { "max": 100, "enemies": ["pit-fighter", "thug"] }
         ],
         [
-          { "max": 60, "enemies": ["chaos-warrior", "cultist-swarm", "cultist"] },
-          { "max": 100, "enemies": ["chaos-lord", "cultist-swarm"] }
+          { "max": 40, "enemies": ["ph-magus", "ph-cultist", "ph-cultist"] },
+          { "max": 70, "enemies": ["chaos-lord", "cultist-swarm"] },
+          { "max": 100, "enemies": ["tzeentch-lesser", "ph-cultist"] }
         ]
       ]
     },
@@ -89,19 +90,19 @@
       "encounters": [
         [
           { "max": 50, "enemies": ["goblin-swarm", "goblin"] },
-          { "max": 100, "enemies": ["clanrat", "clanrat"] }
+          { "max": 100, "enemies": ["skaven-warrior", "skaven-warrior"] }
         ],
         [
           { "max": 50, "enemies": ["orc", "goblin"] },
-          { "max": 100, "enemies": ["clanrat-swarm", "clanrat"] }
+          { "max": 100, "enemies": ["skaven-warrior", "skaven-warrior", "skaven-warrior"] }
         ],
         [
           { "max": 50, "enemies": ["orc", "goblin-swarm"] },
-          { "max": 100, "enemies": ["clanrat-swarm", "clanrat-swarm"] }
+          { "max": 100, "enemies": ["stormvermin", "skaven-warrior", "skaven-warrior"] }
         ],
         [
           { "max": 50, "enemies": ["orc-swarm", "orc"] },
-          { "max": 100, "enemies": ["clanrat-swarm", "clanrat-swarm", "clanrat"] }
+          { "max": 100, "enemies": ["stormvermin", "stormvermin", "clanrat-swarm"] }
         ]
       ]
     }
