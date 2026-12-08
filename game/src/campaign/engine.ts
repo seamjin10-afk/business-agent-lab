@@ -800,9 +800,13 @@ const sign = (n: number) => (n > 0 ? "+" : "") + n;
 /** Kinds of event allowed to raise Doom: the world-scale failures (user rule, 2026-12-08). */
 const DOOM_KINDS = ["main", "major", "doom"];
 
-/** A main-story choice that cost elf reputation: formal companions only join a company that never slipped (user rule). */
+/**
+ * A main-story choice that cost the region's race reputation (Ulthuan elf, Empire human, Karaz dwarf):
+ * formal companions only join a company that never slipped (user rule).
+ */
 function countSlip(run: Run, region: string, fx: Fx | undefined) {
-  if ((fx?.rep?.elf ?? 0) < 0) run.flags[`slip-${region}`] = (run.flags[`slip-${region}`] || 0) + 1;
+  const race = (REGIONS[region]?.race ?? "elf") as Race;
+  if ((fx?.rep?.[race] ?? 0) < 0) run.flags[`slip-${region}`] = (run.flags[`slip-${region}`] || 0) + 1;
 }
 
 /**
