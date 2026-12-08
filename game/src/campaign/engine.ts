@@ -5,7 +5,7 @@
 // One turn = config.calendar.monthsPerTurn months. Each turn: endeavours (+1 to a chosen
 // characteristic), then one event. Chained events (fx.next) and recruit offers are "free":
 // they are shown in the same turn.
-import { C, D, E, CATALOG } from "../rules/engine.js";
+import { A, C, D, E, X, CATALOG, MOUNTS } from "../rules/engine.js";
 import { rules as R, ownedItems, autoEquip } from "../rules/builder.js";
 import CFG from "./data/config.json";
 import REG from "./data/regions.json";
@@ -47,6 +47,8 @@ export interface Fx {
   gear?: string;           // item name given to the hero (v54 catalogue name)
   rune?: { no: number; on?: "weapon" | "armour" };  // a runesmith engraves a v54 rune on the hero's gear
   fate?: number;           // Fate points for every member
+  magicItem?: { type?: string; name?: string };   // a magic item rolled on the v54 Archives tables (type: weapon, armour, shield, wand, ring, talisman, oddity, arrow, staff, scroll, random)
+  barding?: "mail" | "plate" | "ithilmar";        // barding for the hero's mount
 }
 
 export interface FightDef {
@@ -666,6 +668,12 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
     const need = config.rune.externalRep[master ? "master" : "normal"];
     chips.push(run.rep.dwarf >= need ? engraveRune(hero(run), fx.rune) : `드워프 평판 ${need} 이상이어야 룬을 새겨 준다 (지금 ${run.rep.dwarf})`);
   }
+  if (fx.magicItem) chips.push(giveMagicItem(run, hero(run), fx.magicItem));
+  if (fx.barding) {
+    const s = hero(run).state;
+    if (s.mount) { s.mount.barding = fx.barding; chips.push(`${nameOf(hero(run))}의 탈것에 ${MOUNTS.profile(s)?.barding ?? "마갑"}`); }
+    else chips.push("탈것이 없어 마갑을 쓸 수 없다");
+  }
   if (fx.fate) for (const m of run.members) { setFate(m.state, fateOf(m.state) + fx.fate); chips.push(`${nameOf(m)} 운명점 ${sign(fx.fate)}`); }
   if (fx.next) run.queue.push(fx.next);
   if (fx.move) {
@@ -789,6 +797,25 @@ function endeavours(run: Run): string[] {
   return notes;
 }
 
+// ---------------------------------------------------------------- magic items (v54 Archives of the Empire tables)
+
+/** Rolls a found magic item on the v54 Archives tables and gives it to the member, identified. */
+function giveMagicItem(run: Run, m: Member, o: { type?: string; name?: string }): string {
+  const draw = (n = 100) => 1 + Math.floor(next(run) * n);
+  for (let i = 0; i < 50; i++) {
+    const design = A.createArchiveDesign(R, { type: o.type || "random", found: true, draw });
+    if (design.pending?.length) continue;          // results the GM must pick: roll again
+    try {
+      const item = A.acquireArchiveItem(R, m.state, { name: o.name || design.base?.name ? `${o.name || "이름 없는 " + (design.base?.name || "유물")}` : "이름 없는 유물", design, verified: true, identified: true, note: `캠페인 ${run.turn}턴` });
+      autoEquip(m.state);
+      const names = Object.values(X.ARCHIVE_TABLES as Record<string, any[]>).flat();
+      const abil = (design.abilities || []).map((k: string) => names.find(x => x.id === k)?.name ?? k).join(", ");
+      return `${nameOf(m)} · 마법 물품 획득: ${item.name}${abil ? ` (${abil})` : ""}${design.quirks?.length ? " · 특이점 있음" : ""}`;
+    } catch (e) { return `마법 물품 생성 실패 · ${(e as Error).message}`; }
+  }
+  return "마법 물품을 굴리지 못했다";
+}
+
 // ---------------------------------------------------------------- company runesmith
 
 export const isRunesmith = (m: Member) => m.state.species === "Dwarf" && (E.skillRanks(m.state).Runesmithing || 0) > 0 && E.learnedRunes(m.state).length > 0;
@@ -825,10 +852,14 @@ function runeWork(run: Run, m: Member, job: RuneJob): string {
   const target = run.members.find(x => x.id === job.target);
   if (!target) { cancelRuneJob(run, m.id); return `${nameOf(m)} · 룬 작업 대상이 떠나 작업을 접었다`; }
   const skill = skillValue(m.state, "Runesmithing"), mod = hasAnvil(run) ? config.rune.anvilBonus : 0;
-  const t = E.runeTest4e(skill, d100(run), 0, mod);
-  job.sl = Math.max(0, job.sl + t.sl);
   const name = runeOf(job.rune)["한글명"];
-  if (job.sl < job.need) return `${nameOf(m)} · ${name} 각인 ${t.roll}/${t.target}${mod ? " (파멸의 모루 +" + mod + ")" : ""} → SL ${t.sl >= 0 ? "+" : ""}${t.sl}, 진행 ${job.sl}/${job.need}`;
+  // v54: one extended test per week; a turn is config.rune.testsPerTurn weeks
+  let weeks = 0;
+  for (; weeks < config.rune.testsPerTurn && job.sl < job.need; weeks++) {
+    const t = E.runeTest4e(skill, d100(run), 0, mod);
+    job.sl = Math.max(0, job.sl + t.sl);
+  }
+  if (job.sl < job.need) return `${nameOf(m)} · ${name} 각인 ${weeks}주 작업${mod ? " (파멸의 모루 +" + mod + ")" : ""} → 진행 ${job.sl}/${job.need}`;
   cancelRuneJob(run, m.id);
   try { E.attachRune(target.state, job.itemKey, job.rune, true); } catch (e) { return `${nameOf(m)} · 각인 실패: ${(e as Error).message}`; }
   log(run, `${nameOf(m)}이(가) ${nameOf(target)}의 장비에 ${name}을(를) 새겼다.`, "rune");

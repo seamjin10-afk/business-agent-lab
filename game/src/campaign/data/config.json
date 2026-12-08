@@ -179,6 +179,7 @@
       "master": 60
     },
     "anvilBonus": 20,
-    "_note": "memberTrust: 단원 룬스미스가 다른 단원 장비에 새겨 줄 최소 신뢰(일반/마스터 룬). externalRep: 단원이 아닌 룬스미스(사건 fx.rune)가 새겨 줄 최소 드워프 평판. anvilBonus: 모험단에 파멸의 모루가 있으면 룬스미싱 연장 판정 보너스"
+    "_note": "memberTrust: 단원 룬스미스가 다른 단원 장비에 새겨 줄 최소 신뢰(일반/마스터 룬). externalRep: 단원이 아닌 룬스미스(사건 fx.rune)가 새겨 줄 최소 드워프 평판. anvilBonus: 모험단에 파멸의 모루가 있으면 룬스미싱 연장 판정 보너스 testsPerTurn: v54 룬 각인은 1주일에 판정 1회. 한 턴(2개월)에 8회를 한꺼번에 굴린다",
+    "testsPerTurn": 8
   }
 }
