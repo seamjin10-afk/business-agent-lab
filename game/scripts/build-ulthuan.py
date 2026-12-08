@@ -279,24 +279,49 @@ events = [
 ]
 
 # hidden N'Kari (not shown until eligible)
+# hidden N'Kari, bound by the Chains of Malerion: how free it is depends on Doom (config.json "nkari")
+NK = json.loads((P.parent / "config.json").read_text(encoding="utf-8"))["nkari"]
+WON = dict(doom=-20, fame=8, rep={"elf": 15}, flag="done-nkari")
+LOST = "그것은 다시 봉인석 아래로 스며들었다. 기반이 남아 있는 한 다시 나타날 것이다."
+
+
+def nk(stage, title, text, choice):
+    return {"id": f"major-nkari-{stage}", "kind": "major", "region": "any", "chain": True, "bg": "major-nkari",
+            "title": title, "text": T + text, "choices": [choice]}
+
+
 hidden = [
     {"id": "major-nkari", "kind": "major", "region": R, "hidden": True, "bg": "major-nkari",
-     "req": ["main:ulthuan>=27", "rep:elf>=80", "!flag:done-nkari"], "repeat": 6,   # a lost fight: it comes back 6 turns later
+     "req": ["main:ulthuan>=27", "rep:elf>=80", "!flag:done-nkari"], "repeat": 6,   # failed: it comes back 6 turns later
      "title": "공개되지 않은 이름",
-     "text": T + "분리 보관된 기록이 당신에게 맡겨졌다. 남은 증인들, 구속 체계의 잔존 기반, 그리고 봉인석 아래의 이름.",
-     "choices": [c("엘프 마법사들과 봉쇄를 준비한다",
-                   ok=r("소환 기반을 갈라 냈다. 이제 현현한 것을 쫓아내야 한다.", xp=100, next="major-nkari-2"))]},
-    {"id": "major-nkari-2", "kind": "major", "region": "any", "chain": True, "bg": "major-nkari",
-     "title": "느카리 현현체 추방",
-     "text": T + "쾌락의 대악마가 봉인석 위로 모습을 드러냈다.",
-     "choices": [c("맞선다", ok=r(fight=fight(["nkari", "daemonette-swarm"], "느카리", bg="battle-temple", ally="elf",
-                                            win=r("현현체는 쫓겨났다. 기반은 다시 봉쇄되었다. 영원하지는 않겠지만.", doom=-20, fame=8,
-                                                  rep={"elf": 15}, flag="done-nkari"),
-                                            lose=r("현현체를 막지 못했다. 그것은 다시 봉인석 아래로 스며들었다. 기반이 남아 있는 한 다시 나타날 것이다.", doom=10))))]},
+     "text": T + "분리 보관된 기록이 당신에게 맡겨졌다. 남은 증인들, 구속 체계의 잔존 기반, 그리고 봉인석 아래의 이름. 말레리온의 사슬이 아직 그것을 붙들고 있다.",
+     "choices": [c("엘프 마법사들과 봉인석으로 간다",
+                   ok=r("소환 기반을 갈라 냈다. 이제 봉인석 아래의 것과 마주할 차례다.", xp=100,
+                        nextBy=[{"req": f"doom<{NK['unrest']}", "id": "major-nkari-bound"},
+                                {"req": f"doom<{NK['dark']}", "id": "major-nkari-stir"},
+                                {"req": f"doom<{NK['doom']}", "id": "major-nkari-half"},
+                                {"req": "doom>=0", "id": "major-nkari-free"}]))]},
+    nk("bound", "사슬에 묶인 것",
+       "말레리온의 사슬이 그것을 완전히 붙들고 있다. 움직이지도, 말하지도 못한다. 지금이라면 끝낼 수 있다.",
+       c("사슬째로 베어 낸다", ok=r("봉인석 아래의 것은 저항조차 하지 못했다. 그 이름은 다시 불리지 않을 것이다.", fate=1, **WON))),
+    nk("stir", "속삭이는 사슬",
+       "사슬은 버티고 있지만 틈 사이로 달콤한 속삭임이 새어 나온다. 귀를 막아도 들린다.",
+       c("속삭임을 버티며 끝낸다", ok=r("속삭임이 잦아들었다. 그것은 끝났다. 누군가의 마음에는 무언가가 남았을지도 모른다.",
+                                      fate=1, corruption={"skill": "Cool", "diff": "average"}, **WON))),
+    nk("half", "반쯤 풀린 사슬",
+       "사슬 몇 줄이 끊어졌다. 반쯤 풀려난 대악마가 봉인석 위로 몸을 일으킨다. 아직 온전한 힘은 아니다.",
+       c("맞선다", ok=r(fight=fight(["nkari-bound"], "사슬에 묶인 느카리", bg="battle-temple", ally="elf",
+                                   win=r("현현체는 사슬 속으로 끌려 들어가 부서졌다.", **WON),
+                                   lose=r("막지 못했다. " + LOST, doom=10))))),
+    nk("free", "풀려난 이름",
+       "세상이 너무 어두워졌다. 사슬은 끊어졌고, 쾌락의 대악마가 온전한 모습으로 봉인석 위에 섰다.",
+       c("맞선다", ok=r(fight=fight(["nkari", "daemonette-swarm"], "느카리", bg="battle-temple", ally="elf",
+                                   win=r("믿을 수 없는 일이 일어났다. 현현체는 쫓겨났다.", **WON),
+                                   lose=r("막지 못했다. " + LOST, doom=10))))),
 ]
 
 data = json.loads(P.read_text(encoding="utf-8"))
-drop = {e["id"] for e in data["events"] if e["id"].startswith("ul-main-") or e["id"].startswith("ul-")} | {"major-cult", "major-nkari", "major-nkari-2"}
+drop = {e["id"] for e in data["events"] if e["id"].startswith("ul-main-") or e["id"].startswith("ul-")} | {"major-cult", "major-nkari", "major-nkari-2"} | {e["id"] for e in data["events"] if e["id"].startswith("major-nkari-")}
 data["events"] = events + hidden + [e for e in data["events"] if e["id"] not in drop]
 P.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(len(events), "ulthuan main events,", len(hidden), "hidden")

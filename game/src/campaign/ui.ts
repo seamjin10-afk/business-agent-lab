@@ -312,7 +312,7 @@ function memberCard(m: G.Member) {
     <div>
       <div class="name">${esc(G.nameOf(m))} ${m.hero ? `<small>주인공</small>` : ""}</div>
       <small>${SPECIES_KO[s.species]} · ${esc(careerName(s))}</small>
-      <div class="stats">운명점 ${G.fateOf(s)} · XP ${s.xp} · 운드 ${E.derived(s).wounds}${m.hero ? "" : ` · ${esc(G.alignLabel(m.align, false))}`}</div>
+      <div class="stats">운명점 ${G.fateOf(s)} · XP ${s.xp} · 운드 ${E.derived(s).wounds}${s.corruption ? ` · <span style="color:#c58bd8">오염 ${s.corruption}</span>` : ""}${m.hero ? "" : ` · ${esc(G.alignLabel(m.align, false))}`}</div>
       ${m.companion ? companionLine(m) : m.hero ? "" : `<div class="stats">신뢰 ${m.trust}</div><div class="meter"><i style="width:${m.trust}%"></i></div>`}
       <div class="row" style="margin-top:4px"><span class="muted" style="font-size:12px">성장</span>
         <select data-f="growth-${m.id}"><option value="auto" ${(m.growth ?? "auto") === "auto" ? "selected" : ""}>자동 (직업 주요 능력치)</option><option value="manual" ${m.growth === "manual" ? "selected" : ""}>직접 고르기</option></select>

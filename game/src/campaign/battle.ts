@@ -25,7 +25,8 @@ export function memberActor(m: Member) {
 export function enemyActor(id: string, doomTier = 0) {
   const p = D.ENEMY_PROFILES.find((x: any) => x.id === id);
   if (!p) throw new Error(`없는 적 프로필: ${id}`);
-  const bonus = config.doom.enemyBonus[doomTier] ?? { stats: 0, wounds: 0 };
+  // bound daemons (N'Kari) already scale with Doom through their binding stage: no extra Doom bonus
+  const bonus = p.noDoomBonus ? { stats: 0, wounds: 0 } : config.doom.enemyBonus[doomTier] ?? { stats: 0, wounds: 0 };
   const stats = { ...p.stats };
   for (const k of ["WS", "BS", "S", "T", "I", "Ag", "WP"]) stats[k] = (stats[k] || 0) + bonus.stats;
   return { ...p, stats, maxWounds: p.maxWounds + bonus.wounds, tactic: D.combatTactic(p).id };

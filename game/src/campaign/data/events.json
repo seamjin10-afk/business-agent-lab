@@ -1592,28 +1592,145 @@
       ],
       "repeat": 6,
       "title": "공개되지 않은 이름",
-      "text": "[초안] 분리 보관된 기록이 당신에게 맡겨졌다. 남은 증인들, 구속 체계의 잔존 기반, 그리고 봉인석 아래의 이름.",
+      "text": "[초안] 분리 보관된 기록이 당신에게 맡겨졌다. 남은 증인들, 구속 체계의 잔존 기반, 그리고 봉인석 아래의 이름. 말레리온의 사슬이 아직 그것을 붙들고 있다.",
       "choices": [
         {
-          "label": "엘프 마법사들과 봉쇄를 준비한다",
+          "label": "엘프 마법사들과 봉인석으로 간다",
           "ok": {
-            "text": "[초안] 소환 기반을 갈라 냈다. 이제 현현한 것을 쫓아내야 한다.",
+            "text": "[초안] 소환 기반을 갈라 냈다. 이제 봉인석 아래의 것과 마주할 차례다.",
             "fx": {
               "xp": 100,
-              "next": "major-nkari-2"
+              "nextBy": [
+                {
+                  "req": "doom<21",
+                  "id": "major-nkari-bound"
+                },
+                {
+                  "req": "doom<60",
+                  "id": "major-nkari-stir"
+                },
+                {
+                  "req": "doom<85",
+                  "id": "major-nkari-half"
+                },
+                {
+                  "req": "doom>=0",
+                  "id": "major-nkari-free"
+                }
+              ]
             }
           }
         }
       ]
     },
     {
-      "id": "major-nkari-2",
+      "id": "major-nkari-bound",
       "kind": "major",
       "region": "any",
       "chain": true,
       "bg": "major-nkari",
-      "title": "느카리 현현체 추방",
-      "text": "[초안] 쾌락의 대악마가 봉인석 위로 모습을 드러냈다.",
+      "title": "사슬에 묶인 것",
+      "text": "[초안] 말레리온의 사슬이 그것을 완전히 붙들고 있다. 움직이지도, 말하지도 못한다. 지금이라면 끝낼 수 있다.",
+      "choices": [
+        {
+          "label": "사슬째로 베어 낸다",
+          "ok": {
+            "text": "[초안] 봉인석 아래의 것은 저항조차 하지 못했다. 그 이름은 다시 불리지 않을 것이다.",
+            "fx": {
+              "fate": 1,
+              "doom": -20,
+              "fame": 8,
+              "rep": {
+                "elf": 15
+              },
+              "flag": "done-nkari"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "major-nkari-stir",
+      "kind": "major",
+      "region": "any",
+      "chain": true,
+      "bg": "major-nkari",
+      "title": "속삭이는 사슬",
+      "text": "[초안] 사슬은 버티고 있지만 틈 사이로 달콤한 속삭임이 새어 나온다. 귀를 막아도 들린다.",
+      "choices": [
+        {
+          "label": "속삭임을 버티며 끝낸다",
+          "ok": {
+            "text": "[초안] 속삭임이 잦아들었다. 그것은 끝났다. 누군가의 마음에는 무언가가 남았을지도 모른다.",
+            "fx": {
+              "fate": 1,
+              "corruption": {
+                "skill": "Cool",
+                "diff": "average"
+              },
+              "doom": -20,
+              "fame": 8,
+              "rep": {
+                "elf": 15
+              },
+              "flag": "done-nkari"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "major-nkari-half",
+      "kind": "major",
+      "region": "any",
+      "chain": true,
+      "bg": "major-nkari",
+      "title": "반쯤 풀린 사슬",
+      "text": "[초안] 사슬 몇 줄이 끊어졌다. 반쯤 풀려난 대악마가 봉인석 위로 몸을 일으킨다. 아직 온전한 힘은 아니다.",
+      "choices": [
+        {
+          "label": "맞선다",
+          "ok": {
+            "text": "",
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "nkari-bound"
+                ],
+                "label": "사슬에 묶인 느카리",
+                "background": "battle-temple",
+                "ally": "elf",
+                "win": {
+                  "text": "[초안] 현현체는 사슬 속으로 끌려 들어가 부서졌다.",
+                  "fx": {
+                    "doom": -20,
+                    "fame": 8,
+                    "rep": {
+                      "elf": 15
+                    },
+                    "flag": "done-nkari"
+                  }
+                },
+                "lose": {
+                  "text": "[초안] 막지 못했다. 그것은 다시 봉인석 아래로 스며들었다. 기반이 남아 있는 한 다시 나타날 것이다.",
+                  "fx": {
+                    "doom": 10
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "major-nkari-free",
+      "kind": "major",
+      "region": "any",
+      "chain": true,
+      "bg": "major-nkari",
+      "title": "풀려난 이름",
+      "text": "[초안] 세상이 너무 어두워졌다. 사슬은 끊어졌고, 쾌락의 대악마가 온전한 모습으로 봉인석 위에 섰다.",
       "choices": [
         {
           "label": "맞선다",
@@ -1629,7 +1746,7 @@
                 "background": "battle-temple",
                 "ally": "elf",
                 "win": {
-                  "text": "[초안] 현현체는 쫓겨났다. 기반은 다시 봉쇄되었다. 영원하지는 않겠지만.",
+                  "text": "[초안] 믿을 수 없는 일이 일어났다. 현현체는 쫓겨났다.",
                   "fx": {
                     "doom": -20,
                     "fame": 8,
@@ -1640,7 +1757,7 @@
                   }
                 },
                 "lose": {
-                  "text": "[초안] 현현체를 막지 못했다. 그것은 다시 봉인석 아래로 스며들었다. 기반이 남아 있는 한 다시 나타날 것이다.",
+                  "text": "[초안] 막지 못했다. 그것은 다시 봉인석 아래로 스며들었다. 기반이 남아 있는 한 다시 나타날 것이다.",
                   "fx": {
                     "doom": 10
                   }

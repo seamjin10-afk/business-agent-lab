@@ -35,7 +35,15 @@ derive("elf", "druchii-corsair", { name: "드루키 해적", faction: "druchii",
 derive("elf", "druchii-assassin", { name: "드루키 암살자", faction: "druchii", stats: { WS: 60, I: 65, Ag: 60, Dex: 50 }, maxWounds: 14, weapons: [weapon("독 단검", 6, { reach: "Very Short", qualities: { Fast: 1 } })] });
 
 // 느카리: 울쑤안 히든 보스. 일반 파멸 조우의 키퍼 오브 시크릿과 id를 분리한다(이름만 다름, 수치는 원서 키퍼 오브 시크릿 그대로).
-derive("keeper-of-secrets", "nkari", { name: "느카리" });
+derive("keeper-of-secrets", "nkari", { name: "느카리", noDoomBonus: true });
+// 반쯤 구속된 느카리 (파멸 60~84): 모든 능력치 -15, 운드 절반 (사용자 규칙 2026-12-08)
+{
+  const k = D.ENEMY_PROFILES.find((p: any) => p.id === "keeper-of-secrets");
+  const stats = Object.fromEntries(Object.entries(k.stats).map(([s, v]) => [s, Math.max(1, (v as number) - 15)]));
+  derive("keeper-of-secrets", "nkari-bound", { name: "사슬에 묶인 느카리", noDoomBonus: true, stats, maxWounds: Math.ceil(k.maxWounds / 2) });
+  const p = D.ENEMY_PROFILES.find((x: any) => x.id === "nkari-bound");
+  if (p) p.source = { book: "campaign", note: "키퍼 오브 시크릿 - 모든 능력치 15, 운드 절반 (말레리온의 사슬)" };
+}
 
 // 블랙오크 = 오크 + 엘리트 특성 (4판 코어 339쪽: WS +20, BS +20, WP +20). 무기·갑옷은 오크 그대로.
 elite("orc", "black-orc", "블랙오크");

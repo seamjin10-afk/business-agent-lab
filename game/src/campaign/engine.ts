@@ -47,6 +47,8 @@ export interface Fx {
   flag?: string | string[] | Record<string, number>;
   unflag?: string | string[];
   next?: string;
+  nextBy?: { req: Req; id: string }[];   // the first chain event whose condition holds (e.g. by Doom)
+  corruption?: Check;      // every member tests; each failure gains 1 Corruption point
   move?: string;           // region id or "random"
   end?: string;            // ending id
   fight?: FightDef;
@@ -587,6 +589,7 @@ export function hintsFor(c: ChoiceDef, kind: string): string[] {
     if (fx.gear || fx.magicItem || fx.rune) note("보상", sure);
     for (const b of fx.bond ? [fx.bond].flat() : []) if (b.n) note(`${(COMP as any).companions[b.id]?.name ?? b.id}의 마음 ${b.n > 0 ? "▲" : "▼"}`, sure);
     if (fx.companion?.do === "join" || fx.companion?.do === "accept") note(`${(COMP as any).companions[fx.companion.id]?.name ?? fx.companion.id} 동행`, sure);
+    if (fx.corruption) note("오염될 수 있다", sure);
     if (fx.fight) { note("전투", sure); walk(fx.fight.win?.fx, sure); walk(fx.fight.lose?.fx, false); }
   };
   walk(c.ok?.fx, true);
@@ -723,6 +726,18 @@ function skillValue(s: any, skill: string): number {
   return info.basic ? base : Math.floor(base / 2);
 }
 
+/** Each member resists Chaos on their own; a failure is 1 Corruption point (kept on the character as state.corruption). */
+function corruptionTest(run: Run, c: Check): string[] {
+  const mod = config.checks[c.diff || "average"] ?? 0, chips: string[] = [];
+  for (const m of run.members) {
+    const target = (c.stat ? totalStat(m.state, c.stat) : skillValue(m.state, c.skill!)) + mod, roll = d100(run);
+    const ok = roll <= 5 || (roll <= target && roll < 96);
+    if (!ok) { m.state.corruption = (m.state.corruption || 0) + 1; log(run, `${nameOf(m)}이(가) 오염되었다 (오염 ${m.state.corruption}).`, "party"); }
+    chips.push(`${nameOf(m)} ${roll}/${target} ${ok ? "버텼다" : "오염 +1"}`);
+  }
+  return chips;
+}
+
 function rollCheck(run: Run, c: Check): Roll {
   const mod = config.checks[c.diff || "average"];
   if (mod == null) throw Error(`없는 난이도: ${c.diff}`);
@@ -825,6 +840,8 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   }
   if (fx.fate) for (const m of run.members) { setFate(m.state, fateOf(m.state) + fx.fate); chips.push(`${nameOf(m)} 운명점 ${sign(fx.fate)}`); }
   if (fx.next) run.queue.push(fx.next);
+  if (fx.nextBy) { const n = fx.nextBy.find(x => test(run, x.req)); if (n) run.queue.push(n.id); else run.warnings.push("nextBy: 맞는 조건 없음"); }
+  if (fx.corruption) chips.push(...corruptionTest(run, fx.corruption));
   if (fx.move) {
     const to = fx.move === "random" ? pick(run, Object.keys(REGIONS).filter(r => r !== run.region)) : fx.move;
     run.region = to; if (!run.visited.includes(to)) run.visited.push(to);
