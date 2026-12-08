@@ -58,7 +58,7 @@ const ART_ALIAS: Record<string, string> = {
   "ph-cultist": "cultist", "ph-magus": "cultist", "cult-acolyte": "cult-noble", "skaven-warrior": "clanrat",
   stormvermin: "clanrat", thug: "bandit", "pit-fighter": "bandit", human: "bandit", "tzeentch-lesser": "pink-horror",
   "scion-sentinel": "scion", dwarf: "D1", elf: "E1", "blue-horror": "pink-horror",
-  "druchii-corsair": "scion", "druchii-assassin": "cult-noble",
+  "druchii-corsair": "scion", "druchii-assassin": "cult-noble", nkari: "keeper-of-secrets",
 };
 /** The picture set to draw for a unit id: its own, a stand-in, or the id itself (placeholder path). */
 export const artFor = (unit: string) => (painted.has(unit) ? unit : ART_ALIAS[unit] && painted.has(ART_ALIAS[unit]) ? ART_ALIAS[unit] : unit);
@@ -69,7 +69,7 @@ const RELATIVE: Record<string, number> = {
   goblin: 0.75, clanrat: 0.85, "skaven-warrior": 0.85, stormvermin: 0.9, queek: 0.9, skarsnik: 1.3,
   orc: 1.1, "black-orc": 1.2, "chaos-warrior": 1.15, "norse-raider": 1.05,
   // art handoff (UNIT_DISPLAY_SIZES.json): Chaos Lord 1.4x a human, greater daemons 2x
-  "chaos-lord": 1.4, "keeper-of-secrets": 2, bloodthirster: 2, "great-unclean-one": 2, "lord-of-change": 2,
+  "chaos-lord": 1.4, "keeper-of-secrets": 2, nkari: 2, bloodthirster: 2, "great-unclean-one": 2, "lord-of-change": 2,
 };
 const SIZE: Record<string, number> = { Large: 1.6, Enormous: 2.4, Monstrous: 3 };
 export function relativeHeight(unit: string, a: any): number {

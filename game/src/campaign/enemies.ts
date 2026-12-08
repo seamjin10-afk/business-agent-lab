@@ -34,6 +34,9 @@ derive("human", "norse-raider", { name: "노스카 약탈자", faction: "chaos",
 derive("elf", "druchii-corsair", { name: "드루키 해적", faction: "druchii", stats: { WS: 45, BS: 40, WP: 35 }, maxWounds: 14, armour: { head: 0, body: 2, leftArm: 2, rightArm: 2, leftLeg: 0, rightLeg: 0 }, weapons: [weapon("굽은 검", 7)] });
 derive("elf", "druchii-assassin", { name: "드루키 암살자", faction: "druchii", stats: { WS: 60, I: 65, Ag: 60, Dex: 50 }, maxWounds: 14, weapons: [weapon("독 단검", 6, { reach: "Very Short", qualities: { Fast: 1 } })] });
 
+// 느카리: 울쑤안 히든 보스. 일반 파멸 조우의 키퍼 오브 시크릿과 id를 분리한다(이름만 다름, 수치는 원서 키퍼 오브 시크릿 그대로).
+derive("keeper-of-secrets", "nkari", { name: "느카리" });
+
 // 블랙오크 = 오크 + 엘리트 특성 (4판 코어 339쪽: WS +20, BS +20, WP +20). 무기·갑옷은 오크 그대로.
 elite("orc", "black-orc", "블랙오크");
 

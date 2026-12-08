@@ -652,7 +652,7 @@
           "req": "!flag:leon-betrayed",
           "check": {
             "skill": "Charm",
-            "diff": "average"
+            "diff": "easy"
           },
           "ok": {
             "text": "[초안] 레온은 오래 망설이다 말했다. 와인 상자를 중개한 것이 자기였다고. 알고 한 일은 아니었다고.",
@@ -1005,7 +1005,7 @@
           "align": "L",
           "check": {
             "skill": "Leadership",
-            "diff": "challenging"
+            "diff": "average"
           },
           "ok": {
             "text": "[초안] 카엘라는 이를 악물었지만 검을 거뒀다. '네 판단을 믿어 보지.'",
@@ -1498,7 +1498,7 @@
           "label": "함께 확인해 본다",
           "check": {
             "skill": "Evaluate",
-            "diff": "challenging"
+            "diff": "average"
           },
           "ok": {
             "text": "[초안] 가짜였다. 카엘라는 오래 말이 없다가, 당신에게 고맙다고 했다.",
@@ -1587,8 +1587,10 @@
       "bg": "major-nkari",
       "req": [
         "main:ulthuan>=27",
-        "rep:elf>=80"
+        "rep:elf>=80",
+        "!flag:done-nkari"
       ],
+      "repeat": 6,
       "title": "공개되지 않은 이름",
       "text": "[초안] 분리 보관된 기록이 당신에게 맡겨졌다. 남은 증인들, 구속 체계의 잔존 기반, 그리고 봉인석 아래의 이름.",
       "choices": [
@@ -1620,7 +1622,7 @@
             "fx": {
               "fight": {
                 "enemies": [
-                  "keeper-of-secrets",
+                  "nkari",
                   "daemonette-swarm"
                 ],
                 "label": "느카리",
@@ -1638,7 +1640,7 @@
                   }
                 },
                 "lose": {
-                  "text": "[초안] 현현체를 막지 못했다.",
+                  "text": "[초안] 현현체를 막지 못했다. 그것은 다시 봉인석 아래로 스며들었다. 기반이 남아 있는 한 다시 나타날 것이다.",
                   "fx": {
                     "doom": 10
                   }

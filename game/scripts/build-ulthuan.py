@@ -136,7 +136,7 @@ events = [
                bond=bond("isilen", 4, "s3-procedure", "그의 절차를 믿음")))], bg="event-empire-town"),
     ev(10, "레온의 숨긴 거래",
        "레온이 떠날 짐을 싸고 있다. 그가 자신만 처벌받는 거래가 오가고 있다는 것을 알게 된 것이다. 그도 무언가를 숨겨 왔다.",
-       [c("숨긴 일을 털어놓게 한다", req="!flag:leon-betrayed", check={"skill": "Charm", "diff": "average"},
+       [c("숨긴 일을 털어놓게 한다", req="!flag:leon-betrayed", check={"skill": "Charm", "diff": "easy"},
           ok=r("레온은 오래 망설이다 말했다. 와인 상자를 중개한 것이 자기였다고. 알고 한 일은 아니었다고.", flag="leon-cleared",
                bond=bond("leon", 10, "s3-truth", "내 잘못을 감당하게 도움"), companion=JOIN("leon")),
           fail=r("그는 끝내 입을 열지 않았지만, 떠나지는 않았다.", bond=bond("leon", 3, "s3-tried", "이야기를 들어 줌"), companion=JOIN("leon"))),
@@ -190,7 +190,7 @@ events = [
        [c("카엘라의 뜻대로 처단한다", align="C",
           ok=r("검이 내려갔다. 그가 무엇을 알았는지는 이제 알 수 없다.", flag="prisoner-dead",
                bond=bond("kaela", 3, "s4-execute", "내 판단을 존중함"))),
-        c("정보가 필요하다고 설명하고 생포한다", align="L", check={"skill": "Leadership", "diff": "challenging"},
+        c("정보가 필요하다고 설명하고 생포한다", align="L", check={"skill": "Leadership", "diff": "average"},
           ok=r("카엘라는 이를 악물었지만 검을 거뒀다. '네 판단을 믿어 보지.'", flag="prisoner-alive",
                bond=bond("kaela", 8, "s4-capture", "이유를 설명하고 합의함")),
           fail=r("카엘라는 불만스러워했지만 결국 포로를 넘겼다.", flag="prisoner-alive",
@@ -264,7 +264,7 @@ events = [
        bg="event-ulthuan-court"),
     ev(26, "용의 알",
        "후원자가 카엘라에게 용의 알이라며 낡은 상자를 내민다. 약속을 덮으려는 위험한 기념품일지도 모른다.",
-       [c("함께 확인해 본다", check={"skill": "Evaluate", "diff": "challenging"},
+       [c("함께 확인해 본다", check={"skill": "Evaluate", "diff": "average"},
           ok=r("가짜였다. 카엘라는 오래 말이 없다가, 당신에게 고맙다고 했다.", bond=bond("kaela", 8, "s6-egg", "속임수를 함께 밝힘")),
           fail=r("진짜인지 알 수 없었다. 카엘라는 상자를 돌려보냈다.")),
         c("카엘라가 알아서 판단하게 둔다", ok=r("카엘라는 상자를 받아 들고 아무 말 없이 돌아섰다."))]),
@@ -281,7 +281,7 @@ events = [
 # hidden N'Kari (not shown until eligible)
 hidden = [
     {"id": "major-nkari", "kind": "major", "region": R, "hidden": True, "bg": "major-nkari",
-     "req": ["main:ulthuan>=27", "rep:elf>=80"],
+     "req": ["main:ulthuan>=27", "rep:elf>=80", "!flag:done-nkari"], "repeat": 6,   # a lost fight: it comes back 6 turns later
      "title": "공개되지 않은 이름",
      "text": T + "분리 보관된 기록이 당신에게 맡겨졌다. 남은 증인들, 구속 체계의 잔존 기반, 그리고 봉인석 아래의 이름.",
      "choices": [c("엘프 마법사들과 봉쇄를 준비한다",
@@ -289,10 +289,10 @@ hidden = [
     {"id": "major-nkari-2", "kind": "major", "region": "any", "chain": True, "bg": "major-nkari",
      "title": "느카리 현현체 추방",
      "text": T + "쾌락의 대악마가 봉인석 위로 모습을 드러냈다.",
-     "choices": [c("맞선다", ok=r(fight=fight(["keeper-of-secrets", "daemonette-swarm"], "느카리", bg="battle-temple", ally="elf",
+     "choices": [c("맞선다", ok=r(fight=fight(["nkari", "daemonette-swarm"], "느카리", bg="battle-temple", ally="elf",
                                             win=r("현현체는 쫓겨났다. 기반은 다시 봉쇄되었다. 영원하지는 않겠지만.", doom=-20, fame=8,
                                                   rep={"elf": 15}, flag="done-nkari"),
-                                            lose=r("현현체를 막지 못했다.", doom=10))))]},
+                                            lose=r("현현체를 막지 못했다. 그것은 다시 봉인석 아래로 스며들었다. 기반이 남아 있는 한 다시 나타날 것이다.", doom=10))))]},
 ]
 
 data = json.loads(P.read_text(encoding="utf-8"))

@@ -81,7 +81,7 @@ export interface ChoiceDef {
   check?: Check;
   ok?: Result;
   fail?: Result;
-  act?: { kind: "move"; region: string } | { kind: "stay" } | { kind: "hire"; replace?: string } | { kind: "decline" };
+  act?: { kind: "move"; region: string } | { kind: "stay" } | { kind: "hire"; replace?: string } | { kind: "decline" } | { kind: "swap"; companion: string; replace?: string };
 }
 
 export interface EventDef {
@@ -406,6 +406,7 @@ function freeEvent(run: Run): EventDef | null {
   while (run.queue.length) {
     const id = run.queue.shift()!;
     if (id === "@recruit" && run.offer) return recruitEvent(run);
+    if (id.startsWith("@swap:") && CDEF[id.slice(6)]) return swapEvent(run, id.slice(6));
     const ev = EV_BY.get(id);
     if (ev) return ev;
     run.warnings.push(`없는 사건 id: ${id}`);
@@ -522,6 +523,20 @@ function recruitEvent(run: Run): EventDef {
     id: "@recruit", kind: "system", title: "합류 제안",
     text: `[샘플] 함께 싸운 ${who}이(가) 모험단에 들어오고 싶어 한다. 성향은 ${alignLabel(o.align, false)}.`,
     choices,
+  };
+}
+
+/** A companion asks to join for good while the company is full: pick who leaves, or let them go. */
+function swapEvent(run: Run, id: string): EventDef {
+  const d = CDEF[id];
+  const out = run.members.filter(m => !m.hero && !m.temp && m.companion !== id);
+  return {
+    id: "@swap:" + id, kind: "system", title: `${d.name}의 합류`,
+    text: `${d.name}이(가) 모험단에 정식으로 들어오고 싶어 한다. 하지만 모험단은 이미 ${config.partyMax}명이다. 누군가와 교체하거나, ${d.name}을(를) 떠나보내야 한다.`,
+    choices: [
+      ...out.map(m => ({ label: `${nameOf(m)}을(를) 내보내고 ${d.name}을(를) 맞는다`, act: { kind: "swap" as const, companion: id, replace: m.id } })),
+      { label: `${d.name}을(를) 떠나보낸다`, act: { kind: "swap" as const, companion: id } },
+    ],
   };
 }
 
@@ -642,6 +657,14 @@ function act(run: Run, c: ChoiceDef, chips: string[]): Outcome {
     return { text: "", chips };
   }
   if (a.kind === "decline") { run.offer = null; return { text: "", chips }; }
+  if (a.kind === "swap") {
+    if (a.replace) {
+      const out = run.members.find(m => m.id === a.replace);
+      if (out) { dismiss(run, out.id); chips.push(`${nameOf(out)} 떠남`); }
+      chips.push(...companionStep(run, a.companion, "accept"));
+    } else chips.push(...companionStep(run, a.companion, "part"));
+    return { text: "", chips };
+  }
   return { text: "", chips };
 }
 
@@ -735,8 +758,9 @@ function countSlip(run: Run, region: string, fx: Fx | undefined) {
 export function canRecruit(run: Run, id: string): boolean {
   const R = (COMP as any).recruit, d = (COMP as any).companions[id];
   const hero = run.members.find(m => m.hero);
-  const tier = hero?.state.species === "High Elf" ? R.elfHero
-    : run.members.some(m => !m.hero && m.companion !== id && m.state.species === "High Elf") ? R.elfParty : R.normal;
+  const key = hero?.state.species === "High Elf" ? "elfHero"
+    : run.members.some(m => !m.hero && m.companion !== id && m.state.species === "High Elf") ? "elfParty" : "normal";
+  const tier = d?.recruit?.[key] ?? R[key];   // a companion may set its own bar (Kaela, a Dragon Prince)
   const slips = run.flags[`slip-${d?.region ?? "ulthuan"}`] || 0;
   return (run.companions?.[id]?.bond ?? 0) >= tier.bond && slips <= tier.slips;
 }
@@ -1088,6 +1112,7 @@ function arrangeParty(run: Run) {
 function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "accept" | "part"): string[] {
   const d = CDEF[id];
   if (!d) { run.warnings.push(`없는 동료: ${id}`); return []; }
+  if ((step === "part" || step === "leave") && !run.companions?.[id]) return [];   // never met: nothing to part from
   const c = companionState(run, id);
   const inParty = run.members.find(m => m.companion === id);
   if (step === "meet") return [`${d.name}을(를) 만났다`];
@@ -1110,7 +1135,10 @@ function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "
     return [`${d.name}이(가) 본업으로 돌아갔다`];
   }
   if (step === "accept") {
-    if (formalCount(run) >= config.partyMax && !(inParty && !inParty.temp)) return [`정원이 차서 ${d.name}을(를) 정식으로 맞을 수 없다 (먼저 한 명을 내보내야 한다)`];
+    if (formalCount(run) >= config.partyMax && !(inParty && !inParty.temp)) {
+      if (!run.queue.includes("@swap:" + id)) run.queue.unshift("@swap:" + id);   // next: choose who makes room
+      return [`정원이 찼다 — ${d.name}과(와) 교체할 동료를 고른다`];
+    }
     c.stage = "joined";
     if (inParty) inParty.temp = false;
     else { const m = addMember(run, c.state ?? companionCharacter(id), false, { ...d.align }); m.companion = id; m.temp = false; }

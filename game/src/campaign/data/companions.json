@@ -68,7 +68,22 @@
         "wounds": 32
       },
       "about": "[초안] 성과로 자신을 증명하려는 드래곤 프린스. 용과 유대를 맺지 못한 일을 자기 실패로 여긴다.",
-      "region": "ulthuan"
+      "region": "ulthuan",
+      "recruit": {
+        "_note": "드래곤 프린스: 주인공이 하이 엘프가 아니면 모든 관계 장면을 완벽히 거쳐야 겨우 합류(최대 64)",
+        "normal": {
+          "bond": 64,
+          "slips": 0
+        },
+        "elfParty": {
+          "bond": 64,
+          "slips": 0
+        },
+        "elfHero": {
+          "bond": 40,
+          "slips": 3
+        }
+      }
     }
   },
   "recruit": {

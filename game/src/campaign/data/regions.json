@@ -19,24 +19,98 @@
       ],
       "encounters": [
         [
-          { "max": 35, "enemies": ["bandit", "bandit"] },
-          { "max": 70, "enemies": ["thug", "bandit"] },
-          { "max": 100, "enemies": ["cultist", "cultist"] }
+          {
+            "max": 35,
+            "enemies": [
+              "bandit",
+              "bandit"
+            ]
+          },
+          {
+            "max": 70,
+            "enemies": [
+              "thug",
+              "bandit"
+            ]
+          },
+          {
+            "max": 100,
+            "enemies": [
+              "cultist",
+              "cultist"
+            ]
+          }
         ],
         [
-          { "max": 40, "enemies": ["ph-cultist", "cultist"] },
-          { "max": 75, "enemies": ["norse-raider", "bandit"] },
-          { "max": 100, "enemies": ["thug", "thug"] }
+          {
+            "max": 40,
+            "enemies": [
+              "ph-cultist",
+              "cultist"
+            ]
+          },
+          {
+            "max": 75,
+            "enemies": [
+              "norse-raider",
+              "bandit"
+            ]
+          },
+          {
+            "max": 100,
+            "enemies": [
+              "thug",
+              "thug"
+            ]
+          }
         ],
         [
-          { "max": 40, "enemies": ["ph-cultist", "ph-cultist", "cultist"] },
-          { "max": 70, "enemies": ["chaos-warrior", "cultist"] },
-          { "max": 100, "enemies": ["pit-fighter", "thug"] }
+          {
+            "max": 40,
+            "enemies": [
+              "ph-cultist",
+              "ph-cultist",
+              "cultist"
+            ]
+          },
+          {
+            "max": 70,
+            "enemies": [
+              "chaos-warrior",
+              "cultist"
+            ]
+          },
+          {
+            "max": 100,
+            "enemies": [
+              "pit-fighter",
+              "thug"
+            ]
+          }
         ],
         [
-          { "max": 40, "enemies": ["ph-magus", "ph-cultist", "ph-cultist"] },
-          { "max": 70, "enemies": ["chaos-lord", "cultist-swarm"] },
-          { "max": 100, "enemies": ["tzeentch-lesser", "ph-cultist"] }
+          {
+            "max": 40,
+            "enemies": [
+              "ph-magus",
+              "ph-cultist",
+              "ph-cultist"
+            ]
+          },
+          {
+            "max": 70,
+            "enemies": [
+              "chaos-lord",
+              "cultist-swarm"
+            ]
+          },
+          {
+            "max": 100,
+            "enemies": [
+              "tzeentch-lesser",
+              "ph-cultist"
+            ]
+          }
         ]
       ]
     },
@@ -48,30 +122,95 @@
       "intro": "[샘플] 하얀 탑과 푸른 바다의 섬. 이방인을 바라보는 눈길이 차갑다.",
       "scenarios": [
         {
-          "id": "pleasure-cult",
-          "name": "쾌락 컬트 색출"
+          "id": "s1",
+          "name": "돌아갈 배삯"
         },
         {
-          "id": "nkari",
-          "name": "느카리 제거"
+          "id": "s2",
+          "name": "회색 참나무의 밤"
+        },
+        {
+          "id": "s3",
+          "name": "누구의 증인인가"
+        },
+        {
+          "id": "s4",
+          "name": "빈 선창의 화물"
+        },
+        {
+          "id": "s5",
+          "name": "강이 바다에 닿기 전에"
+        },
+        {
+          "id": "s6",
+          "name": "살아남은 자의 몫"
         }
       ],
       "encounters": [
         [
-          { "max": 60, "enemies": ["cult-acolyte", "cult-acolyte"] },
-          { "max": 100, "enemies": ["cult-noble"] }
+          {
+            "max": 60,
+            "enemies": [
+              "cult-acolyte",
+              "cult-acolyte"
+            ]
+          },
+          {
+            "max": 100,
+            "enemies": [
+              "cult-noble"
+            ]
+          }
         ],
         [
-          { "max": 50, "enemies": ["cult-noble", "cult-acolyte"] },
-          { "max": 100, "enemies": ["scion", "cult-acolyte"] }
+          {
+            "max": 50,
+            "enemies": [
+              "cult-noble",
+              "cult-acolyte"
+            ]
+          },
+          {
+            "max": 100,
+            "enemies": [
+              "scion",
+              "cult-acolyte"
+            ]
+          }
         ],
         [
-          { "max": 50, "enemies": ["cult-noble", "cult-acolyte", "cult-acolyte"] },
-          { "max": 100, "enemies": ["daemonette", "cult-acolyte"] }
+          {
+            "max": 50,
+            "enemies": [
+              "cult-noble",
+              "cult-acolyte",
+              "cult-acolyte"
+            ]
+          },
+          {
+            "max": 100,
+            "enemies": [
+              "daemonette",
+              "cult-acolyte"
+            ]
+          }
         ],
         [
-          { "max": 50, "enemies": ["scion-sentinel", "scion", "cultist"] },
-          { "max": 100, "enemies": ["daemonette-swarm", "scion"] }
+          {
+            "max": 50,
+            "enemies": [
+              "scion-sentinel",
+              "scion",
+              "cultist"
+            ]
+          },
+          {
+            "max": 100,
+            "enemies": [
+              "daemonette-swarm",
+              "scion"
+            ]
+          }
         ]
       ]
     },
@@ -89,20 +228,73 @@
       ],
       "encounters": [
         [
-          { "max": 50, "enemies": ["goblin-swarm", "goblin"] },
-          { "max": 100, "enemies": ["skaven-warrior", "skaven-warrior"] }
+          {
+            "max": 50,
+            "enemies": [
+              "goblin-swarm",
+              "goblin"
+            ]
+          },
+          {
+            "max": 100,
+            "enemies": [
+              "skaven-warrior",
+              "skaven-warrior"
+            ]
+          }
         ],
         [
-          { "max": 50, "enemies": ["orc", "goblin"] },
-          { "max": 100, "enemies": ["skaven-warrior", "skaven-warrior", "skaven-warrior"] }
+          {
+            "max": 50,
+            "enemies": [
+              "orc",
+              "goblin"
+            ]
+          },
+          {
+            "max": 100,
+            "enemies": [
+              "skaven-warrior",
+              "skaven-warrior",
+              "skaven-warrior"
+            ]
+          }
         ],
         [
-          { "max": 50, "enemies": ["black-orc", "orc", "goblin"] },
-          { "max": 100, "enemies": ["stormvermin", "skaven-warrior", "skaven-warrior"] }
+          {
+            "max": 50,
+            "enemies": [
+              "black-orc",
+              "orc",
+              "goblin"
+            ]
+          },
+          {
+            "max": 100,
+            "enemies": [
+              "stormvermin",
+              "skaven-warrior",
+              "skaven-warrior"
+            ]
+          }
         ],
         [
-          { "max": 50, "enemies": ["black-orc", "black-orc", "orc"] },
-          { "max": 100, "enemies": ["stormvermin", "stormvermin", "clanrat-swarm"] }
+          {
+            "max": 50,
+            "enemies": [
+              "black-orc",
+              "black-orc",
+              "orc"
+            ]
+          },
+          {
+            "max": 100,
+            "enemies": [
+              "stormvermin",
+              "stormvermin",
+              "clanrat-swarm"
+            ]
+          }
         ]
       ]
     }
