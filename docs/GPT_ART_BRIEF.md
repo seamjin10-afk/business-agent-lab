@@ -19,7 +19,6 @@
 - 배경: 1536×1024, 사람·괴물 없음, 캐릭터보다 어둡고 덜 세밀하게.
   - 전투 배경: 무대처럼 옆에서 본 장면. 지평선은 위에서 약 58%, 아래 40%는 평평하고 빈 바닥(캐릭터 8명이 선다), 가운데 바닥에 큰 물체 없음.
   - 사건 배경: 아래 3분의 1은 글상자가 덮으니 중요한 대상은 위쪽 가운데.
-- 아이콘: 1024×1024 한 장에 3×3 격자로 9개, 투명 배경, 칸마다 하나, 여백 넉넉히.
 
 # 배색
 - 제국(인간): 붉은색·흰색 줄무늬 부푼 소매, 광낸 강철, 흰 깃털, 갈색 가죽
@@ -29,34 +28,24 @@
 - 하플링: 초록·갈색 시골풍 옷, 맨발
 
 # 1. 종족별 아군 전투 그림
-플레이어가 만든 캐릭터의 종족과 커리어 계열로 그림을 고른다. 종족마다 같은 8계열이다.
+플레이어가 만든 캐릭터의 종족과 커리어 종류로 그림을 고른다. 종족마다 4종류다.
 
-| 번호 끝 | 계열 | 모습 | 포즈 |
+| 번호 끝 | 종류 | 모습 | 포즈 |
 |---|---|---|---|
-| 1 | 전사 | 갑옷과 근접 무기(검·도끼·방패) | 기본 4 |
-| 2 | 레인저 | 여행복, 활·쇠뇌 | 기본 4 + ranged |
-| 3 | 학자 | 로브, 지팡이나 책 (마법사·사제 포함) | 기본 4 + cast |
-| 4 | 도적 | 두건, 단검, 어두운 가죽옷 | 기본 4 |
-| 5 | 시민 | 도시 사람 옷, 몽둥이나 짧은 칼 | 기본 4 |
-| 6 | 궁정인 | 귀족 옷, 레이피어 | 기본 4 |
-| 7 | 농민 | 거친 작업복, 창이나 쇠스랑 | 기본 4 |
-| 8 | 뱃사람 | 선원 옷, 갈고리나 짧은 칼 | 기본 4 |
+| 1 | 근거리 | 갑옷과 근접 무기(검·도끼·창·방패) | 기본 4 |
+| 2 | 원거리 | 여행복, 활·쇠뇌·총 | 기본 4 + ranged |
+| 3 | 비전투직 | 로브나 평상복, 지팡이·책·짧은 칼 (학자·마법사·사제·상인·귀족 등) | 기본 4 + cast |
+| 4 | 탈것 탑승 | 말 등 탈것에 탄 기사 (창과 방패). 탈것까지 전신이 다 보이게 | 기본 4 |
 
 종족 머리글자:
-- H = 인간 (제국 사람)
-- D = 드워프 (인간의 4/5 키, 다부짐)
-- E = 하이엘프 (울쑤안, 키 크고 호리호리)
-- W = 우드엘프 (아델 로렌의 숲 엘프)
-- F = 하플링 (인간의 2/3 키, 곱슬머리, 맨발)
+- H = 인간 (제국 사람). H4는 제국 기사, 갑옷 입힌 군마
+- D = 드워프 (인간의 4/5 키, 다부짐). D4 없음
+- E = 하이엘프 (울쑤안, 키 크고 호리호리). E4는 실버 헬름 기사, 흰 엘프 군마
+- W = 우드엘프 (아델 로렌의 숲 엘프). W4는 숲의 기수, 잎사귀 장식한 엘프 말
+- F = 하플링 (인간의 2/3 키, 곱슬머리, 맨발). F4는 오소리를 탄 하플링
 
-예: H1 = 인간 전사, D3 = 드워프 학자(룬 새기는 자), E3 = 하이엘프 마법사.
-먼저 할 것: H1 H2 H3 H4 · D1 D2 D3 · E1 E2 E3 · W2 · F2
-
-특별 커리어 (나중에):
-- S1 드워프 슬레이어 — 주황 모히칸, 땋은 수염, 맨 상체에 문신, 양손 도끼
-- S2 하이엘프 소드마스터 — 은빛 갑옷, 거대한 양손검 (+ 검무 포즈 dance: spinning sword dance)
-- S3 인간 마녀사냥꾼 — 검은 챙 넓은 모자, 긴 코트, 권총과 검 (+ranged)
-- S4 인간 전투 사제 — 지그마의 망치, 판금, 성서 (+cast)
+예: H1 = 인간 근거리, D2 = 드워프 원거리(쇠뇌), E3 = 하이엘프 비전투직(마법사).
+먼저 할 것: H1 H2 H3 · D1 D2 D3 · E1 E2 E3
 
 # 2. 적
 - B1 카오스 교단원 — ragged dark hooded robe, hidden face, rusty knife
@@ -110,16 +99,10 @@
 - C21 ending-doom — burning world under a sky torn by the eight-pointed star of Chaos
 - C22 ending-death — a lonely grave with a sword planted in it, rain
 
-# 4. 아이콘
-- D1 자원 — XP: 빛나는 펼친 책 / 골드: 금화 더미 / 인간 평판: 제국 검은 독수리 문장 / 드워프 평판: 망치와 모루 문장 / 엘프 평판: 불사조 문장 / Doom: 금 간 해골 / 명성: 월계관 / 운명점: 빛나는 별 / 행운점: 네잎 문양
-- D2 상태 — 출혈: 핏방울 / 기절: 도는 별 / 넘어짐: 쓰러진 사람 / 공황: 비명 지르는 얼굴 / 실명: 가려진 눈 / 중독: 초록 해골 병 / 화상: 불꽃 / 죽음의 문턱: 금 간 심장 / 원한: 깨진 맹세 석판
-- D3 지역 — 제국 문장 / 울쑤안 문장 / 카라즈 앙코르 문장 / 이동(장화 발자국) / 상점(저울) / 용병(악수) / 대형 퀘스트(왕관) / 전투(교차한 검) / 사건(두루마리)
-- D4 상점 물품 — 검 / 도끼 / 활 / 쇠뇌 / 방패 / 사슬 갑옷 / 판금 흉갑 / 치료 물약 / 붕대
-
-# 5. 화면
-- E1 타이틀 — a lone company of adventurers on a ridge looking at a burning Old World; the upper middle left empty for the title (1536×1024)
-- E2 지도 — old parchment map: the Empire in the middle, the island of Ulthuan to the west across the sea, the World's Edge Mountains to the east; no text, no labels (1536×1024)
-- E3 양피지 — worn parchment texture, plain, evenly lit (1024×1024)
-- E4 장식 틀 — ornate dark iron and gold frame, the middle completely empty and transparent (1024×1024)
+# 4. 화면
+- D1 타이틀 — a lone company of adventurers on a ridge looking at a burning Old World; the upper middle left empty for the title (1536×1024)
+- D2 지도 — old parchment map: the Empire in the middle, the island of Ulthuan to the west across the sea, the World's Edge Mountains to the east; no text, no labels (1536×1024)
+- D3 양피지 — worn parchment texture, plain, evenly lit (1024×1024)
+- D4 장식 틀 — ornate dark iron and gold frame, the middle completely empty and transparent (1024×1024)
 
 준비됐으면 "준비 완료"라고만 답하고, 내가 항목 번호를 말할 때까지 기다려라.
