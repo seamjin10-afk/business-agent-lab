@@ -121,3 +121,55 @@ GPT 프롬프트에 넣을 문구:
 - 하이엘프: `white robes with sky-blue and deep blue cloth, silver armour, gold trim, small red gems`
 - 제국: `Empire soldier colours: red and white striped puffed sleeves, polished steel breastplate and helmet, white plume, brown leather`
 - 고트렉: `bright orange crested mohawk and long braided orange beard, bare tattooed torso, blue-grey trousers, black boots, gold armoured belt, chained wrist cuffs, golden rune axe`
+
+## 8. 초상화 (모험단 화면·사건 화면)
+
+전투 도트와 별개로, 캐릭터 얼굴을 보여 주는 일러스트입니다.
+
+| 항목 | 내용 |
+|---|---|
+| 기본값 | 그 캐릭터 커리어의 일러스트(`docs/art/career-*.webp`). 없으면 종족 일러스트(`Human.webp`, `Dwarf.webp`, `High-Elf.webp`, `Wood-Elf.webp`, `Halfling.webp`) |
+| 플레이어 일러스트 | 게임 안 모험단 화면에서 "초상화 바꾸기"로 이미지 파일을 넣습니다. 세이브에 함께 저장됩니다 |
+| 비율 | 세로 3:4 (가로 3 : 세로 4) |
+| 권장 크기 | 600×800 이상. 게임이 300×400으로 줄여 저장합니다 (세이브 크기 때문) |
+| 형식 | PNG, JPG, WebP |
+| 화풍 | 자유 (도트가 아니어도 됩니다). 상반신이 화면 가운데 오게 |
+
+비율이 다르면 게임이 가운데를 기준으로 3:4로 잘라서 씁니다.
+
+## 9. 캠페인에 필요한 그림 목록
+
+그림이 없어도 게임은 돌아갑니다. 없는 동안은 아래 "임시"로 표시합니다.
+
+### 적 전투 도트 (1~6절 규격 그대로)
+
+| 유닛 id | 내용 | 크기 | 임시 |
+|---|---|---|---|
+| `cultist` | 카오스 교단원 (두건 쓴 인간) | 64 | 인간 리그 + 어두운 색 |
+| `cult-noble` | 쾌락 컬트의 엘프 귀족 (가면, 화려한 옷, 가는 검) | 64 | 엘프 리그 + 보라색 |
+| `chaos-warrior` | 카오스 워리어 (중갑, 뿔 투구) | 64 | 인간 리그 + 검은 판금 |
+| `chaos-lord` | 카오스 로드 | 64 | 인간 리그 + 검은 판금 |
+| `scion` | 마슬란의 후예 병사 | 64 | 엘프 리그 |
+| `elf-lord` | 코티크 귀족 군주 | 64 | 엘프 리그 |
+| `clanrat` | 스케이븐 클랜랫 | 64 (키 44) | 고블린 그림 |
+| `queek` | 퀵 헤드테이커 | 64 (키 48) | 고블린 그림 |
+| `skarsnik` | 스카스닉과 고블라 | 128 (고블라 포함) | 고블린 그림 |
+| `daemonette` | 슬라네쉬의 데모넷 | 64 | 실루엣 |
+| `bloodletter` · `plaguebearer` · `pink-horror` · `blue-horror` | 하급 악마 | 64 | 실루엣 |
+| `keeper-of-secrets` | 키퍼 오브 시크릿 (느카리) | 192 | 드래곤 그림 |
+| `bloodthirster` · `great-unclean-one` | 대악마 | 192 | 드래곤 그림 |
+| `lord-of-change` | 로드 오브 체인지 | 256 | 드래곤 그림 |
+
+### 사건 배경 (가로 640×360, 도트 또는 일러스트. 화풍은 하나로 통일)
+
+| 이름 | 내용 |
+|---|---|
+| `empire-town` · `empire-forest` | 제국 마을 골목, 숲길 |
+| `ulthuan-coast` · `ulthuan-court` | 울쑤안 해안 절벽, 귀족 저택 |
+| `karaz-hall` · `karaz-gate` | 드워프 대전당, 무너진 관문 |
+| `major-*` | 대형 퀘스트마다 1장 (퍼플핸드 저택, 노스카 해안, 가면무도회, 느카리, 팔봉산) |
+| `ending-doom` · `ending-good` | 결말 |
+
+### 전투 배경 (1600×900 안팎, 이미 있는 숲·해안·산·지하와 같은 화풍)
+
+`battle-town` (제국 도시 골목), `battle-temple` (울쑤안 신전), `battle-hall` (카락 대전당)
