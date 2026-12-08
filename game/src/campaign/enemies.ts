@@ -12,6 +12,15 @@ function derive(baseId: string, id: string, patch: Record<string, any>) {
   D.ENEMY_PROFILES.push(p);
 }
 
+/** WFRP 4e core p.339 Elite creature trait: WS +20, BS +20, WP +20 on top of the base profile. */
+function elite(baseId: string, id: string, name: string) {
+  const base = D.ENEMY_PROFILES.find((p: any) => p.id === baseId);
+  if (!base) throw new Error(`없는 기반 프로필: ${baseId}`);
+  derive(baseId, id, { name, stats: { WS: base.stats.WS + 20, BS: base.stats.BS + 20, WP: base.stats.WP + 20 }, traits: { ...base.traits, Elite: 1 } });
+  const p = D.ENEMY_PROFILES.find((x: any) => x.id === id);
+  if (p) p.source = { book: "core4", page: 339, note: `${baseId} + 엘리트(Elite)` };
+}
+
 const weapon = (name: string, damage: number, extra: Record<string, any> = {}) =>
   ({ id: name, name, damage, sb: false, qualities: {}, group: "Basic", reach: "Average", ranged: false, runes: [], ...extra });
 
@@ -21,9 +30,10 @@ derive("elf", "cult-noble", { name: "쾌락 컬트 귀족", faction: "chaos", st
 derive("human", "bandit", { name: "산적", faction: "humans", stats: { WS: 30, BS: 25 }, maxWounds: 11, weapons: [weapon("몽둥이", 5)] });
 derive("human", "norse-raider", { name: "노스카 약탈자", faction: "chaos", stats: { WS: 40, S: 40, T: 40 }, maxWounds: 15, weapons: [weapon("도끼", 8)] });
 
-derive("orc", "black-orc", { name: "블랙오크", stats: { WS: 45, S: 45, T: 45, WP: 40 }, maxWounds: 18, armour: { head: 3, body: 3, leftArm: 3, rightArm: 3, leftLeg: 3, rightLeg: 3 }, weapons: [weapon("큰 도끼", 10, { group: "Two-Handed" })] });
+// 블랙오크 = 오크 + 엘리트 특성 (4판 코어 339쪽: WS +20, BS +20, WP +20). 무기·갑옷은 오크 그대로.
+elite("orc", "black-orc", "블랙오크");
 
-// [임시 수치] 위 derive()는 원서 스탯이 없는 적만 쓴다.
+// [임시 수치] 위 derive()는 원서 스탯이 없는 적만 쓴다. (블랙오크는 원서 엘리트 규칙)
 export const CAMPAIGN_ENEMIES = ["cult-acolyte", "cult-noble", "bandit", "norse-raider", "black-orc"];
 
 // ---------------------------------------------------------------- 원서 스탯 (번역 자료)
