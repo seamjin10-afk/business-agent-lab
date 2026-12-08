@@ -192,5 +192,27 @@
     "unrest": 21,
     "dark": 60,
     "doom": 85
+  },
+  "careers": {
+    "_note": "상위 직업(elite)은 전직 이벤트로만 될 수 있다. 나머지는 '직업 변경' 엔데버로 언제든 바꾼다(그 턴 능력치 단련 대신). 비용: 지금 직업 단계를 마쳤으면 done, 아니면 notDone XP (4판 직업 변경 규칙).",
+    "elite": [
+      "dwarf-ironbreaker",
+      "dwarf-hammerer",
+      "dwarf-runesmith",
+      "dwarf-thane",
+      "94",
+      "dwarf-dwarf-slayer",
+      "elf-swordmaster",
+      "elf-loremaster-of-hoeth",
+      "elf-mage",
+      "elf-shadow-warrior",
+      "elf-silver-helm",
+      "elf-dragon-prince",
+      "wood-ghost-strider"
+    ],
+    "changeXp": {
+      "done": 100,
+      "notDone": 200
+    }
   }
 }

@@ -29,6 +29,7 @@ const checkFx = (where: string, fx: any) => {
   for (const x of [fx.companion ?? []].flat()) if (!G.companionConfig.companions[x.id]) problems.push(`${where}: 없는 동료 ${x.id}`);
   for (const b of [fx.bond ?? []].flat()) if (!G.companionConfig.companions[b.id]) problems.push(`${where}: 없는 동료 관계 ${b.id}`);
   for (const n of fx.nextBy ?? []) if (!ids.has(n.id)) problems.push(`${where}: nextBy → 없는 사건 ${n.id}`);
+  if (fx.careerChange && !R.careers.some((c: any) => c.id === fx.careerChange)) problems.push(`${where}: 없는 직업 ${fx.careerChange}`);
   const f = fx.fight;
   if (f) {
     for (const e of f.enemies || []) if (!enemyIds.has(e)) problems.push(`${where}: 없는 적 ${e}`);

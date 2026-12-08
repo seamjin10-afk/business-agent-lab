@@ -5251,6 +5251,491 @@
         }
       ],
       "repeat": 6
+    },
+    {
+      "id": "career-ironbreaker",
+      "kind": "scenario",
+      "region": "karaz",
+      "bg": "event-karaz-hall",
+      "weight": 2,
+      "repeat": 12,
+      "req": [
+        "canbecome:dwarf-ironbreaker",
+        "rep:dwarf>=30"
+      ],
+      "title": "지하 길의 수호자들",
+      "text": "[초안] 그롬릴 갑옷을 입은 드워프들이 관문 아래 지하 길에서 올라온다. 아이언브레이커 대장이 {who:dwarf-ironbreaker}을(를) 한참 바라본다. '네 이름을 들었다. 쥐와 고블린이 드나드는 어둠 속에서 등을 맡길 수 있는 자라면, 우리와 같은 맹세를 해도 된다.'",
+      "choices": [
+        {
+          "label": "{who:dwarf-ironbreaker}이(가) 아이언브레이커의 맹세를 받아들인다",
+          "ok": {
+            "text": "[초안] 맹세는 짧았다. 그날부터 그는 방패 벽의 일원이다. 모험단을 떠나지는 않는다. 지하 길이 부를 때 돌아올 뿐이다.",
+            "fx": {
+              "careerChange": "dwarf-ironbreaker",
+              "rep": {
+                "dwarf": 3
+              }
+            }
+          }
+        },
+        {
+          "label": "지금은 모험단의 길이 먼저라며 사양한다",
+          "ok": {
+            "text": "[초안] 대장은 고개를 끄덕였다. '지하 길은 기다린다. 늘 그래 왔다.'",
+            "fx": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "career-hammerer",
+      "kind": "scenario",
+      "region": "karaz",
+      "bg": "event-karaz-hall",
+      "weight": 2,
+      "repeat": 12,
+      "req": [
+        "canbecome:dwarf-hammerer",
+        "rep:dwarf>=60",
+        "main:karaz>=23"
+      ],
+      "title": "왕의 망치",
+      "text": "[초안] 벨레가르 왕의 근위대 해머러들이 원정 보고를 들으러 왔다. 근위대장은 {who:dwarf-hammerer}의 이름을 장부에서 찾아 짚는다. '왕 곁에 설 자는 피로 증명한 자뿐이다. 너는 증명했다. 맹세하겠느냐?'",
+      "choices": [
+        {
+          "label": "{who:dwarf-hammerer}이(가) 왕의 근위 맹세를 한다",
+          "ok": {
+            "text": "[초안] 대망치가 손에 쥐어졌다. 왕의 이름 앞에서 맹세한 자는 왕이 부를 때 반드시 간다.",
+            "fx": {
+              "careerChange": "dwarf-hammerer",
+              "rep": {
+                "dwarf": 3
+              }
+            }
+          }
+        },
+        {
+          "label": "지금은 사양한다",
+          "ok": {
+            "text": "[초안] 제안은 거둬졌다. 언젠가 다시 올지도 모른다.",
+            "fx": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "career-runesmith",
+      "kind": "scenario",
+      "region": "karaz",
+      "bg": "event-karaz-hall",
+      "weight": 2,
+      "repeat": 12,
+      "req": [
+        "canbecome:dwarf-runesmith",
+        "rep:dwarf>=50",
+        {
+          "any": [
+            "flag:returned-gromril",
+            "flag:kz-heirloom-returned",
+            "flag:returned-dwarf-goods"
+          ]
+        }
+      ],
+      "title": "룬 대장간의 문",
+      "text": "[초안] 늙은 룬로드가 대장간 문 앞에서 {who:dwarf-runesmith}을(를) 불러 세운다. '주인 있는 물건을 주인에게 돌려준 자라고 들었다. 룬은 정직한 손에만 머문다. 내 도제가 되겠느냐? 비밀을 지키는 것도 일이다.'",
+      "choices": [
+        {
+          "label": "{who:dwarf-runesmith}이(가) 룬로드의 도제가 된다",
+          "ok": {
+            "text": "[초안] 모루 앞에서 첫 맹세를 했다. 룬의 이름 하나를 배우는 데도 몇 해가 걸린다고 한다. 그래도 시작이다.",
+            "fx": {
+              "careerChange": "dwarf-runesmith"
+            }
+          }
+        },
+        {
+          "label": "지금은 사양한다",
+          "ok": {
+            "text": "[초안] 제안은 거둬졌다. 언젠가 다시 올지도 모른다.",
+            "fx": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "career-thane",
+      "kind": "scenario",
+      "region": "karaz",
+      "bg": "event-karaz-gate",
+      "weight": 2,
+      "repeat": 12,
+      "req": [
+        "canbecome:dwarf-thane",
+        "rep:dwarf>=70",
+        "main:karaz>=24"
+      ],
+      "title": "가문의 이름",
+      "text": "[초안] 팔봉산과 관문을 지킨 공으로 원로회가 {who:dwarf-thane}에게 가문의 영지와 이름을 내리겠다고 한다. 데인이 된다는 것은 가문의 원한과 맹세까지 짊어진다는 뜻이다.",
+      "choices": [
+        {
+          "label": "{who:dwarf-thane}이(가) 데인의 이름을 받는다",
+          "ok": {
+            "text": "[초안] 원로들이 가문의 반지를 건넸다. 이제 그의 결정은 가문의 결정이 된다.",
+            "fx": {
+              "careerChange": "dwarf-thane",
+              "rep": {
+                "dwarf": 5
+              }
+            }
+          }
+        },
+        {
+          "label": "지금은 사양한다",
+          "ok": {
+            "text": "[초안] 제안은 거둬졌다. 언젠가 다시 올지도 모른다.",
+            "fx": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "career-slayer",
+      "kind": "scenario",
+      "region": "karaz",
+      "bg": "event-karaz-gate",
+      "weight": 2,
+      "repeat": 12,
+      "req": [
+        "canbecome:94",
+        {
+          "any": [
+            "flag:kz-gate-abandoned",
+            "flag:kz-garrison-cargo",
+            "flag:kz-cargo-first",
+            "flag:kz-dorin-scapegoated",
+            "flag:kz-grudge-sold"
+          ]
+        }
+      ],
+      "title": "치욕의 맹세",
+      "text": "[초안] {who:94}은(는) 관문에서 있었던 일을 잊지 못한다. 버려두고 온 사람들, 팔아넘긴 것들. 밤새 수염을 쥐어뜯던 그가 이발사를 찾는다. 슬레이어의 맹세는 죽음으로만 끝난다.",
+      "choices": [
+        {
+          "label": "{who:94}이(가) 머리를 깎고 슬레이어의 맹세를 한다",
+          "ok": {
+            "text": "[초안] 주황빛으로 세운 머리, 새로 새긴 문신. 그는 더 이상 수치를 숨기지 않는다. 명예로운 죽음을 찾을 뿐이다.",
+            "fx": {
+              "careerChange": "94"
+            }
+          }
+        },
+        {
+          "label": "수치를 안고 살아간다",
+          "ok": {
+            "text": "[초안] 그는 이발사의 가게 앞에서 발길을 돌렸다.",
+            "fx": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "career-sword-1",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-road",
+      "weight": 2,
+      "repeat": 6,
+      "req": [
+        "canbecome:elf-swordmaster",
+        "!region:ulthuan",
+        "!flag:sword-form-learned",
+        "!flag:sword-form-sold",
+        "!flag:sword-form-returned"
+      ],
+      "title": "잊혀진 검식",
+      "text": "[초안] 무너진 감시탑 지하에서 엘프 글자가 새겨진 석판이 나온다. 아에나리온이 카오스의 대군과 싸우던 시절, 아직 백색탑이 검무를 맡기 전에 떠돌던 검사가 남긴 검식이다. 울쑤안에서는 잊힌 형태이고, 이것을 익히는 데 백색탑의 허락은 필요 없다. {who:elf-swordmaster}이(가) 석판 앞에 오래 서 있다.",
+      "choices": [
+        {
+          "label": "석판의 동작을 하나하나 해독한다",
+          "check": {
+            "stat": "Int",
+            "diff": "challenging"
+          },
+          "ok": {
+            "text": "[초안] 흐릿한 그림과 글귀가 하나의 흐름으로 이어졌다. 이것은 검을 휘두르는 법이 아니라 숨 쉬는 법에 가깝다.",
+            "fx": {
+              "next": "career-sword-2"
+            }
+          },
+          "fail": {
+            "text": "[초안] 동작의 순서를 다 읽어 내지 못했다. 석판의 탁본을 떠 두었다. 언젠가 다시 볼 수 있을 것이다.",
+            "fx": {
+              "flag": "sword-form-partial"
+            }
+          }
+        },
+        {
+          "label": "석판을 수집가에게 판다",
+          "align": "E",
+          "ok": {
+            "text": "[초안] 수집가는 값을 후하게 쳤다. 석판은 어느 귀족의 응접실 장식이 되었다.",
+            "fx": {
+              "gold": 60,
+              "rep": {
+                "elf": -5
+              },
+              "flag": "sword-form-sold"
+            }
+          }
+        },
+        {
+          "label": "그대로 묻어 두고 떠난다",
+          "ok": {
+            "text": "[초안] 석판은 다시 흙에 덮였다.",
+            "fx": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "career-sword-2",
+      "kind": "scenario",
+      "region": "any",
+      "chain": true,
+      "bg": "event-road",
+      "title": "백색탑 밖의 검무",
+      "text": "[초안] 검식은 몸에 익으려 한다. 한편 이 석판은 백색탑이 오래 찾아 온 기록일지도 모른다. {who:elf-swordmaster}은(는) 스스로 익힐 것인가, 탑에 돌려보낼 것인가.",
+      "choices": [
+        {
+          "label": "{who:elf-swordmaster}이(가) 검식을 몸에 새긴다 (소드마스터로 전직)",
+          "ok": {
+            "text": "[초안] 며칠 밤을 새운 끝에 검이 몸의 일부가 되었다. 백색탑의 이름은 없지만, 검은 검마스터의 것이다.",
+            "fx": {
+              "careerChange": "elf-swordmaster",
+              "xp": 50,
+              "flag": "sword-form-learned"
+            }
+          }
+        },
+        {
+          "label": "석판을 호에스의 백색탑에 보낸다",
+          "align": "LG",
+          "ok": {
+            "text": "[초안] 탑에서 짧은 감사의 편지가 왔다. 잊힌 검식은 다시 탑의 서고로 돌아갔다.",
+            "fx": {
+              "rep": {
+                "elf": 10
+              },
+              "flag": "sword-form-returned"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "career-loremaster",
+      "kind": "scenario",
+      "region": "ulthuan",
+      "bg": "event-ulthuan-court",
+      "weight": 2,
+      "repeat": 12,
+      "req": [
+        "canbecome:elf-loremaster-of-hoeth",
+        "rep:elf>=50",
+        {
+          "any": [
+            "flag:sword-form-returned",
+            "main:ulthuan>=12"
+          ]
+        }
+      ],
+      "title": "호에스의 부름",
+      "text": "[초안] 백색탑의 사자가 {who:elf-loremaster-of-hoeth}을(를) 찾아왔다. 검과 지식을 함께 다루는 자, 로어마스터의 길을 걸을 자격이 있는지 탑이 시험하겠다고 한다. 잊힌 기록을 탑에 돌려준 일도 탑은 기억한다.",
+      "choices": [
+        {
+          "label": "{who:elf-loremaster-of-hoeth}이(가) 백색탑의 시험을 받아들인다",
+          "ok": {
+            "text": "[초안] 탑의 서고에서 긴 밤이 이어졌다. 이제 그는 칼과 책 사이에 선 로어마스터의 길을 걷는다.",
+            "fx": {
+              "careerChange": "elf-loremaster-of-hoeth"
+            }
+          }
+        },
+        {
+          "label": "지금은 사양한다",
+          "ok": {
+            "text": "[초안] 제안은 거둬졌다. 언젠가 다시 올지도 모른다.",
+            "fx": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "career-mage",
+      "kind": "scenario",
+      "region": "ulthuan",
+      "bg": "event-ulthuan-court",
+      "weight": 2,
+      "repeat": 12,
+      "req": [
+        "canbecome:elf-mage",
+        "rep:elf>=40"
+      ],
+      "title": "사피에리의 탑",
+      "text": "[초안] {who:elf-mage}의 손끝에 마법의 바람이 맺히는 것을 본 탑의 마법사가 말을 건다. '배우지 않은 재능은 너와 주변을 함께 태운다. 탑으로 오겠느냐?'",
+      "choices": [
+        {
+          "label": "{who:elf-mage}이(가) 백색탑의 학생 마법사가 된다",
+          "ok": {
+            "text": "[초안] 바람의 이름을 하나씩 배우기 시작했다. 탑의 규율은 엄격하지만 문은 열렸다.",
+            "fx": {
+              "careerChange": "elf-mage"
+            }
+          }
+        },
+        {
+          "label": "지금은 사양한다",
+          "ok": {
+            "text": "[초안] 제안은 거둬졌다. 언젠가 다시 올지도 모른다.",
+            "fx": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "career-shadow-warrior",
+      "kind": "scenario",
+      "region": "ulthuan",
+      "bg": "event-ulthuan-coast",
+      "weight": 2,
+      "repeat": 12,
+      "req": [
+        "canbecome:elf-shadow-warrior",
+        "rep:elf>=30",
+        "main:ulthuan>=15"
+      ],
+      "title": "나가리스의 그림자",
+      "text": "[초안] 광산에서 드루키와 싸운 소식을 들은 회색 망토의 엘프가 {who:elf-shadow-warrior}에게 다가온다. 나가리스의 섀도 워리어다. '그들은 우리의 형제였다. 그래서 우리가 그들을 사냥한다. 함께하겠느냐?'",
+      "choices": [
+        {
+          "label": "{who:elf-shadow-warrior}이(가) 섀도 워리어의 길을 받아들인다",
+          "ok": {
+            "text": "[초안] 그림자 속에서 활과 칼을 다루는 법, 소리 없이 움직이는 법을 배우기 시작했다.",
+            "fx": {
+              "careerChange": "elf-shadow-warrior"
+            }
+          }
+        },
+        {
+          "label": "지금은 사양한다",
+          "ok": {
+            "text": "[초안] 제안은 거둬졌다. 언젠가 다시 올지도 모른다.",
+            "fx": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "career-silver-helm",
+      "kind": "scenario",
+      "region": "ulthuan",
+      "bg": "event-ulthuan-court",
+      "weight": 2,
+      "repeat": 12,
+      "req": [
+        "canbecome:elf-silver-helm",
+        "rep:elf>=40"
+      ],
+      "title": "은빛 투구",
+      "text": "[초안] 귀족 기사단의 사절이 {who:elf-silver-helm}에게 실버 헬름의 자리를 권한다. 다만 말과 갑주는 스스로 마련해야 한다.",
+      "choices": [
+        {
+          "label": "{who:elf-silver-helm}이(가) 말과 갑주를 마련해 실버 헬름이 된다 (골드 50)",
+          "ok": {
+            "text": "[초안] 은빛 투구가 햇빛에 빛났다. 기사단의 이름이 그의 이름 뒤에 붙었다.",
+            "fx": {
+              "careerChange": "elf-silver-helm",
+              "gold": -50
+            }
+          }
+        },
+        {
+          "label": "지금은 사양한다",
+          "ok": {
+            "text": "[초안] 제안은 거둬졌다. 언젠가 다시 올지도 모른다.",
+            "fx": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "career-dragon-prince",
+      "kind": "scenario",
+      "region": "ulthuan",
+      "bg": "event-ulthuan-coast",
+      "weight": 2,
+      "repeat": 12,
+      "req": [
+        "canbecome:elf-dragon-prince",
+        "rep:elf>=70",
+        "main:ulthuan>=27",
+        "bond:kaela>=45"
+      ],
+      "title": "칼레도르의 불꽃",
+      "text": "[초안] 카엘라의 추천장이 칼레도르의 드래곤 프린스들에게 닿았다. 코티크를 구한 자라면 칼레도르의 기사단에 설 자격이 있다는 답이 왔다. {who:elf-dragon-prince}에게 용의 비늘 갑주를 입을 길이 열렸다.",
+      "choices": [
+        {
+          "label": "{who:elf-dragon-prince}이(가) 드래곤 프린스의 서약을 한다",
+          "ok": {
+            "text": "[초안] 칼레도르의 불꽃 문장이 망토에 새겨졌다. 잠든 용들이 깨어나는 날, 그는 그 곁에 설 것이다.",
+            "fx": {
+              "careerChange": "elf-dragon-prince",
+              "rep": {
+                "elf": 5
+              }
+            }
+          }
+        },
+        {
+          "label": "지금은 사양한다",
+          "ok": {
+            "text": "[초안] 제안은 거둬졌다. 언젠가 다시 올지도 모른다.",
+            "fx": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "career-ghost-strider",
+      "kind": "scenario",
+      "region": "empire",
+      "bg": "event-empire-forest",
+      "weight": 2,
+      "repeat": 12,
+      "req": [
+        "canbecome:wood-ghost-strider",
+        "rep:elf>=40"
+      ],
+      "title": "숲의 유령",
+      "text": "[초안] 제국의 깊은 숲에서 기척 없는 궁수가 {who:wood-ghost-strider}의 앞에 나타난다. 아셀 로렌을 떠나 숲을 지키는 고스트 스트라이더다. '숲이 너를 기억한다. 우리처럼 걸어 보겠느냐?'",
+      "choices": [
+        {
+          "label": "{who:wood-ghost-strider}이(가) 고스트 스트라이더의 길을 걷는다",
+          "ok": {
+            "text": "[초안] 발자국을 남기지 않는 걸음을 배우기 시작했다. 숲은 그를 받아들였다.",
+            "fx": {
+              "careerChange": "wood-ghost-strider"
+            }
+          }
+        },
+        {
+          "label": "지금은 사양한다",
+          "ok": {
+            "text": "[초안] 제안은 거둬졌다. 언젠가 다시 올지도 모른다.",
+            "fx": {}
+          }
+        }
+      ]
     }
   ]
 }

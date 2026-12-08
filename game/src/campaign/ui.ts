@@ -306,7 +306,7 @@ function guideView() {
     <li><b>이야기</b>: 지역마다 큰 줄기의 메인 이야기가 있고, 그 사이에 작은 사건이 끼어듭니다. 진행 상황은 오른쪽 <b>일지</b>와 위쪽 <b>지도</b>에서 볼 수 있습니다.</li>
     <li><b>선택지</b> 아래 작은 꼬리표는 무엇이 달라질지 알려 주는 암시입니다 (평판 ▲▼, 전투 등).</li>
     <li><b>성장</b>: 단원마다 "자동"이면 XP가 직업의 주요 능력치에 저절로 쓰이고, "직접 고르기"면 XP가 쌓였을 때 <b>성장 가능</b> 단추가 뜹니다.</li>
-    <li><b>엔데버</b>: 2개월마다 단원이 능력치 하나를 1씩 단련합니다. 자동이거나 원하는 능력치를 고릅니다.</li>
+    <li><b>엔데버</b>: 2개월마다 단원이 능력치 하나를 1씩 단련합니다. 자동이거나 원하는 능력치를 고릅니다. 같은 칸에서 <b>직업 변경</b>을 고르면 그 턴에 XP를 내고 다른 일반 직업으로 바꿉니다. 아이언브레이커·소드마스터 같은 <b>상위 직업</b>은 이야기 속 전직 사건으로만 될 수 있습니다.</li>
     <li><b>평판</b>을 쌓으면 그 종족의 지원과 보답, 대형 퀘스트가 열립니다. <b>파멸</b>은 카오스를 막지 못했을 때 오릅니다.</li>
   </ul><button data-act="guide-close">알겠습니다</button></div>`;
 }
@@ -440,10 +440,18 @@ function memberCard(m: G.Member) {
         <select data-f="growth-${m.id}"><option value="auto" ${(m.growth ?? "auto") === "auto" ? "selected" : ""}>자동 (직업 주요 능력치)</option><option value="manual" ${m.growth === "manual" ? "selected" : ""}>직접 고르기</option></select>
         ${m.growth === "manual" && G.canGrow(m) ? `<button class="grow-badge" data-act="growfor-${m.id}">성장 가능</button>` : ""}</div>
       ${job ? "" : `<div class="row" style="margin-top:4px"><span class="muted" style="font-size:12px">엔데버</span>
-        <select data-f="endeavour-${m.id}"><option value="auto" ${m.endeavour === "auto" ? "selected" : ""}>자동</option>${stats}</select></div>`}
+        <select data-f="endeavour-${m.id}"><option value="auto" ${m.endeavour === "auto" ? "selected" : ""}>자동</option><optgroup label="능력치 단련">${stats}</optgroup>${careerOpts(m)}</select></div>`}
       ${rune}
       ${m.hero || m.temp ? "" : `<button class="quiet" style="font-size:12px;padding:2px 6px" data-act="dismiss-${m.id}">${ui.confirmDismiss === m.id ? "정말 내보내기 (한 번 더)" : "내보내기"}</button>`}
     </div></div>`;
+}
+
+/** Ordinary careers this member may switch to by endeavour (elite careers come through story events only). */
+function careerOpts(m: G.Member) {
+  const list = G.careerOptions(m);
+  if (!list.length) return "";
+  const cost = G.careerChangeCost(m.state);
+  return `<optgroup label="직업 변경 (XP ${cost}, 이번 턴 단련 대신)">${list.map(c => `<option value="career:${c.id}" ${m.endeavour === "career:" + c.id ? "selected" : ""}>→ ${esc(c.name)}</option>`).join("")}</optgroup>`;
 }
 
 /** A quest companion: how far they trust us, and whether they travel for this quest only or fight from the back. */

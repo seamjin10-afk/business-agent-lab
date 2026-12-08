@@ -49,6 +49,7 @@ export interface Fx {
   next?: string;
   nextBy?: { req: Req; id: string }[];   // the first chain event whose condition holds (e.g. by Doom)
   corruption?: Check;      // every member tests; each failure gains 1 Corruption point
+  careerChange?: string;   // a member of the right species takes up this career (hero first; see canBecome)
   move?: string;           // region id or "random"
   end?: string;            // ending id
   fight?: FightDef;
@@ -225,7 +226,9 @@ export function randomCharacter(opts: { species?: string; careerId?: string; nam
   const s = E.randomCharacter(R, opts);
   if (!opts.name) {
     const all: string[] = (NAMES as any)[s.species] || (NAMES as any).Human;
-    const free = all.filter(n => !taken.includes(n));
+    // quest companions keep their names to themselves (도린, 가름, 레온, …)
+    const reserved = Object.values((COMP as any).companions).map((d: any) => String(d.name).split(" ")[0]);
+    const free = all.filter(n => !taken.includes(n) && !reserved.includes(n));
     const list = free.length ? free : all;
     E.renameCharacter(s, list[Math.floor(Math.random() * list.length)]);
   }
@@ -374,7 +377,8 @@ export function test(run: Run, req: Req | undefined): boolean {
       case "with": ok = run.members.some(m => m.companion === sub); break;               // travelling with us now
       case "joined": ok = run.members.some(m => m.companion === sub && !m.temp); break;    // formal companion, in the company now
       case "met": ok = !!run.companions?.[sub]; break;
-      case "recruit": ok = canRecruit(run, sub); break;                                    // formal join offer (bond + no elf slips)
+      case "recruit": ok = canRecruit(run, sub); break;
+      case "canbecome": ok = !!careerCandidate(run, sub); break;                           // someone can take up this career                                    // formal join offer (bond + no elf slips)
       default: throw Error(`알 수 없는 조건: ${req}`);
     }
   }
@@ -560,11 +564,14 @@ function makeOffer(run: Run, race: Race) {
 
 // ---------------------------------------------------------------- choices
 
+/** "{who:careerId}" in an event's text names the member who would take up that career. */
+const fill = (run: Run, t: string) => t.replace(/\{who:([\w-]+)\}/g, (_, id) => { const m = careerCandidate(run, id); return m ? nameOf(m) : "단원"; });
+
 export function view(run: Run, ev: EventDef): EventView {
   return {
-    id: ev.id, kind: ev.kind, title: ev.title, text: ev.text, bg: ev.bg,
+    id: ev.id, kind: ev.kind, title: ev.title, text: fill(run, ev.text), bg: ev.bg,
     choices: ev.choices.map((c, i) => {
-      const v: ChoiceView = { i, label: c.label, hints: [] };
+      const v: ChoiceView = { i, label: fill(run, c.label), hints: [] };
       if (c.req && !test(run, c.req)) v.locked = "조건 부족";
       const a = alignVec(c.align);
       if (a) v.align = a;
@@ -596,6 +603,7 @@ export function hintsFor(c: ChoiceDef, kind: string): string[] {
     for (const b of fx.bond ? [fx.bond].flat() : []) if (b.n) note(`${(COMP as any).companions[b.id]?.name ?? b.id}의 마음 ${b.n > 0 ? "▲" : "▼"}`, sure);
     for (const x of [fx.companion ?? []].flat()) if (x.do === "join" || x.do === "accept") note(`${(COMP as any).companions[x.id]?.name ?? x.id} 동행`, sure);
     if (fx.corruption) note("오염될 수 있다", sure);
+    if (fx.careerChange) note("전직", sure);
     // a chain event with a single choice is where this choice really lands: hint its effects too
     const after = fx.next ? EV_BY.get(fx.next) : undefined;
     if (after && after.choices.length === 1 && !followed.has(after.id)) followed.add(after.id), walk(after.choices[0].ok?.fx, sure);
@@ -754,9 +762,24 @@ export const statName = (k: string) => STAT_KO[k] ?? k;
 export const skillName = (k: string) => I18N.tr(k) || k;
 export const talentName = (k: string) => I18N.tr(k) || k;
 /** Korean career level name (v54 I18N), English when the workshop has no translation. */
+/** Korean names for the supplement careers (the rules' translation table covers the core ones only). */
+const SUPP_KO: Record<string, string> = {
+  "dwarf-brewer": "양조장인", "dwarf-doom-priest": "둠 프리스트", "dwarf-forge-priest": "대장간 사제", "dwarf-hearth-priest": "화로 사제",
+  "dwarf-hammerer": "해머러", "dwarf-ironbreaker": "아이언브레이커", "dwarf-karak-ranger": "카라크 레인저", "dwarf-runescribe": "룬 필경사",
+  "dwarf-runesmith": "룬스미스", "dwarf-thane": "데인", "elf-sea-guard": "바다 수비대", "elf-swordmaster": "소드마스터",
+  "elf-shadow-warrior": "섀도 워리어", "elf-merchant-adventurer": "모험 상인", "elf-aestheticist": "탐미가", "elf-mage": "백색탑 마법사",
+  "elf-smith-priest-of-vaul": "바울의 대장장이 사제", "elf-storm-weaver": "폭풍을 엮는 자", "elf-loremaster-of-hoeth": "호에스의 로어마스터",
+  "dwarf-dwarf-engineer-sky-pilot": "드워프 기술자(비행사)", "dwarf-dwarf-engineer-outcast": "드워프 기술자(추방자)", "dwarf-dwarf-lawyer": "드워프 법률가",
+  "dwarf-dwarf-artisan": "드워프 장인", "dwarf-dwarf-miner": "드워프 광부", "dwarf-dwarf-messenger": "드워프 전령", "dwarf-dwarf-slayer": "드워프 슬레이어",
+  "dwarf-dwarf-soldier-axefighter": "드워프 병사(도끼병)", "dwarf-dwarf-soldier-quarreller": "드워프 병사(쇠뇌병)", "dwarf-dwarf-soldier-thunderer": "드워프 병사(썬더러)",
+  "wood-ghost-strider": "고스트 스트라이더", "halfling-fieldwarden": "들판 감시자", "halfling-badger-rider": "오소리 기수",
+  "elf-silver-helm": "실버 헬름", "elf-dragon-prince": "드래곤 프린스",
+};
+
 export function careerLevelName(s: any): string {
   const ko = I18N.careerNames[s.career]?.path?.[s.level - 1];
   if (ko) return ko;
+  if (SUPP_KO[s.career]) return `${SUPP_KO[s.career]} ${s.level}단계`;
   const c = R.careers.find((x: any) => x.id === s.career);
   return c?.levels[s.level - 1]?.name ?? c?.name ?? s.career;
 }
@@ -769,6 +792,54 @@ function skillValue(s: any, skill: string): number {
   // untrained advanced skills cannot be attempted in WFRP; use half the characteristic instead
   const base = a.stats[info.stat];
   return info.basic ? base : Math.floor(base / 2);
+}
+
+// ---------------------------------------------------------------- career change (elite careers)
+
+/** Slayers keep their oath; quest companions keep who they are. */
+const FIXED_CAREERS = ["94", "dwarf-dwarf-slayer"];
+
+/** Who could take up `careerId`: the hero first, then a made member of a species the career allows. */
+export function careerCandidate(run: Run, careerId: string): Member | null {
+  const c = R.careers.find((x: any) => x.id === careerId);
+  if (!c) return null;
+  const ok = (m: Member) => !m.companion && c.species.includes(m.state.species) && m.state.career !== careerId && !FIXED_CAREERS.includes(m.state.career);
+  return run.members.filter(ok).sort((a, b) => Number(b.hero) - Number(a.hero))[0] ?? null;
+}
+
+/**
+ * Career change by story (training, a recovered sword form): the member enters the new career at
+ * its first level. Characteristic, skill and talent advances already bought stay; the career's
+ * advance tracker starts again. No XP cost: the event is the training (user design 2026-12-08).
+ */
+function changeCareer(run: Run, careerId: string): string[] {
+  const m = careerCandidate(run, careerId);
+  return m ? applyCareer(run, m, careerId, 0) : [];
+}
+
+function applyCareer(run: Run, m: Member, careerId: string, cost: number): string[] {
+  const s = m.state, from = careerLevelName(s);
+  s.history = [...(s.history || []), { kind: "career", key: careerId, from: s.career, fromLevel: s.level, cost, at: new Date().toISOString() }];
+  s.career = careerId; s.level = 1; s.tracker = 0;
+  const to = careerLevelName(s);
+  log(run, `${nameOf(m)}: ${from} → ${to} 전직`, "party");
+  return [`${nameOf(m)} 전직: ${from} → ${to}`];
+}
+
+export const ELITE: string[] = (config as any).careers.elite;
+export const careerTitle = (id: string) => I18N.careerNames[id]?.name ?? SUPP_KO[id] ?? R.careers.find((c: any) => c.id === id)?.name ?? id;
+
+/** XP for a career change by endeavour: less when the current career level is complete (4e rule). */
+export function careerChangeCost(s: any): number {
+  const X = (config as any).careers.changeXp;
+  return s.tracker >= E.promotionNeed(s) ? X.done : X.notDone;
+}
+
+/** Ordinary careers a member may switch to by endeavour (elite ones come only through story events). */
+export function careerOptions(m: Member): { id: string; name: string }[] {
+  if (m.companion) return [];
+  return R.careers.filter((c: any) => c.species.includes(m.state.species) && c.id !== m.state.career && !ELITE.includes(c.id))
+    .map((c: any) => ({ id: c.id, name: careerTitle(c.id) })).sort((a: any, b: any) => a.name.localeCompare(b.name, "ko"));
 }
 
 /** Each member resists Chaos on their own; a failure is 1 Corruption point (kept on the character as state.corruption). */
@@ -891,6 +962,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   if (fx.next) run.queue.push(fx.next);
   if (fx.nextBy) { const n = fx.nextBy.find(x => test(run, x.req)); if (n) run.queue.push(n.id); /* no match: nothing follows */ }
   if (fx.corruption) chips.push(...corruptionTest(run, fx.corruption));
+  if (fx.careerChange) chips.push(...changeCareer(run, fx.careerChange));
   if (fx.move) {
     const to = fx.move === "random" ? pick(run, Object.keys(REGIONS).filter(r => r !== run.region)) : fx.move;
     run.region = to; if (!run.visited.includes(to)) run.visited.push(to);
@@ -1001,6 +1073,14 @@ function endeavours(run: Run): string[] {
     const s = m.state;
     const job = run.runeJobs?.find(j => j.smith === m.id);
     if (job) { notes.push(runeWork(run, m, job)); continue; }   // rune work instead of the endeavour
+    if (m.endeavour.startsWith("career:")) {   // career change instead of training this turn
+      const id = m.endeavour.slice(7), cost = careerChangeCost(s);
+      if (s.xp < cost) { notes.push(`${nameOf(m)} · 직업 변경 대기 (XP ${cost} 필요)`); continue; }
+      s.xp -= cost;
+      notes.push(...applyCareer(run, m, id, cost).map(x => `${x} (XP -${cost})`));
+      m.endeavour = "auto";
+      continue;
+    }
     s.trained = s.trained || {};
     const open = STATS.filter(k => baseStat(s, k) < K.cap);
     let key = m.endeavour !== "auto" && STATS.includes(m.endeavour) ? m.endeavour : pick(run, open.length ? open : STATS);
@@ -1296,7 +1376,9 @@ export function snapshot(run: Run) {
 export function setEndeavour(run: Run, memberId: string, key: string) {
   const m = run.members.find(x => x.id === memberId);
   if (!m) throw Error("없는 단원입니다.");
-  if (key !== "auto" && !STATS.includes(key)) throw Error("없는 능력치입니다.");
+  if (key.startsWith("career:")) {
+    if (!careerOptions(m).some(c => c.id === key.slice(7))) throw Error("이 단원은 엔데버로 그 직업이 될 수 없습니다 (상위 직업은 전직 사건으로만).");
+  } else if (key !== "auto" && !STATS.includes(key)) throw Error("없는 능력치입니다.");
   m.endeavour = key;
 }
 
