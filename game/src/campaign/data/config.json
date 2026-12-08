@@ -168,5 +168,17 @@
     "on": true,
     "bonus": 20,
     "_note": "처음 죽을 피해를 받으면 0운드로 죽음의 문턱. 문턱에서 다시 죽을 피해를 받으면 d100 ≤ 강인함+bonus면 버팀"
+  },
+  "rune": {
+    "memberTrust": {
+      "normal": 50,
+      "master": 75
+    },
+    "externalRep": {
+      "normal": 30,
+      "master": 60
+    },
+    "anvilBonus": 20,
+    "_note": "memberTrust: 단원 룬스미스가 다른 단원 장비에 새겨 줄 최소 신뢰(일반/마스터 룬). externalRep: 단원이 아닌 룬스미스(사건 fx.rune)가 새겨 줄 최소 드워프 평판. anvilBonus: 모험단에 파멸의 모루가 있으면 룬스미싱 연장 판정 보너스"
   }
 }

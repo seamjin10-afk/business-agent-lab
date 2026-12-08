@@ -116,6 +116,9 @@ export interface FightResult {
   allies: { memberId: string; dead: boolean; fate?: number }[];
 }
 
+/** A company runesmith's engraving work (v54 extended Runesmithing test, SL piles up each turn). */
+export interface RuneJob { smith: string; target: string; itemKey: string; rune: number; sl: number; need: number }
+
 export interface LogEntry { turn: number; text: string; kind: string }
 
 export interface Ending { id: string; title: string; text: string }
@@ -144,6 +147,7 @@ export interface Run {
   ended: Ending | null;
   warnings: string[];
   nextId: number;
+  runeJobs?: RuneJob[];
 }
 
 const EVENTS: EventDef[] = (EVD as any).events;
@@ -652,11 +656,16 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   if (fx.unflag) for (const k of [fx.unflag].flat()) delete run.flags[k];
   if (fx.gear) {
     const s = hero(run).state;
-    s.extraGear.push({ item: fx.gear, automatic: false });
+    const it = [...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS].find((x: any) => x.id === fx.gear);
+    s.extraGear.push(it ? { item: it.english || it.name, specId: it.id, automatic: false } : { item: fx.gear, automatic: false });
     autoEquip(s);
-    chips.push(`장비 획득 · ${fx.gear}`);
+    chips.push(`장비 획득 · ${it?.name ?? fx.gear}`);
   }
-  if (fx.rune) chips.push(engraveRune(hero(run), fx.rune));
+  if (fx.rune) {
+    const R_ = (CATALOG.RUNES as any[]).find(x => x.No === fx.rune!.no), master = R_?.["종류"] === "마스터";
+    const need = config.rune.externalRep[master ? "master" : "normal"];
+    chips.push(run.rep.dwarf >= need ? engraveRune(hero(run), fx.rune) : `드워프 평판 ${need} 이상이어야 룬을 새겨 준다 (지금 ${run.rep.dwarf})`);
+  }
   if (fx.fate) for (const m of run.members) { setFate(m.state, fateOf(m.state) + fx.fate); chips.push(`${nameOf(m)} 운명점 ${sign(fx.fate)}`); }
   if (fx.next) run.queue.push(fx.next);
   if (fx.move) {
@@ -763,6 +772,8 @@ function endeavours(run: Run): string[] {
   const K = config.endeavour, notes: string[] = [];
   for (const m of run.members) {
     const s = m.state;
+    const job = run.runeJobs?.find(j => j.smith === m.id);
+    if (job) { notes.push(runeWork(run, m, job)); continue; }   // rune work instead of the endeavour
     s.trained = s.trained || {};
     const open = STATS.filter(k => baseStat(s, k) < K.cap);
     let key = m.endeavour !== "auto" && STATS.includes(m.endeavour) ? m.endeavour : pick(run, open.length ? open : STATS);
@@ -776,6 +787,52 @@ function endeavours(run: Run): string[] {
     } else notes.push(`${nameOf(m)} · ${statName(key)} 단련 실패`);
   }
   return notes;
+}
+
+// ---------------------------------------------------------------- company runesmith
+
+export const isRunesmith = (m: Member) => m.state.species === "Dwarf" && (E.skillRanks(m.state).Runesmithing || 0) > 0 && E.learnedRunes(m.state).length > 0;
+const runeOf = (no: number) => (CATALOG.RUNES as any[]).find(x => x.No === no);
+const isMaster = (no: number) => runeOf(no)?.["종류"] === "마스터";
+const hasAnvil = (run: Run) => run.members.some(m => ownedItems(m.state).some((r: any) => /Anvil of Doom/i.test(r.item?.english || r.name)));
+
+/** Why this smith may not engrave this rune on that member's item ("" = allowed). */
+export function runeBlock(run: Run, smithId: string, targetId: string, itemKey: string, no: number): string {
+  const smith = run.members.find(m => m.id === smithId), target = run.members.find(m => m.id === targetId);
+  if (!smith || !target) return "없는 단원입니다.";
+  if (!isRunesmith(smith)) return "룬스미싱 기술과 룬 지식이 있는 드워프만 룬을 새길 수 있습니다.";
+  if (!E.learnedRunes(smith.state).includes(no)) return "그 룬을 아직 배우지 않았습니다.";
+  if (run.runeJobs?.some(j => j.smith === smithId)) return "이미 다른 룬 작업 중입니다.";
+  const rune = runeOf(no);
+  if (!rune || !Number(rune["필요 SL"])) return "연장 판정으로 새기는 룬이 아닙니다.";
+  if (target !== smith && !smith.hero) {
+    const need = config.rune.memberTrust[isMaster(no) ? "master" : "normal"];
+    if (smith.trust < need) return `${nameOf(smith)}의 신뢰가 ${need} 이상이어야 남의 장비에 ${isMaster(no) ? "마스터 " : ""}룬을 새겨 줍니다 (지금 ${smith.trust}).`;
+  }
+  try { E.checkRuneItem(target.state, itemKey, rune); } catch (e) { return (e as Error).message; }
+  return "";
+}
+
+/** Starts an engraving; the smith gives up their endeavour every turn until it is done or cancelled. */
+export function startRuneJob(run: Run, smithId: string, targetId: string, itemKey: string, no: number) {
+  const why = runeBlock(run, smithId, targetId, itemKey, no);
+  if (why) throw Error(why);
+  (run.runeJobs ||= []).push({ smith: smithId, target: targetId, itemKey, rune: no, sl: 0, need: Number(runeOf(no)["필요 SL"]) });
+}
+export function cancelRuneJob(run: Run, smithId: string) { run.runeJobs = (run.runeJobs || []).filter(j => j.smith !== smithId); }
+
+function runeWork(run: Run, m: Member, job: RuneJob): string {
+  const target = run.members.find(x => x.id === job.target);
+  if (!target) { cancelRuneJob(run, m.id); return `${nameOf(m)} · 룬 작업 대상이 떠나 작업을 접었다`; }
+  const skill = skillValue(m.state, "Runesmithing"), mod = hasAnvil(run) ? config.rune.anvilBonus : 0;
+  const t = E.runeTest4e(skill, d100(run), 0, mod);
+  job.sl = Math.max(0, job.sl + t.sl);
+  const name = runeOf(job.rune)["한글명"];
+  if (job.sl < job.need) return `${nameOf(m)} · ${name} 각인 ${t.roll}/${t.target}${mod ? " (파멸의 모루 +" + mod + ")" : ""} → SL ${t.sl >= 0 ? "+" : ""}${t.sl}, 진행 ${job.sl}/${job.need}`;
+  cancelRuneJob(run, m.id);
+  try { E.attachRune(target.state, job.itemKey, job.rune, true); } catch (e) { return `${nameOf(m)} · 각인 실패: ${(e as Error).message}`; }
+  log(run, `${nameOf(m)}이(가) ${nameOf(target)}의 장비에 ${name}을(를) 새겼다.`, "rune");
+  return `${nameOf(m)} · ${nameOf(target)}의 장비에 ${name} 완성`;
 }
 
 export function setEndeavour(run: Run, memberId: string, key: string) {
