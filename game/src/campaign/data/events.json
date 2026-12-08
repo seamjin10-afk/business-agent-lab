@@ -1,291 +1,1322 @@
 {
   "_note": "사건 데이터. 본문·선택지는 모두 [샘플]이고 사용자가 고쳐 쓴다. 필드 설명은 docs/CAMPAIGN_DATA.md.",
-
   "events": [
-
-    { "id": "ph-01", "kind": "scenario", "region": "empire", "scenario": "purple-hand",
+    {
+      "id": "ph-01",
+      "kind": "scenario",
+      "region": "empire",
+      "scenario": "purple-hand",
       "title": "보라색 손자국",
       "text": "[샘플] 시장 골목 벽에 보라색 손바닥 자국이 찍혀 있다. 지나가던 사람들은 못 본 척 고개를 돌린다.",
       "choices": [
-        { "label": "자국을 자세히 살펴본다", "check": { "skill": "Perception", "diff": "average" },
-          "ok": { "text": "[샘플] 손자국 아래 작은 표식이 숨어 있다. 누군가의 신호다.", "fx": { "flag": "ph", "xp": 20 } },
-          "fail": { "text": "[샘플] 그냥 낙서처럼 보인다." } },
-        { "label": "경비대에 알린다", "align": "L",
-          "ok": { "text": "[샘플] 경비대장은 귀찮다는 얼굴로 받아 적었다.", "fx": { "rep": { "human": 2 } } } },
-        { "label": "상관하지 않는다",
-          "ok": { "text": "[샘플] 다음 날 자국은 지워져 있었다." } }
-      ] },
-
-    { "id": "ph-02", "kind": "scenario", "region": "empire", "scenario": "purple-hand", "req": "flag:ph>=1",
+        {
+          "label": "자국을 자세히 살펴본다",
+          "check": {
+            "skill": "Perception",
+            "diff": "average"
+          },
+          "ok": {
+            "text": "[샘플] 손자국 아래 작은 표식이 숨어 있다. 누군가의 신호다.",
+            "fx": {
+              "flag": "ph",
+              "xp": 20
+            }
+          },
+          "fail": {
+            "text": "[샘플] 그냥 낙서처럼 보인다."
+          }
+        },
+        {
+          "label": "경비대에 알린다",
+          "align": "L",
+          "ok": {
+            "text": "[샘플] 경비대장은 귀찮다는 얼굴로 받아 적었다.",
+            "fx": {
+              "rep": {
+                "human": 2
+              }
+            }
+          }
+        },
+        {
+          "label": "상관하지 않는다",
+          "ok": {
+            "text": "[샘플] 다음 날 자국은 지워져 있었다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ph-02",
+      "kind": "scenario",
+      "region": "empire",
+      "scenario": "purple-hand",
+      "req": "flag:ph>=1",
       "title": "지나치게 친절한 후원자",
       "text": "[샘플] 한 상인 귀족이 모험단에 넉넉한 후원을 제안한다. 그의 반지에 보라색 돌이 박혀 있다.",
       "choices": [
-        { "label": "속내를 떠본다", "check": { "skill": "Intuition", "diff": "challenging" },
-          "ok": { "text": "[샘플] 그의 말 끝마다 같은 이름이 걸린다. 단서가 하나 늘었다.", "fx": { "flag": "ph", "xp": 30 } },
-          "fail": { "text": "[샘플] 눈치를 챈 그가 자리를 떴다. 그날 밤, 자객이 찾아왔다.",
-            "fx": { "fight": { "enemies": ["cultist", "cultist"], "label": "밤의 자객",
-              "win": { "text": "[샘플] 자객의 품에서 보라색 손 문양이 나왔다.", "fx": { "flag": "ph" } } } } } },
-        { "label": "후원을 받는다", "align": "E",
-          "ok": { "text": "[샘플] 돈은 깨끗했다. 돈만은.", "fx": { "gold": 40, "doom": 3 } } },
-        { "label": "거절한다", "ok": { "text": "[샘플] 그는 웃으며 물러났다." } }
-      ] },
-
-    { "id": "ph-03", "kind": "scenario", "region": "empire", "scenario": "purple-hand", "req": "flag:ph>=2",
+        {
+          "label": "속내를 떠본다",
+          "check": {
+            "skill": "Intuition",
+            "diff": "challenging"
+          },
+          "ok": {
+            "text": "[샘플] 그의 말 끝마다 같은 이름이 걸린다. 단서가 하나 늘었다.",
+            "fx": {
+              "flag": "ph",
+              "xp": 30
+            }
+          },
+          "fail": {
+            "text": "[샘플] 눈치를 챈 그가 자리를 떴다. 그날 밤, 자객이 찾아왔다.",
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "cultist",
+                  "cultist"
+                ],
+                "label": "밤의 자객",
+                "win": {
+                  "text": "[샘플] 자객의 품에서 보라색 손 문양이 나왔다.",
+                  "fx": {
+                    "flag": "ph"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "후원을 받는다",
+          "align": "E",
+          "ok": {
+            "text": "[샘플] 돈은 깨끗했다. 돈만은.",
+            "fx": {
+              "gold": 60,
+              "doom": 6
+            }
+          }
+        },
+        {
+          "label": "거절한다",
+          "ok": {
+            "text": "[샘플] 그는 웃으며 물러났다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ph-03",
+      "kind": "scenario",
+      "region": "empire",
+      "scenario": "purple-hand",
+      "req": "flag:ph>=2",
       "title": "지하 집회",
       "text": "[샘플] 단서를 따라간 끝, 창고 지하에서 낮은 찬송이 들린다.",
       "choices": [
-        { "label": "들이친다", "align": "LG",
-          "ok": { "fx": { "fight": { "table": true, "label": "지하 집회", "ally": "human",
-            "win": { "text": "[샘플] 제단을 무너뜨렸다. 마을 사람들이 고개를 숙였다.", "fx": { "flag": "ph", "rep": { "human": 10 }, "fame": 2 } },
-            "lose": { "text": "[샘플] 교단원들은 흩어졌고, 당신은 겨우 빠져나왔다." } } } } },
-        { "label": "마녀사냥꾼에게 넘긴다", "align": "L",
-          "ok": { "text": "[샘플] 마녀사냥꾼은 집회 사람들을 모조리 끌고 갔다. 무고한 자도 섞여 있었다.", "fx": { "flag": "ph", "rep": { "human": 5 } } } }
-      ] },
-
-    { "id": "no-01", "kind": "scenario", "region": "empire", "scenario": "norsca",
+        {
+          "label": "들이친다",
+          "align": "LG",
+          "ok": {
+            "fx": {
+              "fight": {
+                "table": true,
+                "label": "지하 집회",
+                "ally": "human",
+                "win": {
+                  "text": "[샘플] 제단을 무너뜨렸다. 마을 사람들이 고개를 숙였다.",
+                  "fx": {
+                    "flag": "ph",
+                    "rep": {
+                      "human": 10
+                    },
+                    "fame": 2
+                  }
+                },
+                "lose": {
+                  "text": "[샘플] 교단원들은 흩어졌고, 당신은 겨우 빠져나왔다."
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "마녀사냥꾼에게 넘긴다",
+          "align": "L",
+          "ok": {
+            "text": "[샘플] 마녀사냥꾼은 집회 사람들을 모조리 끌고 갔다. 무고한 자도 섞여 있었다.",
+            "fx": {
+              "flag": "ph",
+              "rep": {
+                "human": 5
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-01",
+      "kind": "scenario",
+      "region": "empire",
+      "scenario": "norsca",
       "title": "불타는 해안 마을",
       "text": "[샘플] 북쪽 해안에서 연기가 오른다. 피난민들이 약탈선이 왔다고 외친다.",
       "choices": [
-        { "label": "마을을 지키러 간다", "align": "G",
-          "ok": { "fx": { "fight": { "enemies": ["human-swarm", "human"], "label": "해안 약탈자", "ally": "human",
-            "win": { "text": "[샘플] 약탈자들은 배로 물러갔다. 북쪽 깃발을 남기고.", "fx": { "flag": "norsca", "rep": { "human": 6 }, "fame": 1 } } } } } },
-        { "label": "피난민을 안전한 곳까지 이끈다", "check": { "skill": "Leadership", "diff": "average" },
-          "ok": { "text": "[샘플] 아무도 잃지 않았다.", "fx": { "rep": { "human": 4 }, "flag": "norsca" } },
-          "fail": { "text": "[샘플] 길이 막혀 몇 사람을 놓쳤다.", "fx": { "rep": { "human": 1 } } } }
-      ] },
-
-    { "id": "no-02", "kind": "scenario", "region": "empire", "scenario": "norsca", "req": "flag:norsca>=1",
+        {
+          "label": "마을을 지키러 간다",
+          "align": "G",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "norse-raider",
+                  "bandit"
+                ],
+                "label": "해안 약탈자",
+                "ally": "human",
+                "win": {
+                  "text": "[샘플] 약탈자들은 배로 물러갔다. 북쪽 깃발을 남기고.",
+                  "fx": {
+                    "flag": "norsca",
+                    "rep": {
+                      "human": 6
+                    },
+                    "fame": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "피난민을 안전한 곳까지 이끈다",
+          "check": {
+            "skill": "Leadership",
+            "diff": "average"
+          },
+          "ok": {
+            "text": "[샘플] 아무도 잃지 않았다.",
+            "fx": {
+              "rep": {
+                "human": 4
+              },
+              "flag": "norsca"
+            }
+          },
+          "fail": {
+            "text": "[샘플] 길이 막혀 몇 사람을 놓쳤다.",
+            "fx": {
+              "rep": {
+                "human": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-02",
+      "kind": "scenario",
+      "region": "empire",
+      "scenario": "norsca",
+      "req": "flag:norsca>=1",
       "title": "북방인의 포로",
       "text": "[샘플] 사로잡힌 북방 전사가 더 큰 함대가 온다고 비웃는다.",
       "choices": [
-        { "label": "심문한다", "check": { "skill": "Intimidate", "diff": "challenging" }, "align": "C",
-          "ok": { "text": "[샘플] 함대가 상륙할 만을 알아냈다.", "fx": { "flag": "norsca", "xp": 30 } },
-          "fail": { "text": "[샘플] 그는 끝까지 웃기만 했다." } },
-        { "label": "백작의 군대에 넘긴다", "align": "L",
-          "ok": { "text": "[샘플] 백작은 정보에 대한 사례를 했다.", "fx": { "gold": 15, "flag": "norsca" } } }
-      ] },
-
-    { "id": "cu-01", "kind": "scenario", "region": "ulthuan", "scenario": "pleasure-cult",
+        {
+          "label": "심문한다",
+          "check": {
+            "skill": "Intimidate",
+            "diff": "challenging"
+          },
+          "align": "C",
+          "ok": {
+            "text": "[샘플] 함대가 상륙할 만을 알아냈다.",
+            "fx": {
+              "flag": "norsca",
+              "xp": 30
+            }
+          },
+          "fail": {
+            "text": "[샘플] 그는 끝까지 웃기만 했다."
+          }
+        },
+        {
+          "label": "백작의 군대에 넘긴다",
+          "align": "L",
+          "ok": {
+            "text": "[샘플] 백작은 정보에 대한 사례를 했다.",
+            "fx": {
+              "gold": 15,
+              "flag": "norsca"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cu-01",
+      "kind": "scenario",
+      "region": "ulthuan",
+      "scenario": "pleasure-cult",
       "title": "가면무도회 초대장",
       "text": "[샘플] 이름 모를 귀족 가문이 이방인 모험단을 가면무도회에 초대했다.",
       "choices": [
-        { "label": "참석한다", "check": { "stat": "Fel", "diff": "average" },
-          "ok": { "text": "[샘플] 가면 아래 오가는 이름들 사이에서 이상한 향이 났다.", "fx": { "flag": "cult", "rep": { "elf": 3 } } },
-          "fail": { "text": "[샘플] 이방인의 무례에 수군거림만 남았다.", "fx": { "rep": { "elf": -2 } } } },
-        { "label": "거절한다", "ok": { "text": "[샘플] 초대장은 불 속에서 보랏빛으로 탔다." } }
-      ] },
-
-    { "id": "cu-02", "kind": "scenario", "region": "ulthuan", "scenario": "pleasure-cult", "req": "flag:cult>=1",
+        {
+          "label": "참석한다",
+          "check": {
+            "stat": "Fel",
+            "diff": "average"
+          },
+          "ok": {
+            "text": "[샘플] 가면 아래 오가는 이름들 사이에서 이상한 향이 났다.",
+            "fx": {
+              "flag": "cult",
+              "rep": {
+                "elf": 3
+              }
+            }
+          },
+          "fail": {
+            "text": "[샘플] 이방인의 무례에 수군거림만 남았다.",
+            "fx": {
+              "rep": {
+                "elf": -2
+              }
+            }
+          }
+        },
+        {
+          "label": "거절한다",
+          "ok": {
+            "text": "[샘플] 초대장은 불 속에서 보랏빛으로 탔다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cu-02",
+      "kind": "scenario",
+      "region": "ulthuan",
+      "scenario": "pleasure-cult",
+      "req": "flag:cult>=1",
       "title": "향 연기의 사원",
       "text": "[샘플] 버려진 사원에 향이 피어 있다. 안에서 웃음소리가 들린다.",
       "choices": [
-        { "label": "안으로 들어간다", "align": "G",
-          "ok": { "fx": { "fight": { "table": true, "label": "사원의 타락자들", "ally": "elf",
-            "win": { "text": "[샘플] 제단에 새겨진 문양은 한 가문의 것이었다.", "fx": { "flag": "cult", "rep": { "elf": 8 }, "fame": 1 } } } } } },
-        { "label": "향을 조금 맡아 본다", "align": "CE",
-          "ok": { "text": "[샘플] 머리가 맑아지는 듯하다가, 무언가 빠져나갔다.", "fx": { "xp": 40, "doom": 4 } } }
-      ] },
-
-    { "id": "nk-01", "kind": "scenario", "region": "ulthuan", "scenario": "nkari",
+        {
+          "label": "안으로 들어간다",
+          "align": "G",
+          "ok": {
+            "fx": {
+              "fight": {
+                "table": true,
+                "label": "사원의 타락자들",
+                "ally": "elf",
+                "win": {
+                  "text": "[샘플] 제단에 새겨진 문양은 한 가문의 것이었다.",
+                  "fx": {
+                    "flag": "cult",
+                    "rep": {
+                      "elf": 8
+                    },
+                    "fame": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "향을 조금 맡아 본다",
+          "align": "CE",
+          "ok": {
+            "text": "[샘플] 머리가 맑아지는 듯하다가, 무언가 빠져나갔다.",
+            "fx": {
+              "xp": 60,
+              "doom": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nk-01",
+      "kind": "scenario",
+      "region": "ulthuan",
+      "scenario": "nkari",
       "title": "꿈 속의 속삭임",
       "text": "[샘플] 며칠째 같은 꿈을 꾼다. 달콤한 목소리가 이름을 묻는다.",
       "choices": [
-        { "label": "의지로 버틴다", "check": { "stat": "WP", "diff": "challenging" },
-          "ok": { "text": "[샘플] 목소리는 아쉬운 듯 물러갔다. 그것이 어디서 오는지 감이 잡힌다.", "fx": { "flag": "nkari", "xp": 30 } },
-          "fail": { "text": "[샘플] 무심코 이름을 대답했다.", "fx": { "doom": 3 } } },
-        { "label": "현자를 찾아간다", "ok": { "text": "[샘플] 현자는 섬의 봉인석 이야기를 해 주었다.", "fx": { "flag": "nkari", "gold": -5 } } }
-      ] },
-
-    { "id": "nk-02", "kind": "scenario", "region": "ulthuan", "scenario": "nkari", "req": "flag:nkari>=1",
+        {
+          "label": "의지로 버틴다",
+          "check": {
+            "stat": "WP",
+            "diff": "challenging"
+          },
+          "ok": {
+            "text": "[샘플] 목소리는 아쉬운 듯 물러갔다. 그것이 어디서 오는지 감이 잡힌다.",
+            "fx": {
+              "flag": "nkari",
+              "xp": 30
+            }
+          },
+          "fail": {
+            "text": "[샘플] 무심코 이름을 대답했다.",
+            "fx": {
+              "doom": 3
+            }
+          }
+        },
+        {
+          "label": "현자를 찾아간다",
+          "ok": {
+            "text": "[샘플] 현자는 섬의 봉인석 이야기를 해 주었다.",
+            "fx": {
+              "flag": "nkari",
+              "gold": -5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nk-02",
+      "kind": "scenario",
+      "region": "ulthuan",
+      "scenario": "nkari",
+      "req": "flag:nkari>=1",
       "title": "봉인석의 균열",
       "text": "[샘플] 해안 절벽의 봉인석에 금이 가 있다. 틈에서 분홍빛이 새어 나온다.",
       "choices": [
-        { "label": "틈에서 기어 나오는 것들을 막는다", "align": "G",
-          "ok": { "fx": { "fight": { "enemies": ["daemonette"], "label": "균열의 악마", "ally": "elf",
-            "win": { "text": "[샘플] 균열은 잠시 닫혔다.", "fx": { "flag": "nkari", "rep": { "elf": 8 }, "fame": 1 } },
-            "lose": { "fx": { "doom": 5 } } } } } },
-        { "label": "물러나 보고한다", "ok": { "text": "[샘플] 수호자들이 달려왔지만 늦었다.", "fx": { "flag": "nkari", "doom": 2 } } }
-      ] },
-
-    { "id": "ep-01", "kind": "scenario", "region": "karaz", "scenario": "eight-peaks",
+        {
+          "label": "틈에서 기어 나오는 것들을 막는다",
+          "align": "G",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "daemonette"
+                ],
+                "label": "균열의 악마",
+                "ally": "elf",
+                "win": {
+                  "text": "[샘플] 균열은 잠시 닫혔다.",
+                  "fx": {
+                    "flag": "nkari",
+                    "rep": {
+                      "elf": 8
+                    },
+                    "fame": 1
+                  }
+                },
+                "lose": {
+                  "fx": {
+                    "doom": 5
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "물러나 보고한다",
+          "ok": {
+            "text": "[샘플] 수호자들이 달려왔지만 늦었다.",
+            "fx": {
+              "flag": "nkari",
+              "doom": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ep-01",
+      "kind": "scenario",
+      "region": "karaz",
+      "scenario": "eight-peaks",
       "title": "무너진 관문",
       "text": "[샘플] 드워프 정찰대가 고블린 떼에 둘러싸여 있다.",
       "choices": [
-        { "label": "드워프를 돕는다", "align": "G",
-          "ok": { "fx": { "fight": { "enemies": ["goblin-swarm", "goblin", "goblin"], "label": "관문의 고블린", "ally": "dwarf",
-            "win": { "text": "[샘플] 정찰대장은 당신의 이름을 책에 적었다. 좋은 뜻으로.", "fx": { "flag": "ep", "rep": { "dwarf": 8 } } } } } } },
-        { "label": "지나간다", "align": "E",
-          "ok": { "text": "[샘플] 등 뒤에서 북소리가 멎었다.", "fx": { "rep": { "dwarf": -6 } } } }
-      ] },
-
-    { "id": "ep-02", "kind": "scenario", "region": "karaz", "scenario": "eight-peaks", "req": "flag:ep>=1",
+        {
+          "label": "드워프를 돕는다",
+          "align": "G",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "goblin-swarm",
+                  "goblin",
+                  "goblin"
+                ],
+                "label": "관문의 고블린",
+                "ally": "dwarf",
+                "win": {
+                  "text": "[샘플] 정찰대장은 당신의 이름을 책에 적었다. 좋은 뜻으로.",
+                  "fx": {
+                    "flag": "ep",
+                    "rep": {
+                      "dwarf": 8
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "지나간다",
+          "align": "E",
+          "ok": {
+            "text": "[샘플] 등 뒤에서 북소리가 멎었다.",
+            "fx": {
+              "rep": {
+                "dwarf": -6
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ep-02",
+      "kind": "scenario",
+      "region": "karaz",
+      "scenario": "eight-peaks",
+      "req": "flag:ep>=1",
       "title": "쥐인간의 굴",
       "text": "[샘플] 광산 깊은 곳에서 녹색 빛과 찍찍거림이 새어 나온다.",
       "choices": [
-        { "label": "굴을 정리한다", "ok": { "fx": { "fight": { "enemies": ["clanrat", "clanrat"], "label": "스케이븐 굴", "ally": "dwarf",
-          "win": { "text": "[샘플] 굴 안에서 녹석 조각이 나왔다.", "fx": { "flag": "ep", "rep": { "dwarf": 6 }, "fame": 1 } } } } } },
-        { "label": "녹석을 몰래 챙겨 판다", "align": "CE",
-          "ok": { "text": "[샘플] 값은 좋았다. 그 돌이 누구 손에 들어갈지는 모른다.", "fx": { "gold": 50, "doom": 5, "rep": { "dwarf": -4 } } } }
-      ] },
-
-    { "id": "ep-03", "kind": "scenario", "region": "karaz", "scenario": "eight-peaks", "req": "flag:ep>=2",
+        {
+          "label": "굴을 정리한다",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "clanrat",
+                  "clanrat"
+                ],
+                "label": "스케이븐 굴",
+                "ally": "dwarf",
+                "win": {
+                  "text": "[샘플] 굴 안에서 녹석 조각이 나왔다.",
+                  "fx": {
+                    "flag": "ep",
+                    "rep": {
+                      "dwarf": 6
+                    },
+                    "fame": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "녹석을 몰래 챙겨 판다",
+          "align": "CE",
+          "ok": {
+            "text": "[샘플] 값은 좋았다. 그 돌이 누구 손에 들어갈지는 모른다.",
+            "fx": {
+              "gold": 70,
+              "doom": 8,
+              "rep": {
+                "dwarf": -4
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ep-03",
+      "kind": "scenario",
+      "region": "karaz",
+      "scenario": "eight-peaks",
+      "req": "flag:ep>=2",
       "title": "벨레가르의 사절",
       "text": "[샘플] 팔봉산을 되찾으려는 왕의 사절이 동맹을 찾는다.",
       "choices": [
-        { "label": "맹세한다", "align": "L",
-          "ok": { "text": "[샘플] 사절은 당신의 이름을 원한서가 아닌 맹세서에 적었다.", "fx": { "flag": "ep", "rep": { "dwarf": 10 } } } },
-        { "label": "보수부터 묻는다",
-          "ok": { "text": "[샘플] 드워프는 금을 아는 자를 존중한다. 조금은.", "fx": { "gold": 20, "rep": { "dwarf": 2 } } } }
-      ] },
-
-    { "id": "major-ph", "kind": "major", "region": "empire", "req": ["flag:ph>=3", "rep:human>=60"],
+        {
+          "label": "맹세한다",
+          "align": "L",
+          "ok": {
+            "text": "[샘플] 사절은 당신의 이름을 원한서가 아닌 맹세서에 적었다.",
+            "fx": {
+              "flag": "ep",
+              "rep": {
+                "dwarf": 10
+              }
+            }
+          }
+        },
+        {
+          "label": "보수부터 묻는다",
+          "ok": {
+            "text": "[샘플] 드워프는 금을 아는 자를 존중한다. 조금은.",
+            "fx": {
+              "gold": 20,
+              "rep": {
+                "dwarf": 2
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "major-ph",
+      "kind": "major",
+      "region": "empire",
+      "req": [
+        "flag:ph>=3",
+        "rep:human>=60"
+      ],
       "title": "대형 퀘스트 · 보라색 손을 꺾다",
       "text": "[샘플] 모든 단서가 한 저택을 가리킨다. 오늘 밤, 퍼플핸드의 수장이 의식을 연다.",
       "choices": [
-        { "label": "저택으로 간다", "ok": { "fx": { "fight": { "enemies": ["chaos-warrior", "cultist-swarm", "cultist"], "label": "퍼플핸드의 수장", "ally": "human",
-          "win": { "text": "[샘플] 의식은 멈췄다. 제국의 한 귀퉁이가 조금 밝아졌다.", "fx": { "doom": -15, "fame": 5, "rep": { "human": 10 }, "flag": "done-ph" } },
-          "lose": { "text": "[샘플] 의식은 끝났다. 무언가가 깨어났다.", "fx": { "doom": 8 } } } } } }
-      ] },
-
-    { "id": "major-norsca", "kind": "major", "region": "empire", "req": ["flag:norsca>=3", "rep:human>=60"],
+        {
+          "label": "저택으로 간다",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "chaos-warrior",
+                  "cultist-swarm",
+                  "cultist"
+                ],
+                "label": "퍼플핸드의 수장",
+                "ally": "human",
+                "win": {
+                  "text": "[샘플] 의식은 멈췄다. 제국의 한 귀퉁이가 조금 밝아졌다.",
+                  "fx": {
+                    "doom": -15,
+                    "fame": 5,
+                    "rep": {
+                      "human": 10
+                    },
+                    "flag": "done-ph"
+                  }
+                },
+                "lose": {
+                  "text": "[샘플] 의식은 끝났다. 무언가가 깨어났다.",
+                  "fx": {
+                    "doom": 8
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "major-norsca",
+      "kind": "major",
+      "region": "empire",
+      "req": [
+        "flag:norsca>=3",
+        "rep:human>=60"
+      ],
       "title": "대형 퀘스트 · 북방의 파도",
       "text": "[샘플] 함대가 상륙했다. 카오스 로드의 깃발이 해안을 덮는다.",
       "choices": [
-        { "label": "전선에 선다", "ok": { "fx": { "fight": { "enemies": ["chaos-lord", "chaos-warrior-swarm", "chaos-warrior"], "label": "카오스 로드", "ally": "human",
-          "win": { "text": "[샘플] 침공은 꺾였다.", "fx": { "doom": -15, "fame": 5, "rep": { "human": 10 }, "flag": "done-norsca" } },
-          "lose": { "fx": { "doom": 10 } } } } } }
-      ] },
-
-    { "id": "major-cult", "kind": "major", "region": "ulthuan", "req": ["flag:cult>=3", "rep:elf>=60"],
+        {
+          "label": "전선에 선다",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "chaos-lord",
+                  "chaos-warrior-swarm",
+                  "chaos-warrior"
+                ],
+                "label": "카오스 로드",
+                "ally": "human",
+                "win": {
+                  "text": "[샘플] 침공은 꺾였다.",
+                  "fx": {
+                    "doom": -15,
+                    "fame": 5,
+                    "rep": {
+                      "human": 10
+                    },
+                    "flag": "done-norsca"
+                  }
+                },
+                "lose": {
+                  "fx": {
+                    "doom": 10
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "major-cult",
+      "kind": "major",
+      "region": "ulthuan",
+      "req": [
+        "flag:cult>=3",
+        "rep:elf>=60"
+      ],
       "title": "대형 퀘스트 · 가면 뒤의 얼굴",
       "text": "[샘플] 컬트의 수장은 왕궁 가까이에 있었다.",
       "choices": [
-        { "label": "가면을 벗긴다", "ok": { "fx": { "fight": { "enemies": ["elf-lord", "daemonette-swarm", "scion-sentinel"], "label": "컬트의 수장", "ally": "elf",
-          "win": { "text": "[샘플] 오래 묵은 썩은 가지 하나가 잘려 나갔다.", "fx": { "doom": -15, "fame": 5, "rep": { "elf": 10 }, "flag": "done-cult" } },
-          "lose": { "fx": { "doom": 8 } } } } } }
-      ] },
-
-    { "id": "major-nkari", "kind": "major", "region": "ulthuan", "req": ["flag:nkari>=3", "rep:elf>=60"],
+        {
+          "label": "가면을 벗긴다",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "elf-lord",
+                  "daemonette-swarm",
+                  "scion-sentinel"
+                ],
+                "label": "컬트의 수장",
+                "ally": "elf",
+                "win": {
+                  "text": "[샘플] 오래 묵은 썩은 가지 하나가 잘려 나갔다.",
+                  "fx": {
+                    "doom": -15,
+                    "fame": 5,
+                    "rep": {
+                      "elf": 10
+                    },
+                    "flag": "done-cult"
+                  }
+                },
+                "lose": {
+                  "fx": {
+                    "doom": 8
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "major-nkari",
+      "kind": "major",
+      "region": "ulthuan",
+      "req": [
+        "flag:nkari>=3",
+        "rep:elf>=60"
+      ],
       "title": "대형 퀘스트 · 느카리",
       "text": "[샘플] 봉인이 무너졌다. 쾌락의 대악마가 섬에 발을 디뎠다.",
       "choices": [
-        { "label": "맞선다", "ok": { "fx": { "fight": { "enemies": ["keeper-of-secrets", "daemonette-swarm"], "label": "느카리", "ally": "elf",
-          "win": { "text": "[샘플] 악마는 비명을 지르며 혼돈의 영역으로 쫓겨났다.", "fx": { "doom": -20, "fame": 8, "rep": { "elf": 15 }, "flag": "done-nkari" } },
-          "lose": { "fx": { "doom": 12 } } } } } }
-      ] },
-
-    { "id": "major-ep", "kind": "major", "region": "karaz", "req": ["flag:ep>=3", "rep:dwarf>=60"],
+        {
+          "label": "맞선다",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "keeper-of-secrets",
+                  "daemonette-swarm"
+                ],
+                "label": "느카리",
+                "ally": "elf",
+                "win": {
+                  "text": "[샘플] 악마는 비명을 지르며 혼돈의 영역으로 쫓겨났다.",
+                  "fx": {
+                    "doom": -20,
+                    "fame": 8,
+                    "rep": {
+                      "elf": 15
+                    },
+                    "flag": "done-nkari"
+                  }
+                },
+                "lose": {
+                  "fx": {
+                    "doom": 12
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "major-ep",
+      "kind": "major",
+      "region": "karaz",
+      "req": [
+        "flag:ep>=3",
+        "rep:dwarf>=60"
+      ],
       "title": "대형 퀘스트 · 팔봉산 탈환 (1) 스케이븐",
       "text": "[샘플] 왕의 군세가 움직인다. 먼저 지하를 차지한 쥐인간의 대장 퀵을 쳐야 한다.",
       "choices": [
-        { "label": "지하로 내려간다", "ok": { "fx": { "fight": { "enemies": ["queek", "clanrat-swarm", "clanrat"], "label": "퀵 헤드테이커", "ally": "dwarf",
-          "win": { "text": "[샘플] 지하가 조용해졌다. 이제 산 위의 그린스킨이다.", "fx": { "next": "major-ep-2", "fame": 3 } },
-          "lose": { "fx": { "doom": 6 } } } } } }
-      ] },
-
-    { "id": "major-ep-2", "kind": "major", "region": "any",
+        {
+          "label": "지하로 내려간다",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "queek",
+                  "clanrat-swarm",
+                  "clanrat"
+                ],
+                "label": "퀵 헤드테이커",
+                "ally": "dwarf",
+                "win": {
+                  "text": "[샘플] 지하가 조용해졌다. 이제 산 위의 그린스킨이다.",
+                  "fx": {
+                    "next": "major-ep-2",
+                    "fame": 3
+                  }
+                },
+                "lose": {
+                  "fx": {
+                    "doom": 6
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "major-ep-2",
+      "kind": "major",
+      "region": "any",
       "title": "대형 퀘스트 · 팔봉산 탈환 (2) 그린스킨",
       "text": "[샘플] 남은 것은 스카스닉의 고블린 왕국이다.",
       "choices": [
-        { "label": "봉우리로 오른다", "ok": { "fx": { "fight": { "enemies": ["skarsnik", "goblin-swarm", "orc"], "label": "스카스닉", "ally": "dwarf",
-          "win": { "text": "[샘플] 팔봉산 위로 드워프의 깃발이 올랐다.", "fx": { "doom": -20, "fame": 8, "rep": { "dwarf": 15 }, "flag": "done-ep" } },
-          "lose": { "fx": { "doom": 6 } } } } } }
-      ] },
-
-    { "id": "co-tainted-grain", "kind": "common", "region": "any",
+        {
+          "label": "봉우리로 오른다",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "skarsnik",
+                  "goblin-swarm",
+                  "orc"
+                ],
+                "label": "스카스닉",
+                "ally": "dwarf",
+                "win": {
+                  "text": "[샘플] 팔봉산 위로 드워프의 깃발이 올랐다.",
+                  "fx": {
+                    "doom": -20,
+                    "fame": 8,
+                    "rep": {
+                      "dwarf": 15
+                    },
+                    "flag": "done-ep"
+                  }
+                },
+                "lose": {
+                  "fx": {
+                    "doom": 6
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "co-tainted-grain",
+      "kind": "common",
+      "region": "any",
       "title": "수상한 곡물 상단",
       "text": "[샘플] 곡물 수레에서 단내가 난다. 자루 몇 개가 검게 썩어 있다. 상인은 싼값에 넘기겠다고 속삭인다.",
       "choices": [
-        { "label": "관리에게 신고한다", "align": "LG",
-          "ok": { "text": "[샘플] 곡물은 불태워졌다. 상인은 당신을 노려보았다.", "fx": { "rep": { "human": 4 } } } },
-        { "label": "사서 되판다", "align": "CE",
-          "ok": { "text": "[샘플] 장사는 잘 됐다. 그해 겨울 이웃 마을에 병이 돌았다.", "fx": { "gold": 35, "doom": 6 } } },
-        { "label": "못 본 척한다", "align": "E",
-          "ok": { "text": "[샘플] 수레는 시장으로 들어갔다.", "fx": { "doom": 3 } } }
-      ] },
-
-    { "id": "co-wounded", "kind": "common", "region": "any", "repeat": 12,
+        {
+          "label": "관리에게 신고한다",
+          "align": "LG",
+          "ok": {
+            "text": "[샘플] 곡물은 불태워졌다. 상인은 당신을 노려보았다.",
+            "fx": {
+              "rep": {
+                "human": 4
+              }
+            }
+          }
+        },
+        {
+          "label": "사서 되판다",
+          "align": "CE",
+          "ok": {
+            "text": "[샘플] 장사는 잘 됐다. 그해 겨울 이웃 마을에 병이 돌았다.",
+            "fx": {
+              "gold": 45,
+              "doom": 8
+            }
+          }
+        },
+        {
+          "label": "못 본 척한다",
+          "align": "E",
+          "ok": {
+            "text": "[샘플] 수레는 시장으로 들어갔다.",
+            "fx": {
+              "doom": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "co-wounded",
+      "kind": "common",
+      "region": "any",
+      "repeat": 12,
       "title": "길가의 부상자",
       "text": "[샘플] 길가에 쓰러진 여행자가 피를 흘리고 있다.",
       "choices": [
-        { "label": "치료한다", "align": "G", "check": { "skill": "Heal", "diff": "average" },
-          "ok": { "text": "[샘플] 여행자는 고마워하며 동전 몇 닢을 내밀었다.", "fx": { "gold": 5, "xp": 15 } },
-          "fail": { "text": "[샘플] 손을 써 보았지만 늦었다." } },
-        { "label": "지나간다", "align": "E", "ok": { "text": "[샘플] 뒤돌아보지 않았다." } }
-      ] },
-
-    { "id": "co-bounty", "kind": "common", "region": "any", "repeat": 6,
+        {
+          "label": "치료한다",
+          "align": "G",
+          "check": {
+            "skill": "Heal",
+            "diff": "average"
+          },
+          "ok": {
+            "text": "[샘플] 여행자는 고마워하며 동전 몇 닢을 내밀었다.",
+            "fx": {
+              "gold": 5,
+              "xp": 15
+            }
+          },
+          "fail": {
+            "text": "[샘플] 손을 써 보았지만 늦었다."
+          }
+        },
+        {
+          "label": "지나간다",
+          "align": "E",
+          "ok": {
+            "text": "[샘플] 뒤돌아보지 않았다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "co-bounty",
+      "kind": "common",
+      "region": "any",
+      "repeat": 6,
       "title": "현상금 공고",
       "text": "[샘플] 광장 게시판에 근처를 어지럽히는 무리의 현상금이 붙었다.",
       "choices": [
-        { "label": "의뢰를 맡는다", "ok": { "fx": { "fight": { "table": true, "label": "현상금 사냥",
-          "win": { "text": "[샘플] 현상금을 받았다. 사람들이 모험단의 이름을 입에 올린다.", "fx": { "gold": 20, "fame": 1 } } } } } },
-        { "label": "다음 기회로", "ok": {} }
-      ] },
-
-    { "id": "co-dwarf-caravan", "kind": "common", "region": "any", "repeat": 10,
+        {
+          "label": "의뢰를 맡는다",
+          "ok": {
+            "fx": {
+              "fight": {
+                "table": true,
+                "label": "현상금 사냥",
+                "win": {
+                  "text": "[샘플] 현상금을 받았다. 사람들이 모험단의 이름을 입에 올린다.",
+                  "fx": {
+                    "gold": 20,
+                    "fame": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "다음 기회로",
+          "ok": {}
+        }
+      ]
+    },
+    {
+      "id": "co-dwarf-caravan",
+      "kind": "common",
+      "region": "any",
+      "repeat": 10,
       "title": "드워프 상단 호위",
       "text": "[샘플] 드워프 상단이 그린스킨 출몰 지역을 지나야 한다며 호위를 구한다.",
       "choices": [
-        { "label": "호위한다", "ok": { "fx": { "fight": { "enemies": ["goblin-swarm", "goblin"], "label": "상단 습격", "ally": "dwarf",
-          "win": { "text": "[샘플] 상단은 무사히 도착했다.", "fx": { "gold": 15, "rep": { "dwarf": 5 } } } } } } },
-        { "label": "거절한다", "ok": {} }
-      ] },
-
-    { "id": "co-elf-patrol", "kind": "common", "region": "any", "repeat": 10,
+        {
+          "label": "호위한다",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "goblin-swarm",
+                  "goblin"
+                ],
+                "label": "상단 습격",
+                "ally": "dwarf",
+                "win": {
+                  "text": "[샘플] 상단은 무사히 도착했다.",
+                  "fx": {
+                    "gold": 15,
+                    "rep": {
+                      "dwarf": 5
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "거절한다",
+          "ok": {}
+        }
+      ]
+    },
+    {
+      "id": "co-elf-patrol",
+      "kind": "common",
+      "region": "any",
+      "repeat": 10,
       "title": "엘프 순찰대",
       "text": "[샘플] 엘프 순찰대가 정체 모를 무리를 쫓고 있다. 이방인의 도움은 반기지 않는 눈치다.",
       "choices": [
-        { "label": "함께 싸우겠다고 나선다", "ok": { "fx": { "fight": { "table": true, "label": "순찰대 지원", "ally": "elf",
-          "win": { "text": "[샘플] 순찰대장이 처음으로 고개를 끄덕였다.", "fx": { "rep": { "elf": 6 } } } } } } },
-        { "label": "길을 비켜 준다", "ok": {} }
-      ] },
-
-    { "id": "co-militia", "kind": "common", "region": "any", "repeat": 10,
+        {
+          "label": "함께 싸우겠다고 나선다",
+          "ok": {
+            "fx": {
+              "fight": {
+                "table": true,
+                "label": "순찰대 지원",
+                "ally": "elf",
+                "win": {
+                  "text": "[샘플] 순찰대장이 처음으로 고개를 끄덕였다.",
+                  "fx": {
+                    "rep": {
+                      "elf": 6
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "길을 비켜 준다",
+          "ok": {}
+        }
+      ]
+    },
+    {
+      "id": "co-militia",
+      "kind": "common",
+      "region": "any",
+      "repeat": 10,
       "title": "마을 민병대",
       "text": "[샘플] 마을 민병대가 숲에서 나오는 짐승인간을 막을 손을 구한다.",
       "choices": [
-        { "label": "돕는다", "align": "G", "ok": { "fx": { "fight": { "table": true, "label": "숲의 습격자", "ally": "human",
-          "win": { "text": "[샘플] 마을이 잔치를 열었다.", "fx": { "rep": { "human": 5 } } } } } } },
-        { "label": "보수를 먼저 정한다", "ok": { "fx": { "gold": 10, "fight": { "table": true, "label": "숲의 습격자", "ally": "human" } } } }
-      ] },
-
-    { "id": "gr-merchant", "kind": "grudge", "region": "any", "req": "grudge", "repeat": 8,
+        {
+          "label": "돕는다",
+          "align": "G",
+          "ok": {
+            "fx": {
+              "fight": {
+                "table": true,
+                "label": "숲의 습격자",
+                "ally": "human",
+                "win": {
+                  "text": "[샘플] 마을이 잔치를 열었다.",
+                  "fx": {
+                    "rep": {
+                      "human": 5
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "보수를 먼저 정한다",
+          "ok": {
+            "fx": {
+              "gold": 10,
+              "fight": {
+                "table": true,
+                "label": "숲의 습격자",
+                "ally": "human"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gr-merchant",
+      "kind": "grudge",
+      "region": "any",
+      "req": "grudge",
+      "repeat": 8,
       "title": "상인의 냉대",
       "text": "[샘플] 당신을 알아본 상인이 값을 두 배로 부른다.",
       "choices": [
-        { "label": "그 값을 치른다", "ok": { "fx": { "gold": -10 } } },
-        { "label": "그냥 나간다", "ok": {} }
-      ] },
-
-    { "id": "dm-blood-rain", "kind": "doom", "region": "any", "req": "doomTier>=1",
+        {
+          "label": "그 값을 치른다",
+          "ok": {
+            "fx": {
+              "gold": -10
+            }
+          }
+        },
+        {
+          "label": "그냥 나간다",
+          "ok": {}
+        }
+      ]
+    },
+    {
+      "id": "dm-blood-rain",
+      "kind": "doom",
+      "region": "any",
+      "req": "doomTier>=1",
       "title": "피의 비",
       "text": "[샘플] 하늘에서 붉은 비가 내렸다. 사람들은 종말을 이야기한다.",
       "choices": [
-        { "label": "사람들을 진정시킨다", "align": "G", "check": { "skill": "Charm", "diff": "challenging" },
-          "ok": { "text": "[샘플] 광기는 가라앉았다.", "fx": { "rep": { "human": 3 } } },
-          "fail": { "text": "[샘플] 군중은 이방인을 탓하기 시작했다.", "fx": { "rep": { "human": -3 } } } },
-        { "label": "떠난다", "ok": {} }
-      ] },
-
-    { "id": "dm-rift", "kind": "doom", "region": "any", "req": "doomTier>=2", "repeat": 8,
+        {
+          "label": "사람들을 진정시킨다",
+          "align": "G",
+          "check": {
+            "skill": "Charm",
+            "diff": "challenging"
+          },
+          "ok": {
+            "text": "[샘플] 광기는 가라앉았다.",
+            "fx": {
+              "rep": {
+                "human": 3
+              }
+            }
+          },
+          "fail": {
+            "text": "[샘플] 군중은 이방인을 탓하기 시작했다.",
+            "fx": {
+              "rep": {
+                "human": -3
+              }
+            }
+          }
+        },
+        {
+          "label": "떠난다",
+          "ok": {}
+        }
+      ]
+    },
+    {
+      "id": "dm-rift",
+      "kind": "doom",
+      "region": "any",
+      "req": "doomTier>=2",
+      "repeat": 8,
       "title": "현실의 균열",
       "text": "[샘플] 들판 한가운데 공기가 찢어져 있다. 무언가가 넘어오려 한다.",
       "choices": [
-        { "label": "막아선다", "ok": { "fx": { "fight": { "enemies": ["bloodletter-swarm", "pink-horror"], "label": "균열의 악마",
-          "win": { "text": "[샘플] 균열은 닫혔다. 이번에는.", "fx": { "fame": 2 } },
-          "lose": { "fx": { "doom": 5 } } } } } },
-        { "label": "피한다", "ok": { "fx": { "doom": 4 } } }
-      ] },
-
-    { "id": "dm-greater", "kind": "doom", "region": "any", "req": "doomTier>=3", "repeat": 10,
+        {
+          "label": "막아선다",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "bloodletter-swarm",
+                  "pink-horror"
+                ],
+                "label": "균열의 악마",
+                "win": {
+                  "text": "[샘플] 균열은 닫혔다. 이번에는.",
+                  "fx": {
+                    "fame": 2
+                  }
+                },
+                "lose": {
+                  "fx": {
+                    "doom": 5
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "피한다",
+          "ok": {
+            "fx": {
+              "doom": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "dm-greater",
+      "kind": "doom",
+      "region": "any",
+      "req": "doomTier>=3",
+      "repeat": 10,
       "title": "불길한 예감",
       "text": "[샘플] 하늘이 낮아지고 짐승들이 울부짖는다. 거대한 존재가 이 땅을 걷고 있다.",
       "choices": [
-        { "label": "이 길로 간다", "ok": { "fx": { "fight": { "enemies": ["bloodthirster"], "label": "대악마",
-          "win": { "text": "[샘플] 대악마가 쓰러졌다. 세상은 아직 버티고 있다.", "fx": { "fame": 6, "xp": 200 } },
-          "lose": { "fx": { "doom": 8 } } } } } },
-        { "label": "돌아선다", "ok": { "text": "[샘플] 멀리서 도시 하나가 불탔다.", "fx": { "doom": 3 } } }
-      ] }
+        {
+          "label": "이 길로 간다",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "bloodthirster"
+                ],
+                "label": "대악마",
+                "win": {
+                  "text": "[샘플] 대악마가 쓰러졌다. 세상은 아직 버티고 있다.",
+                  "fx": {
+                    "fame": 6,
+                    "xp": 200
+                  }
+                },
+                "lose": {
+                  "fx": {
+                    "doom": 8
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "돌아선다",
+          "ok": {
+            "text": "[샘플] 멀리서 도시 하나가 불탔다.",
+            "fx": {
+              "doom": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gromril-01",
+      "kind": "common",
+      "region": "karaz",
+      "title": "무너진 무덤의 갑옷",
+      "text": "[샘플] 무너진 드워프 무덤에서 그롬릴 갑옷 한 벌을 찾았다. 가문의 문장이 새겨져 있다. 이 정도 갑옷이면 지금 당장 목숨을 지켜 줄 것이다.",
+      "choices": [
+        {
+          "label": "내가 입는다",
+          "align": "E",
+          "ok": {
+            "text": "[샘플] 갑옷은 몸에 꼭 맞았다. 문장은 망토로 가렸다.",
+            "fx": {
+              "gear": "Breastplate",
+              "flag": "kept-gromril"
+            }
+          }
+        },
+        {
+          "label": "가문을 찾아 돌려준다",
+          "align": "LG",
+          "ok": {
+            "text": "[샘플] 늙은 드워프는 말없이 갑옷을 받아 들고, 당신의 이름을 맹세서에 적었다.",
+            "fx": {
+              "rep": {
+                "dwarf": 10
+              },
+              "flag": "returned-gromril"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gromril-02",
+      "kind": "common",
+      "region": "karaz",
+      "first": true,
+      "req": [
+        "flag:returned-gromril",
+        "rep:dwarf>=40"
+      ],
+      "title": "룬스미스의 보답",
+      "text": "[샘플] 갑옷을 돌려받은 가문의 룬스미스가 찾아왔다. '빚은 갚는 것이 드워프의 법이다.' 그가 망치를 든다.",
+      "choices": [
+        {
+          "label": "무기에 명중의 룬을",
+          "ok": {
+            "text": "[샘플] 룬이 새겨지자 칼날이 스스로 길을 찾는 듯했다.",
+            "fx": {
+              "rune": {
+                "no": 10,
+                "on": "weapon"
+              }
+            }
+          }
+        },
+        {
+          "label": "무기에 쪼개기의 룬을",
+          "ok": {
+            "text": "[샘플] 룬이 새겨진 칼날이 무겁게 울었다.",
+            "fx": {
+              "rune": {
+                "no": 1,
+                "on": "weapon"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gromril-03",
+      "kind": "grudge",
+      "region": "karaz",
+      "first": true,
+      "req": [
+        "flag:kept-gromril",
+        "turn>=10"
+      ],
+      "title": "원한서에 오른 이름",
+      "text": "[샘플] 드워프 전사들이 길을 막는다. 그들의 눈은 당신의 갑옷에 새겨진 문장을 향해 있다.",
+      "choices": [
+        {
+          "label": "갑옷 값을 치른다 (골드 60)",
+          "req": "gold>=60",
+          "ok": {
+            "text": "[샘플] 원한은 장부에서 지워졌다. 그러나 잊히지는 않았다.",
+            "fx": {
+              "gold": -60,
+              "rep": {
+                "dwarf": -5
+              },
+              "unflag": "kept-gromril"
+            }
+          }
+        },
+        {
+          "label": "맞서 싸운다",
+          "align": "C",
+          "ok": {
+            "fx": {
+              "rep": {
+                "dwarf": -15
+              },
+              "unflag": "kept-gromril",
+              "fight": {
+                "pursuers": "dwarf",
+                "label": "원한의 전사들"
+              }
+            }
+          }
+        }
+      ]
+    }
   ]
 }

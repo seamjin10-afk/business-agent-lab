@@ -5,13 +5,14 @@
 // One turn = config.calendar.monthsPerTurn months. Each turn: endeavours (+1 to a chosen
 // characteristic), then one event. Chained events (fx.next) and recruit offers are "free":
 // they are shown in the same turn.
-import { C, D, E } from "../rules/engine.js";
+import { C, D, E, CATALOG } from "../rules/engine.js";
 import { rules as R, ownedItems, autoEquip } from "../rules/builder.js";
 import CFG from "./data/config.json";
 import REG from "./data/regions.json";
 import EVD from "./data/events.json";
 import END from "./data/endings.json";
 import NAMES from "./data/names.json";
+import "./enemies";
 
 // ---------------------------------------------------------------- types
 
@@ -44,6 +45,8 @@ export interface Fx {
   end?: string;            // ending id
   fight?: FightDef;
   gear?: string;           // item name given to the hero (v54 catalogue name)
+  rune?: { no: number; on?: "weapon" | "armour" };  // a runesmith engraves a v54 rune on the hero's gear
+  fate?: number;           // Fate points for every member
 }
 
 export interface FightDef {
@@ -101,6 +104,8 @@ export interface FightRequest {
   win?: Result;
   lose?: Result;
   eventKind: string;
+  doomTier: number;        // enemies get config.doom.enemyBonus[doomTier]
+  support?: string;        // why an enemy was taken off (regional support)
 }
 
 export interface Outcome { text: string; chips: string[]; roll?: Roll; fight?: FightRequest }
@@ -456,7 +461,8 @@ function recruitEvent(run: Run): EventDef {
 function makeOffer(run: Run, race: Race) {
   const lv = config.fame.levels[fameLevel(run.fame)];
   const state = randomCharacter({ species: RACE_SPECIES[race] }, run.members.map(nameOf));
-  state.xp += lv.mercXp; state.xpEarned += lv.mercXp;
+  const xp = lv.mercXp + Math.max(0, run.rep[race]) * config.fight.recruitXpPerRep;
+  state.xp += xp; state.xpEarned += xp;
   autoSpend(run, state);
   autoEquip(state);
   run.offer = { state, race, price: lv.mercPrice, align: randomAlign(run) };
@@ -633,7 +639,11 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
     const l0 = fameLevel(run.fame);
     run.fame = Math.max(0, run.fame + fx.fame);
     chips.push(`명성 ${sign(fx.fame)}`);
-    if (fameLevel(run.fame) > l0) { chips.push(`모험단이 '${fameName(run.fame)}' 단계가 되었다`); log(run, `모험단의 명성이 '${fameName(run.fame)}'에 올랐다.`, "fame"); }
+    if (fameLevel(run.fame) > l0) {
+      chips.push(`모험단이 '${fameName(run.fame)}' 단계가 되었다`);
+      log(run, `모험단의 명성이 '${fameName(run.fame)}'에 올랐다.`, "fame");
+      chips.push(...gainFate(run, config.fate.onFame, "명성"));
+    }
   }
   if (fx.flag) {
     const f = typeof fx.flag === "string" ? { [fx.flag]: 1 } : Array.isArray(fx.flag) ? Object.fromEntries(fx.flag.map(k => [k, 1])) : fx.flag;
@@ -646,6 +656,8 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
     autoEquip(s);
     chips.push(`장비 획득 · ${fx.gear}`);
   }
+  if (fx.rune) chips.push(engraveRune(hero(run), fx.rune));
+  if (fx.fate) for (const m of run.members) { setFate(m.state, fateOf(m.state) + fx.fate); chips.push(`${nameOf(m)} 운명점 ${sign(fx.fate)}`); }
   if (fx.next) run.queue.push(fx.next);
   if (fx.move) {
     const to = fx.move === "random" ? pick(run, Object.keys(REGIONS).filter(r => r !== run.region)) : fx.move;
@@ -665,8 +677,16 @@ function fightRequest(run: Run, f: FightDef, kind: string): FightRequest {
     const r = d100(run);
     enemies = (table.find(x => r <= x.max) ?? table[table.length - 1]).enemies;
   }
+  enemies = enemies!.slice(0, 4);
+  // Regional support: a race that likes the company holds back part of the enemy.
+  const race = REGIONS[run.region].race as Race, S = config.rep.support;
+  let support: string | undefined;
+  if (!f.pursuers && kind !== "major" && run.rep[race] >= S.at && enemies.length > S.removeEnemies) {
+    enemies = enemies.slice(0, enemies.length - S.removeEnemies);
+    support = `${RACE_NAME[race]} 지원군이 적 ${S.removeEnemies}명을 맡았다`;
+  }
   return {
-    enemies: enemies!.slice(0, 4),
+    enemies, doomTier: doomTier(run.doom), support,
     label: f.label ?? "전투",
     background: f.background ?? REGIONS[run.region].background,
     ally: f.ally, win: f.win, lose: f.lose, eventKind: kind,
@@ -707,6 +727,7 @@ export function finishFight(run: Run, r: FightResult): Outcome {
     text = f.win?.text ?? "";
     const again = applyFx(run, fx, f.eventKind, chips);
     if (again) run.pending = { kind: "fight", fight: again };
+    if (f.eventKind === "major") chips.push(...gainFate(run, config.fate.onMajor, "대형 퀘스트"));
     if (f.ally && run.rep[f.ally] >= config.rep.grudgeBelow && next(run) < config.fight.recruitChance) makeOffer(run, f.ally);
     log(run, `${f.label} 승리`, "fight");
   } else {
@@ -716,6 +737,23 @@ export function finishFight(run: Run, r: FightResult): Outcome {
     log(run, `${f.label} 패배 (전멸)`, "fight");
   }
   return { text, chips };
+}
+
+function gainFate(run: Run, n: number, why: string): string[] {
+  if (!n) return [];
+  for (const m of run.members) setFate(m.state, fateOf(m.state) + n);
+  return [`${why} · 전원 운명점 +${n}`];
+}
+
+/** A runesmith engraves a rune on the member's best equipped weapon (or metal armour). */
+function engraveRune(m: Member, r: { no: number; on?: "weapon" | "armour" }): string {
+  const s = m.state, rows = ownedItems(s).filter((x: any) => x.equipped && x.item);
+  const want = r.on === "armour" ? (x: any) => x.item.category === "방어구" : (x: any) => String(x.item.category).startsWith("무기") && !/Dagger|단검/i.test(x.name);
+  const row = rows.filter(want).sort((a: any, b: any) => (b.item.pricePennies || 0) - (a.item.pricePennies || 0))[0];
+  const rune = (CATALOG.RUNES as any[]).find(x => x.No === r.no);
+  if (!row || !rune) return "룬을 새길 장비가 없다";
+  try { E.attachRune(s, row.key, r.no, true); } catch (e) { return `룬 각인 실패 · ${(e as Error).message}`; }
+  return `${nameOf(m)}의 ${row.name}에 ${rune["한글명"]} 각인`;
 }
 
 // ---------------------------------------------------------------- endeavours

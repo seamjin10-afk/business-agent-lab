@@ -380,6 +380,11 @@ export function stuckReason(a: any): string {
   return "";
 }
 
+/** Death's door ends once an ally is healed above 0 wounds (the next killing blow is a first one again). */
+export function refreshDoors(b: any) {
+  for (const a of b.actors) if (a.deathsDoor && a.wounds > 0) a.deathsDoor = false;
+}
+
 /** Ends `a`'s turn if the battle is still running and it is still theirs. */
 function endTurn(b: any, a: any) {
   if (b.status === "running" && !b.pending && C.current(b)?.id === a.id) C.perform(b, a.id, "end", {});

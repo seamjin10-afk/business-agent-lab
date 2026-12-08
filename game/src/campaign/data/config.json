@@ -1,55 +1,152 @@
 {
   "_note": "모든 수치는 임시값이다. 밸런스는 이 파일만 고친다. 각 항목 설명은 docs/CAMPAIGN_DATA.md.",
-
-  "calendar": { "monthsPerTurn": 2, "maxYears": 20, "startYear": 2512, "startMonth": 1 },
-
-  "start": { "gold": 30, "doom": 10, "rep": { "human": 0, "dwarf": 0, "elf": 0 } },
-
+  "calendar": {
+    "monthsPerTurn": 2,
+    "maxYears": 20,
+    "startYear": 2512,
+    "startMonth": 1
+  },
+  "start": {
+    "gold": 30,
+    "doom": 10,
+    "rep": {
+      "human": 0,
+      "dwarf": 0,
+      "elf": 0
+    }
+  },
   "partyMax": 4,
-
   "events": {
     "scenarioShare": 0.6,
-    "moveOffer": { "every": 6, "chance": 0.5 },
+    "moveOffer": {
+      "every": 6,
+      "chance": 0.5
+    },
     "grudgeChance": 0.25,
-    "doomChance": [0, 0.1, 0.2, 0.35]
+    "doomChance": [
+      0,
+      0.1,
+      0.2,
+      0.35
+    ]
   },
-
-  "rep": { "min": -100, "max": 100, "grudgeBelow": 0, "grudgePriceMul": 1.5 },
-
+  "rep": {
+    "min": -100,
+    "max": 100,
+    "grudgeBelow": 0,
+    "grudgePriceMul": 1.5,
+    "support": {
+      "at": 30,
+      "removeEnemies": 1,
+      "_note": "지금 지역 종족의 평판이 at 이상이면 그 지역 전투에서 적이 removeEnemies명 줄어든다(지역 지원). 추격대·대형 퀘스트 제외"
+    }
+  },
   "doom": {
     "max": 100,
     "tiers": [
-      { "at": 0, "name": "고요" },
-      { "at": 30, "name": "불안" },
-      { "at": 60, "name": "암흑" },
-      { "at": 85, "name": "종말 직전" }
-    ]
+      {
+        "at": 0,
+        "name": "고요"
+      },
+      {
+        "at": 30,
+        "name": "불안"
+      },
+      {
+        "at": 60,
+        "name": "암흑"
+      },
+      {
+        "at": 85,
+        "name": "종말 직전"
+      }
+    ],
+    "enemyBonus": [
+      {
+        "stats": 0,
+        "wounds": 0
+      },
+      {
+        "stats": 5,
+        "wounds": 2
+      },
+      {
+        "stats": 10,
+        "wounds": 4
+      },
+      {
+        "stats": 15,
+        "wounds": 6
+      }
+    ],
+    "_note": "enemyBonus: Doom 단계(0~3)마다 모든 적의 WS·BS·S·T·I·Ag·WP에 stats, 최대 운드에 wounds를 더한다"
   },
-
   "fame": {
     "levels": [
-      { "at": 0, "name": "무명", "discount": 0, "mercXp": 0, "mercPrice": 20 },
-      { "at": 5, "name": "알려진", "discount": 0.05, "mercXp": 300, "mercPrice": 35 },
-      { "at": 15, "name": "이름난", "discount": 0.1, "mercXp": 800, "mercPrice": 60 },
-      { "at": 30, "name": "전설", "discount": 0.2, "mercXp": 1600, "mercPrice": 100 }
+      {
+        "at": 0,
+        "name": "무명",
+        "discount": 0,
+        "mercXp": 0,
+        "mercPrice": 20
+      },
+      {
+        "at": 5,
+        "name": "알려진",
+        "discount": 0.05,
+        "mercXp": 300,
+        "mercPrice": 35
+      },
+      {
+        "at": 15,
+        "name": "이름난",
+        "discount": 0.1,
+        "mercXp": 800,
+        "mercPrice": 60
+      },
+      {
+        "at": 30,
+        "name": "전설",
+        "discount": 0.2,
+        "mercXp": 1600,
+        "mercPrice": 100
+      }
     ]
   },
-
   "endeavour": {
     "gain": 1,
     "cap": 100,
     "chance": [
-      { "at": 0, "p": 1 },
-      { "at": 70, "p": 0.75 },
-      { "at": 80, "p": 0.5 },
-      { "at": 90, "p": 0.25 }
+      {
+        "at": 0,
+        "p": 1
+      },
+      {
+        "at": 70,
+        "p": 0.75
+      },
+      {
+        "at": 80,
+        "p": 0.5
+      },
+      {
+        "at": 90,
+        "p": 0.25
+      }
     ]
   },
-
-  "fate": { "wipeExtra": 1 },
-
-  "fight": { "winXp": 40, "winGold": 8, "recruitChance": 0.6 },
-
+  "fate": {
+    "wipeExtra": 1,
+    "onFame": 1,
+    "onMajor": 1,
+    "_note": "onFame: 명성 단계가 오를 때 전원 +, onMajor: 대형 퀘스트 전투 승리 때 전원 +"
+  },
+  "fight": {
+    "winXp": 40,
+    "winGold": 8,
+    "recruitChance": 0.6,
+    "recruitXpPerRep": 5
+  },
   "alignment": {
     "axisMax": 30,
     "neutralBand": 5,
@@ -58,9 +155,18 @@
     "trustStep": 5,
     "leaveAt": 0
   },
-
   "checks": {
-    "very-easy": 60, "easy": 40, "average": 20, "challenging": 0,
-    "difficult": -10, "hard": -20, "very-hard": -30
+    "very-easy": 60,
+    "easy": 40,
+    "average": 20,
+    "challenging": 0,
+    "difficult": -10,
+    "hard": -20,
+    "very-hard": -30
+  },
+  "deathsDoor": {
+    "on": true,
+    "bonus": 20,
+    "_note": "처음 죽을 피해를 받으면 0운드로 죽음의 문턱. 문턱에서 다시 죽을 피해를 받으면 d100 ≤ 강인함+bonus면 버팀"
   }
 }

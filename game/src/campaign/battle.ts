@@ -3,7 +3,8 @@
 import { C, D } from "../rules/engine.js";
 import { rules as R, ownedItems } from "../rules/builder.js";
 import * as K from "../battle/ranks";
-import type { FightRequest, FightResult, Member, Run } from "./engine";
+import { config, type FightRequest, type FightResult, type Member, type Run } from "./engine";
+import "./enemies";
 
 /** Battle participant for a company member ("ally-<memberId>"). */
 export function memberActor(m: Member) {
@@ -20,16 +21,20 @@ export function memberActor(m: Member) {
   };
 }
 
-export function enemyActor(id: string) {
+/** An enemy, strengthened by the world's Doom tier (config.doom.enemyBonus). */
+export function enemyActor(id: string, doomTier = 0) {
   const p = D.ENEMY_PROFILES.find((x: any) => x.id === id);
   if (!p) throw new Error(`없는 적 프로필: ${id}`);
-  return { ...p, tactic: D.combatTactic(p).id };
+  const bonus = config.doom.enemyBonus[doomTier] ?? { stats: 0, wounds: 0 };
+  const stats = { ...p.stats };
+  for (const k of ["WS", "BS", "S", "T", "I", "Ag", "WP"]) stats[k] = (stats[k] || 0) + bonus.stats;
+  return { ...p, stats, maxWounds: p.maxWounds + bonus.wounds, tactic: D.combatTactic(p).id };
 }
 
 export function createBattle(run: Run, f: FightRequest, seed: number, mode: "auto" | "manual" = "auto") {
   const allies = run.members.map(memberActor);
-  const enemies = f.enemies.map(enemyActor);
-  const b = C.createBattle({ allies, enemies, seed, mode, controlled: allies[0]?.id, config: { background: f.background } });
+  const enemies = f.enemies.map(id => enemyActor(id, f.doomTier ?? 0));
+  const b = C.createBattle({ allies, enemies, seed, mode, controlled: allies[0]?.id, config: { background: f.background, deathsDoor: config.deathsDoor.on, deathsDoorBonus: config.deathsDoor.bonus } });
   // createBattle numbers participants itself; keep the member link on each ally
   b.actors.filter((a: any) => a.team === "allies").forEach((a: any, i: number) => { a.memberId = run.members[i].id; });
   return b;
@@ -67,6 +72,7 @@ export function autoBattle(run: Run, f: FightRequest, seed: number): FightResult
     }
     if (err) K.skipTurn(b, cur);
     K.compact(b, form);
+    K.refreshDoors(b);
   }
   if (b.status === "running") { b.status = "ended"; b.winner = "enemies"; }
   return battleResult(run, b);

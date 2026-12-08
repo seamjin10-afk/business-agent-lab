@@ -296,6 +296,7 @@ export class BattleScene extends Phaser.Scene {
       if (blow && this.speed !== "instant") await this.closeUp(blow.actor, felled.id, false);
       for (const a of this.b.actors) { const u = this.units.get(a.id); if (u) this.setHp(u, a.wounds, a.maxWounds, false); }
       await this.showStress(St.settle(this.b, this.stress, before, actorId));
+      K.refreshDoors(this.b);
       this.refreshBadges();
       K.compact(this.b, this.f);
       await this.layout(true);

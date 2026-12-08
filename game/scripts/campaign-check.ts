@@ -11,6 +11,8 @@ const N = Number(args[args.indexOf("--n") + 1]) || 200;
 const FAST = args.includes("--fast");
 const VERBOSE = args.includes("--verbose");
 const PARTY = Number(args[args.indexOf("--party") + 1]) || 4; // 주인공 포함 시작 인원
+// --policy good: 선(G)·질서(L) 선택을 고름 / evil: 악(E)·혼돈(C) 선택을 고름 / random(기본)
+const POLICY = args.includes("--policy") ? args[args.indexOf("--policy") + 1] : "random";
 
 // ---------------------------------------------------------------- static data check
 const problems: string[] = [];
@@ -52,7 +54,8 @@ console.log(problems.length ? `데이터 문제 ${problems.length}건:\n  ` + pr
 const count = new Map<string, number>();
 const endings = new Map<string, number>();
 const warnings = new Map<string, number>();
-let fallenInFights = 0, turns = 0, doomSum = 0, fights = 0, wins = 0, hires = 0, deaths = 0, stuck = 0;
+const majors = new Map<string, number>();
+let repSum = 0, fallenInFights = 0, turns = 0, doomSum = 0, fights = 0, wins = 0, hires = 0, deaths = 0, stuck = 0;
 const t0 = Date.now();
 
 for (let i = 0; i < N; i++) {
@@ -76,12 +79,17 @@ for (let i = 0; i < N; i++) {
     }
     count.set(s.view.id, (count.get(s.view.id) || 0) + 1);
     const open = s.view.choices.filter(c => !c.locked);
-    const pick = open[Math.floor(Math.random() * open.length)] ?? s.view.choices[0];
+    const score = (c: any) => !c.align ? 0 : POLICY === "good" ? c.align.good * 2 + c.align.law : POLICY === "evil" ? -c.align.good * 2 - c.align.law : 0;
+    const best = Math.max(...open.map(score));
+    const pool = POLICY === "random" ? open : open.filter(c => score(c) === best);
+    const pick = pool[Math.floor(Math.random() * pool.length)] ?? s.view.choices[0];
     if (s.view.id === "@recruit" && !pick.label.startsWith("거절")) hires++;
     const out = G.choose(run, pick.i);
     if (VERBOSE) console.log(`  [${run.turn}] ${s.view.title} → ${pick.label} | ${out.chips.join(", ")}`);
   }
   turns += run.turn; doomSum += run.doom; deaths += run.fallen.length;
+  for (const k of Object.keys(run.flags)) if (k.startsWith("done-")) majors.set(k, (majors.get(k) || 0) + 1);
+  repSum += Math.max(run.rep.human, run.rep.dwarf, run.rep.elf);
   for (const w of run.warnings) warnings.set(w, (warnings.get(w) || 0) + 1);
 }
 
@@ -95,6 +103,7 @@ console.log(`\n자동 진행 ${N}판, 시작 인원 ${PARTY}명 (${FAST ? "전�
 console.log(`  평균 ${(turns / N).toFixed(1)}턴 / 최대 ${G.maxTurns()}턴 · 평균 Doom ${(doomSum / N).toFixed(1)} · 막힘 ${stuck}`);
 console.log(`  전투당 쓰러져 죽은 아군 ${(fallenInFights / Math.max(1, fights)).toFixed(2)}명 (운명점으로 버틴 경우 포함)`);
 console.log(`  전투 ${fights}번, 승률 ${fights ? (100 * wins / fights).toFixed(1) : 0}% · 고용 ${hires}번 · 사망 ${deaths}명`);
+console.log(`  선택 방식 ${POLICY} · 가장 높은 종족 평판 평균 ${(repSum / N).toFixed(1)} · 대형 퀘스트 성공: ${[...majors].map(([k, v]) => `${k} ${pct(v)}`).join(" · ") || "없음"}`);
 console.log(`  결말: ${[...endings].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v)}`).join(" · ")}`);
 const never = G.events.filter(e => !count.has(e.id)).map(e => e.id);
 console.log(`  한 번도 안 나온 사건 ${never.length}개${never.length ? ": " + never.join(", ") : ""}`);
