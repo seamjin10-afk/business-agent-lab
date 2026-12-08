@@ -369,6 +369,7 @@ export function test(run: Run, req: Req | undefined): boolean {
       case "with": ok = run.members.some(m => m.companion === sub); break;               // travelling with us now
       case "joined": ok = run.companions?.[sub]?.stage === "joined"; break;               // formal companion
       case "met": ok = !!run.companions?.[sub]; break;
+      case "recruit": ok = canRecruit(run, sub); break;                                    // formal join offer (bond + no elf slips)
       default: throw Error(`알 수 없는 조건: ${req}`);
     }
   }
@@ -610,6 +611,7 @@ export function choose(run: Run, i: number): Outcome {
     chips.push(`${roll.who} · ${roll.label} ${roll.roll}/${roll.target} ${roll.ok ? "성공" : "실패"} (SL ${roll.sl >= 0 ? "+" : ""}${roll.sl})`);
   }
   text = res?.text ?? "";
+  if (ev.kind === "main") countSlip(run, ev.region!, res?.fx);
   const fight = applyFx(run, res?.fx, ev.kind, chips);
   log(run, `${ev.title} — ${c.label}${roll ? (roll.ok ? " (성공)" : " (실패)") : ""}`, ev.kind);
   if (fight) { if (ev.kind === "main") fight.mainEvent = ev.id; run.pending = { kind: "fight", fight }; }
@@ -719,6 +721,25 @@ const sign = (n: number) => (n > 0 ? "+" : "") + n;
 
 /** Kinds of event allowed to raise Doom: the world-scale failures (user rule, 2026-12-08). */
 const DOOM_KINDS = ["main", "major", "doom"];
+
+/** A main-story choice that cost elf reputation: formal companions only join a company that never slipped (user rule). */
+function countSlip(run: Run, region: string, fx: Fx | undefined) {
+  if ((fx?.rep?.elf ?? 0) < 0) run.flags[`slip-${region}`] = (run.flags[`slip-${region}`] || 0) + 1;
+}
+
+/**
+ * May this quest companion be asked to join for good? Bond and slips (elf-reputation-losing main
+ * choices) against companions.json "recruit": strict by default, a little easier with an elf in the
+ * company, much easier when the hero is a High Elf.
+ */
+export function canRecruit(run: Run, id: string): boolean {
+  const R = (COMP as any).recruit, d = (COMP as any).companions[id];
+  const hero = run.members.find(m => m.hero);
+  const tier = hero?.state.species === "High Elf" ? R.elfHero
+    : run.members.some(m => !m.hero && m.companion !== id && m.state.species === "High Elf") ? R.elfParty : R.normal;
+  const slips = run.flags[`slip-${d?.region ?? "ulthuan"}`] || 0;
+  return (run.companions?.[id]?.bond ?? 0) >= tier.bond && slips <= tier.slips;
+}
 
 function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): FightRequest | null {
   if (!fx) return null;
@@ -850,7 +871,7 @@ export function finishFight(run: Run, r: FightResult): Outcome {
     if (again) run.pending = { kind: "fight", fight: again };
     if (f.eventKind === "major") chips.push(...gainFate(run, config.fate.onMajor, "대형 퀘스트"));
     const mainEv = f.mainEvent && EV_BY.get(f.mainEvent);
-    if (mainEv) completeMain(run, mainEv);
+    if (mainEv) { countSlip(run, mainEv.region!, f.win?.fx); completeMain(run, mainEv); }
     // (no gold recruits: companions come only through quests — user rule 2026-12-08)
     log(run, `${f.label} 승리`, "fight");
   } else {

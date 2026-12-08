@@ -1,14 +1,89 @@
 {
   "_note": "퀘스트 동료. 자유 영입 없음: 사건의 fx.companion으로 만나고(meet) 임시 합류(join)·이탈(leave)하며, 정식 합류는 offer 사건에서만. bond(호감)는 0~100, 화면에는 말로만 표시. 수치는 임시값.",
-  "bond": { "start": 30, "offer": 60, "words": [[0, "경계"], [20, "협력"], [45, "신뢰"], [70, "깊은 신뢰"]] },
-  "supportBonus": { "per": 5, "max": 10, "_note": "임시 동료가 정원(4명)을 넘으면 직접 싸우지 않고, 남은 한 명당 아군 근접술·사격술 +per (최대 max)" },
+  "bond": {
+    "start": 30,
+    "offer": 60,
+    "words": [
+      [
+        0,
+        "경계"
+      ],
+      [
+        20,
+        "협력"
+      ],
+      [
+        45,
+        "신뢰"
+      ],
+      [
+        70,
+        "깊은 신뢰"
+      ]
+    ]
+  },
+  "supportBonus": {
+    "per": 5,
+    "max": 10,
+    "_note": "임시 동료가 정원(4명)을 넘으면 직접 싸우지 않고, 남은 한 명당 아군 근접술·사격술 +per (최대 max)"
+  },
   "companions": {
-    "leon": { "name": "레온", "species": "Human", "careerId": "72", "xp": 300, "align": { "law": 0, "good": 0 },
-      "about": "[초안] 사람을 연결하지만 자기 목숨도 아끼는 인간 항구 중개인. 일한 사람의 몫을 가로채는 것을 싫어한다." },
-    "isilen": { "name": "이실렌", "species": "High Elf", "careerId": "68", "xp": 500, "align": { "law": 1, "good": 1 },
-      "about": "[초안] 보고서와 현장 사이에서 책임을 배우는 하이엘프 수비대 조사관. 물증과 증인을 지키려 한다." },
-    "kaela": { "name": "카엘라", "species": "High Elf", "careerId": "elf-dragon-prince", "xp": 900, "align": { "law": 1, "good": 0 },
-      "mount": { "id": "warhorse", "name": "은빛 군마", "mounted": true, "wounds": 32 },
-      "about": "[초안] 성과로 자신을 증명하려는 드래곤 프린스. 용과 유대를 맺지 못한 일을 자기 실패로 여긴다." }
+    "leon": {
+      "name": "레온",
+      "species": "Human",
+      "careerId": "72",
+      "xp": 300,
+      "align": {
+        "law": 0,
+        "good": 0
+      },
+      "about": "[초안] 사람을 연결하지만 자기 목숨도 아끼는 인간 항구 중개인. 일한 사람의 몫을 가로채는 것을 싫어한다.",
+      "region": "ulthuan"
+    },
+    "isilen": {
+      "name": "이실렌",
+      "species": "High Elf",
+      "careerId": "68",
+      "xp": 500,
+      "align": {
+        "law": 1,
+        "good": 1
+      },
+      "about": "[초안] 보고서와 현장 사이에서 책임을 배우는 하이엘프 수비대 조사관. 물증과 증인을 지키려 한다.",
+      "region": "ulthuan"
+    },
+    "kaela": {
+      "name": "카엘라",
+      "species": "High Elf",
+      "careerId": "elf-dragon-prince",
+      "xp": 900,
+      "align": {
+        "law": 1,
+        "good": 0
+      },
+      "mount": {
+        "id": "warhorse",
+        "name": "은빛 군마",
+        "mounted": true,
+        "wounds": 32
+      },
+      "about": "[초안] 성과로 자신을 증명하려는 드래곤 프린스. 용과 유대를 맺지 못한 일을 자기 실패로 여긴다.",
+      "region": "ulthuan"
+    }
+  },
+  "recruit": {
+    "_note": "정식 합류: 관계도 bond 이상, 메인에서 엘프 평판을 깎은 선택 횟수 slips 이하. 주인공이 하이 엘프면 elfHero, 파티에 하이 엘프가 있으면 elfParty.",
+    "normal": {
+      "bond": 60,
+      "slips": 0
+    },
+    "elfParty": {
+      "bond": 55,
+      "slips": 1
+    },
+    "elfHero": {
+      "bond": 45,
+      "slips": 3
+    }
   }
 }

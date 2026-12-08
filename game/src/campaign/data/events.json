@@ -776,7 +776,7 @@
         {
           "label": "레온에게 함께 일하자고 한다",
           "req": [
-            "bond:leon>=60",
+            "recruit:leon",
             "flag:leon-cleared",
             "with:leon"
           ],
@@ -1454,7 +1454,7 @@
         {
           "label": "이실렌에게 함께 가자고 한다",
           "req": [
-            "bond:isilen>=60",
+            "recruit:isilen",
             "flag:evidence-kept"
           ],
           "ok": {
@@ -1517,28 +1517,10 @@
           }
         },
         {
-          "label": "카엘라에게 함께 떠나자고 한다",
-          "req": "bond:kaela>=60",
+          "label": "카엘라가 알아서 판단하게 둔다",
           "ok": {
-            "text": "[초안] '안전하진 않겠지. 그래도 정직한 길이다.' 카엘라가 말 위에 올랐다.",
-            "fx": {
-              "companion": {
-                "id": "kaela",
-                "do": "accept"
-              }
-            }
-          }
-        },
-        {
-          "label": "그녀가 원하는 길을 가게 한다",
-          "ok": {
-            "text": "[초안] 카엘라는 고개를 숙이고 떠났다.",
-            "fx": {
-              "companion": {
-                "id": "kaela",
-                "do": "part"
-              }
-            }
+            "text": "[초안] 카엘라는 상자를 받아 들고 아무 말 없이 돌아섰다.",
+            "fx": {}
           }
         }
       ]
@@ -1551,15 +1533,34 @@
       "bg": "event-ulthuan-coast",
       "scenario": "s6",
       "title": "출항",
-      "text": "[초안] 부두에 배가 기다린다. 코티크에서 얻은 것과 잃은 것을 셈해 본다.",
+      "text": "[초안] 부두에 배가 기다린다. 코티크에서 얻은 것과 잃은 것을 셈해 본다. 카엘라가 말고삐를 쥔 채 부두 끝에 서 있다.",
       "choices": [
+        {
+          "label": "카엘라에게 함께 떠나자고 한다",
+          "req": "recruit:kaela",
+          "ok": {
+            "text": "[초안] '안전하진 않겠지. 그래도 정직한 길이다.' 카엘라가 말 위에 올랐다.",
+            "fx": {
+              "fame": 1,
+              "move": "random",
+              "companion": {
+                "id": "kaela",
+                "do": "accept"
+              }
+            }
+          }
+        },
         {
           "label": "코티크를 떠난다",
           "ok": {
-            "text": "[초안] 배가 항구를 벗어났다.",
+            "text": "[초안] 배가 항구를 벗어났다. 카엘라는 끝까지 부두에 서 있었다.",
             "fx": {
               "fame": 1,
-              "move": "random"
+              "move": "random",
+              "companion": {
+                "id": "kaela",
+                "do": "part"
+              }
             }
           }
         },
@@ -1568,7 +1569,11 @@
           "ok": {
             "text": "[초안] 남아서 다음 일을 기다리기로 했다.",
             "fx": {
-              "xp": 20
+              "xp": 20,
+              "companion": {
+                "id": "kaela",
+                "do": "part"
+              }
             }
           }
         }
