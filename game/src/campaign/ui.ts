@@ -7,6 +7,7 @@ import { BattleScene, runExternalBattle } from "../battle/BattleScene";
 import * as G from "./engine";
 import { autoBattle, battleResult, createBattle } from "./battle";
 import { ICON } from "./icons";
+import { allyArt } from "../battle/sprites";
 
 const SAVE_KEY = "owc-run";
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
@@ -26,8 +27,12 @@ function bgUrl(name?: string) {
   return bright || BG[`../assets/bg/${name}.webp`] || "";
 }
 const SPECIES_ART: Record<string, string> = { Human: "Human.webp", Dwarf: "Dwarf.webp", "High Elf": "High-Elf.webp", "Wood Elf": "Wood-Elf.webp", Halfling: "Halfling.webp" };
+const SPRITES = import.meta.glob("../assets/sprites/*/idle.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+/** Portrait: the player's picture, else the career illustration, else the delivered battle picture of that type, else the species art. */
 function portraitOf(m: { state: any; portrait?: string }) {
-  return m.portrait || art(`career-${m.state.career}.webp`) || art(SPECIES_ART[m.state.species]) || "";
+  const s = m.state, cls = R.careers.find((c: any) => c.id === s.career)?.class;
+  const code = allyArt({ species: s.species, careerClass: cls, mountProfile: s.mount?.mounted ? s.mount : null });
+  return m.portrait || art(`career-${s.career}.webp`) || SPRITES[`../assets/sprites/${code}/idle.webp`] || art(SPECIES_ART[s.species]) || "";
 }
 const REGION_BG: Record<string, string> = { empire: "event-empire-town", ulthuan: "event-ulthuan-court", karaz: "event-karaz-gate" };
 
@@ -39,13 +44,15 @@ const ui = {
   run: null as G.Run | null,
   step: null as G.Step | null,
   outcome: null as G.Outcome | null,   // shown after a choice or a battle
+  before: null as ReturnType<typeof G.snapshot> | null,  // resources before that choice/battle
   fightAuto: false,
-  tab: "party" as "party" | "log",
+  tab: "party" as "party" | "journal" | "log",
   growthMember: "",
   shopMember: "",
   draft: [] as (any | null)[],         // company being created: [hero, companions...]
   error: "",
   confirmDismiss: "",
+  guideClosed: false,
 };
 
 function save() { if (ui.run) try { localStorage.setItem(SAVE_KEY, G.save(ui.run)); } catch { /* storage full or blocked */ } }
@@ -156,7 +163,7 @@ function bar() {
     <button class="quiet" data-act="map">지도</button>
     <button class="quiet" data-act="play">모험</button>
     <button class="quiet" data-act="shop">상점</button>
-    <button class="quiet" data-act="growth">성장</button>
+    <button class="quiet ${run.members.some(m => m.growth === "manual" && G.canGrow(m)) ? "attn" : ""}" data-act="growth">성장</button>
     <button class="quiet" data-act="export">저장 파일</button>
     <button class="quiet" data-act="title">타이틀</button>
   </div>`;
@@ -170,7 +177,21 @@ function ensureStep() {
 
 function playView() {
   ensureStep();
-  return `<div class="main"><div class="stage">${ui.error ? `<div class="card err">${esc(ui.error)}</div>` : ""}${stageView()}</div><div>${sideView()}</div></div>`;
+  return `<div class="main"><div class="stage">${ui.error ? `<div class="card err">${esc(ui.error)}</div>` : ""}${guideView()}${stageView()}</div><div>${sideView()}</div></div>`;
+}
+
+/** First-play guide, until dismissed (remembered in this browser when storage works). */
+function guideView() {
+  let seen = false;
+  try { seen = localStorage.getItem("owc-guide") === "1"; } catch { /* storage blocked: show it */ }
+  if (seen || ui.guideClosed) return "";
+  return `<div class="card guide"><h3>처음 하는 분께</h3><ul>
+    <li><b>이야기</b>: 지역마다 큰 줄기의 메인 이야기가 있고, 그 사이에 작은 사건이 끼어듭니다. 진행 상황은 오른쪽 <b>일지</b>와 위쪽 <b>지도</b>에서 볼 수 있습니다.</li>
+    <li><b>선택지</b> 아래 작은 꼬리표는 무엇이 달라질지 알려 주는 암시입니다 (평판 ▲▼, 전투 등).</li>
+    <li><b>성장</b>: 단원마다 "자동"이면 XP가 직업의 주요 능력치에 저절로 쓰이고, "직접 고르기"면 XP가 쌓였을 때 <b>성장 가능</b> 단추가 뜹니다.</li>
+    <li><b>엔데버</b>: 2개월마다 단원이 능력치 하나를 1씩 단련합니다. 자동이거나 원하는 능력치를 고릅니다.</li>
+    <li><b>평판</b>을 쌓으면 그 종족의 지원과 보답, 대형 퀘스트가 열립니다. <b>파멸</b>은 카오스를 막지 못했을 때 오릅니다.</li>
+  </ul><button data-act="guide-close">알겠습니다</button></div>`;
 }
 
 function stageView() {
@@ -188,11 +209,15 @@ function stageView() {
   const v = step.view;
   const bg = bgUrl(v.bg) || bgUrl(REGION_BG[run.region]);
   const notes = step.turnNotes.length ? `<ul class="notes">${step.turnNotes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : "";
+  const moveTo = v.id === "@move" ? (step as any).view.choices[0]?.label && Object.keys(MAP_POS).find(r => v.choices[0].label.startsWith(G.regionName(r))) : "";
+  if (moveTo) return `<div class="card">${notes}<h2>${esc(v.title)}</h2><p>${esc(v.text)}</p>${mapBoard(moveTo)}
+    <div class="choices" style="margin-top:10px">${v.choices.map(c => `<button class="choice" data-act="choose-${c.i}"><span>${esc(c.label)}</span></button>`).join("")}</div></div>`;
   return `<div class="card event"><div class="bg ${bg ? "" : "none"}" style="background-image:url('${bg}')"></div>
     <div class="text">${notes}<div class="kind">${KIND_KO[v.kind] ?? ""}</div><h2>${esc(v.title)}</h2><p>${esc(v.text)}</p>
     <div class="choices">${v.choices.map(c => `<button class="choice" data-act="choose-${c.i}" ${c.locked ? "disabled" : ""}>
       <span>${esc(c.label)}${c.locked ? ` <small class="muted">(${esc(c.locked)})</small>` : ""}</span>
-      <span class="tags">${alignTags(c.align)}${c.check ? `<span class="tag">${esc(c.check)}</span>` : ""}</span></button>`).join("")}</div>
+      <span class="tags">${alignTags(c.align)}${c.check ? `<span class="tag">${esc(c.check)}</span>` : ""}</span>
+      ${c.hints.length ? `<span class="hints">${c.hints.map(h => `<span class="hint-tag ${/▼|지출|위태|실패/.test(h) ? "neg" : ""}">${esc(h)}</span>`).join("")}</span>` : ""}</button>`).join("")}</div>
     </div></div>`;
 }
 const KIND_KO: Record<string, string> = { scenario: "", common: "", grudge: "원한", doom: "파멸의 징조", major: "대형 퀘스트", system: "" };
@@ -205,11 +230,34 @@ function alignTags(a?: G.Align) {
   return t.join("");
 }
 
+function deltaView() {
+  const run = ui.run!, b = ui.before;
+  if (!b) return "";
+  const rows: string[] = [];
+  const row = (icon: string, label: string, from: number, to: number) => {
+    if (from === to) return;
+    rows.push(`<div class="delta ${to > from ? "up" : "down"}">${icon}<span>${esc(label)}</span><b>${from} → ${to}</b></div>`);
+  };
+  row(ICON.gold, "골드", b.gold, run.gold);
+  row(ICON.human, "인간 평판", b.rep.human, run.rep.human);
+  row(ICON.dwarf, "드워프 평판", b.rep.dwarf, run.rep.dwarf);
+  row(ICON.elf, "엘프 평판", b.rep.elf, run.rep.elf);
+  row(ICON.doom, "파멸(Doom)", b.doom, run.doom);
+  row(ICON.fame, "명성", b.fame, run.fame);
+  const xpGain = run.members.map(m => m.state.xp - (b.xp[m.id] ?? m.state.xp)).filter(n => n > 0);
+  if (xpGain.length) rows.push(`<div class="delta up"><span class="ico">✦</span><span>경험</span><b>전원 +${Math.max(...xpGain)} XP</b></div>`);
+  return rows.length ? `<div class="deltas">${rows.join("")}</div>` : "";
+}
+/** Chips that the before/after table already shows are left out. */
+const SHOWN = /^(골드|인간 평판|드워프 평판|엘프 평판|Doom|명성|XP) /;
+
 function outcomeView(o: G.Outcome) {
+  const rest = o.chips.filter(c => !SHOWN.test(c));
   return `<div class="card">
     ${o.roll ? diceView(o.roll) : ""}
     ${o.text ? `<p style="white-space:pre-wrap">${esc(o.text)}</p>` : ""}
-    ${o.chips.length ? `<div class="chips">${o.chips.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : ""}
+    ${deltaView()}
+    ${rest.length ? `<div class="chips">${rest.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : ""}
     <div class="row"><button class="primary" data-act="next">${o.fight ? "전투 준비" : "계속"}</button></div></div>`;
 }
 
@@ -247,7 +295,8 @@ function fightView(f: G.FightRequest) {
 
 function sideView() {
   const run = ui.run!;
-  const tabs = `<div class="tabs"><button class="${ui.tab === "party" ? "on" : ""}" data-act="tab-party">모험단</button><button class="${ui.tab === "log" ? "on" : ""}" data-act="tab-log">기록</button></div>`;
+  const tabs = `<div class="tabs"><button class="${ui.tab === "party" ? "on" : ""}" data-act="tab-party">모험단</button><button class="${ui.tab === "journal" ? "on" : ""}" data-act="tab-journal">일지</button><button class="${ui.tab === "log" ? "on" : ""}" data-act="tab-log">기록</button></div>`;
+  if (ui.tab === "journal") return `<div class="card">${tabs}${journalView()}</div>`;
   if (ui.tab === "log") return `<div class="card">${tabs}<div class="log">${[...run.log].reverse().map(l => `<div>${l.turn}턴 · ${esc(l.text)}</div>`).join("")}</div></div>`;
   return `<div class="party">${tabs}${run.members.map(memberCard).join("")}</div>`;
 }
@@ -265,6 +314,9 @@ function memberCard(m: G.Member) {
       <small>${SPECIES_KO[s.species]} · ${esc(careerName(s))}</small>
       <div class="stats">운명점 ${G.fateOf(s)} · XP ${s.xp} · 운드 ${E.derived(s).wounds}${m.hero ? "" : ` · ${esc(G.alignLabel(m.align, false))}`}</div>
       ${m.hero ? "" : `<div class="stats">신뢰 ${m.trust}</div><div class="meter"><i style="width:${m.trust}%"></i></div>`}
+      <div class="row" style="margin-top:4px"><span class="muted" style="font-size:12px">성장</span>
+        <select data-f="growth-${m.id}"><option value="auto" ${(m.growth ?? "auto") === "auto" ? "selected" : ""}>자동 (직업 주요 능력치)</option><option value="manual" ${m.growth === "manual" ? "selected" : ""}>직접 고르기</option></select>
+        ${m.growth === "manual" && G.canGrow(m) ? `<button class="grow-badge" data-act="growfor-${m.id}">성장 가능</button>` : ""}</div>
       ${job ? "" : `<div class="row" style="margin-top:4px"><span class="muted" style="font-size:12px">엔데버</span>
         <select data-f="endeavour-${m.id}"><option value="auto" ${m.endeavour === "auto" ? "selected" : ""}>자동</option>${stats}</select></div>`}
       ${rune}
@@ -286,11 +338,43 @@ function runePanel(m: G.Member, job?: G.RuneJob) {
     <button style="font-size:12px;padding:2px 8px" data-act="rune-start-${m.id}">시작</button></div>`;
 }
 
+/** Where each region sits on map.webp (percent of width/height). */
+const MAP_POS: Record<string, [number, number]> = { ulthuan: [17, 38], empire: [60, 22], karaz: [78, 34] };
+
+/** The journey board: regions on the map with their story progress, where the company is, and Doom darkening it. */
+function mapBoard(highlight?: string) {
+  const run = ui.run!;
+  const marks = Object.keys(MAP_POS).map(r => {
+    const [x, y] = MAP_POS[r], done = G.mainDone(run, r), total = G.mainTotal(r);
+    const majors = G.majorsOf(r).filter(e => e.id !== "major-ep-2");
+    const won = majors.filter(e => run.flags["done-" + e.id.replace(/^major-/, "")]).length;
+    const here = run.region === r, known = run.visited.includes(r);
+    return `<div class="map-mark ${here ? "here" : ""} ${highlight === r ? "target" : ""}" style="left:${x}%;top:${y}%">
+      <b>${esc(G.regionName(r))}</b>${here ? " <span>· 모험단</span>" : ""}
+      <small>${known ? `이야기 ${done}/${total}${majors.length ? ` · 대형 퀘스트 ${won}/${majors.length}` : ""}` : "아직 가 보지 않음"}</small></div>`;
+  }).join("");
+  const dark = Math.min(0.7, run.doom / 100 * 0.8);
+  return `<div class="map-board"><img src="${uiArt("map")}" alt="구세계 지도"><div class="map-doom" style="opacity:${dark}"></div>${marks}</div>`;
+}
+
 function mapLayer() {
   const run = ui.run!;
-  const visited = run.visited.map(G.regionName).join(", ");
-  return `<div id="map-layer"><div class="card"><img src="${uiArt("map")}" alt="구세계 지도">
-    <p>지금 있는 곳: <b>${esc(G.regionName(run.region))}</b> · 가 본 곳: ${esc(visited)}</p><p class="muted">아무 곳이나 누르면 닫힙니다.</p></div></div>`;
+  return `<div id="map-layer"><div class="card">${mapBoard()}
+    <p>지금 있는 곳: <b>${esc(G.regionName(run.region))}</b> · 파멸 ${run.doom} (${esc(G.doomName(run.doom))}) <span class="muted">— 파멸이 오를수록 지도가 어두워집니다. 아무 곳이나 누르면 닫힙니다.</span></p></div></div>`;
+}
+
+function journalView() {
+  const run = ui.run!;
+  const regions = Object.keys(MAP_POS).filter(r => run.visited.includes(r));
+  return regions.map(r => {
+    const evs = G.mainEvents(r), done = G.mainDone(run, r);
+    const next = evs[done];
+    const majors = G.majorsOf(r).filter(e => e.id !== "major-ep-2");
+    return `<div class="journal"><h3>${esc(G.regionName(r))} ${run.region === r ? `<small class="muted">· 지금 여기</small>` : ""}</h3>
+      <ol>${evs.slice(0, done).map(e => `<li class="done">${esc(e.title)}</li>`).join("")}
+      ${next ? `<li class="next">${run.region === r ? "다음 이야기가 곧 찾아온다" : "이 지역에 돌아오면 이어진다"}</li>` : `<li class="done">이 지역의 이야기를 모두 겪었다</li>`}</ol>
+      ${majors.map(e => { const won = run.flags["done-" + e.id.replace(/^major-/, "")]; return `<div class="muted">${won ? "✔" : "·"} ${esc(e.title.replace(/^대형 퀘스트 · /, ""))} ${won ? "완료" : `(대형 퀘스트 · ${G.RACE_NAME[(G.regions[r].race) as G.Race]} 평판이 높아지면 열림)`}</div>`; }).join("")}</div>`;
+  }).join("") || `<p class="muted">아직 기록된 이야기가 없습니다.</p>`;
 }
 
 // ------------------------------------------------------------------ growth
@@ -347,6 +431,7 @@ function startFight(manual: boolean) {
   const run = ui.run!, step = ui.step;
   if (step?.kind !== "fight") return;
   const seed = (run.seed * 7919 + run.turn * 104729 + run.log.length) >>> 0;
+  ui.before = G.snapshot(run);
   if (!manual) {
     const r = autoBattle(run, step.fight, seed);
     ui.outcome = G.finishFight(run, r);
@@ -442,13 +527,14 @@ function act(name: string, el: HTMLElement) {
       return go("play");
     }
     if (!run) return;
-    if (name.startsWith("choose-")) { ui.outcome = G.choose(run, Number(name.slice(7))); ui.step = null; save(); return render(); }
+    if (name.startsWith("choose-")) { ui.before = G.snapshot(run); ui.outcome = G.choose(run, Number(name.slice(7))); ui.step = null; save(); return render(); }
     if (name === "next") {
       ui.outcome = null; ui.step = null; ensureStep(); return render();
     }
+    if (name === "guide-close") { ui.guideClosed = true; try { localStorage.setItem("owc-guide", "1"); } catch { /* fine */ } return render(); }
     if (name === "fight-manual") return startFight(true);
     if (name === "fight-auto") return startFight(false);
-    if (name === "tab-party" || name === "tab-log") { ui.tab = name.slice(4) as any; return render(); }
+    if (name === "tab-party" || name === "tab-log" || name === "tab-journal") { ui.tab = name.slice(4) as any; return render(); }
     if (name.startsWith("dismiss-")) {
       // two clicks instead of confirm() (dialogs may be blocked where the page is embedded)
       const id = name.slice(8);
@@ -462,6 +548,7 @@ function act(name: string, el: HTMLElement) {
     }
     if (name.startsWith("rune-cancel-")) { G.cancelRuneJob(run, name.slice(12)); save(); return render(); }
     if (name.startsWith("grow-")) { ui.growthMember = name.slice(5); return render(); }
+    if (name.startsWith("growfor-")) { ui.growthMember = name.slice(8); return go("growth"); }
     if (name.startsWith("buy-")) {
       const [, type, key] = name.match(/^buy-(\w+)-(.*)$/)!;
       const m = run.members.find(x => x.id === ui.growthMember)!;
@@ -501,6 +588,9 @@ function bind(root: HTMLElement) {
     const i = Number(sel.dataset.f!.slice(8));
     sel.onchange = () => fillCareers(root, i);
     fillCareers(root, i);
+  });
+  root.querySelectorAll<HTMLSelectElement>("[data-f^='growth-']").forEach(sel => {
+    sel.onchange = () => { if (ui.run) { G.setGrowth(ui.run, sel.dataset.f!.slice(7), sel.value as any); save(); render(); } };
   });
   root.querySelectorAll<HTMLSelectElement>("[data-f^='endeavour-']").forEach(sel => {
     sel.onchange = () => { if (ui.run) { G.setEndeavour(ui.run, sel.dataset.f!.slice(10), sel.value); save(); } };

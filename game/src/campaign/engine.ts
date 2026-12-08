@@ -34,6 +34,7 @@ export interface Member {
   joinedTurn: number;
   race?: Race;
   portrait?: string;       // player's picture (data URL, 300x400); default art otherwise
+  growth?: "auto" | "manual";  // auto: XP goes into the career's characteristics each turn
 }
 
 export interface Fx {
@@ -79,7 +80,8 @@ export interface ChoiceDef {
 
 export interface EventDef {
   id: string;
-  kind: "scenario" | "common" | "grudge" | "doom" | "major" | "system";
+  kind: "main" | "scenario" | "common" | "payoff" | "grudge" | "doom" | "major" | "system";
+  order?: number;          // main story: position in its region's line (1, 2, ...)
   region?: string;         // region id or "any"
   scenario?: string;
   title: string;
@@ -95,7 +97,7 @@ export interface EventDef {
 
 export type Req = string | Req[] | { any: Req[] };
 
-export interface ChoiceView { i: number; label: string; locked?: string; align?: Align; check?: string }
+export interface ChoiceView { i: number; label: string; locked?: string; align?: Align; check?: string; hints: string[] }
 export interface EventView { id: string; kind: string; title: string; text: string; bg?: string; choices: ChoiceView[] }
 
 export interface Roll { who: string; label: string; target: number; roll: number; ok: boolean; sl: number }
@@ -109,6 +111,7 @@ export interface FightRequest {
   lose?: Result;
   eventKind: string;
   doomTier: number;        // enemies get config.doom.enemyBonus[doomTier]
+  mainEvent?: string;      // a main story event that is completed by winning this fight
   support?: string;        // why an enemy was taken off (regional support)
 }
 
@@ -152,6 +155,8 @@ export interface Run {
   warnings: string[];
   nextId: number;
   runeJobs?: RuneJob[];
+  main?: Record<string, number>;   // region -> main story events completed
+  nextMain?: number;               // turn from which the next main story event may come
 }
 
 const EVENTS: EventDef[] = (EVD as any).events;
@@ -316,6 +321,7 @@ function value(run: Run, key: string): number | null {
     case "year": return Math.floor((run.turn - 1) * config.calendar.monthsPerTurn / 12) + 1;
     case "party": return run.members.length;
     case "align": return run.align[sub as keyof Align] ?? null;
+    case "main": return run.main?.[sub] ?? 0;
     default: return null;
   }
 }
@@ -366,6 +372,7 @@ export function advance(run: Run): Step {
     if (run.turn >= maxTurns()) return finish(run, pickEnding(run));
     run.turn++;
     notes.push(...endeavours(run));
+    notes.push(...autoGrowth(run));
     ev = pickEvent(run);
     free = false;
   }
@@ -385,18 +392,43 @@ function freeEvent(run: Run): EventDef | null {
   return null;
 }
 
+const fresh = (run: Run, e: EventDef) =>
+  e.repeat ? !(e.id in run.seen) || run.turn - run.seen[e.id] >= e.repeat : !(e.id in run.seen);
 const eligible = (run: Run, e: EventDef) =>
-  (e.repeat ? !(e.id in run.seen) || run.turn - run.seen[e.id] >= e.repeat : !(e.id in run.seen)) &&
+  (e.kind === "main" || fresh(run, e)) &&
   (!e.region || e.region === "any" || e.region === run.region) &&
   test(run, e.req);
 
+/** The region's next main story event if its turn has come (the line goes in `order`). */
+function nextMain(run: Run): EventDef | null {
+  if (run.turn < (run.nextMain ?? 0)) return null;
+  const done = run.main?.[run.region] ?? 0;
+  return EVENTS.find(e => e.kind === "main" && e.region === run.region && e.order === done + 1 && test(run, e.req)) ?? null;
+}
+
+/** Main story progress: the step is done once the event resolves (or its fight is won). */
+function completeMain(run: Run, ev: EventDef) {
+  (run.main ||= {})[ev.region!] = Math.max(run.main[ev.region!] ?? 0, ev.order ?? 0);
+  const M = config.main;
+  run.nextMain = run.turn + 1 + M.gapMin + Math.floor(next(run) * (M.gapMax - M.gapMin + 1));
+  log(run, `이야기 진행 · ${ev.title}`, "main");
+}
+
+export const mainTotal = (region: string) => EVENTS.filter(e => e.kind === "main" && e.region === region).length;
+export const mainDone = (run: Run, region: string) => run.main?.[region] ?? 0;
+export const mainEvents = (region: string) => EVENTS.filter(e => e.kind === "main" && e.region === region).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+export const majorsOf = (region: string) => EVENTS.filter(e => e.kind === "major" && e.region === region);
+
 function pickEvent(run: Run): EventDef {
-  const pool = EVENTS.filter(e => e.kind !== "system" && !e.chain && eligible(run, e));
+  const pool = EVENTS.filter(e => e.kind !== "system" && e.kind !== "main" && !e.chain && eligible(run, e));
   const by = (k: string) => pool.filter(e => e.kind === k);
   const w = (e: EventDef) => e.weight ?? 1;
 
   const first = pool.filter(e => e.first || e.kind === "major");
   if (first.length) return first[0];
+
+  const main = nextMain(run);   // the story line comes first when its turn is due
+  if (main) return main;
 
   if (run.turn - run.lastMove >= config.events.moveOffer.every && next(run) < config.events.moveOffer.chance) {
     run.lastMove = run.turn;
@@ -412,7 +444,7 @@ function pickEvent(run: Run): EventDef {
   const doomP = config.events.doomChance[doomTier(run.doom)] ?? 0;
   if (next(run) < doomP && by("doom").length) return weighted(run, by("doom"), w)!;
 
-  const sc = by("scenario"), co = by("common");
+  const sc = [...by("scenario"), ...by("payoff")], co = by("common");
   if (sc.length && (!co.length || next(run) < config.events.scenarioShare)) return weighted(run, sc, w)!;
   if (co.length) return weighted(run, co, w)!;
   return quietEvent(run);
@@ -483,14 +515,40 @@ export function view(run: Run, ev: EventDef): EventView {
   return {
     id: ev.id, kind: ev.kind, title: ev.title, text: ev.text, bg: ev.bg,
     choices: ev.choices.map((c, i) => {
-      const v: ChoiceView = { i, label: c.label };
+      const v: ChoiceView = { i, label: c.label, hints: [] };
       if (c.req && !test(run, c.req)) v.locked = "조건 부족";
       const a = alignVec(c.align);
       if (a) v.align = a;
       if (c.check) v.check = checkLabel(c.check);
+      v.hints = hintsFor(c, ev.kind);
       return v;
     }),
   };
+}
+
+/**
+ * Rough hints of what a choice may change, never the numbers (user rule): "엘프 평판 ▲",
+ * "전투", "세상이 위태로워질 수 있다". Effects that only happen on a failed check or a lost
+ * fight are marked "(실패 시)".
+ */
+export function hintsFor(c: ChoiceDef, kind: string): string[] {
+  if (c.act) return [];
+  const seen = new Map<string, boolean>();   // hint -> sure (false = only on failure)
+  const note = (h: string, sure: boolean) => seen.set(h, (seen.get(h) ?? false) || sure);
+  const walk = (fx: Fx | undefined, sure: boolean) => {
+    if (!fx) return;
+    for (const [r, n] of Object.entries(fx.rep || {})) if (n) note(`${RACE_NAME[r as Race]} 평판 ${n > 0 ? "▲" : "▼"}`, sure);
+    if (fx.gold) note(fx.gold > 0 ? "골드 획득" : "골드 지출", sure);
+    if (fx.xp) note("경험", sure);
+    if (fx.fame) note("명성", sure);
+    if (fx.doom && fx.doom > 0 && DOOM_KINDS.includes(kind)) note("세상이 위태로워질 수 있다", sure);
+    if (fx.gear || fx.magicItem || fx.rune) note("보상", sure);
+    if (fx.fight) { note("전투", sure); walk(fx.fight.win?.fx, sure); walk(fx.fight.lose?.fx, false); }
+  };
+  walk(c.ok?.fx, true);
+  walk(c.fail?.fx, !c.check);
+  if (c.align) note("동료들이 반응한다", true);
+  return [...seen].map(([h, sure]) => sure ? h : `${h} (실패 시)`);
 }
 
 function alignVec(a: ChoiceDef["align"]): Align | null {
@@ -526,7 +584,8 @@ export function choose(run: Run, i: number): Outcome {
   text = res?.text ?? "";
   const fight = applyFx(run, res?.fx, ev.kind, chips);
   log(run, `${ev.title} — ${c.label}${roll ? (roll.ok ? " (성공)" : " (실패)") : ""}`, ev.kind);
-  if (fight) run.pending = { kind: "fight", fight };
+  if (fight) { if (ev.kind === "main") fight.mainEvent = ev.id; run.pending = { kind: "fight", fight }; }
+  else if (ev.kind === "main" && !run.ended) completeMain(run, ev);
   return { text, chips, roll, fight: fight || undefined };
 }
 
@@ -630,6 +689,9 @@ function rollCheck(run: Run, c: Check): Roll {
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const sign = (n: number) => (n > 0 ? "+" : "") + n;
 
+/** Kinds of event allowed to raise Doom: the world-scale failures (user rule, 2026-12-08). */
+const DOOM_KINDS = ["main", "major", "doom"];
+
 function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): FightRequest | null {
   if (!fx) return null;
   if (fx.xp) { for (const m of run.members) { m.state.xp += fx.xp; m.state.xpEarned += fx.xp; } chips.push(`XP ${sign(fx.xp)} (전원)`); }
@@ -644,6 +706,8 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   if (fx.doom) {
     if (fx.doom < 0 && kind !== "major") {
       run.warnings.push(`Doom 감소는 대형 퀘스트에서만 가능 (${kind} 사건에서 ${fx.doom} 무시)`);
+    } else if (fx.doom > 0 && !DOOM_KINDS.includes(kind)) {
+      run.warnings.push(`Doom 상승은 메인·대형 퀘스트·파멸 사건(카오스 저지 실패, 사회 붕괴)에서만 (${kind} 사건에서 +${fx.doom} 무시)`);
     } else {
       const t0 = doomTier(run.doom);
       run.doom = clamp(run.doom + fx.doom, 0, config.doom.max);
@@ -755,10 +819,13 @@ export function finishFight(run: Run, r: FightResult): Outcome {
     const again = applyFx(run, fx, f.eventKind, chips);
     if (again) run.pending = { kind: "fight", fight: again };
     if (f.eventKind === "major") chips.push(...gainFate(run, config.fate.onMajor, "대형 퀘스트"));
+    const mainEv = f.mainEvent && EV_BY.get(f.mainEvent);
+    if (mainEv) completeMain(run, mainEv);
     if (f.ally && run.rep[f.ally] >= config.rep.grudgeBelow && next(run) < config.fight.recruitChance) makeOffer(run, f.ally);
     log(run, `${f.label} 승리`, "fight");
   } else {
     text = f.lose?.text ?? "모험단이 무너졌다. 겨우 목숨만 건져 물러났다.";
+    if (f.mainEvent) { run.nextMain = run.turn + 1 + config.main.gapMax; chips.push("이 일은 아직 끝나지 않았다"); }
     const again = applyFx(run, f.lose?.fx, f.eventKind, chips);
     if (again) run.pending = { kind: "fight", fight: again };
     log(run, `${f.label} 패배 (전멸)`, "fight");
@@ -927,6 +994,53 @@ function runeWork(run: Run, m: Member, job: RuneJob): string {
   try { E.attachRune(target.state, job.itemKey, job.rune, true); } catch (e) { return `${nameOf(m)} · 각인 실패: ${(e as Error).message}`; }
   log(run, `${nameOf(m)}이(가) ${nameOf(target)}의 장비에 ${name}을(를) 새겼다.`, "rune");
   return `${nameOf(m)} · ${nameOf(target)}의 장비에 ${name} 완성`;
+}
+
+// ---------------------------------------------------------------- growth
+
+/**
+ * "auto" members spend XP every turn on their career's characteristic advances (cheapest
+ * first) and step up a career level when the tracker is full; "manual" members are left for
+ * the player (the screen marks them when something is affordable).
+ */
+function autoGrowth(run: Run): string[] {
+  const notes: string[] = [];
+  for (const m of run.members) {
+    if ((m.growth ?? "auto") !== "auto") continue;
+    const s = m.state, bought: string[] = [];
+    for (let guard = 0; guard < 50; guard++) {
+      const need = E.promotionNeed(s);
+      if (need && s.tracker >= need && s.xp >= 100 && s.level < E.maxLevel(R, s)) {
+        try { E.promote(s, R); bought.push(`승급 → ${careerLevelName(s)}`); continue; } catch { /* not allowed yet */ }
+      }
+      const opts = E.availableStats(R, s).map((k: string) => ({ k, c: E.advancementCost(R, s, "stat", k) })).filter((o: any) => o.c != null && o.c <= s.xp);
+      if (!opts.length) break;
+      const o = opts.sort((a: any, b: any) => a.c - b.c)[0];
+      try { E.buy(R, s, "stat", o.k); bought.push(statName(o.k)); } catch { break; }
+    }
+    if (bought.length) notes.push(`${nameOf(m)} · 자동 성장: ${bought.join(", ")}`);
+  }
+  return notes;
+}
+
+/** Cheapest advance a member could buy now (for the "성장 가능" mark), or null. */
+export function canGrow(m: Member): boolean {
+  const s = m.state;
+  const costs = [
+    ...E.availableStats(R, s).map((k: string) => E.advancementCost(R, s, "stat", k)),
+    ...E.availableSkills(R, s).map((k: string) => E.advancementCost(R, s, "skill", E.resolve(s, k))),
+  ].filter((c: any) => c != null);
+  return costs.some((c: number) => c <= s.xp);
+}
+
+export function setGrowth(run: Run, memberId: string, mode: "auto" | "manual") {
+  const m = run.members.find(x => x.id === memberId);
+  if (m) m.growth = mode;
+}
+
+/** Resources at a moment, to show what a choice changed ("이전 → 이후"). */
+export function snapshot(run: Run) {
+  return { gold: run.gold, rep: { ...run.rep }, doom: run.doom, fame: run.fame, xp: Object.fromEntries(run.members.map(m => [m.id, m.state.xp])) };
 }
 
 export function setEndeavour(run: Run, memberId: string, key: string) {

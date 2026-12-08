@@ -2,10 +2,322 @@
   "_note": "사건 데이터. 본문·선택지는 모두 [샘플]이고 사용자가 고쳐 쓴다. 필드 설명은 docs/CAMPAIGN_DATA.md.",
   "events": [
     {
+      "id": "ul-main-01",
+      "kind": "main",
+      "region": "ulthuan",
+      "order": 1,
+      "bg": "event-ulthuan-coast",
+      "title": "부두의 미르크 와인",
+      "text": "[샘플] 로세른 항구 창고에서 깨진 와인 상자가 발견됐다. 미르크 와인이라는 딱지가 붙어 있지만 병 속 액체는 달콤한 향을 넘어 머리를 어지럽힌다. 밤마다 누군가 상자를 옮긴다는 소문이 있다.",
+      "choices": [
+        {
+          "label": "밤에 잠복해 밀수꾼을 붙잡는다",
+          "align": "LG",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "bandit",
+                  "bandit"
+                ],
+                "label": "와인 밀수꾼",
+                "background": "battle-coast",
+                "ally": "elf",
+                "win": {
+                  "text": "[샘플] 밀수꾼의 장부에 귀족 가문의 문장이 찍혀 있었다.",
+                  "fx": {
+                    "rep": {
+                      "elf": 4
+                    },
+                    "xp": 20,
+                    "flag": "mirk-ledger"
+                  }
+                },
+                "lose": {
+                  "text": "[샘플] 밀수꾼들은 바다로 사라졌다.",
+                  "fx": {
+                    "rep": {
+                      "elf": -2
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "항구 관리에게 알린다",
+          "align": "L",
+          "ok": {
+            "text": "[샘플] 관리들이 창고를 봉쇄했다. 그러나 상자 몇 개는 이미 빠져나간 뒤였다.",
+            "fx": {
+              "rep": {
+                "elf": 2
+              }
+            }
+          }
+        },
+        {
+          "label": "남은 와인을 몰래 팔아 넘긴다",
+          "align": "CE",
+          "ok": {
+            "text": "[샘플] 값은 좋았다. 와인이 어디로 흘러갈지는 알 수 없다.",
+            "fx": {
+              "gold": 35,
+              "rep": {
+                "elf": -6
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ul-main-02",
+      "kind": "main",
+      "region": "ulthuan",
+      "order": 2,
+      "bg": "event-ulthuan-court",
+      "title": "연회장의 광기",
+      "text": "[샘플] 와인의 행방을 쫓아 들어간 저택 연회장에서, 한 하이엘프 귀족이 잔을 내던지며 웃기 시작한다. 눈동자가 보랏빛으로 물들었다. 그가 칼을 뽑는다.",
+      "choices": [
+        {
+          "label": "말로 진정시킨다",
+          "check": {
+            "skill": "Charm",
+            "diff": "challenging"
+          },
+          "ok": {
+            "text": "[샘플] 귀족은 무너지듯 주저앉아 와인을 준 사람의 이름을 중얼거렸다.",
+            "fx": {
+              "rep": {
+                "elf": 6
+              },
+              "xp": 30,
+              "flag": "mirk-name"
+            }
+          },
+          "fail": {
+            "text": "[샘플] 그는 더는 아무 말도 듣지 않는다.",
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "cult-noble"
+                ],
+                "label": "중독된 귀족",
+                "background": "battle-temple",
+                "win": {
+                  "text": "[샘플] 쓰러진 귀족의 품에서 쾌락의 신을 새긴 장신구가 나왔다.",
+                  "fx": {
+                    "rep": {
+                      "elf": 3
+                    },
+                    "xp": 30
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "제압한다",
+          "align": "L",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "cult-noble"
+                ],
+                "label": "중독된 귀족",
+                "background": "battle-temple",
+                "ally": "elf",
+                "win": {
+                  "text": "[샘플] 귀족은 살아남았고, 가문은 당신에게 빚을 졌다.",
+                  "fx": {
+                    "rep": {
+                      "elf": 5
+                    },
+                    "xp": 30
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ul-main-03",
+      "kind": "main",
+      "region": "ulthuan",
+      "order": 3,
+      "bg": "event-ulthuan-court",
+      "title": "향 연기의 집회",
+      "text": "[샘플] 와인을 받은 이들이 밤마다 버려진 사원에 모인다. 향 연기 너머로 웃음소리와 낮은 찬송이 들린다.",
+      "choices": [
+        {
+          "label": "집회를 덮친다",
+          "align": "G",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "cult-noble",
+                  "cult-acolyte",
+                  "cult-acolyte"
+                ],
+                "label": "쾌락 컬트 집회",
+                "background": "battle-temple",
+                "ally": "elf",
+                "win": {
+                  "text": "[샘플] 제단 아래에서 소환 의식의 도면이 나왔다.",
+                  "fx": {
+                    "rep": {
+                      "elf": 8
+                    },
+                    "fame": 1,
+                    "xp": 40
+                  }
+                },
+                "lose": {
+                  "text": "[샘플] 신도들은 흩어졌고 의식은 계속된다.",
+                  "fx": {
+                    "rep": {
+                      "elf": -3
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "신도인 척 잠입한다",
+          "check": {
+            "skill": "Stealth (Urban)",
+            "diff": "challenging"
+          },
+          "ok": {
+            "text": "[샘플] 의식의 날짜와 장소를 알아냈다.",
+            "fx": {
+              "xp": 40,
+              "flag": "rite-known"
+            }
+          },
+          "fail": {
+            "text": "[샘플] 정체가 드러났다.",
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "cult-acolyte",
+                  "cult-acolyte"
+                ],
+                "label": "정체가 드러난 잠입",
+                "background": "battle-temple"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ul-main-04",
+      "kind": "main",
+      "region": "ulthuan",
+      "order": 4,
+      "bg": "event-ulthuan-court",
+      "title": "가면 뒤의 이름",
+      "text": "[샘플] 모든 단서가 한 명문가를 가리킨다. 그러나 증거 없이 귀족을 고발하면 이방인인 당신이 먼저 쫓겨날 것이다.",
+      "choices": [
+        {
+          "label": "증거를 모아 왕궁에 고발한다",
+          "align": "L",
+          "check": {
+            "skill": "Intuition",
+            "diff": "average"
+          },
+          "ok": {
+            "text": "[샘플] 고발은 받아들여졌다. 그러나 수장은 이미 몸을 숨겼다.",
+            "fx": {
+              "rep": {
+                "elf": 10
+              },
+              "xp": 40
+            }
+          },
+          "fail": {
+            "text": "[샘플] 증거가 부족하다며 고발은 기각됐다.",
+            "fx": {
+              "rep": {
+                "elf": -4
+              }
+            }
+          }
+        },
+        {
+          "label": "가문을 협박해 돈을 받는다",
+          "align": "CE",
+          "ok": {
+            "text": "[샘플] 두둑한 돈주머니를 받았다. 가문은 당신의 이름을 기억할 것이다.",
+            "fx": {
+              "gold": 60,
+              "rep": {
+                "elf": -10
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ul-main-05",
+      "kind": "main",
+      "region": "ulthuan",
+      "order": 5,
+      "bg": "event-ulthuan-coast",
+      "title": "절벽 위의 의식",
+      "text": "[샘플] 해안 절벽의 봉인석 앞에서 의식이 시작됐다. 분홍빛 균열이 열리고 무언가가 넘어오려 한다.",
+      "choices": [
+        {
+          "label": "의식을 막는다",
+          "align": "G",
+          "ok": {
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "daemonette",
+                  "cult-acolyte",
+                  "cult-acolyte"
+                ],
+                "label": "균열의 악마",
+                "background": "battle-coast",
+                "ally": "elf",
+                "win": {
+                  "text": "[샘플] 균열은 닫혔다. 그러나 봉인석의 금은 사라지지 않았다.",
+                  "fx": {
+                    "rep": {
+                      "elf": 10
+                    },
+                    "fame": 2,
+                    "xp": 60
+                  }
+                },
+                "lose": {
+                  "text": "[샘플] 균열이 넓어졌다. 섬 어딘가에서 비명이 들린다.",
+                  "fx": {
+                    "doom": 6
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "ph-01",
-      "kind": "scenario",
+      "kind": "main",
       "region": "empire",
-      "scenario": "purple-hand",
       "title": "보라색 손자국",
       "text": "[샘플] 시장 골목 벽에 보라색 손바닥 자국이 찍혀 있다. 지나가던 사람들은 못 본 척 고개를 돌린다.",
       "choices": [
@@ -45,14 +357,13 @@
           }
         }
       ],
-      "bg": "event-empire-town"
+      "bg": "event-empire-town",
+      "order": 1
     },
     {
       "id": "ph-02",
-      "kind": "scenario",
+      "kind": "main",
       "region": "empire",
-      "scenario": "purple-hand",
-      "req": "flag:ph>=1",
       "title": "지나치게 친절한 후원자",
       "text": "[샘플] 한 상인 귀족이 모험단에 넉넉한 후원을 제안한다. 그의 반지에 보라색 돌이 박혀 있다.",
       "choices": [
@@ -95,7 +406,9 @@
             "text": "[샘플] 돈은 깨끗했다. 돈만은.",
             "fx": {
               "gold": 60,
-              "doom": 6
+              "rep": {
+                "human": -5
+              }
             }
           }
         },
@@ -106,14 +419,13 @@
           }
         }
       ],
-      "bg": "event-empire-town"
+      "bg": "event-empire-town",
+      "order": 2
     },
     {
       "id": "ph-03",
-      "kind": "scenario",
+      "kind": "main",
       "region": "empire",
-      "scenario": "purple-hand",
-      "req": "flag:ph>=2",
       "title": "지하 집회",
       "text": "[샘플] 단서를 따라간 끝, 창고 지하에서 낮은 찬송이 들린다.",
       "choices": [
@@ -158,13 +470,13 @@
           }
         }
       ],
-      "bg": "event-empire-town"
+      "bg": "event-empire-town",
+      "order": 3
     },
     {
       "id": "no-01",
-      "kind": "scenario",
+      "kind": "main",
       "region": "empire",
-      "scenario": "norsca",
       "title": "불타는 해안 마을",
       "text": "[샘플] 북쪽 해안에서 연기가 오른다. 피난민들이 약탈선이 왔다고 외친다.",
       "choices": [
@@ -219,14 +531,13 @@
           }
         }
       ],
-      "bg": "event-empire-forest"
+      "bg": "event-empire-forest",
+      "order": 4
     },
     {
       "id": "no-02",
-      "kind": "scenario",
+      "kind": "main",
       "region": "empire",
-      "scenario": "norsca",
-      "req": "flag:norsca>=1",
       "title": "북방인의 포로",
       "text": "[샘플] 사로잡힌 북방 전사가 더 큰 함대가 온다고 비웃는다.",
       "choices": [
@@ -260,195 +571,13 @@
           }
         }
       ],
-      "bg": "event-empire-forest"
-    },
-    {
-      "id": "cu-01",
-      "kind": "scenario",
-      "region": "ulthuan",
-      "scenario": "pleasure-cult",
-      "title": "가면무도회 초대장",
-      "text": "[샘플] 이름 모를 귀족 가문이 이방인 모험단을 가면무도회에 초대했다.",
-      "choices": [
-        {
-          "label": "참석한다",
-          "check": {
-            "stat": "Fel",
-            "diff": "average"
-          },
-          "ok": {
-            "text": "[샘플] 가면 아래 오가는 이름들 사이에서 이상한 향이 났다.",
-            "fx": {
-              "flag": "cult",
-              "rep": {
-                "elf": 3
-              }
-            }
-          },
-          "fail": {
-            "text": "[샘플] 이방인의 무례에 수군거림만 남았다.",
-            "fx": {
-              "rep": {
-                "elf": -2
-              }
-            }
-          }
-        },
-        {
-          "label": "거절한다",
-          "ok": {
-            "text": "[샘플] 초대장은 불 속에서 보랏빛으로 탔다."
-          }
-        }
-      ],
-      "bg": "event-ulthuan-court"
-    },
-    {
-      "id": "cu-02",
-      "kind": "scenario",
-      "region": "ulthuan",
-      "scenario": "pleasure-cult",
-      "req": "flag:cult>=1",
-      "title": "향 연기의 사원",
-      "text": "[샘플] 버려진 사원에 향이 피어 있다. 안에서 웃음소리가 들린다.",
-      "choices": [
-        {
-          "label": "안으로 들어간다",
-          "align": "G",
-          "ok": {
-            "fx": {
-              "fight": {
-                "table": true,
-                "label": "사원의 타락자들",
-                "ally": "elf",
-                "win": {
-                  "text": "[샘플] 제단에 새겨진 문양은 한 가문의 것이었다.",
-                  "fx": {
-                    "flag": "cult",
-                    "rep": {
-                      "elf": 8
-                    },
-                    "fame": 1
-                  }
-                },
-                "background": "battle-temple"
-              }
-            }
-          }
-        },
-        {
-          "label": "향을 조금 맡아 본다",
-          "align": "CE",
-          "ok": {
-            "text": "[샘플] 머리가 맑아지는 듯하다가, 무언가 빠져나갔다.",
-            "fx": {
-              "xp": 60,
-              "doom": 6
-            }
-          }
-        }
-      ],
-      "bg": "event-ulthuan-court"
-    },
-    {
-      "id": "nk-01",
-      "kind": "scenario",
-      "region": "ulthuan",
-      "scenario": "nkari",
-      "title": "꿈 속의 속삭임",
-      "text": "[샘플] 며칠째 같은 꿈을 꾼다. 달콤한 목소리가 이름을 묻는다.",
-      "choices": [
-        {
-          "label": "의지로 버틴다",
-          "check": {
-            "stat": "WP",
-            "diff": "challenging"
-          },
-          "ok": {
-            "text": "[샘플] 목소리는 아쉬운 듯 물러갔다. 그것이 어디서 오는지 감이 잡힌다.",
-            "fx": {
-              "flag": "nkari",
-              "xp": 30
-            }
-          },
-          "fail": {
-            "text": "[샘플] 무심코 이름을 대답했다.",
-            "fx": {
-              "doom": 3
-            }
-          }
-        },
-        {
-          "label": "현자를 찾아간다",
-          "ok": {
-            "text": "[샘플] 현자는 섬의 봉인석 이야기를 해 주었다.",
-            "fx": {
-              "flag": "nkari",
-              "gold": -5
-            }
-          }
-        }
-      ],
-      "bg": "event-ulthuan-coast"
-    },
-    {
-      "id": "nk-02",
-      "kind": "scenario",
-      "region": "ulthuan",
-      "scenario": "nkari",
-      "req": "flag:nkari>=1",
-      "title": "봉인석의 균열",
-      "text": "[샘플] 해안 절벽의 봉인석에 금이 가 있다. 틈에서 분홍빛이 새어 나온다.",
-      "choices": [
-        {
-          "label": "틈에서 기어 나오는 것들을 막는다",
-          "align": "G",
-          "ok": {
-            "fx": {
-              "fight": {
-                "enemies": [
-                  "daemonette"
-                ],
-                "label": "균열의 악마",
-                "ally": "elf",
-                "win": {
-                  "text": "[샘플] 균열은 잠시 닫혔다.",
-                  "fx": {
-                    "flag": "nkari",
-                    "rep": {
-                      "elf": 8
-                    },
-                    "fame": 1
-                  }
-                },
-                "lose": {
-                  "fx": {
-                    "doom": 5
-                  }
-                },
-                "background": "battle-coast"
-              }
-            }
-          }
-        },
-        {
-          "label": "물러나 보고한다",
-          "ok": {
-            "text": "[샘플] 수호자들이 달려왔지만 늦었다.",
-            "fx": {
-              "flag": "nkari",
-              "doom": 2
-            }
-          }
-        }
-      ],
-      "bg": "event-ulthuan-coast"
+      "bg": "event-empire-forest",
+      "order": 5
     },
     {
       "id": "ep-01",
-      "kind": "scenario",
+      "kind": "main",
       "region": "karaz",
-      "scenario": "eight-peaks",
       "title": "무너진 관문",
       "text": "[샘플] 드워프 정찰대가 고블린 떼에 둘러싸여 있다.",
       "choices": [
@@ -491,14 +620,13 @@
           }
         }
       ],
-      "bg": "event-karaz-gate"
+      "bg": "event-karaz-gate",
+      "order": 1
     },
     {
       "id": "ep-02",
-      "kind": "scenario",
+      "kind": "main",
       "region": "karaz",
-      "scenario": "eight-peaks",
-      "req": "flag:ep>=1",
       "title": "쥐인간의 굴",
       "text": "[샘플] 광산 깊은 곳에서 녹색 빛과 찍찍거림이 새어 나온다.",
       "choices": [
@@ -534,22 +662,20 @@
             "text": "[샘플] 값은 좋았다. 그 돌이 누구 손에 들어갈지는 모른다.",
             "fx": {
               "gold": 70,
-              "doom": 8,
               "rep": {
-                "dwarf": -4
+                "dwarf": -8
               }
             }
           }
         }
       ],
-      "bg": "event-karaz-hall"
+      "bg": "event-karaz-hall",
+      "order": 2
     },
     {
       "id": "ep-03",
-      "kind": "scenario",
+      "kind": "main",
       "region": "karaz",
-      "scenario": "eight-peaks",
-      "req": "flag:ep>=2",
       "title": "벨레가르의 사절",
       "text": "[샘플] 팔봉산을 되찾으려는 왕의 사절이 동맹을 찾는다.",
       "choices": [
@@ -579,14 +705,15 @@
           }
         }
       ],
-      "bg": "event-karaz-hall"
+      "bg": "event-karaz-hall",
+      "order": 3
     },
     {
       "id": "major-ph",
       "kind": "major",
       "region": "empire",
       "req": [
-        "flag:ph>=3",
+        "main:empire>=3",
         "rep:human>=60"
       ],
       "title": "대형 퀘스트 · 보라색 손을 꺾다",
@@ -634,8 +761,9 @@
       "kind": "major",
       "region": "empire",
       "req": [
-        "flag:norsca>=3",
-        "rep:human>=60"
+        "main:empire>=5",
+        "rep:human>=60",
+        "flag:done-ph"
       ],
       "title": "대형 퀘스트 · 북방의 파도",
       "text": "[샘플] 함대가 상륙했다. 카오스 로드의 깃발이 해안을 덮는다.",
@@ -680,7 +808,7 @@
       "kind": "major",
       "region": "ulthuan",
       "req": [
-        "flag:cult>=3",
+        "main:ulthuan>=5",
         "rep:elf>=60"
       ],
       "title": "대형 퀘스트 · 가면 뒤의 얼굴",
@@ -727,8 +855,9 @@
       "kind": "major",
       "region": "ulthuan",
       "req": [
-        "flag:nkari>=3",
-        "rep:elf>=60"
+        "main:ulthuan>=5",
+        "rep:elf>=60",
+        "flag:done-cult"
       ],
       "title": "대형 퀘스트 · 느카리",
       "text": "[샘플] 봉인이 무너졌다. 쾌락의 대악마가 섬에 발을 디뎠다.",
@@ -773,7 +902,7 @@
       "kind": "major",
       "region": "karaz",
       "req": [
-        "flag:ep>=3",
+        "main:karaz>=3",
         "rep:dwarf>=60"
       ],
       "title": "대형 퀘스트 · 팔봉산 탈환 (1) 스케이븐",
@@ -879,7 +1008,9 @@
             "text": "[샘플] 장사는 잘 됐다. 그해 겨울 이웃 마을에 병이 돌았다.",
             "fx": {
               "gold": 45,
-              "doom": 8
+              "rep": {
+                "human": -8
+              }
             }
           }
         },
@@ -889,7 +1020,9 @@
           "ok": {
             "text": "[샘플] 수레는 시장으로 들어갔다.",
             "fx": {
-              "doom": 4
+              "rep": {
+                "human": -2
+              }
             }
           }
         }
