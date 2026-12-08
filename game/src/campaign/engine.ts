@@ -102,6 +102,7 @@ export interface EventDef {
   weight?: number;
   repeat?: number;         // 0/undefined = once; n = may come back n turns after it was seen
   chain?: boolean;         // only reached through another event's fx.next
+  urgent?: boolean;        // shown as soon as its conditions hold, before the story (a companion leaving, ...)
   hidden?: boolean;        // major quest kept off the journal and map until its conditions are met
   choices: ChoiceDef[];
 }
@@ -136,7 +137,7 @@ export interface FightResult {
 
 /** A quest companion's story with the company (never a resource to spend). */
 export interface CompanionState {
-  stage: "met" | "temp" | "away" | "joined" | "parted";
+  stage: "met" | "temp" | "away" | "joined" | "benched" | "parted" | "dead";
   bond: number;
   state?: any;             // their character, kept while they are away
   keys: string[];          // bond changes already applied (each happens once)
@@ -371,7 +372,7 @@ export function test(run: Run, req: Req | undefined): boolean {
       case "species": ok = run.members.some(x => x.state.species === sub); break;
       case "alignment": ok = alignLabel(run.align) === sub.replace(/_/g, " "); break;
       case "with": ok = run.members.some(m => m.companion === sub); break;               // travelling with us now
-      case "joined": ok = run.companions?.[sub]?.stage === "joined"; break;               // formal companion
+      case "joined": ok = run.members.some(m => m.companion === sub && !m.temp); break;    // formal companion, in the company now
       case "met": ok = !!run.companions?.[sub]; break;
       case "recruit": ok = canRecruit(run, sub); break;                                    // formal join offer (bond + no elf slips)
       default: throw Error(`알 수 없는 조건: ${req}`);
@@ -458,6 +459,8 @@ function pickEvent(run: Run): EventDef {
 
   const first = pool.filter(e => e.first || e.kind === "major");
   if (first.length) return first[0];
+  const urgent = pool.filter(e => e.urgent);
+  if (urgent.length) return urgent[0];
 
   const main = nextMain(run);   // the story line comes first when its turn is due
   if (main) return main;
@@ -886,7 +889,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   }
   if (fx.fate) for (const m of run.members) { setFate(m.state, fateOf(m.state) + fx.fate); chips.push(`${nameOf(m)} 운명점 ${sign(fx.fate)}`); }
   if (fx.next) run.queue.push(fx.next);
-  if (fx.nextBy) { const n = fx.nextBy.find(x => test(run, x.req)); if (n) run.queue.push(n.id); else run.warnings.push("nextBy: 맞는 조건 없음"); }
+  if (fx.nextBy) { const n = fx.nextBy.find(x => test(run, x.req)); if (n) run.queue.push(n.id); /* no match: nothing follows */ }
   if (fx.corruption) chips.push(...corruptionTest(run, fx.corruption));
   if (fx.move) {
     const to = fx.move === "random" ? pick(run, Object.keys(REGIONS).filter(r => r !== run.region)) : fx.move;
@@ -942,6 +945,7 @@ export function finishFight(run: Run, r: FightResult): Outcome {
     if (fate <= 0) {
       run.members = run.members.filter(x => x !== m);
       run.fallen.push({ name: nameOf(m), turn: run.turn, cause: f.label });
+      if (m.companion) companionState(run, m.companion).stage = "dead";   // their remaining story closes
       chips.push(`${nameOf(m)} 사망`);
       log(run, `${nameOf(m)}이(가) ${f.label}에서 쓰러졌다.`, "death");
       if (m.hero) { finish(run, endingById("death")); return { text: "", chips }; }
@@ -1044,7 +1048,10 @@ export function dismiss(run: Run, memberId: string) {
   const m = run.members.find(x => x.id === memberId);
   if (!m || m.hero) throw Error("주인공은 내보낼 수 없습니다.");
   run.members = run.members.filter(x => x !== m);
-  if (m.companion) { const c = companionState(run, m.companion); c.state = m.state; c.stage = m.temp ? "away" : "parted"; }
+  if (m.companion) {   // a formal companion taken off the roster is "benched": they can be met again (not estranged)
+    const c = companionState(run, m.companion); c.state = m.state; c.stage = m.temp ? "away" : "benched";
+    if (!m.temp) run.flags[`benched-${m.companion}`] = 1;
+  }
   arrangeParty(run);
   cancelRuneJob(run, m.id);
   log(run, `${nameOf(m)}이(가) 모험단을 떠났다.`, "party");
@@ -1176,6 +1183,7 @@ function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "
   const d = CDEF[id];
   if (!d) { run.warnings.push(`없는 동료: ${id}`); return []; }
   if ((step === "part" || step === "leave") && !run.companions?.[id]) return [];   // never met: nothing to part from
+  if (run.companions?.[id]?.stage === "dead") return [];                          // the dead stay dead
   const c = companionState(run, id);
   const inParty = run.members.find(m => m.companion === id);
   if (step === "meet") return [`${d.name}을(를) 만났다`];
@@ -1204,7 +1212,7 @@ function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "
       if (!run.queue.includes("@swap:" + id)) run.queue.unshift("@swap:" + id);   // next: choose who makes room
       return [`정원이 찼다 — ${d.name}과(와) 교체할 동료를 고른다`];
     }
-    c.stage = "joined";
+    c.stage = "joined"; delete run.flags[`benched-${id}`];
     if (inParty) inParty.temp = false;
     else { const m = addMember(run, c.state ?? companionCharacter(id), false, { ...d.align }); m.companion = id; m.temp = false; }
     arrangeParty(run);

@@ -2706,7 +2706,8 @@
             "fx": {
               "flag": "kz-caravan-witness"
             }
-          }
+          },
+          "align": "L"
         },
         {
           "label": "거친 짐꾼 일을 도우며 운반꾼의 이야기를 듣는다",
@@ -2716,7 +2717,8 @@
               "xp": 20,
               "flag": "kz-caravan-witness"
             }
-          }
+          },
+          "align": "G"
         }
       ]
     },
@@ -2732,7 +2734,6 @@
       "choices": [
         {
           "label": "도린에게 현장을 함께 확인하고 책임도 증거로 가리자고 제안한다",
-          "align": "L",
           "ok": {
             "text": "[초안] 도린이 짧게 고개를 끄덕였다. '증거라면 받아들이지.'",
             "fx": {
@@ -2749,7 +2750,8 @@
                 "why": "증거로 가리자고 함"
               }
             }
-          }
+          },
+          "align": "LG"
         },
         {
           "label": "그의 설명을 기록하되 현장 판단은 모험단이 맡는다",
@@ -2779,7 +2781,6 @@
       "choices": [
         {
           "label": "고블린을 몰아내고 운반꾼부터 빼낸다",
-          "align": "G",
           "ok": {
             "text": "",
             "fx": {
@@ -2810,11 +2811,11 @@
                 }
               }
             }
-          }
+          },
+          "align": "G"
         },
         {
           "label": "흩어진 귀중품을 먼저 챙기고 구조는 뒤따르는 수색조에 맡긴다",
-          "align": "E",
           "ok": {
             "text": "[초안] 주머니는 무거워졌다. 도린은 말없이 수레 아래를 들여다보았다.",
             "fx": {
@@ -2830,7 +2831,8 @@
                 "why": "사람보다 화물을 먼저 챙김"
               }
             }
-          }
+          },
+          "align": "E"
         }
       ]
     },
@@ -2846,7 +2848,6 @@
       "choices": [
         {
           "label": "소유 표식과 장부를 함께 넘겨 정당한 주인을 찾게 한다",
-          "align": "LG",
           "ok": {
             "text": "[초안] 가족들이 표식을 알아보았다. 도린은 장치 파손 원인을 다시 조사하겠다며 남았다.",
             "fx": {
@@ -2869,11 +2870,11 @@
                 "do": "leave"
               }
             }
-          }
+          },
+          "align": "LG"
         },
         {
           "label": "회수 대금으로 처리하고 개인 보수를 크게 받는다",
-          "align": "E",
           "ok": {
             "text": "[초안] 보수는 두둑했다. 도린은 장치 조사를 핑계로 일찍 자리를 떴다.",
             "fx": {
@@ -2896,7 +2897,8 @@
                 "do": "leave"
               }
             }
-          }
+          },
+          "align": "E"
         }
       ]
     },
@@ -2928,11 +2930,11 @@
             "fx": {
               "flag": "kz-payroll-lead"
             }
-          }
+          },
+          "align": "L"
         },
         {
           "label": "가족들의 증언을 모아 공식 조사를 요청한다",
-          "align": "L",
           "ok": {
             "text": "[초안] 관리가 조사를 약속했다.",
             "fx": {
@@ -2942,7 +2944,8 @@
               },
               "flag": "kz-payroll-lead"
             }
-          }
+          },
+          "align": "LG"
         }
       ]
     },
@@ -2958,7 +2961,6 @@
       "choices": [
         {
           "label": "합의금을 거절하고 장치와 장부를 함께 조사한다",
-          "align": "LG",
           "ok": {
             "text": "[초안] 도린이 다시 공구 가방을 멨다. '이번엔 끝까지 보자.'",
             "fx": {
@@ -2978,11 +2980,11 @@
                 "why": "체면보다 원인을 함께 확인함"
               }
             }
-          }
+          },
+          "align": "LG"
         },
         {
           "label": "도린의 과실이라는 문서에 서명하고 합의금을 받는다",
-          "align": "E",
           "ok": {
             "text": "[초안] 돈은 받았다. 도린은 서명을 한참 바라보다 아무 말 없이 떠났다.",
             "fx": {
@@ -2998,7 +3000,8 @@
                 "why": "누명을 씌움"
               }
             }
-          }
+          },
+          "align": "LE"
         }
       ]
     },
@@ -3041,7 +3044,8 @@
                 }
               }
             }
-          }
+          },
+          "align": "G"
         },
         {
           "label": "포위하지 않겠다고 약속하고 증인을 밖으로 불러낸다",
@@ -3061,7 +3065,8 @@
             "fx": {
               "flag": "kz-warehouse-witness"
             }
-          }
+          },
+          "align": "G"
         }
       ]
     },
@@ -3077,7 +3082,6 @@
       "choices": [
         {
           "label": "사건을 정산하되 미해결 흔적을 공식 기록에 남긴다",
-          "align": "L",
           "ok": {
             "text": "[초안] 기록관이 마지막 줄에 '미해결'이라고 적었다. 도린은 작업장으로 돌아갔다.",
             "fx": {
@@ -3095,11 +3099,11 @@
                 "do": "leave"
               }
             }
-          }
+          },
+          "align": "LG"
         },
         {
           "label": "추가 조사 요청을 접고 빠른 종결 보수를 받는다",
-          "align": "E",
           "ok": {
             "text": "[초안] 관리들은 반가워했다. 도린은 작업장으로 돌아갔다.",
             "fx": {
@@ -3149,7 +3153,8 @@
                 "why": "함께 계획을 세움"
               }
             }
-          }
+          },
+          "align": "LG"
         },
         {
           "label": "도린의 자료를 받아 다른 채굴조와 직접 진입한다",
@@ -3238,7 +3243,6 @@
       "choices": [
         {
           "label": "전사자의 표식과 행방을 확인할 때까지 함께하자고 제안한다",
-          "align": "G",
           "ok": {
             "text": "[초안] 가름이 도끼를 어깨에 걸쳤다. '행방을 확인할 때까지다.'",
             "fx": {
@@ -3255,7 +3259,8 @@
                 "why": "쓰러진 이들의 행방을 함께 찾기로 함"
               }
             }
-          }
+          },
+          "align": "G"
         },
         {
           "label": "전진 목적을 합의하고 위험한 통로에서만 협력한다",
@@ -3285,7 +3290,6 @@
       "choices": [
         {
           "label": "공식 수비 책임자에게 증언과 흔적을 모두 제출한다",
-          "align": "LG",
           "ok": {
             "text": "[초안] 수비 책임자가 경계를 두 배로 늘렸다. 도린은 장치 분석, 가름은 표식 확인을 위해 각자 떠났다.",
             "fx": {
@@ -3308,11 +3312,11 @@
                 }
               ]
             }
-          }
+          },
+          "align": "LG"
         },
         {
           "label": "증거를 운송업자에게 먼저 팔고 제한된 경고만 남긴다",
-          "align": "E",
           "ok": {
             "text": "[초안] 돈은 받았다. 경고문은 짧았다. 도린과 가름은 각자 떠났다.",
             "fx": {
@@ -3335,7 +3339,8 @@
                 }
               ]
             }
-          }
+          },
+          "align": "E"
         }
       ]
     },
@@ -3384,7 +3389,8 @@
                 "do": "join"
               }
             }
-          }
+          },
+          "align": "LG"
         },
         {
           "label": "정비팀을 빼고 막힌 옆 통로를 직접 돌파한다",
@@ -3430,7 +3436,6 @@
       "choices": [
         {
           "label": "전사자의 이름표와 유품을 함께 운반한다",
-          "align": "G",
           "ok": {
             "text": "[초안] 가름은 이름표를 하나하나 소리 내어 읽었다.",
             "fx": {
@@ -3450,11 +3455,11 @@
                 "why": "전사자의 이름을 돌려줌"
               }
             }
-          }
+          },
+          "align": "G"
         },
         {
           "label": "무기만 회수해 팔고 이름표 회수는 후속 수색조에 맡긴다",
-          "align": "E",
           "ok": {
             "text": "[초안] 무기는 좋은 값에 팔렸다. 가름은 이름표가 남은 자리를 오래 바라보았다.",
             "fx": {
@@ -3474,7 +3479,8 @@
                 "why": "이름보다 무기를 챙김"
               }
             }
-          }
+          },
+          "align": "E"
         }
       ]
     },
@@ -3559,7 +3565,6 @@
       "choices": [
         {
           "label": "확인된 이름과 전황을 사실대로 보고하고 전사자의 몫을 남긴다",
-          "align": "LG",
           "ok": {
             "text": "[초안] 기록관이 이름을 새겼다. 도린과 가름은 각자의 일로 돌아갔다.",
             "fx": {
@@ -3588,11 +3593,11 @@
                 }
               ]
             }
-          }
+          },
+          "align": "LG"
         },
         {
           "label": "회수품 일부를 숨겨 상인에게 넘긴다",
-          "align": "E",
           "ok": {
             "text": "[초안] 상인은 값을 후하게 쳤다. 도린과 가름은 각자의 일로 돌아갔다.",
             "fx": {
@@ -3621,7 +3626,8 @@
                 }
               ]
             }
-          }
+          },
+          "align": "E"
         }
       ]
     },
@@ -3653,7 +3659,8 @@
                 "why": "경고를 들음"
               }
             }
-          }
+          },
+          "align": "G"
         },
         {
           "label": "수비대에게 경계를 맡기고 적의 충돌 지점을 정찰한다",
@@ -3683,7 +3690,6 @@
       "choices": [
         {
           "label": "교차로를 열어 고립된 수비조를 구한다",
-          "align": "G",
           "ok": {
             "text": "",
             "fx": {
@@ -3713,11 +3719,11 @@
                 }
               }
             }
-          }
+          },
+          "align": "G"
         },
         {
           "label": "수비조에 철수를 알리고 버려진 화물을 회수한다",
-          "align": "E",
           "ok": {
             "text": "[초안] 화물은 값이 나갔다. 수비조는 스스로 길을 찾아야 했다.",
             "fx": {
@@ -3727,7 +3733,8 @@
               },
               "flag": "kz-garrison-cargo"
             }
-          }
+          },
+          "align": "E"
         }
       ]
     },
@@ -3743,7 +3750,6 @@
       "choices": [
         {
           "label": "기록을 가족과 담당 기록관에게 직접 전달한다",
-          "align": "LG",
           "ok": {
             "text": "[초안] 기록관이 원한서에 정식으로 올렸다.",
             "fx": {
@@ -3763,11 +3769,11 @@
                 "why": "원한을 정식으로 올림"
               }
             }
-          }
+          },
+          "align": "LG"
         },
         {
           "label": "기록과 유품의 우선 매입권을 상인에게 판다",
-          "align": "E",
           "ok": {
             "text": "[초안] 상인은 만족했다. 가름의 눈빛이 차가워졌다.",
             "fx": {
@@ -3787,7 +3793,8 @@
                 "why": "원한을 팔아넘김"
               }
             }
-          }
+          },
+          "align": "E"
         }
       ]
     },
@@ -3858,7 +3865,6 @@
       "choices": [
         {
           "label": "피난이 끝날 때까지 받침을 유지하며 교대한다",
-          "align": "G",
           "check": {
             "skill": "Leadership",
             "diff": "difficult"
@@ -3884,11 +3890,11 @@
             "fx": {
               "flag": "kz-gate-damaged"
             }
-          }
+          },
+          "align": "G"
         },
         {
           "label": "모험단의 장비를 회수한 뒤 문을 일찍 닫는다",
-          "align": "E",
           "ok": {
             "text": "[초안] 문이 닫혔다. 문 너머에서 두드리는 소리가 오래 들렸다.",
             "fx": {
@@ -3904,7 +3910,8 @@
                 "why": "사람을 두고 문을 닫음"
               }
             }
-          }
+          },
+          "align": "E"
         }
       ]
     },
@@ -3955,7 +3962,8 @@
                 }
               }
             }
-          }
+          },
+          "align": "LG"
         },
         {
           "label": "적을 빈 통로로 유인하고 보조문을 닫는다",
@@ -3994,7 +4002,6 @@
       "choices": [
         {
           "label": "회수 기록과 물품을 정식으로 제출한다",
-          "align": "L",
           "ok": {
             "text": "[초안] 사절이 이름을 장부에 적었다.",
             "fx": {
@@ -4005,11 +4012,11 @@
               },
               "flag": "kz-belegar-report"
             }
-          }
+          },
+          "align": "LG"
         },
         {
           "label": "지도 사본을 넘기고 회수품의 개인 보수를 크게 요구한다",
-          "align": "E",
           "ok": {
             "text": "[초안] 사절은 값을 치렀다. 표정은 굳어 있었다.",
             "fx": {
@@ -4047,7 +4054,8 @@
                 "do": "accept"
               }
             }
-          }
+          },
+          "align": "G"
         },
         {
           "label": "이번 일의 보수를 정산하고 각자의 길을 인정한다",
@@ -4378,6 +4386,871 @@
           }
         }
       ]
+    },
+    {
+      "id": "kd-d1",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-road",
+      "weight": 3,
+      "title": "도린 — 다시 풀린 나사",
+      "text": "[초안] 길가의 운송업자가 고장 난 수레의 수리를 부탁한다. 도린은 부품의 각인을 보고 자신이 견습 시절 손봤던 장치임을 알아본다. 잘못된 사용 탓인지 수리 결함인지 아직 확정할 수 없다. 그는 먼저 수레를 지지하고 승객을 내려 달라고 한다.",
+      "req": [
+        "joined:dorin",
+        "bond:dorin>=20",
+        "!flag:kd-d1-done"
+      ],
+      "choices": [
+        {
+          "label": "승객을 내리고 도린과 파손 원인을 확인한다",
+          "align": "LG",
+          "check": {
+            "stat": "Dex",
+            "diff": "average"
+          },
+          "ok": {
+            "text": "[초안] 추가 사고 없이 임시 지지대를 설치하고 원인을 기록했다.",
+            "fx": {
+              "xp": 25,
+              "flag": [
+                "kd-d1-inspected",
+                "kd-d1-done"
+              ],
+              "bond": {
+                "id": "dorin",
+                "n": 8,
+                "key": "kd-d1-safe",
+                "why": "사람부터 안전하게 함"
+              }
+            }
+          },
+          "fail": {
+            "text": "[초안] 부품은 쓸 수 없게 됐지만 다친 사람은 없었다. 정비소까지 함께 갔다.",
+            "fx": {
+              "xp": 20,
+              "flag": "kd-d1-done",
+              "bond": {
+                "id": "dorin",
+                "n": 5,
+                "key": "kd-d1-effort",
+                "why": "끝까지 함께 고쳐 봄"
+              }
+            }
+          }
+        },
+        {
+          "label": "수리는 인근 정비소에 맡기고 손님의 안전한 이동 비용을 부담한다",
+          "align": "G",
+          "req": "gold>=15",
+          "ok": {
+            "text": "[초안] 승객들은 안전하게 길을 떠났다.",
+            "fx": {
+              "gold": -15,
+              "xp": 20,
+              "flag": "kd-d1-done",
+              "bond": {
+                "id": "dorin",
+                "n": 5,
+                "key": "kd-d1-help",
+                "why": "승객을 도움"
+              }
+            }
+          }
+        },
+        {
+          "label": "손해를 인정하지 말라고 도린을 압박하고 수리 의뢰를 거절한다",
+          "ok": {
+            "text": "[초안] 운송업자는 스스로 정비소를 찾아갔다. 도린은 확인조차 막은 태도를 불편해했다.",
+            "fx": {
+              "flag": "kd-d1-done",
+              "bond": {
+                "id": "dorin",
+                "n": -8,
+                "key": "kd-d1-dismiss",
+                "why": "확인조차 막음"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kd-d2",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-market",
+      "weight": 3,
+      "title": "도린 — 이름이 빠진 설계도",
+      "text": "[초안] 한 작업장이 모험단에 장비 납품 확인을 부탁한다. 도린은 설계도에서 안전장치가 지워졌고 책임란에는 은퇴한 장인의 이름만 남아 있는 것을 발견한다. 담당자는 평범한 서류 정리라며 확인료를 제시한다. 도린은 원본과 작업자의 증언을 함께 남겨야 한다고 말한다.",
+      "req": [
+        "joined:dorin",
+        "bond:dorin>=20",
+        "flag:kd-d1-done",
+        "!flag:kd-d2-done"
+      ],
+      "choices": [
+        {
+          "label": "확인료를 거절하고 원본·작업자·수령인을 함께 확인한다",
+          "align": "LG",
+          "ok": {
+            "text": "[초안] 납품은 늦어졌지만 잘못된 문서로 책임을 떠넘기지 못했다.",
+            "fx": {
+              "xp": 30,
+              "flag": [
+                "kd-d2-truth",
+                "kd-d2-done"
+              ],
+              "bond": {
+                "id": "dorin",
+                "n": 8,
+                "key": "kd-d2-record",
+                "why": "원본과 증언을 남김"
+              }
+            }
+          }
+        },
+        {
+          "label": "조작된 서류에 확인 서명을 하고 돈을 받는다",
+          "align": "LE",
+          "ok": {
+            "text": "[초안] 정식 서류의 권위로 책임을 다른 사람에게 넘겼다.",
+            "fx": {
+              "gold": 35,
+              "rep": {
+                "dwarf": -3
+              },
+              "flag": [
+                "kd-d2-fraud",
+                "kd-d2-done"
+              ],
+              "bond": {
+                "id": "dorin",
+                "n": -12,
+                "key": "kd-d2-false-sign",
+                "why": "거짓 서명을 함"
+              }
+            }
+          }
+        },
+        {
+          "label": "납품의 보증인은 되지 않겠다고 밝히고 서명을 거부한다",
+          "ok": {
+            "text": "[초안] 보수도 조사도 맡지 않았다. 도린은 자기 조사 기록을 남겼다.",
+            "fx": {
+              "flag": "kd-d2-done",
+              "bond": {
+                "id": "dorin",
+                "n": 3,
+                "key": "kd-d2-refuse-guarantee",
+                "why": "거짓 보증을 거부함"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kd-d3",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-road",
+      "weight": 3,
+      "title": "도린 — 마지막 검사는 네가",
+      "text": "[초안] 도린이 견습 시절의 수리 기록과 현재의 검수 노트를 꺼낸다. 그는 자신의 판단 때문에 사람이 다쳤을 수도 있다는 불안을 오랫동안 숨겼다고 말한다. 남의 잘못을 가리는 일보다 자기 이름을 걸고 검사를 받는 일이 더 어렵다는 것을 배웠다. 그는 다음 현장에서는 자신의 판단도 모험단이 확인해 달라고 부탁한다.",
+      "req": [
+        "joined:dorin",
+        "bond:dorin>=70",
+        "flag:kd-d2-done",
+        "!flag:kd-d3-done"
+      ],
+      "choices": [
+        {
+          "label": "잘못이 나오면 함께 고치되 사실을 감추지는 않겠다고 약속한다",
+          "align": "LG",
+          "ok": {
+            "text": "[초안] 도린은 기록 사본을 맡기고 현장 검수 절차를 함께 정했다.",
+            "fx": {
+              "xp": 30,
+              "flag": [
+                "kd-dorin-mutual-trust",
+                "kd-d3-done"
+              ],
+              "bond": {
+                "id": "dorin",
+                "n": 10,
+                "key": "kd-d3-mutual-check",
+                "why": "서로 검증하기로 함"
+              }
+            }
+          }
+        },
+        {
+          "label": "기록은 도린이 간직하고 필요할 때 함께 읽자고 답한다",
+          "align": "G",
+          "ok": {
+            "text": "[초안] 도린은 고개를 끄덕였다.",
+            "fx": {
+              "xp": 20,
+              "flag": "kd-d3-done",
+              "bond": {
+                "id": "dorin",
+                "n": 5,
+                "key": "kd-d3-respect",
+                "why": "그의 책임을 존중함"
+              }
+            }
+          }
+        },
+        {
+          "label": "기록을 맡긴 이상 앞으로는 내 지시대로 인증하라고 요구한다",
+          "align": "E",
+          "ok": {
+            "text": "[초안] 도린은 기록을 거두며 신뢰를 권리로 착각하지 말라고 경고했다.",
+            "fx": {
+              "flag": [
+                "kd-dorin-trust-broken",
+                "kd-d3-done"
+              ],
+              "bond": {
+                "id": "dorin",
+                "n": -15,
+                "key": "kd-d3-leverage",
+                "why": "신뢰를 약점으로 씀"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kg-g1",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-road",
+      "weight": 3,
+      "title": "가름 — 남겨 둔 이름",
+      "text": "[초안] 가름에게 그가 찾던 탐사대원의 가족이 보낸 편지가 도착한다. 편지는 복수를 재촉하기보다 마지막 모습을 알고 싶다고 묻는다. 가름은 자신이 그들과 함께 돌아오지 못한 이야기를 어디까지 해야 할지 망설인다. 그는 편지를 대신 써 달라는 것이 아니라 곁에 있어 달라고 부탁한다.",
+      "req": [
+        "joined:garm",
+        "bond:garm>=20",
+        "!flag:kg-g1-done"
+      ],
+      "choices": [
+        {
+          "label": "가름이 직접 사실을 적을 때까지 곁에서 기다린다",
+          "align": "G",
+          "ok": {
+            "text": "[초안] 유족은 포장된 영웅담 대신 확인된 사실과 이름표를 받았다.",
+            "fx": {
+              "xp": 25,
+              "flag": [
+                "kg-g1-truth",
+                "kg-g1-done"
+              ],
+              "bond": {
+                "id": "garm",
+                "n": 8,
+                "key": "kg-g1-witness",
+                "why": "곁을 지킴"
+              }
+            }
+          }
+        },
+        {
+          "label": "사실은 전달하되 혼자 편지를 마무리할 시간을 준다",
+          "ok": {
+            "text": "[초안] 가름은 개입하지 않는 배려를 받아들였다.",
+            "fx": {
+              "flag": "kg-g1-done",
+              "bond": {
+                "id": "garm",
+                "n": 3,
+                "key": "kg-g1-space",
+                "why": "혼자 있을 시간을 줌"
+              }
+            }
+          }
+        },
+        {
+          "label": "유족이 원하는 말을 꾸며 써 주고 이 일을 접자고 요구한다",
+          "align": "E",
+          "ok": {
+            "text": "[초안] 가름은 죽은 사람의 마지막까지 거래하지 말라고 말했다.",
+            "fx": {
+              "flag": [
+                "kg-g1-false-story",
+                "kg-g1-done"
+              ],
+              "bond": {
+                "id": "garm",
+                "n": -10,
+                "key": "kg-g1-fabricate",
+                "why": "마지막 모습을 꾸며 냄"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kg-g2",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-road",
+      "weight": 3,
+      "title": "가름 — 내가 서야 할 자리",
+      "text": "[초안] 숲길을 지키는 순찰대가 미노타우르 때문에 발이 묶여 있다. 민간인은 먼저 안전한 길로 빠졌고 모험단에도 철수할 여유가 있다. 가름은 저 적 앞에서 물러나고 싶지 않다고 말하지만 다른 단원을 죽음에 끌어들일 생각은 없다고 덧붙인다. 그는 누구와 어떤 조건으로 싸울지 답을 기다린다.",
+      "req": [
+        "joined:garm",
+        "bond:garm>=20",
+        "flag:kg-g1-done",
+        "!flag:kg-g2-done"
+      ],
+      "choices": [
+        {
+          "label": "순찰대와 퇴로를 정하고 가름과 함께 싸운다",
+          "align": "G",
+          "ok": {
+            "text": "",
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "minotaur"
+                ],
+                "label": "내가 서야 할 자리",
+                "background": "battle-forest",
+                "ally": "human",
+                "win": {
+                  "text": "[초안] 위협을 제거했다. 살아남은 가름은 자신의 맹세가 아직 이어짐을 인정했다.",
+                  "fx": {
+                    "xp": 45,
+                    "flag": [
+                      "kg-garm-shared-battle",
+                      "kg-g2-done"
+                    ],
+                    "bond": {
+                      "id": "garm",
+                      "n": 8,
+                      "key": "kg-g2-together",
+                      "why": "함께 강적과 싸움"
+                    }
+                  }
+                },
+                "lose": {
+                  "text": "[초안] 퇴로로 물러났다. 가름은 싸워 보지도 않았다는 모욕을 받지 않았다.",
+                  "fx": {
+                    "flag": "kg-g2-done",
+                    "bond": {
+                      "id": "garm",
+                      "n": 3,
+                      "key": "kg-g2-held-line",
+                      "why": "함께 앞을 지킴"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "사람들은 이미 안전하니 다른 기회를 찾자고 설득한다",
+          "check": {
+            "skill": "Charm",
+            "diff": "challenging"
+          },
+          "ok": {
+            "text": "[초안] 가름은 이번 철수가 맹세의 포기는 아니라는 말에 동의했다.",
+            "fx": {
+              "xp": 20,
+              "flag": "kg-g2-done",
+              "bond": {
+                "id": "garm",
+                "n": 3,
+                "key": "kg-g2-reason",
+                "why": "맹세를 존중하며 설득함"
+              }
+            }
+          },
+          "fail": {
+            "text": "[초안] 가름은 동의하지 않았다. 하지만 돌격하지도 않았다.",
+            "fx": {
+              "next": "kg-g2-decision"
+            }
+          }
+        },
+        {
+          "label": "이번에는 각자의 길을 가되 맹세를 조롱하지 않고 작별한다",
+          "ok": {
+            "text": "[초안] 가름은 순찰대와 남아 강적을 추적할 준비를 했다. '살아서 다시 보자. 아니면 말고.'",
+            "fx": {
+              "flag": [
+                "kg-garm-independent-hunt",
+                "kg-g2-done"
+              ],
+              "companion": {
+                "id": "garm",
+                "do": "part"
+              }
+            }
+          }
+        },
+        {
+          "label": "맹세를 버리지 않으면 쓸모없다고 모욕하며 내보낸다",
+          "align": "E",
+          "ok": {
+            "text": "[초안] 가름은 아무 말 없이 모험단을 떠났다.",
+            "fx": {
+              "flag": [
+                "kg-garm-insulted",
+                "kg-g2-done"
+              ],
+              "bond": {
+                "id": "garm",
+                "n": -15,
+                "key": "kg-g2-insult",
+                "why": "맹세를 모욕함"
+              },
+              "companion": {
+                "id": "garm",
+                "do": "part"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kg-g3",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-road",
+      "weight": 3,
+      "title": "가름 — 살아서 하는 약속",
+      "text": "[초안] 가름은 도끼자루를 손질하다가 이름을 적을 빈 나무패를 꺼낸다. 그는 먼저 동료들의 이름을 묻는다. 자신이 죽을 자리를 찾더라도 다른 사람의 귀환까지 포기하지는 않겠다고 말한다. 맹세의 해제가 아니라 앞으로 함께 싸울 때 지킬 약속이다.",
+      "req": [
+        "joined:garm",
+        "bond:garm>=70",
+        "flag:kg-g2-done",
+        "!flag:kg-g3-done"
+      ],
+      "choices": [
+        {
+          "label": "강적 앞에서도 서로의 퇴로를 말하고 약속한 역할을 지키자고 답한다",
+          "align": "G",
+          "ok": {
+            "text": "[초안] 가름은 함께 전진하는 이유를 확인했다.",
+            "fx": {
+              "xp": 30,
+              "flag": [
+                "kg-garm-mutual-trust",
+                "kg-g3-done"
+              ],
+              "bond": {
+                "id": "garm",
+                "n": 10,
+                "key": "kg-g3-promise",
+                "why": "서로의 퇴로를 약속함"
+              }
+            }
+          }
+        },
+        {
+          "label": "그의 사후 부탁은 듣되 지금 살아 있는 동료로 대하겠다고 말한다",
+          "align": "G",
+          "ok": {
+            "text": "[초안] 가름은 자신이 죽음만 기다리는 사람이 아니라는 사실을 받아들였다.",
+            "fx": {
+              "xp": 20,
+              "flag": "kg-g3-done",
+              "bond": {
+                "id": "garm",
+                "n": 5,
+                "key": "kg-g3-living-comrade",
+                "why": "살아 있는 동료로 대함"
+              }
+            }
+          }
+        },
+        {
+          "label": "그 약속을 근거로 앞으로 모든 결투를 금지하겠다고 선언한다",
+          "align": "L",
+          "ok": {
+            "text": "[초안] 가름은 안전을 생각한 말인 줄 알지만, 자신의 맹세를 대신 소유하지 말라고 답했다.",
+            "fx": {
+              "flag": "kg-g3-done",
+              "bond": {
+                "id": "garm",
+                "n": -8,
+                "key": "kg-g3-control",
+                "why": "맹세를 대신 정하려 함"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kd-dl",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-road",
+      "weight": 3,
+      "title": "도린 — 더는 서명하지 않겠다",
+      "text": "[초안] 도린은 다음 의뢰서에 서명하지 않는다. 자신의 경고가 무시되거나 책임을 떠넘기는 일이 반복되어 같은 방식으로 일할 수 없다고 말한다. 지금 장비와 보수부터 정산하고 떠나겠다는 뜻이다.",
+      "req": [
+        "joined:dorin",
+        "bond:dorin<20"
+      ],
+      "choices": [
+        {
+          "label": "그의 결정을 받아들인다",
+          "ok": {
+            "text": "[초안] 도린은 다음 안전한 작업장으로 향했다.",
+            "fx": {
+              "flag": "kd-dorin-estranged",
+              "companion": {
+                "id": "dorin",
+                "do": "part"
+              }
+            }
+          }
+        },
+        {
+          "label": "무엇을 잘못했는지 인정하고 위험 작업의 동의와 검수를 보장한다",
+          "align": "LG",
+          "req": "!flag:kd-dl-amends-used",
+          "ok": {
+            "text": "[초안] 도린은 구체적인 변경을 확인했다.",
+            "fx": {
+              "flag": "kd-dl-amends-used",
+              "bond": {
+                "id": "dorin",
+                "n": 8,
+                "key": "kd-dl-amends",
+                "why": "잘못을 인정함"
+              },
+              "nextBy": [
+                {
+                  "req": "bond:dorin<20",
+                  "id": "kd-dl-final"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "떠나는 것은 배신이라고 모욕한다",
+          "align": "E",
+          "ok": {
+            "text": "[초안] 도린은 더 말하지 않고 떠났다.",
+            "fx": {
+              "flag": "kd-dorin-estranged",
+              "bond": {
+                "id": "dorin",
+                "n": -10,
+                "key": "kd-dl-insult",
+                "why": "배신자라 모욕함"
+              },
+              "companion": {
+                "id": "dorin",
+                "do": "part"
+              }
+            }
+          }
+        }
+      ],
+      "urgent": true
+    },
+    {
+      "id": "kd-dl-final",
+      "kind": "scenario",
+      "region": "any",
+      "chain": true,
+      "bg": "event-road",
+      "title": "도린 — 그래도 떠난다",
+      "text": "[초안] 도린은 사과를 들었다. 그래도 아직은 함께할 수 없다고 했다.",
+      "choices": [
+        {
+          "label": "도린을 보낸다",
+          "ok": {
+            "text": "[초안] 도린은 작업장으로 떠났다.",
+            "fx": {
+              "flag": "kd-dorin-estranged",
+              "companion": {
+                "id": "dorin",
+                "do": "part"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kg-gl",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-road",
+      "weight": 3,
+      "title": "가름 — 같은 길은 여기까지",
+      "text": "[초안] 가름은 오늘의 경계 근무를 마친 뒤 자신의 짐을 따로 묶는다. 죽음을 구하는 맹세를 했어도 거짓 약속 아래서 동료를 위험에 빠뜨릴 의무는 없다고 말한다. 다툼 끝에 도끼를 겨누는 대신 여기서 길을 나누겠다고 한다.",
+      "req": [
+        "joined:garm",
+        "bond:garm<20"
+      ],
+      "choices": [
+        {
+          "label": "함께한 일은 인정하고 각자의 길을 간다",
+          "ok": {
+            "text": "[초안] 가름은 강적의 소문을 찾아 떠났다.",
+            "fx": {
+              "flag": "kg-garm-estranged",
+              "companion": {
+                "id": "garm",
+                "do": "part"
+              }
+            }
+          }
+        },
+        {
+          "label": "그의 맹세를 거래 수단으로 삼지 않겠다고 구체적인 역할 합의를 제안한다",
+          "align": "G",
+          "req": "!flag:kg-gl-amends-used",
+          "ok": {
+            "text": "[초안] 가름은 한 번 더 지켜보기로 했다.",
+            "fx": {
+              "flag": "kg-gl-amends-used",
+              "bond": {
+                "id": "garm",
+                "n": 8,
+                "key": "kg-gl-amends",
+                "why": "역할을 다시 합의함"
+              },
+              "nextBy": [
+                {
+                  "req": "bond:garm<20",
+                  "id": "kg-gl-final"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "죽을 용기도 없는 슬레이어라고 조롱한다",
+          "align": "E",
+          "ok": {
+            "text": "[초안] 가름은 모험단과의 계약을 끝냈다.",
+            "fx": {
+              "flag": "kg-garm-estranged",
+              "bond": {
+                "id": "garm",
+                "n": -10,
+                "key": "kg-gl-insult",
+                "why": "슬레이어를 조롱함"
+              },
+              "companion": {
+                "id": "garm",
+                "do": "part"
+              }
+            }
+          }
+        }
+      ],
+      "urgent": true
+    },
+    {
+      "id": "kg-gl-final",
+      "kind": "scenario",
+      "region": "any",
+      "chain": true,
+      "bg": "event-road",
+      "title": "가름 — 그래도 여기까지",
+      "text": "[초안] 가름은 제안을 들었다. 그래도 지금은 같은 길을 갈 수 없다고 했다.",
+      "choices": [
+        {
+          "label": "가름을 보낸다",
+          "ok": {
+            "text": "[초안] 가름은 강적의 소문을 찾아 떠났다.",
+            "fx": {
+              "flag": "kg-garm-estranged",
+              "companion": {
+                "id": "garm",
+                "do": "part"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kg-g2-decision",
+      "kind": "scenario",
+      "region": "any",
+      "chain": true,
+      "bg": "event-road",
+      "title": "가름 — 다시 정할 때",
+      "text": "[초안] 가름은 설득에 동의하지 않았지만 혼자 돌격하지도 않았다. 함께 싸울지, 여기서 각자의 길을 갈지 다시 정해야 한다.",
+      "choices": [
+        {
+          "label": "순찰대와 퇴로를 정하고 가름과 함께 싸운다",
+          "align": "G",
+          "ok": {
+            "text": "",
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "minotaur"
+                ],
+                "label": "내가 서야 할 자리",
+                "background": "battle-forest",
+                "ally": "human",
+                "win": {
+                  "text": "[초안] 위협을 제거했다. 살아남은 가름은 자신의 맹세가 아직 이어짐을 인정했다.",
+                  "fx": {
+                    "xp": 45,
+                    "flag": [
+                      "kg-garm-shared-battle",
+                      "kg-g2-done"
+                    ],
+                    "bond": {
+                      "id": "garm",
+                      "n": 8,
+                      "key": "kg-g2-together",
+                      "why": "함께 강적과 싸움"
+                    }
+                  }
+                },
+                "lose": {
+                  "text": "[초안] 퇴로로 물러났다. 가름은 싸워 보지도 않았다는 모욕을 받지 않았다.",
+                  "fx": {
+                    "flag": "kg-g2-done",
+                    "bond": {
+                      "id": "garm",
+                      "n": 3,
+                      "key": "kg-g2-held-line",
+                      "why": "함께 앞을 지킴"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "이번에는 각자의 길을 가되 맹세를 조롱하지 않고 작별한다",
+          "ok": {
+            "text": "[초안] 가름은 순찰대와 남아 강적을 추적할 준비를 했다. '살아서 다시 보자. 아니면 말고.'",
+            "fx": {
+              "flag": [
+                "kg-garm-independent-hunt",
+                "kg-g2-done"
+              ],
+              "companion": {
+                "id": "garm",
+                "do": "part"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kd-dr",
+      "kind": "scenario",
+      "region": "karaz",
+      "bg": "event-karaz-hall",
+      "weight": 3,
+      "title": "도린 — 비어 있던 작업대",
+      "text": "[초안] 정비 구역에서 익숙한 검수 표식을 발견한다. 도린은 다른 기술자와 수레를 손보며 모험단이 다녀온 길을 묻는다. 그는 교체되어 나온 일을 배신으로 여기지 않는다. 다시 함께할지는 서로의 일정과 신뢰에 달렸다.",
+      "req": [
+        "flag:benched-dorin",
+        "!flag:kd-dorin-estranged",
+        "!joined:dorin"
+      ],
+      "choices": [
+        {
+          "label": "준비가 됐다면 다시 동행하자고 제안한다",
+          "req": "bond:dorin>=20",
+          "ok": {
+            "text": "[초안] 도린이 공구통을 챙겼다.",
+            "fx": {
+              "companion": {
+                "id": "dorin",
+                "do": "accept"
+              }
+            }
+          }
+        },
+        {
+          "label": "그의 작업을 존중하고 이번에는 안부만 전한다",
+          "align": "G",
+          "ok": {
+            "text": "[초안] 다음 재회를 약속했다.",
+            "fx": {
+              "flag": "kd-dr-met",
+              "bond": {
+                "id": "dorin",
+                "n": 3,
+                "key": "kd-dr-greeting",
+                "why": "안부를 전함"
+              }
+            }
+          }
+        }
+      ],
+      "repeat": 6
+    },
+    {
+      "id": "kg-gr",
+      "kind": "scenario",
+      "region": "karaz",
+      "bg": "event-karaz-gate",
+      "weight": 3,
+      "title": "가름 — 다시 만난 도끼자루",
+      "text": "[초안] 관문 앞에서 익숙한 도끼 손질 소리가 들린다. 가름은 자신이 다녀온 길만 짧게 말하고 무사한 모험단을 확인한다. 살아 돌아온 것을 실패나 수치로 조롱하지 않는다. 그는 다시 같은 적을 향할 수 있는지 먼저 묻는다.",
+      "req": [
+        {
+          "any": [
+            "flag:benched-garm",
+            "flag:kg-garm-independent-hunt"
+          ]
+        },
+        "!flag:kg-garm-estranged",
+        "!flag:kg-garm-insulted",
+        "!joined:garm"
+      ],
+      "choices": [
+        {
+          "label": "각자의 맹세를 존중하며 다시 동행하자고 제안한다",
+          "align": "G",
+          "req": "bond:garm>=20",
+          "ok": {
+            "text": "[초안] 가름이 다음 길을 함께하기로 했다.",
+            "fx": {
+              "unflag": "kg-garm-independent-hunt",
+              "companion": {
+                "id": "garm",
+                "do": "accept"
+              }
+            }
+          }
+        },
+        {
+          "label": "무사히 돌아온 것을 반기고 이번에는 각자의 일을 한다",
+          "ok": {
+            "text": "[초안] 서로의 다음 싸움을 존중했다.",
+            "fx": {
+              "flag": "kg-gr-met",
+              "bond": {
+                "id": "garm",
+                "n": 3,
+                "key": "kg-gr-greeting",
+                "why": "무사 귀환을 반김"
+              }
+            }
+          }
+        }
+      ],
+      "repeat": 6
     }
   ]
 }

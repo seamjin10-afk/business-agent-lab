@@ -314,9 +314,165 @@ majors = [
          c("대공세를 중지하고 확보한 지하 길에서 원정대를 재정비한다", ok=r("원정대는 지하 길에 진을 쳤다.", **REGROUP))]},
 ]
 
+# ------------------------------------------------ 성향 보완표 (KARAZ_COMPANIONS_02: 행동의 의도와 방법 기준)
+# 단계: (선택 1, 선택 2[, 선택 3]). None = 중립. 20·24단계는 게임에서 선택지가 하나 더 있다 (정식 합류 제안이 맨 앞).
+ALIGN = {1: ("L", "G"), 2: ("LG", None), 3: ("G", "E"), 4: ("LG", "E"), 5: ("L", "LG"), 6: ("LG", "LE"),
+         7: ("G", "G"), 8: ("LG", None), 9: ("LG", None), 10: (None, None), 11: ("G", None), 12: ("LG", "E"),
+         13: ("LG", None), 14: ("G", "E"), 15: (None, None), 16: ("LG", "E"), 17: ("G", None), 18: ("G", "E"),
+         19: ("LG", "E"), 20: (None, None, None), 21: ("G", "E"), 22: ("LG", None), 23: ("LG", None), 24: ("G", None)}
+for e in events:
+    tags = ALIGN[e["order"]]
+    for ch, tag in zip(e["choices"], tags):
+        ch.pop("align", None)
+        if tag: ch["align"] = tag
+
+# ------------------------------------------------ 동료 개인 사건 (KARAZ_COMPANIONS_02)
+def pe(id_, title, text, choices, req, bg="event-road", **kw):
+    return {"id": id_, "kind": "scenario", "region": kw.pop("region", "any"), "bg": bg, "weight": 3,
+            "title": title, "text": T + text, "req": req, "choices": choices, **kw}
+
+
+def ch(id_, title, text, choices, bg="event-road"):
+    return {"id": id_, "kind": "scenario", "region": "any", "chain": True, "bg": bg, "title": title, "text": T + text, "choices": choices}
+
+
+D_OK = ["joined:dorin", "bond:dorin>=20"]
+G_OK = ["joined:garm", "bond:garm>=20"]
+G2_FIGHT = r(fight=fight(["minotaur"], "내가 서야 할 자리", bg="battle-forest", ally="human",
+                         win=r("위협을 제거했다. 살아남은 가름은 자신의 맹세가 아직 이어짐을 인정했다.", xp=45,
+                               flag=["kg-garm-shared-battle", "kg-g2-done"], bond=bond("garm", 8, "kg-g2-together", "함께 강적과 싸움")),
+                         lose=r("퇴로로 물러났다. 가름은 싸워 보지도 않았다는 모욕을 받지 않았다.", flag="kg-g2-done",
+                                bond=bond("garm", 3, "kg-g2-held-line", "함께 앞을 지킴"))))
+G2_PART = r("가름은 순찰대와 남아 강적을 추적할 준비를 했다. '살아서 다시 보자. 아니면 말고.'",
+            flag=["kg-garm-independent-hunt", "kg-g2-done"], companion=co("garm", "part"))
+
+personal = [
+    pe("kd-d1", "도린 — 다시 풀린 나사",
+       "길가의 운송업자가 고장 난 수레의 수리를 부탁한다. 도린은 부품의 각인을 보고 자신이 견습 시절 손봤던 장치임을 알아본다. 잘못된 사용 탓인지 수리 결함인지 아직 확정할 수 없다. 그는 먼저 수레를 지지하고 승객을 내려 달라고 한다.",
+       [c("승객을 내리고 도린과 파손 원인을 확인한다", align="LG", check={"stat": "Dex", "diff": "average"},
+          ok=r("추가 사고 없이 임시 지지대를 설치하고 원인을 기록했다.", xp=25, flag=["kd-d1-inspected", "kd-d1-done"],
+               bond=bond("dorin", 8, "kd-d1-safe", "사람부터 안전하게 함")),
+          fail=r("부품은 쓸 수 없게 됐지만 다친 사람은 없었다. 정비소까지 함께 갔다.", xp=20, flag="kd-d1-done",
+                 bond=bond("dorin", 5, "kd-d1-effort", "끝까지 함께 고쳐 봄"))),
+        c("수리는 인근 정비소에 맡기고 손님의 안전한 이동 비용을 부담한다", align="G", req="gold>=15",
+          ok=r("승객들은 안전하게 길을 떠났다.", gold=-15, xp=20, flag="kd-d1-done", bond=bond("dorin", 5, "kd-d1-help", "승객을 도움"))),
+        c("손해를 인정하지 말라고 도린을 압박하고 수리 의뢰를 거절한다",
+          ok=r("운송업자는 스스로 정비소를 찾아갔다. 도린은 확인조차 막은 태도를 불편해했다.", flag="kd-d1-done",
+               bond=bond("dorin", -8, "kd-d1-dismiss", "확인조차 막음")))],
+       D_OK + ["!flag:kd-d1-done"]),
+    pe("kd-d2", "도린 — 이름이 빠진 설계도",
+       "한 작업장이 모험단에 장비 납품 확인을 부탁한다. 도린은 설계도에서 안전장치가 지워졌고 책임란에는 은퇴한 장인의 이름만 남아 있는 것을 발견한다. 담당자는 평범한 서류 정리라며 확인료를 제시한다. 도린은 원본과 작업자의 증언을 함께 남겨야 한다고 말한다.",
+       [c("확인료를 거절하고 원본·작업자·수령인을 함께 확인한다", align="LG",
+          ok=r("납품은 늦어졌지만 잘못된 문서로 책임을 떠넘기지 못했다.", xp=30, flag=["kd-d2-truth", "kd-d2-done"],
+               bond=bond("dorin", 8, "kd-d2-record", "원본과 증언을 남김"))),
+        c("조작된 서류에 확인 서명을 하고 돈을 받는다", align="LE",
+          ok=r("정식 서류의 권위로 책임을 다른 사람에게 넘겼다.", gold=35, rep={"dwarf": -3}, flag=["kd-d2-fraud", "kd-d2-done"],
+               bond=bond("dorin", -12, "kd-d2-false-sign", "거짓 서명을 함"))),
+        c("납품의 보증인은 되지 않겠다고 밝히고 서명을 거부한다",
+          ok=r("보수도 조사도 맡지 않았다. 도린은 자기 조사 기록을 남겼다.", flag="kd-d2-done",
+               bond=bond("dorin", 3, "kd-d2-refuse-guarantee", "거짓 보증을 거부함")))],
+       D_OK + ["flag:kd-d1-done", "!flag:kd-d2-done"], bg="event-market"),
+    pe("kd-d3", "도린 — 마지막 검사는 네가",
+       "도린이 견습 시절의 수리 기록과 현재의 검수 노트를 꺼낸다. 그는 자신의 판단 때문에 사람이 다쳤을 수도 있다는 불안을 오랫동안 숨겼다고 말한다. 남의 잘못을 가리는 일보다 자기 이름을 걸고 검사를 받는 일이 더 어렵다는 것을 배웠다. 그는 다음 현장에서는 자신의 판단도 모험단이 확인해 달라고 부탁한다.",
+       [c("잘못이 나오면 함께 고치되 사실을 감추지는 않겠다고 약속한다", align="LG",
+          ok=r("도린은 기록 사본을 맡기고 현장 검수 절차를 함께 정했다.", xp=30, flag=["kd-dorin-mutual-trust", "kd-d3-done"],
+               bond=bond("dorin", 10, "kd-d3-mutual-check", "서로 검증하기로 함"))),
+        c("기록은 도린이 간직하고 필요할 때 함께 읽자고 답한다", align="G",
+          ok=r("도린은 고개를 끄덕였다.", xp=20, flag="kd-d3-done", bond=bond("dorin", 5, "kd-d3-respect", "그의 책임을 존중함"))),
+        c("기록을 맡긴 이상 앞으로는 내 지시대로 인증하라고 요구한다", align="E",
+          ok=r("도린은 기록을 거두며 신뢰를 권리로 착각하지 말라고 경고했다.", flag=["kd-dorin-trust-broken", "kd-d3-done"],
+               bond=bond("dorin", -15, "kd-d3-leverage", "신뢰를 약점으로 씀")))],
+       ["joined:dorin", "bond:dorin>=70", "flag:kd-d2-done", "!flag:kd-d3-done"]),
+
+    pe("kg-g1", "가름 — 남겨 둔 이름",
+       "가름에게 그가 찾던 탐사대원의 가족이 보낸 편지가 도착한다. 편지는 복수를 재촉하기보다 마지막 모습을 알고 싶다고 묻는다. 가름은 자신이 그들과 함께 돌아오지 못한 이야기를 어디까지 해야 할지 망설인다. 그는 편지를 대신 써 달라는 것이 아니라 곁에 있어 달라고 부탁한다.",
+       [c("가름이 직접 사실을 적을 때까지 곁에서 기다린다", align="G",
+          ok=r("유족은 포장된 영웅담 대신 확인된 사실과 이름표를 받았다.", xp=25, flag=["kg-g1-truth", "kg-g1-done"],
+               bond=bond("garm", 8, "kg-g1-witness", "곁을 지킴"))),
+        c("사실은 전달하되 혼자 편지를 마무리할 시간을 준다",
+          ok=r("가름은 개입하지 않는 배려를 받아들였다.", flag="kg-g1-done", bond=bond("garm", 3, "kg-g1-space", "혼자 있을 시간을 줌"))),
+        c("유족이 원하는 말을 꾸며 써 주고 이 일을 접자고 요구한다", align="E",
+          ok=r("가름은 죽은 사람의 마지막까지 거래하지 말라고 말했다.", flag=["kg-g1-false-story", "kg-g1-done"],
+               bond=bond("garm", -10, "kg-g1-fabricate", "마지막 모습을 꾸며 냄")))],
+       G_OK + ["!flag:kg-g1-done"]),
+    pe("kg-g2", "가름 — 내가 서야 할 자리",
+       "숲길을 지키는 순찰대가 미노타우르 때문에 발이 묶여 있다. 민간인은 먼저 안전한 길로 빠졌고 모험단에도 철수할 여유가 있다. 가름은 저 적 앞에서 물러나고 싶지 않다고 말하지만 다른 단원을 죽음에 끌어들일 생각은 없다고 덧붙인다. 그는 누구와 어떤 조건으로 싸울지 답을 기다린다.",
+       [c("순찰대와 퇴로를 정하고 가름과 함께 싸운다", align="G", ok=G2_FIGHT),
+        c("사람들은 이미 안전하니 다른 기회를 찾자고 설득한다", check={"skill": "Charm", "diff": "challenging"},
+          ok=r("가름은 이번 철수가 맹세의 포기는 아니라는 말에 동의했다.", xp=20, flag="kg-g2-done",
+               bond=bond("garm", 3, "kg-g2-reason", "맹세를 존중하며 설득함")),
+          fail=r("가름은 동의하지 않았다. 하지만 돌격하지도 않았다.", next="kg-g2-decision")),
+        c("이번에는 각자의 길을 가되 맹세를 조롱하지 않고 작별한다", ok=G2_PART),
+        c("맹세를 버리지 않으면 쓸모없다고 모욕하며 내보낸다", align="E",
+          ok=r("가름은 아무 말 없이 모험단을 떠났다.", flag=["kg-garm-insulted", "kg-g2-done"],
+               bond=bond("garm", -15, "kg-g2-insult", "맹세를 모욕함"), companion=co("garm", "part")))],
+       G_OK + ["flag:kg-g1-done", "!flag:kg-g2-done"]),
+    pe("kg-g3", "가름 — 살아서 하는 약속",
+       "가름은 도끼자루를 손질하다가 이름을 적을 빈 나무패를 꺼낸다. 그는 먼저 동료들의 이름을 묻는다. 자신이 죽을 자리를 찾더라도 다른 사람의 귀환까지 포기하지는 않겠다고 말한다. 맹세의 해제가 아니라 앞으로 함께 싸울 때 지킬 약속이다.",
+       [c("강적 앞에서도 서로의 퇴로를 말하고 약속한 역할을 지키자고 답한다", align="G",
+          ok=r("가름은 함께 전진하는 이유를 확인했다.", xp=30, flag=["kg-garm-mutual-trust", "kg-g3-done"],
+               bond=bond("garm", 10, "kg-g3-promise", "서로의 퇴로를 약속함"))),
+        c("그의 사후 부탁은 듣되 지금 살아 있는 동료로 대하겠다고 말한다", align="G",
+          ok=r("가름은 자신이 죽음만 기다리는 사람이 아니라는 사실을 받아들였다.", xp=20, flag="kg-g3-done",
+               bond=bond("garm", 5, "kg-g3-living-comrade", "살아 있는 동료로 대함"))),
+        c("그 약속을 근거로 앞으로 모든 결투를 금지하겠다고 선언한다", align="L",
+          ok=r("가름은 안전을 생각한 말인 줄 알지만, 자신의 맹세를 대신 소유하지 말라고 답했다.", flag="kg-g3-done",
+               bond=bond("garm", -8, "kg-g3-control", "맹세를 대신 정하려 함")))],
+       ["joined:garm", "bond:garm>=70", "flag:kg-g2-done", "!flag:kg-g3-done"]),
+
+    # 관계 악화 이탈 (관계 20 미만이 되면 다음 턴에 먼저 나온다)
+    pe("kd-dl", "도린 — 더는 서명하지 않겠다",
+       "도린은 다음 의뢰서에 서명하지 않는다. 자신의 경고가 무시되거나 책임을 떠넘기는 일이 반복되어 같은 방식으로 일할 수 없다고 말한다. 지금 장비와 보수부터 정산하고 떠나겠다는 뜻이다.",
+       [c("그의 결정을 받아들인다",
+          ok=r("도린은 다음 안전한 작업장으로 향했다.", flag="kd-dorin-estranged", companion=co("dorin", "part"))),
+        c("무엇을 잘못했는지 인정하고 위험 작업의 동의와 검수를 보장한다", align="LG", req="!flag:kd-dl-amends-used",
+          ok=r("도린은 구체적인 변경을 확인했다.", flag="kd-dl-amends-used", bond=bond("dorin", 8, "kd-dl-amends", "잘못을 인정함"),
+               nextBy=[{"req": "bond:dorin<20", "id": "kd-dl-final"}])),
+        c("떠나는 것은 배신이라고 모욕한다", align="E",
+          ok=r("도린은 더 말하지 않고 떠났다.", flag="kd-dorin-estranged", bond=bond("dorin", -10, "kd-dl-insult", "배신자라 모욕함"),
+               companion=co("dorin", "part")))],
+       ["joined:dorin", "bond:dorin<20"], urgent=True),
+    ch("kd-dl-final", "도린 — 그래도 떠난다", "도린은 사과를 들었다. 그래도 아직은 함께할 수 없다고 했다.",
+       [c("도린을 보낸다", ok=r("도린은 작업장으로 떠났다.", flag="kd-dorin-estranged", companion=co("dorin", "part")))]),
+    pe("kg-gl", "가름 — 같은 길은 여기까지",
+       "가름은 오늘의 경계 근무를 마친 뒤 자신의 짐을 따로 묶는다. 죽음을 구하는 맹세를 했어도 거짓 약속 아래서 동료를 위험에 빠뜨릴 의무는 없다고 말한다. 다툼 끝에 도끼를 겨누는 대신 여기서 길을 나누겠다고 한다.",
+       [c("함께한 일은 인정하고 각자의 길을 간다",
+          ok=r("가름은 강적의 소문을 찾아 떠났다.", flag="kg-garm-estranged", companion=co("garm", "part"))),
+        c("그의 맹세를 거래 수단으로 삼지 않겠다고 구체적인 역할 합의를 제안한다", align="G", req="!flag:kg-gl-amends-used",
+          ok=r("가름은 한 번 더 지켜보기로 했다.", flag="kg-gl-amends-used", bond=bond("garm", 8, "kg-gl-amends", "역할을 다시 합의함"),
+               nextBy=[{"req": "bond:garm<20", "id": "kg-gl-final"}])),
+        c("죽을 용기도 없는 슬레이어라고 조롱한다", align="E",
+          ok=r("가름은 모험단과의 계약을 끝냈다.", flag="kg-garm-estranged", bond=bond("garm", -10, "kg-gl-insult", "슬레이어를 조롱함"),
+               companion=co("garm", "part")))],
+       ["joined:garm", "bond:garm<20"], urgent=True),
+    ch("kg-gl-final", "가름 — 그래도 여기까지", "가름은 제안을 들었다. 그래도 지금은 같은 길을 갈 수 없다고 했다.",
+       [c("가름을 보낸다", ok=r("가름은 강적의 소문을 찾아 떠났다.", flag="kg-garm-estranged", companion=co("garm", "part")))]),
+    ch("kg-g2-decision", "가름 — 다시 정할 때",
+       "가름은 설득에 동의하지 않았지만 혼자 돌격하지도 않았다. 함께 싸울지, 여기서 각자의 길을 갈지 다시 정해야 한다.",
+       [c("순찰대와 퇴로를 정하고 가름과 함께 싸운다", align="G", ok=G2_FIGHT),
+        c("이번에는 각자의 길을 가되 맹세를 조롱하지 않고 작별한다", ok=G2_PART)]),
+
+    # 우호 교체 뒤 재회 (카라즈 앙코르에 돌아왔을 때)
+    pe("kd-dr", "도린 — 비어 있던 작업대",
+       "정비 구역에서 익숙한 검수 표식을 발견한다. 도린은 다른 기술자와 수레를 손보며 모험단이 다녀온 길을 묻는다. 그는 교체되어 나온 일을 배신으로 여기지 않는다. 다시 함께할지는 서로의 일정과 신뢰에 달렸다.",
+       [c("준비가 됐다면 다시 동행하자고 제안한다", req="bond:dorin>=20",
+          ok=r("도린이 공구통을 챙겼다.", companion=co("dorin", "accept"))),
+        c("그의 작업을 존중하고 이번에는 안부만 전한다", align="G",
+          ok=r("다음 재회를 약속했다.", flag="kd-dr-met", bond=bond("dorin", 3, "kd-dr-greeting", "안부를 전함")))],
+       ["flag:benched-dorin", "!flag:kd-dorin-estranged", "!joined:dorin"], bg="event-karaz-hall", region=R, repeat=6),
+    pe("kg-gr", "가름 — 다시 만난 도끼자루",
+       "관문 앞에서 익숙한 도끼 손질 소리가 들린다. 가름은 자신이 다녀온 길만 짧게 말하고 무사한 모험단을 확인한다. 살아 돌아온 것을 실패나 수치로 조롱하지 않는다. 그는 다시 같은 적을 향할 수 있는지 먼저 묻는다.",
+       [c("각자의 맹세를 존중하며 다시 동행하자고 제안한다", align="G", req="bond:garm>=20",
+          ok=r("가름이 다음 길을 함께하기로 했다.", unflag="kg-garm-independent-hunt", companion=co("garm", "accept"))),
+        c("무사히 돌아온 것을 반기고 이번에는 각자의 일을 한다",
+          ok=r("서로의 다음 싸움을 존중했다.", flag="kg-gr-met", bond=bond("garm", 3, "kg-gr-greeting", "무사 귀환을 반김")))],
+       [{"any": ["flag:benched-garm", "flag:kg-garm-independent-hunt"]}, "!flag:kg-garm-estranged", "!flag:kg-garm-insulted", "!joined:garm"],
+       bg="event-karaz-gate", region=R, repeat=6),
+]
+
 data = json.loads(P.read_text(encoding="utf-8"))
-drop = {"ep-01", "ep-02", "ep-03"} | {e["id"] for e in data["events"] if e["id"].startswith("kz-") or e["id"].startswith("major-ep")}
-data["events"] = [e for e in data["events"] if e["id"] not in drop] + events + majors
+drop = {"ep-01", "ep-02", "ep-03"} | {e["id"] for e in data["events"] if e["id"].startswith(("kz-", "kd-", "kg-", "major-ep"))}
+data["events"] = [e for e in data["events"] if e["id"] not in drop] + events + majors + personal
 P.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 reg = P.parent / "regions.json"
@@ -325,4 +481,4 @@ rd["regions"]["karaz"]["scenarios"] = [{"id": i, "name": n} for i, n in [
     ("k1", "닫힌 관문의 품삯"), ("k2", "도장 아래의 거짓말"), ("k3", "돌 아래에서 들리는 소리"),
     ("k4", "이름을 돌려주는 길"), ("k5", "두 적 사이의 관문"), ("k6", "돌아갈 이름")]]
 reg.write_text(json.dumps(rd, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-print(len(events), "karaz main events,", len(majors), "major")
+print(len(events), "karaz main events,", len(majors), "major,", len(personal), "companion events")
