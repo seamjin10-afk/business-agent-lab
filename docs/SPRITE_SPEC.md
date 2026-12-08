@@ -7,8 +7,8 @@
 
 | 항목 | 내용 |
 |---|---|
-| 화풍 | v55 리그와 같은 그림체. 참고 그림 `docs/art/style/style-reference.png`를 **매번 첨부** |
-| 시점 | 옆에서 약간 비스듬히 본 전신 (참고 그림과 같은 각도) |
+| 화풍 | 고딕 다크 판타지 손그림(다키스트 던전 느낌). **참고 그림은 첨부하지 않음** (기존 리그 그림은 비율이 틀려서 GPT를 오염시킴). 화풍과 신체 비율은 `docs/GPT_ART_BRIEF.md`의 글로 지정 |
+| 시점 | 옆에서 약간 비스듬히 본 3/4 측면 전신 |
 | 방향 | **오른쪽을 보는 그림만.** 왼쪽은 게임이 뒤집습니다 |
 | 배경 | 투명 PNG. 투명이 안 되면 단색 마젠타 `#FF00FF` |
 | 캔버스 | 정사각형 1024×1024 (일반 크기). 대형 괴물도 같은 캔버스에 꽉 차게 — 크기 차이는 게임이 맞춥니다 |
@@ -31,8 +31,8 @@
 첫 장 (idle):
 
 ```
-Use the attached image as the art style reference: thick black ink outlines, hand-painted
-dark fantasy look, muted earthy colours, rough painterly texture, same side-on 3/4 view.
+Dark gothic hand-painted 2D game art in the spirit of Darkest Dungeon: heavy rough black ink
+outlines, painterly texture, muted earthy colours, side-on 3/4 view, realistic heroic proportions.
 Draw ONE new character in exactly this style: [캐릭터 묘사].
 Full body from head to feet, facing right, [포즈 묘사].
 Transparent background, no ground shadow, no text, no border.
@@ -80,8 +80,7 @@ art_src/<유닛 id>/idle.png, attack.png, hit.png, death.png ...
 아이콘 프롬프트:
 
 ```
-Use the attached image as the art style reference (thick black ink outlines, hand-painted
-dark fantasy, muted colours). A 3x3 grid of nine game icons on a transparent background,
+Dark gothic hand-painted game icons (heavy black ink outlines, painterly, muted colours). A 3x3 grid of nine game icons on a transparent background,
 one per cell, centred, generous empty space between cells, no text, no frames:
 [아이콘 9개를 순서대로 영어로].
 ```
@@ -91,7 +90,7 @@ one per cell, centred, generous empty space between cells, no text, no frames:
 | 항목 | 내용 |
 |---|---|
 | 크기 | **1536×1024 가로형 (3:2)** — GPT가 바로 내는 크기. 게임 화면(1280×848)과 비율이 같습니다 |
-| 화풍 | 캐릭터와 같은 잉크 외곽선 + 손으로 칠한 다크 판타지. 참고 그림 첨부 |
+| 화풍 | 캐릭터와 같은 잉크 외곽선 + 손으로 칠한 다크 판타지 |
 | 공통 | 사람·괴물·글자·테두리 없음. 캐릭터보다 **어둡고 덜 세밀하게** (캐릭터가 도드라지도록) |
 
 **전투 배경** (`battle-<이름>.png`)
@@ -108,8 +107,8 @@ one per cell, centred, generous empty space between cells, no text, no frames:
 프롬프트 템플릿:
 
 ```
-Use the attached image only as the art style reference: thick black ink outlines,
-hand-painted dark fantasy look, muted earthy colours, rough painterly texture.
+Dark gothic hand-painted 2D game art in the spirit of Darkest Dungeon: heavy rough black ink
+outlines, painterly texture, muted earthy colours.
 Paint a background scene with no characters: [장면 묘사].
 Wide landscape image 1536x1024. [전투 배경이면 아래 문장 추가]
 No people, no creatures, no text, no border. Darker and less detailed than the characters.
