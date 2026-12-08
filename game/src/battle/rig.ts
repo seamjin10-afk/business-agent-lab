@@ -140,6 +140,13 @@ export function rigSize(id: string): number {
   return ratio * frac(human) / frac(rig);
 }
 
+/** Drawn body height (px) of a rig drawn with drawRig's `height` = `height`. */
+export function rigBodyPx(id: string, height: number): number {
+  const rig = rigs.get(id);
+  if (!rig) return height;
+  return height * bodyHeight(rig) / (rig.viewBounds[3] - rig.viewBounds[1]);
+}
+
 // ------------------------------------------------------------------ weapon parts
 // Every rig hangs its weapon on an "r_sword" bone under the right hand, drawn along the
 // bone. The seven weapon pictures in the rig set are borrowed across rigs so the drawing

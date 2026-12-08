@@ -22,126 +22,126 @@
       "name": "r_pelvis",
       "parent": "r_base",
       "x": 0,
-      "y": 190,
+      "y": 217.25,
       "rotation": 0
     },
     {
       "name": "r_torso",
       "parent": "r_pelvis",
       "x": 0,
-      "y": 37.5,
+      "y": 19.01,
       "rotation": 0
     },
     {
       "name": "r_cape_back",
       "parent": "r_torso",
-      "x": -20.16,
-      "y": 82.5,
+      "x": -17.44,
+      "y": 90.96,
       "rotation": 0
     },
     {
       "name": "r_head",
       "parent": "r_torso",
       "x": 0,
-      "y": 117.0,
+      "y": 104.95,
       "rotation": 0
     },
     {
       "name": "r_thigh_l",
       "parent": "r_pelvis",
-      "x": -21.28,
-      "y": -15,
+      "x": -22.83,
+      "y": -19.01,
       "rotation": 0
     },
     {
       "name": "r_shin_boot_l",
       "parent": "r_thigh_l",
       "x": 0,
-      "y": -80,
+      "y": -101.04,
       "rotation": 0
     },
     {
       "name": "r_foot_l",
       "parent": "r_shin_boot_l",
       "x": 0,
-      "y": -74.10000000000001,
+      "y": -69.49,
       "rotation": 0
     },
     {
       "name": "r_upper_arm_l",
       "parent": "r_torso",
-      "x": -43,
-      "y": 96.0,
+      "x": -26.81,
+      "y": 93.29,
       "rotation": -8
     },
     {
       "name": "r_forearm_l",
       "parent": "r_upper_arm_l",
       "x": 0,
-      "y": -70,
+      "y": -108.8,
       "rotation": 5
     },
     {
       "name": "r_hand_l",
       "parent": "r_forearm_l",
       "x": 0,
-      "y": -55,
+      "y": -84.29,
       "rotation": 0
     },
     {
       "name": "r_thigh_r",
       "parent": "r_pelvis",
-      "x": 21.28,
-      "y": -15,
+      "x": 22.83,
+      "y": -19.01,
       "rotation": 0
     },
     {
       "name": "r_shin_boot_r",
       "parent": "r_thigh_r",
       "x": 0,
-      "y": -80,
+      "y": -101.81,
       "rotation": 0
     },
     {
       "name": "r_foot_r",
       "parent": "r_shin_boot_r",
       "x": 0,
-      "y": -74.10000000000001,
+      "y": -72.26,
       "rotation": 0
     },
     {
       "name": "r_upper_arm_r",
       "parent": "r_torso",
-      "x": 43,
-      "y": 96.0,
+      "x": 22.41,
+      "y": 93.29,
       "rotation": 25
     },
     {
       "name": "r_forearm_r",
       "parent": "r_upper_arm_r",
       "x": 0,
-      "y": -70,
+      "y": -93.74,
       "rotation": -35
     },
     {
       "name": "r_hand_r",
       "parent": "r_forearm_r",
       "x": 0,
-      "y": -55,
+      "y": -76.1,
       "rotation": 0
     },
     {
       "name": "r_sword",
       "parent": "r_hand_r",
-      "x": 6,
-      "y": -5,
+      "x": 12.89,
+      "y": -7.53,
       "rotation": 0
     },
     {
       "name": "r_cloth_front",
       "parent": "r_pelvis",
-      "x": 0,
-      "y": -20,
+      "x": 5.19,
+      "y": -9.5,
       "rotation": 0
     }
   ],
@@ -242,163 +242,163 @@
       "r_cape_back": {
         "r_cape_back": {
           "type": "region",
-          "x": -22.400000000000002,
-          "y": -127.5,
-          "width": 151.20000000000002,
-          "height": 315.0
+          "x": -12.96,
+          "y": -106.43,
+          "width": 259.19,
+          "height": 253.41
         }
       },
       "r_thigh_l": {
         "r_thigh_l": {
           "type": "region",
-          "x": 0,
-          "y": -34.4,
-          "width": 44.800000000000004,
-          "height": 100.8
+          "x": 0.0,
+          "y": -50.52,
+          "width": 69.33,
+          "height": 120.29
         }
       },
       "r_shin_boot_l": {
         "r_shin_boot_l": {
           "type": "region",
-          "x": 2,
-          "y": -33.25,
-          "width": 36.4,
-          "height": 80.75
+          "x": 10.33,
+          "y": -33.94,
+          "width": 78.51,
+          "height": 80.81
         }
       },
       "r_foot_l": {
         "r_foot_l": {
           "type": "region",
-          "x": 12,
-          "y": -10.45,
-          "width": 52,
-          "height": 33.25
+          "x": 8.2,
+          "y": -5.37,
+          "width": 78.51,
+          "height": 35.81
         }
       },
       "r_upper_arm_l": {
         "r_upper_arm_l": {
           "type": "region",
-          "x": 0,
-          "y": -28.0,
-          "width": 32.48,
-          "height": 91.0
+          "x": 0.0,
+          "y": -55.73,
+          "width": 72.08,
+          "height": 132.69
         }
       },
       "r_forearm_l": {
         "r_forearm_l": {
           "type": "region",
-          "x": 0,
-          "y": -24.75,
-          "width": 29.12,
-          "height": 77.0
+          "x": 0.0,
+          "y": -41.65,
+          "width": 65.2,
+          "height": 99.17
         }
       },
       "r_hand_l": {
         "r_hand_l": {
           "type": "region",
-          "x": 0,
-          "y": -8,
-          "width": 34.72,
-          "height": 33.0
+          "x": 14.73,
+          "y": -10.02,
+          "width": 58.92,
+          "height": 50.1
         }
       },
       "r_thigh_r": {
         "r_thigh_r": {
           "type": "region",
-          "x": 0,
-          "y": -34.4,
-          "width": 44.800000000000004,
-          "height": 100.8
+          "x": 0.0,
+          "y": -50.91,
+          "width": 64.74,
+          "height": 121.21
         }
       },
       "r_shin_boot_r": {
         "r_shin_boot_r": {
           "type": "region",
-          "x": 2,
-          "y": -33.25,
-          "width": 36.4,
-          "height": 80.75
+          "x": 14.0,
+          "y": -35.29,
+          "width": 74.84,
+          "height": 84.02
         }
       },
       "r_foot_r": {
         "r_foot_r": {
           "type": "region",
-          "x": 12,
-          "y": -10.45,
-          "width": 52,
-          "height": 33.25
+          "x": 10.35,
+          "y": -5.58,
+          "width": 74.84,
+          "height": 37.19
         }
       },
       "r_pelvis": {
         "r_pelvis": {
           "type": "region",
-          "x": 0,
-          "y": -5,
-          "width": 92.96,
-          "height": 84.00000000000001
+          "x": 0.0,
+          "y": -4.75,
+          "width": 103.76,
+          "height": 95.04
         }
       },
       "r_torso": {
         "r_torso": {
           "type": "region",
-          "x": 0,
-          "y": 48.0,
-          "width": 112,
-          "height": 150
+          "x": 0.0,
+          "y": 58.31,
+          "width": 96.87,
+          "height": 116.62
         }
       },
       "r_cloth_front": {
         "r_cloth_front": {
           "type": "region",
-          "x": 11.200000000000001,
-          "y": -32.0,
-          "width": 36.96,
-          "height": 116.0
+          "x": 0.0,
+          "y": -43.62,
+          "width": 105.14,
+          "height": 114.78
         }
       },
       "r_head": {
         "r_head": {
           "type": "region",
-          "x": 0,
-          "y": 53.75,
-          "width": 140.0,
-          "height": 125
+          "x": 0.0,
+          "y": 54.57,
+          "width": 79.89,
+          "height": 129.93
         }
       },
       "r_upper_arm_r": {
         "r_upper_arm_r": {
           "type": "region",
-          "x": 0,
-          "y": -28.0,
-          "width": 32.48,
-          "height": 91.0
+          "x": 0.0,
+          "y": -48.01,
+          "width": 86.77,
+          "height": 114.32
         }
       },
       "r_forearm_r": {
         "r_forearm_r": {
           "type": "region",
-          "x": 0,
-          "y": -24.75,
-          "width": 29.12,
-          "height": 77.0
+          "x": 0.0,
+          "y": -37.6,
+          "width": 68.41,
+          "height": 89.53
         }
       },
       "r_sword": {
         "r_sword": {
           "type": "region",
-          "x": 0,
-          "y": 64.0,
-          "width": 48,
-          "height": 200
+          "x": 0.0,
+          "y": 66.0,
+          "width": 109.52,
+          "height": 200.0
         }
       },
       "r_hand_r": {
         "r_hand_r": {
           "type": "region",
-          "x": 0,
-          "y": -8,
-          "width": 34.72,
-          "height": 33.0
+          "x": 10.75,
+          "y": -8.37,
+          "width": 42.98,
+          "height": 41.84
         }
       }
     }
@@ -3876,10 +3876,10 @@
   ],
   "strideDistance": 108.80000000000001,
   "viewBounds": [
-    -174.20788251371746,
-    -0.007896338404115966,
-    375.97864153465525,
-    566.9852549939772
+    -169.995,
+    -2.0049999999999955,
+    152.9518807412741,
+    470.745
   ],
   "regions": {
     "r_head": {

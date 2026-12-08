@@ -5,7 +5,7 @@ import { Pose, buildGenericTextures, hasPose, preloadSprites, spriteKey } from "
 import { Hud, Speed } from "./hud";
 import * as K from "./ranks";
 import * as St from "./stress";
-import { RigPose, WeaponLook, drawRig, hasRig, resolveRig, rigDuration, rigSize, rigsReady, weaponLook } from "./rig";
+import { RigPose, WeaponLook, drawRig, hasRig, resolveRig, rigBodyPx, rigDuration, rigSize, rigsReady, weaponLook } from "./rig";
 import demoParty from "../data/demo-party.json";
 
 const W = 640, H = 424;
@@ -158,7 +158,7 @@ export class BattleScene extends Phaser.Scene {
       body = this.add.image(0, 0, spriteKey(sprite, "idle")).setOrigin(0.5, 1);
       body.setScale((64 * n) / body.width);
     }
-    const top = rig ? -RIG_HEIGHT * 0.8 * n * rigSize(rigId!) : -Math.min(body.displayHeight, 60 * n) - 6;
+    const top = rig ? -rigBodyPx(rigId!, RIG_HEIGHT * n * rigSize(rigId!)) - 6 : -Math.min(body.displayHeight, 60 * n) - 6;
     const hpBack = this.add.rectangle(0, top, 36, 4, 0x000000, 0.7);
     const hpFill = this.add.rectangle(-18, top, 36, 4, a.team === "allies" ? 0x6be36b : 0xe35b5b).setOrigin(0, 0.5);
     const rankTag = this.add.text(0, 10, "", { fontFamily: "monospace", fontSize: "9px", color: "#a49c90" }).setOrigin(0.5, 0).setResolution(2);
