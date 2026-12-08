@@ -19,8 +19,10 @@ interface Rig {
   pages: Record<string, HTMLImageElement>;
 }
 
-const jsons = import.meta.glob("../../../rigging/*/*.json", { eager: true, import: "default" }) as Record<string, any>;
-const pngs = import.meta.glob("../../../rigging/*/*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+// Rigging was dropped (user, 2026-12-08): every unit has painted art, and dwarves have no cavalry.
+// The rig assets in /rigging are no longer bundled; with no rigs loaded, hasRig() is always false.
+const jsons: Record<string, any> = {};
+const pngs: Record<string, string> = {};
 
 const rigs = new Map<string, Rig>();
 const loads: Promise<void>[] = [];

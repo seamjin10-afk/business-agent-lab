@@ -49,7 +49,8 @@ export const isPainted = (unit: string) => painted.has(unit);
  */
 export function allyArt(a: any): string {
   const sp = ({ Human: "H", Dwarf: "D", "High Elf": "E", "Wood Elf": "W", Halfling: "F" } as Record<string, string>)[a.species] || "H";
-  const type = a.mountProfile ? 4 : a.careerClass === "Warrior" ? 1 : a.careerClass === "Ranger" ? 2 : 3;
+  // dwarves have no cavalry art (no mounted dwarves): a mounted dwarf is drawn as a warrior
+  const type = a.mountProfile && sp !== "D" ? 4 : a.careerClass === "Warrior" || a.mountProfile ? 1 : a.careerClass === "Ranger" ? 2 : 3;
   return sp + type;
 }
 
