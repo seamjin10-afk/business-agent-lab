@@ -63,6 +63,29 @@ art_src/<유닛 id>/idle.png, attack.png, hit.png, death.png ...
 
 크기 조정·여백 자르기·발 위치 맞추기는 제가 합니다.
 
+### 그 밖의 그림
+
+| 종류 | 크기 | 파일 | 내용 |
+|---|---|---|---|
+| 아이콘 | 1024×1024 한 장에 3×3 격자로 9개 | `art_src/icons/<묶음>.png` | 자원·상태 아이콘. 칸마다 아이콘 하나, 투명 배경, 칸 사이 여백 넉넉히 — 잘라내기는 제가 합니다 |
+| 타이틀 | 1536×1024 | `art_src/ui/title.png` | 시작 화면 그림. 가운데 위쪽은 제목 글자가 들어갈 자리로 비움 |
+| 지도 | 1536×1024 | `art_src/ui/map.png` | 제국·울쑤안·카라즈 앙코르 세 지역이 보이는 옛 지도풍. 글자 없이 (지명은 게임이 씀) |
+| 결말·대형 퀘스트 삽화 | 1536×1024 | `art_src/bg/ending-<이름>.png`, `major-<이름>.png` | 사건 배경과 같은 규칙 |
+| 종이·틀 질감 | 1024×1024 | `art_src/ui/paper.png`, `frame.png` | 사건 글상자용 낡은 양피지 질감, 모서리 장식 틀 (가운데는 비움) |
+
+아이콘 묶음 1 (자원): XP(빛나는 책), 골드(금화 더미), 인간 평판(제국 독수리 문장), 드워프 평판(드워프 망치·모루 문장), 엘프 평판(하이엘프 불사조 문장), Doom(금 간 해골 또는 여덟 갈래 별), 명성(월계관), 운명점(빛나는 별), 행운점(네잎 문양).
+
+아이콘 묶음 2 (상태): 출혈, 기절, 넘어짐, 공황, 실명, 중독, 화상, 죽음의 문턱, 원한.
+
+아이콘 프롬프트:
+
+```
+Use the attached image as the art style reference (thick black ink outlines, hand-painted
+dark fantasy, muted colours). A 3x3 grid of nine game icons on a transparent background,
+one per cell, centred, generous empty space between cells, no text, no frames:
+[아이콘 9개를 순서대로 영어로].
+```
+
 ### 배경 (전투·사건 공통)
 
 | 항목 | 내용 |
