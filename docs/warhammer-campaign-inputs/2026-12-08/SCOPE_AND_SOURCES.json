@@ -1,0 +1,43 @@
+{
+  "scope": "도시뮬·도시의 한해 두 링크를 제시한 메시지부터 이번 범위 정정까지. 그 이전 사용자 요청·자료는 제외한다.",
+  "uploaded_files": [
+    {
+      "file": "WFRP_기존번역_취합_통합본.md",
+      "pointer": "sediment://file_000000000eb48209b8a85e213a07fd34",
+      "local_copy": "sources/WFRP_기존번역_취합_통합본.md",
+      "bytes": 213091,
+      "sha256": "8d88ac6a1615323cde4f66ae957f652dc33bc6dfbec585e1973d12638a1a45cb"
+    },
+    {
+      "file": "WFRP_추가자료_게임제작색인.md",
+      "pointer": "sediment://file_0000000033048209a319d8a796aa2aac",
+      "local_copy": "sources/WFRP_추가자료_게임제작색인.md",
+      "bytes": 128902,
+      "sha256": "1e3f6cd040b7024e1692ec31e094b70de8407d08788480649d5f8e5318d723f8"
+    },
+    {
+      "file": "WFRP_코티크_이벤트와음모_전문.md",
+      "pointer": "sediment://file_00000000fabc820982d0020884e0f898",
+      "local_copy": "sources/WFRP_코티크_이벤트와음모_전문.md",
+      "bytes": 445808,
+      "sha256": "90bda49ab22ac83df525fd0eed36f6174b7f795596f2388778e10c35f8301a17"
+    },
+    {
+      "file": "WFRP_제국_젠취컬트와시나리오_전문.md",
+      "pointer": "sediment://file_00000000fe10820987443353c5e73d36",
+      "local_copy": "sources/WFRP_제국_젠취컬트와시나리오_전문.md",
+      "bytes": 1717714,
+      "sha256": "89ccf381c35e28a15fef2b0f76f74729013d72577905c536db49e9bafdf4ed1f"
+    },
+    {
+      "file": "워해머_캐릭터_공방_퀘스트_v54.html",
+      "pointer": "sediment://file_00000000d6108209931a5eccc4db4415",
+      "local_copy": "sources/워해머_캐릭터_공방_퀘스트_v54.html",
+      "bytes": 31598950,
+      "sha256": "a3e8bf46dd0e6b5a9e730c3e88f5d4b15061a55e80519d645900b67448fbcd98"
+    }
+  ],
+  "request_messages": 21,
+  "earlier_requests_excluded": 28,
+  "windows_copy_status": "not_performed_by_cloud_agent"
+}
