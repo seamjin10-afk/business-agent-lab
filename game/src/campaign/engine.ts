@@ -50,6 +50,7 @@ export interface Fx {
   nextBy?: { req: Req; id: string }[];   // the first chain event whose condition holds (e.g. by Doom)
   corruption?: Check;      // every member tests; each failure gains 1 Corruption point
   careerChange?: string;   // a member of the right species takes up this career (hero first; see canBecome)
+  dragonTame?: boolean;    // the Drakemaster tamed a dragon (mount; Dragon Rider promotion opens)
   move?: string;           // region id or "random"
   end?: string;            // ending id
   fight?: FightDef;
@@ -378,7 +379,8 @@ export function test(run: Run, req: Req | undefined): boolean {
       case "joined": ok = run.members.some(m => m.companion === sub && !m.temp); break;    // formal companion, in the company now
       case "met": ok = !!run.companions?.[sub]; break;
       case "recruit": ok = canRecruit(run, sub); break;
-      case "canbecome": ok = !!careerCandidate(run, sub); break;                           // someone can take up this career                                    // formal join offer (bond + no elf slips)
+      case "canbecome": ok = !!careerCandidate(run, sub); break;                           // someone can take up this career
+      case "dragontamer": ok = !!dragonTamer(run); break;                                   // a Drakemaster without a dragon                                    // formal join offer (bond + no elf slips)
       default: throw Error(`알 수 없는 조건: ${req}`);
     }
   }
@@ -565,7 +567,8 @@ function makeOffer(run: Run, race: Race) {
 // ---------------------------------------------------------------- choices
 
 /** "{who:careerId}" in an event's text names the member who would take up that career. */
-const fill = (run: Run, t: string) => t.replace(/\{who:([\w-]+)\}/g, (_, id) => { const m = careerCandidate(run, id); return m ? nameOf(m) : "단원"; });
+const fill = (run: Run, t: string) => t.replace(/\{who:([\w-]+)\}/g, (_, id) => { const m = careerCandidate(run, id); return m ? nameOf(m) : "단원"; })
+  .replace(/\{tamer\}/g, () => { const m = dragonTamer(run); return m ? nameOf(m) : "드레이크마스터"; });
 
 export function view(run: Run, ev: EventDef): EventView {
   return {
@@ -776,9 +779,13 @@ const SUPP_KO: Record<string, string> = {
   "elf-silver-helm": "실버 헬름", "elf-dragon-prince": "드래곤 프린스",
 };
 
+/** Level names for supplement careers the user named (Dragon Prince, 2026-12-08). */
+const SUPP_PATH: Record<string, string[]> = { "elf-dragon-prince": ["드래곤 프린스", "드레이크마스터", "용기수", "용의 주인"] };
+
 export function careerLevelName(s: any): string {
   const ko = I18N.careerNames[s.career]?.path?.[s.level - 1];
   if (ko) return ko;
+  if (SUPP_PATH[s.career]?.[s.level - 1]) return SUPP_PATH[s.career][s.level - 1];
   if (SUPP_KO[s.career]) return `${SUPP_KO[s.career]} ${s.level}단계`;
   const c = R.careers.find((x: any) => x.id === s.career);
   return c?.levels[s.level - 1]?.name ?? c?.name ?? s.career;
@@ -792,6 +799,41 @@ function skillValue(s: any, skill: string): number {
   // untrained advanced skills cannot be attempted in WFRP; use half the characteristic instead
   const base = a.stats[info.stat];
   return info.basic ? base : Math.floor(base / 2);
+}
+
+/** Puts a catalogue item (by id) into a character's gear and lets them wear it. */
+function giveGear(s: any, id: string): string {
+  const it = [...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS].find((x: any) => x.id === id);
+  s.extraGear.push(it ? { item: it.english || it.name, specId: it.id, automatic: false } : { item: id, automatic: false });
+  autoEquip(s);
+  return `장비 획득 · ${it?.name ?? id}`;
+}
+
+// ---------------------------------------------------------------- Dragon Prince: taming a dragon
+
+/** A Dragon Prince who may try to tame a dragon: a Drakemaster (level 2) without one yet. */
+export function dragonTamer(run: Run): Member | null {
+  return run.members.find(m => m.state.career === "elf-dragon-prince" && m.state.level === 2 && !m.state.dragonTamed) ?? null;
+}
+
+/** Won the taming fight: the dragon answers the Dragon Song and becomes the rider's mount. */
+function tameDragon(run: Run): string[] {
+  const m = dragonTamer(run);
+  if (!m) return [];
+  const s = m.state, D_ = (config as any).careers.dragon;
+  s.dragonTamed = true;
+  // only a Dragon Prince with the Dragon Song may ride a dragon (engine rule): the dragon answered it
+  const song = !E.has(s, "Dragon Song");
+  if (song) s.boughtTalents = { ...(s.boughtTalents || {}), "Dragon Song": 1 };
+  s.mount = { id: "dragon", name: D_?.name ?? "용", mounted: true, wounds: D_?.wounds ?? 104, breathType: D_?.breath ?? "Fire" };
+  log(run, `${nameOf(m)}이(가) 용을 길들였다.`, "party");
+  return [`${nameOf(m)} · 용을 길들였다 (탈것: ${s.mount.name}) — 이제 용기수로 승급할 수 있다`, ...(song ? [`${nameOf(m)} · 재능 「용의 노래」를 깨쳤다`] : [])];
+}
+
+/** Why a member may not step up a career level now ("" when nothing stands in the way). */
+export function promoteBlock(s: any): string {
+  if (s.career === "elf-dragon-prince" && s.level === 2 && !s.dragonTamed) return "용 길들이기 전투에서 이겨야 용기수가 될 수 있습니다.";
+  return "";
 }
 
 // ---------------------------------------------------------------- career change (elite careers)
@@ -821,9 +863,11 @@ function applyCareer(run: Run, m: Member, careerId: string, cost: number): strin
   const s = m.state, from = careerLevelName(s);
   s.history = [...(s.history || []), { kind: "career", key: careerId, from: s.career, fromLevel: s.level, cost, at: new Date().toISOString() }];
   s.career = careerId; s.level = 1; s.tracker = 0;
+  const gear: string[] = (config as any).careers.gear?.[careerId] ?? [];
+  const got = gear.map(id => giveGear(s, id));
   const to = careerLevelName(s);
   log(run, `${nameOf(m)}: ${from} → ${to} 전직`, "party");
-  return [`${nameOf(m)} 전직: ${from} → ${to}`];
+  return [`${nameOf(m)} 전직: ${from} → ${to}`, ...got];
 }
 
 export const ELITE: string[] = (config as any).careers.elite;
@@ -938,13 +982,8 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
     for (const [k, n] of Object.entries(f)) run.flags[k] = (run.flags[k] || 0) + n;
   }
   if (fx.unflag) for (const k of [fx.unflag].flat()) delete run.flags[k];
-  if (fx.gear) {
-    const s = hero(run).state;
-    const it = [...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS].find((x: any) => x.id === fx.gear);
-    s.extraGear.push(it ? { item: it.english || it.name, specId: it.id, automatic: false } : { item: fx.gear, automatic: false });
-    autoEquip(s);
-    chips.push(`장비 획득 · ${it?.name ?? fx.gear}`);
-  }
+  if (fx.gear) chips.push(giveGear(hero(run).state, fx.gear));
+  if (fx.dragonTame) chips.push(...tameDragon(run));
   if (fx.rune) {
     const R_ = (CATALOG.RUNES as any[]).find(x => x.No === fx.rune!.no), master = R_?.["종류"] === "마스터";
     const need = config.rune.externalRep[master ? "master" : "normal"];
@@ -1249,6 +1288,7 @@ function companionCharacter(id: string): any {
   s.xp += d.xp || 0; s.xpEarned += d.xp || 0;
   autoSpend(null, s);
   if (d.mount) s.mount = { ...d.mount };
+  for (const id of d.gear ?? []) giveGear(s, id);
   autoEquip(s);
   return s;
 }
@@ -1340,7 +1380,7 @@ function autoGrowth(run: Run): string[] {
     const s = m.state, bought: string[] = [];
     for (let guard = 0; guard < 50; guard++) {
       const need = E.promotionNeed(s);
-      if (need && s.tracker >= need && s.xp >= 100 && s.level < E.maxLevel(R, s)) {
+      if (need && s.tracker >= need && s.xp >= 100 && s.level < E.maxLevel(R, s) && !promoteBlock(s)) {
         try { E.promote(s, R); bought.push(`승급 → ${careerLevelName(s)}`); continue; } catch { /* not allowed yet */ }
       }
       const opts = E.availableStats(R, s).map((k: string) => ({ k, c: E.advancementCost(R, s, "stat", k) })).filter((o: any) => o.c != null && o.c <= s.xp);

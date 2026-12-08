@@ -213,6 +213,20 @@
     "changeXp": {
       "done": 100,
       "notDone": 200
+    },
+    "gear": {
+      "elf-dragon-prince": [
+        "supp-dragon-armour-breastplate",
+        "supp-dragon-armour-bracers",
+        "supp-dragon-armour-plate-leggings",
+        "supp-dragon-armour-helm"
+      ]
+    },
+    "_gear": "전직할 때 받는 장비 (카탈로그 id). 드래곤 프린스: 화염을 막는 드래곤 아머 한 벌.",
+    "dragon": {
+      "name": "칼레도르의 용",
+      "wounds": 104,
+      "breath": "Fire"
     }
   }
 }

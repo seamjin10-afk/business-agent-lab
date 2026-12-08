@@ -106,8 +106,19 @@ events = [
     elite("career-dragon-prince", "elf-dragon-prince", "ulthuan", "event-ulthuan-coast", "칼레도르의 불꽃",
           "카엘라의 추천장이 칼레도르의 드래곤 프린스들에게 닿았다. 코티크를 구한 자라면 칼레도르의 기사단에 설 자격이 있다는 답이 왔다. {who:elf-dragon-prince}에게 용의 비늘 갑주를 입을 길이 열렸다.",
           "{who:elf-dragon-prince}이(가) 드래곤 프린스의 서약을 한다",
-          "칼레도르의 불꽃 문장이 망토에 새겨졌다. 잠든 용들이 깨어나는 날, 그는 그 곁에 설 것이다.",
+          "칼레도르의 불꽃 문장이 망토에 새겨졌다. 화염을 막는 드래곤 아머 한 벌이 함께 내려졌다. 잠든 용들이 깨어나는 날, 그는 그 곁에 설 것이다.",
           ["rep:elf>=70", "main:ulthuan>=27", "bond:kaela>=45"], rep={"elf": 5}),
+
+    {"id": "career-dragon-tame", "kind": "scenario", "region": "ulthuan", "bg": "event-ulthuan-coast", "weight": 3, "repeat": 4,
+     "req": ["dragontamer"],
+     "title": "용의 산",
+     "text": T + "칼레도르의 화산 봉우리 깊은 곳에 용들이 잠들어 있다. 드레이크마스터 {tamer}이(가) 용의 노래를 부르자 바위 같은 비늘이 움직인다. 잠에서 깬 용은 노래하는 자가 등에 오를 자격이 있는지 힘으로 시험하려 한다. 드래곤 아머가 불길을 막아 줄 것이다.",
+     "choices": [
+         c("{tamer}이(가) 용의 시험에 응한다", align="L",
+           ok=r(fight={"enemies": ["dragon"], "label": "잠에서 깬 용", "background": "battle-coast", "ally": "elf",
+                       "win": r("용이 고개를 숙였다. 노래가 닿았다. 이제 그 등에 오를 수 있다.", dragonTame=True, xp=100, fame=2),
+                       "lose": r("용은 꼬리를 한 번 휘두르고 다시 잠들었다. 노래가 아직 부족했다. 언젠가 다시 오를 수 있을 것이다.")})),
+         c("아직 때가 아니다", ok=r("산을 내려왔다. 용들은 기다린다. 늘 그래 왔다."))]},
 
     # ------------------------------------------------ 우드엘프
     elite("career-ghost-strider", "wood-ghost-strider", "empire", "event-empire-forest", "숲의 유령",

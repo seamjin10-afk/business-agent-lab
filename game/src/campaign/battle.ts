@@ -14,6 +14,7 @@ export function memberActor(m: Member) {
   return {
     ...a,
     id: "ally-" + m.id,
+    memberId: m.id,          // survives the engine's copy; a mount the engine adds as its own participant has none
     careerId: m.state.career,
     careerClass: career?.class,
     tactic: (a.spellIds?.length || ranged) ? "ranged" : "melee",
@@ -47,8 +48,6 @@ export function createBattle(run: Run, f: FightRequest, seed: number, mode: "aut
   // horde bosses (Queek, Skarsnik): reinforcement profiles, already scaled for this Doom tier
   b.config.horde = b.actors.filter((a: any) => a.team === "enemies" && a.horde)
     .map((a: any) => ({ boss: a.id, perRound: a.horde.perRound ?? 1, max: a.horde.max ?? 10, units: a.horde.units.map((id: string) => enemyActor(id, f.doomTier ?? 0)) }));
-  // createBattle numbers participants itself; keep the member link on each ally
-  b.actors.filter((a: any) => a.team === "allies").forEach((a: any, i: number) => { a.memberId = fighting[i].id; });
   return b;
 }
 
@@ -56,8 +55,8 @@ export function createBattle(run: Run, f: FightRequest, seed: number, mode: "aut
 export function battleResult(run: Run, b: any): FightResult {
   return {
     winner: b.winner === "allies" ? "allies" : "enemies",
-    allies: b.actors.filter((a: any) => a.team === "allies").map((a: any, i: number) => ({
-      memberId: a.memberId ?? run.members.filter(m => !m.support)[i]?.id,
+    allies: b.actors.filter((a: any) => a.team === "allies" && a.memberId).map((a: any) => ({
+      memberId: a.memberId,
       dead: !!a.dead,
       fate: a.fate,
     })),

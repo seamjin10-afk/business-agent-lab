@@ -707,7 +707,7 @@ function act(name: string, el: HTMLElement) {
       const m = run.members.find(x => x.id === ui.growthMember)!;
       E.buy(R, m.state, type, decodeURIComponent(key)); save(); return render();
     }
-    if (name === "promote") { const m = run.members.find(x => x.id === ui.growthMember)!; E.promote(m.state, R); save(); return render(); }
+    if (name === "promote") { const m = run.members.find(x => x.id === ui.growthMember)!; const why = G.promoteBlock(m.state); if (why) throw Error(why); E.promote(m.state, R); save(); return render(); }
     if (name.startsWith("shopfor-")) { ui.shopMember = name.slice(8); return render(); }
     if (name.startsWith("buyitem-")) { G.buy(run, ui.shopMember, decodeURIComponent(name.slice(8))); save(); return render(); }
   } catch (e) {

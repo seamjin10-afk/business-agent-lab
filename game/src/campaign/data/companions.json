@@ -83,7 +83,13 @@
           "bond": 40,
           "slips": 3
         }
-      }
+      },
+      "gear": [
+        "supp-dragon-armour-breastplate",
+        "supp-dragon-armour-bracers",
+        "supp-dragon-armour-plate-leggings",
+        "supp-dragon-armour-helm"
+      ]
     },
     "dorin": {
       "name": "도린 구리못",
