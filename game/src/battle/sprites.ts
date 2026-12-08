@@ -10,12 +10,14 @@ const finals = import.meta.glob("../assets/sprites/*/*.png", { eager: true, quer
 const placeholders = import.meta.glob("../assets/placeholder/*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 
 const available = new Set<string>();
+const painted = new Set<string>();   // units with delivered pose pictures (not placeholders)
 
 export function preloadSprites(scene: Phaser.Scene) {
   for (const [path, url] of Object.entries(finals)) {
     const [, unit, pose] = path.match(/sprites\/([^/]+)\/([^/]+)\.png$/)!;
     scene.load.image(`${unit}:${pose}`, url);
     available.add(`${unit}:${pose}`);
+    if (pose === "idle") painted.add(unit);
   }
   for (const [path, url] of Object.entries(placeholders)) {
     const unit = path.match(/placeholder\/([^/]+)\.png$/)![1];
@@ -28,6 +30,33 @@ export function preloadSprites(scene: Phaser.Scene) {
 export function spriteKey(unit: string, pose: Pose): string {
   for (const k of [`${unit}:${pose}`, `${unit}:idle`, `${unit}:placeholder`]) if (available.has(k)) return k;
   return "generic:idle";
+}
+
+/** True when the unit has delivered pose pictures (tools/import_art.py), which replace rigs. */
+export const isPainted = (unit: string) => painted.has(unit);
+
+/**
+ * Picture set for a party member: species letter + type (docs/GPT_ART_BRIEF.md section 1).
+ * H human, D dwarf, E high elf, W wood elf, F halfling; 1 melee (Warrior careers),
+ * 2 ranged (Ranger careers), 3 non-combat (every other career class, casters included),
+ * 4 mounted.
+ */
+export function allyArt(a: any): string {
+  const sp = ({ Human: "H", Dwarf: "D", "High Elf": "E", "Wood Elf": "W", Halfling: "F" } as Record<string, string>)[a.species] || "H";
+  const type = a.mountProfile ? 4 : a.careerClass === "Warrior" ? 1 : a.careerClass === "Ranger" ? 2 : 3;
+  return sp + type;
+}
+
+/** Figure height relative to a human, for painted pictures (species and creature size). */
+const RELATIVE: Record<string, number> = {
+  H: 1, E: 1.04, W: 1.04, D: 0.82, F: 0.68,
+  goblin: 0.75, clanrat: 0.85, "skaven-warrior": 0.85, stormvermin: 0.9, queek: 0.9, skarsnik: 1.3,
+  orc: 1.1, "chaos-warrior": 1.15, "chaos-lord": 1.2, "norse-raider": 1.05,
+};
+const SIZE: Record<string, number> = { Large: 1.6, Enormous: 2.4, Monstrous: 3 };
+export function relativeHeight(unit: string, a: any): number {
+  if (a.mountProfile) return 1.7;
+  return RELATIVE[unit] ?? RELATIVE[unit[0]] ?? SIZE[a.size] ?? 1;
 }
 
 /** True when the unit has a drawn death pose (otherwise the scene tips the idle sprite over). */

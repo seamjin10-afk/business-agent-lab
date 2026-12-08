@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { C, D, F } from "../rules/engine.js";
 import { BattleSetup, DEFAULT_SETUP, Roster, createDemoBattle, partyActors, playerControls } from "./setup";
-import { Pose, buildGenericTextures, hasPose, preloadSprites, spriteKey } from "./sprites";
+import { Pose, allyArt, buildGenericTextures, hasPose, isPainted, preloadSprites, relativeHeight, spriteKey } from "./sprites";
 import { Hud, Speed } from "./hud";
 import * as K from "./ranks";
 import * as St from "./stress";
@@ -33,6 +33,7 @@ interface Unit {
 
 // Rig canvas per unit, in world px (drawn at 2x for the zoomed camera).
 const RIG_W = 210, RIG_H = 170, RIG_FOOT = 8, RIG_HEIGHT = 108;
+const PAINTED_HUMAN = 84; // world px: a human's height in a delivered pose picture
 const POSE_TO_RIG: Record<Pose, RigPose> = { idle: "combat", move: "walk", melee: "attack", ranged: "attack", cast: "skill", hit: "hurt", death: "down" };
 const LOOPING: RigPose[] = ["combat", "walk", "afflicted", "victory", "camp"];
 const HIT_AT = 0.45; // share of an attack/skill animation before the blow lands
@@ -135,7 +136,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private makeUnit(a: any): Unit {
-    const sprite = this.roster.sprites[a.id] || "generic";
+    let sprite = this.roster.sprites[a.id] || "generic";
+    if (a.team === "allies" && isPainted(allyArt(a))) sprite = allyArt(a);   // delivered pictures win over rigs
+    const paintedFig = isPainted(sprite) ? PAINTED_HUMAN * relativeHeight(sprite, a) : 0;
     const n = C.footprint(a) > 1 && !C.trait(a, "Swarm") ? 1.5 : 1;
     const box = this.add.container(0, GROUND);
     const shadow = this.add.ellipse(0, -2, 34 * n, 9, 0x000000, 0.35);
@@ -143,10 +146,10 @@ export class BattleScene extends Phaser.Scene {
     const crowd: Phaser.GameObjects.Image[] = [];
     for (let i = 1; i < K.swarmSize(a); i++) {
       const c = this.add.image(i % 2 ? -18 : 18, -6, spriteKey(sprite, "idle")).setOrigin(0.5, 1).setTint(0xb8b8b8);
-      c.setScale((56 * n) / c.width);
+      c.setScale(paintedFig ? (paintedFig * 0.9) / c.height : (56 * n) / c.width);
       crowd.push(c);
     }
-    const rigId = resolveRig(a);
+    const rigId = paintedFig ? null : resolveRig(a);
     let rig: Unit["rig"];
     let body: Phaser.GameObjects.Image;
     if (hasRig(rigId)) {
@@ -154,11 +157,15 @@ export class BattleScene extends Phaser.Scene {
       const tex = this.textures.createCanvas(key, RIG_W * 2 * n, RIG_H * 2 * n)!;
       rig = { id: rigId!, tex, pose: "combat", start: this.time.now, weapon: weaponLook(a, rigId!) };
       body = this.add.image(0, 0, key).setOrigin(0.5, 1 - (RIG_FOOT * 2) / tex.height).setScale(0.5);
+    } else if (paintedFig) {
+      // Pose pictures share one scale per unit (tools/import_art.py), so idle sets it for all.
+      body = this.add.image(0, 0, spriteKey(sprite, "idle")).setOrigin(0.5, 1);
+      body.setScale(paintedFig / body.height);
     } else {
       body = this.add.image(0, 0, spriteKey(sprite, "idle")).setOrigin(0.5, 1);
       body.setScale((64 * n) / body.width);
     }
-    const top = rig ? -rigBodyPx(rigId!, RIG_HEIGHT * n * rigSize(rigId!)) - 6 : -Math.min(body.displayHeight, 60 * n) - 6;
+    const top = rig ? -rigBodyPx(rigId!, RIG_HEIGHT * n * rigSize(rigId!)) - 6 : paintedFig ? -paintedFig - 6 : -Math.min(body.displayHeight, 60 * n) - 6;
     const hpBack = this.add.rectangle(0, top, 36, 4, 0x000000, 0.7);
     const hpFill = this.add.rectangle(-18, top, 36, 4, a.team === "allies" ? 0x6be36b : 0xe35b5b).setOrigin(0, 0.5);
     const rankTag = this.add.text(0, 10, "", { fontFamily: "monospace", fontSize: "9px", color: "#a49c90" }).setOrigin(0.5, 0).setResolution(2);
@@ -226,6 +233,9 @@ export class BattleScene extends Phaser.Scene {
       u.rig.pose = rp;
       return;
     }
+    // A fallen unit rests on its death picture when it has one.
+    const a = this.b?.actors.find((x: any) => x.id === u.id);
+    if (pose === "idle" && a && !C.conscious(a) && hasPose(u.sprite, "death")) pose = "death";
     u.body.setTexture(spriteKey(u.sprite, pose));
     u.body.setFlipX(u.facing < 0);
     u.crowd.forEach(c => { c.setTexture(spriteKey(u.sprite, pose)); c.setFlipX(u.facing < 0); });
