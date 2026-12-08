@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#2a2533">
+<canvas id="c"></canvas>
+<script type="module">
+import { drawRig, rigsReady, rigDuration, rigSize } from "../src/battle/rig.ts";
+const ids = new URLSearchParams(location.search).get("ids")?.split(",") ?? ["human","human-cavalry-on-foot","high-elf","high-elf-cavalry-on-foot","wood-elf","dwarf","halfling"];
+const poses = new URLSearchParams(location.search).get("poses")?.split(",") ?? ["combat","attack","skill","hurt","walk","defend","victory","heroic","afflicted","down"];
+const fr = Number(new URLSearchParams(location.search).get("t") ?? 0.5);
+const nf = Number(new URLSearchParams(location.search).get("frames") ?? 0);
+if (nf) { const p0 = poses[0]; poses.length = 0; for (let k = 0; k < nf; k++) poses.push(p0 + "@" + (k / (nf - 1)).toFixed(2)); }
+const CW = Number(new URLSearchParams(location.search).get("w") ?? 170), CH = Number(new URLSearchParams(location.search).get("h") ?? 200), c = document.getElementById("c"); c.width = CW * poses.length; c.height = CH * ids.length + 20;
+const ctx = c.getContext("2d");
+await rigsReady;
+ctx.fillStyle = "#ddd"; ctx.font = "12px sans-serif";
+poses.forEach((p, j) => ctx.fillText(p, j * CW + 6, 14));
+ids.forEach((id, i) => poses.forEach((p, j) => {
+  ctx.save(); ctx.beginPath(); ctx.rect(j * CW, 20 + i * CH, CW, CH); ctx.clip();
+  ctx.strokeStyle = "#444"; ctx.strokeRect(j * CW, 20 + i * CH, CW, CH);
+  const [pp, ft] = p.split("@"); drawRig(ctx, id, pp, rigDuration(id, pp) * (ft ? Number(ft) : fr), j * CW + CW / 2, 20 + i * CH + CH - 10, (CH - 20) * (new URLSearchParams(location.search).has("sized") ? rigSize(id) * 0.8 : 1), false, null);
+  ctx.restore();
+  if (j === 0) ctx.fillText(id, 4, 20 + i * CH + 14);
+}));
+document.title = "done";
+</script>

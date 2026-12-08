@@ -97,6 +97,49 @@ export function drawRig(ctx: CanvasRenderingContext2D, id: string, pose: RigPose
   ctx.restore();
 }
 
+// ------------------------------------------------------------------ species height
+// Every rig's art fills a similar view box, so drawn at one height a dwarf stood as tall as
+// a human. Each rig's body (weapon excluded, combat pose) is measured once and scaled to its
+// species' height relative to a human (docs/SPRITE_SPEC.md: 56 / 58 / 46 / 38 px).
+
+const SPECIES_HEIGHT: Record<string, number> = { human: 1, "high-elf": 58 / 56, "wood-elf": 58 / 56, dwarf: 46 / 56, halfling: 38 / 56 };
+const bodyCache = new Map<string, number>();
+
+/** Height of the rig's body in rig units (setup + combat pose at t=0, weapon excluded). */
+function bodyHeight(rig: Rig): number {
+  const cached = bodyCache.get(rig.id);
+  if (cached) return cached;
+  const map = poseAt(rig, "combat", 0);
+  let lo = Infinity, hi = -Infinity;
+  for (const s of rig.slots) {
+    if (s.name === "r_sword") continue;
+    const a = rig.skins.default[s.name]?.[s.attachment], b = map[s.bone];
+    if (!a || !b || !a.width) continue;
+    const rad = (a.rotation || 0) * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad);
+    for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const lx = (a.x || 0) + cos * cx * a.width / 2 - sin * cy * a.height / 2;
+      const ly = (a.y || 0) + sin * cx * a.width / 2 + cos * cy * a.height / 2;
+      const y = b.c * lx + b.d * ly + b.y;
+      lo = Math.min(lo, y); hi = Math.max(hi, y);
+    }
+  }
+  const h = hi > lo ? hi - lo : rig.viewBounds[3] - rig.viewBounds[1];
+  bodyCache.set(rig.id, h);
+  return h;
+}
+
+/**
+ * Multiplier for drawRig's `height` so the body comes out at its species' height relative
+ * to the human rig. Mounted and other rigs not in the table keep 1.
+ */
+export function rigSize(id: string): number {
+  const rig = rigs.get(id), human = rigs.get("human");
+  const ratio = SPECIES_HEIGHT[id.replace(/-cavalry-on-foot$/, "")];
+  if (!rig || !human || ratio == null) return 1;
+  const frac = (r: Rig) => bodyHeight(r) / (r.viewBounds[3] - r.viewBounds[1]);
+  return ratio * frac(human) / frac(rig);
+}
+
 // ------------------------------------------------------------------ weapon parts
 // Every rig hangs its weapon on an "r_sword" bone under the right hand, drawn along the
 // bone. The seven weapon pictures in the rig set are borrowed across rigs so the drawing

@@ -1077,70 +1077,6 @@
             }
           ]
         },
-        "r_upper_arm_r": {
-          "rotate": [
-            {
-              "time": 0,
-              "angle": 0
-            },
-            {
-              "time": 0.54,
-              "angle": 72
-            },
-            {
-              "time": 1.2,
-              "angle": 0
-            }
-          ]
-        },
-        "r_forearm_r": {
-          "rotate": [
-            {
-              "time": 0,
-              "angle": 0
-            },
-            {
-              "time": 0.54,
-              "angle": 25
-            },
-            {
-              "time": 1.2,
-              "angle": 0
-            }
-          ]
-        },
-        "r_sword": {
-          "rotate": [
-            {
-              "time": 0,
-              "angle": 0
-            },
-            {
-              "time": 0.54,
-              "angle": -85
-            },
-            {
-              "time": 1.2,
-              "angle": 0
-            }
-          ]
-        },
-        "r_torso": {
-          "rotate": [
-            {
-              "time": 0,
-              "angle": 0
-            },
-            {
-              "time": 0.54,
-              "angle": -8
-            },
-            {
-              "time": 1.2,
-              "angle": 0
-            }
-          ]
-        },
         "root": {
           "translate": [
             {
@@ -1269,6 +1205,175 @@
               "y": -0.0
             }
           ]
+        },
+        "r_base": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.3,
+              "x": -6,
+              "y": 0
+            },
+            {
+              "time": 0.54,
+              "x": 14,
+              "y": -2
+            },
+            {
+              "time": 0.84,
+              "x": 14,
+              "y": -2
+            },
+            {
+              "time": 1.2,
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        "r_torso": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.3,
+              "angle": 6
+            },
+            {
+              "time": 0.54,
+              "angle": -10
+            },
+            {
+              "time": 0.84,
+              "angle": -10
+            },
+            {
+              "time": 1.2,
+              "angle": 0
+            }
+          ]
+        },
+        "r_head": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.3,
+              "angle": 4
+            },
+            {
+              "time": 0.54,
+              "angle": -4
+            },
+            {
+              "time": 1.2,
+              "angle": 0
+            }
+          ]
+        },
+        "r_upper_arm_r": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.3,
+              "angle": -12
+            },
+            {
+              "time": 0.54,
+              "angle": 42
+            },
+            {
+              "time": 0.84,
+              "angle": 40
+            },
+            {
+              "time": 1.2,
+              "angle": 0
+            }
+          ]
+        },
+        "r_forearm_r": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.3,
+              "angle": 35
+            },
+            {
+              "time": 0.54,
+              "angle": 10
+            },
+            {
+              "time": 0.84,
+              "angle": 10
+            },
+            {
+              "time": 1.2,
+              "angle": 0
+            }
+          ]
+        },
+        "r_sword": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.3,
+              "angle": 30
+            },
+            {
+              "time": 0.54,
+              "angle": -45
+            },
+            {
+              "time": 0.84,
+              "angle": -45
+            },
+            {
+              "time": 1.2,
+              "angle": 0
+            }
+          ]
+        },
+        "r_upper_arm_l": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.3,
+              "angle": 8
+            },
+            {
+              "time": 0.54,
+              "angle": -18
+            },
+            {
+              "time": 0.84,
+              "angle": -18
+            },
+            {
+              "time": 1.2,
+              "angle": 0
+            }
+          ]
         }
       }
     },
@@ -1347,13 +1452,18 @@
             },
             {
               "time": 0.42,
-              "x": 0,
-              "y": 4
+              "x": -4,
+              "y": 2
             },
             {
               "time": 0.66,
-              "x": 0,
-              "y": -3
+              "x": 8,
+              "y": 0
+            },
+            {
+              "time": 0.96,
+              "x": 8,
+              "y": 0
             },
             {
               "time": 1.2,
@@ -1370,15 +1480,15 @@
             },
             {
               "time": 0.42,
-              "angle": 9
+              "angle": 5
             },
             {
               "time": 0.66,
-              "angle": -10
+              "angle": -8
             },
             {
               "time": 0.96,
-              "angle": -6
+              "angle": -8
             },
             {
               "time": 1.2,
@@ -1394,11 +1504,11 @@
             },
             {
               "time": 0.42,
-              "angle": 10
+              "angle": 6
             },
             {
               "time": 0.66,
-              "angle": -6
+              "angle": -4
             },
             {
               "time": 1.2,
@@ -1414,15 +1524,15 @@
             },
             {
               "time": 0.42,
-              "angle": 140
+              "angle": 30
             },
             {
               "time": 0.66,
-              "angle": 105
+              "angle": 45
             },
             {
               "time": 0.96,
-              "angle": 100
+              "angle": 43
             },
             {
               "time": 1.2,
@@ -1438,11 +1548,15 @@
             },
             {
               "time": 0.42,
-              "angle": 20
+              "angle": 40
             },
             {
               "time": 0.66,
-              "angle": -10
+              "angle": 5
+            },
+            {
+              "time": 0.96,
+              "angle": 5
             },
             {
               "time": 1.2,
@@ -1458,15 +1572,15 @@
             },
             {
               "time": 0.42,
-              "angle": 95
+              "angle": 18
             },
             {
               "time": 0.66,
-              "angle": 70
+              "angle": 28
             },
             {
               "time": 0.96,
-              "angle": 65
+              "angle": 26
             },
             {
               "time": 1.2,
@@ -1482,11 +1596,11 @@
             },
             {
               "time": 0.42,
-              "angle": 25
+              "angle": 30
             },
             {
               "time": 0.66,
-              "angle": 10
+              "angle": 15
             },
             {
               "time": 1.2,
@@ -1502,11 +1616,11 @@
             },
             {
               "time": 0.42,
-              "angle": 30
+              "angle": 10
             },
             {
               "time": 0.66,
-              "angle": 15
+              "angle": -10
             },
             {
               "time": 1.2,
@@ -4839,38 +4953,6 @@
             }
           ]
         },
-        "r_upper_arm_r": {
-          "rotate": [
-            {
-              "time": 0,
-              "angle": 0
-            },
-            {
-              "time": 0.54,
-              "angle": 115
-            },
-            {
-              "time": 1.2,
-              "angle": 0
-            }
-          ]
-        },
-        "r_sword": {
-          "rotate": [
-            {
-              "time": 0,
-              "angle": 0
-            },
-            {
-              "time": 0.54,
-              "angle": -110
-            },
-            {
-              "time": 1.2,
-              "angle": 0
-            }
-          ]
-        },
         "root": {
           "translate": [
             {
@@ -4997,6 +5079,82 @@
               "time": 1.2,
               "x": 0,
               "y": -0.0
+            }
+          ]
+        },
+        "r_torso": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": -3
+            },
+            {
+              "time": 1.2,
+              "angle": -3
+            }
+          ]
+        },
+        "r_head": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 6
+            },
+            {
+              "time": 0.6,
+              "angle": 9
+            },
+            {
+              "time": 1.2,
+              "angle": 6
+            }
+          ]
+        },
+        "r_upper_arm_r": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 30
+            },
+            {
+              "time": 1.2,
+              "angle": 30
+            }
+          ]
+        },
+        "r_forearm_r": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 40
+            },
+            {
+              "time": 1.2,
+              "angle": 40
+            }
+          ]
+        },
+        "r_sword": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 15
+            },
+            {
+              "time": 1.2,
+              "angle": 15
+            }
+          ]
+        },
+        "r_upper_arm_l": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": -6
+            },
+            {
+              "time": 1.2,
+              "angle": -6
             }
           ]
         }
@@ -5068,38 +5226,6 @@
             }
           ]
         },
-        "r_upper_arm_l": {
-          "rotate": [
-            {
-              "time": 0,
-              "angle": 0
-            },
-            {
-              "time": 0.54,
-              "angle": 55
-            },
-            {
-              "time": 1.2,
-              "angle": 0
-            }
-          ]
-        },
-        "r_forearm_l": {
-          "rotate": [
-            {
-              "time": 0,
-              "angle": 0
-            },
-            {
-              "time": 0.54,
-              "angle": 70
-            },
-            {
-              "time": 1.2,
-              "angle": 0
-            }
-          ]
-        },
         "root": {
           "translate": [
             {
@@ -5226,6 +5352,94 @@
               "time": 1.2,
               "x": 0,
               "y": -0.0
+            }
+          ]
+        },
+        "r_torso": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 4
+            },
+            {
+              "time": 1.2,
+              "angle": 4
+            }
+          ]
+        },
+        "r_head": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 8
+            },
+            {
+              "time": 0.6,
+              "angle": 11
+            },
+            {
+              "time": 1.2,
+              "angle": 8
+            }
+          ]
+        },
+        "r_upper_arm_l": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 22
+            },
+            {
+              "time": 1.2,
+              "angle": 22
+            }
+          ]
+        },
+        "r_forearm_l": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 45
+            },
+            {
+              "time": 1.2,
+              "angle": 45
+            }
+          ]
+        },
+        "r_upper_arm_r": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 20
+            },
+            {
+              "time": 1.2,
+              "angle": 20
+            }
+          ]
+        },
+        "r_forearm_r": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 40
+            },
+            {
+              "time": 1.2,
+              "angle": 40
+            }
+          ]
+        },
+        "r_sword": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 35
+            },
+            {
+              "time": 1.2,
+              "angle": 35
             }
           ]
         }
@@ -5572,54 +5786,6 @@
             }
           ]
         },
-        "r_upper_arm_r": {
-          "rotate": [
-            {
-              "time": 0,
-              "angle": 0
-            },
-            {
-              "time": 0.54,
-              "angle": 45
-            },
-            {
-              "time": 1.2,
-              "angle": 0
-            }
-          ]
-        },
-        "r_forearm_r": {
-          "rotate": [
-            {
-              "time": 0,
-              "angle": 0
-            },
-            {
-              "time": 0.54,
-              "angle": 65
-            },
-            {
-              "time": 1.2,
-              "angle": 0
-            }
-          ]
-        },
-        "r_sword": {
-          "rotate": [
-            {
-              "time": 0,
-              "angle": 0
-            },
-            {
-              "time": 0.54,
-              "angle": -25
-            },
-            {
-              "time": 1.2,
-              "angle": 0
-            }
-          ]
-        },
         "root": {
           "translate": [
             {
@@ -5746,6 +5912,108 @@
               "time": 1.2,
               "x": 0,
               "y": -0.0
+            }
+          ]
+        },
+        "r_torso": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 5
+            },
+            {
+              "time": 1.2,
+              "angle": 5
+            }
+          ]
+        },
+        "r_head": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": -3
+            },
+            {
+              "time": 0.6,
+              "angle": -2
+            },
+            {
+              "time": 1.2,
+              "angle": -3
+            }
+          ]
+        },
+        "r_upper_arm_r": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 30
+            },
+            {
+              "time": 1.2,
+              "angle": 30
+            }
+          ]
+        },
+        "r_forearm_r": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 55
+            },
+            {
+              "time": 1.2,
+              "angle": 55
+            }
+          ]
+        },
+        "r_sword": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": -10
+            },
+            {
+              "time": 1.2,
+              "angle": -10
+            }
+          ]
+        },
+        "r_upper_arm_l": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 15
+            },
+            {
+              "time": 1.2,
+              "angle": 15
+            }
+          ]
+        },
+        "r_forearm_l": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 30
+            },
+            {
+              "time": 1.2,
+              "angle": 30
+            }
+          ]
+        },
+        "r_base": {
+          "translate": [
+            {
+              "time": 0,
+              "x": -4,
+              "y": 0
+            },
+            {
+              "time": 1.2,
+              "x": -4,
+              "y": 0
             }
           ]
         }
@@ -5817,38 +6085,6 @@
             }
           ]
         },
-        "r_torso": {
-          "rotate": [
-            {
-              "time": 0,
-              "angle": 0
-            },
-            {
-              "time": 0.54,
-              "angle": -18
-            },
-            {
-              "time": 1.2,
-              "angle": 0
-            }
-          ]
-        },
-        "r_upper_arm_l": {
-          "rotate": [
-            {
-              "time": 0,
-              "angle": 0
-            },
-            {
-              "time": 0.54,
-              "angle": 65
-            },
-            {
-              "time": 1.2,
-              "angle": 0
-            }
-          ]
-        },
         "root": {
           "translate": [
             {
@@ -5975,6 +6211,58 @@
               "time": 1.2,
               "x": 0,
               "y": -0.0
+            }
+          ]
+        },
+        "r_torso": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": -10
+            },
+            {
+              "time": 1.2,
+              "angle": -10
+            }
+          ]
+        },
+        "r_head": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": -12
+            },
+            {
+              "time": 0.6,
+              "angle": -10
+            },
+            {
+              "time": 1.2,
+              "angle": -12
+            }
+          ]
+        },
+        "r_upper_arm_l": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 30
+            },
+            {
+              "time": 1.2,
+              "angle": 30
+            }
+          ]
+        },
+        "r_forearm_l": {
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 40
+            },
+            {
+              "time": 1.2,
+              "angle": 40
             }
           ]
         }
