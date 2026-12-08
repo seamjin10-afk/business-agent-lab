@@ -292,6 +292,12 @@ export class BattleScene extends Phaser.Scene {
         await this.resolve(() => K.skipTurn(this.b, cur));
         continue;
       }
+      // hit-and-run boss (Queek): falls back to heal, or comes back to the front
+      if (cur && cur.team === "enemies" && cur.boss) {
+        const spent = K.bossTurn(this.b, this.f, cur);
+        if (spent) { this.hud.log(spent, cur.team); await this.resolve(() => K.skipTurn(this.b, cur)); continue; }
+        await this.layout(true);
+      }
       if (playerControls(this.setup, this.b, cur)) {
         this.b.controlled = cur.id;
         const acts = K.actionsFor(this.b, this.f, cur).filter(x => K.usable(this.b, this.f, cur, x));
@@ -436,6 +442,13 @@ export class BattleScene extends Phaser.Scene {
     this.turnKey = `${this.b.round}:${this.b.turn}:${cur.id}`;
     if (this.b.round !== this.lastRound) {
       this.lastRound = this.b.round;
+      // horde bosses call reinforcements into free ranks at each new round
+      for (const a of K.hordeRound(this.b, this.f)) {
+        this.roster.sprites[a.id] = String(a.profileId || "").replace(/-swarm$/, "");
+        this.units.set(a.id, this.makeUnit(a));
+        this.hud.log(`${a.name} 합류 — 빈 열을 메운다`, a.team);
+      }
+      if (this.lastRound > 1) await this.layout(true);
       this.hud.log(`── ${this.b.round}라운드 ── 행동 순서: ${this.b.order.map((id: string) => this.b.actors.find((x: any) => x.id === id)?.name).join(" → ")}`, "round");
       await this.roundBanner(this.b.round);
     }

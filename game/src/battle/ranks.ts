@@ -68,7 +68,9 @@ export function makeFormation(b: any): Formation {
     }
     return ids;
   };
-  return { allies: side("allies"), enemies: side("enemies"), width, guard: {} };
+  // a boss that holds the rear (Skarsnik) starts behind its troops
+  const rearLast = (ids: string[]) => [...ids.filter(id => !b.actors.find((a: any) => a.id === id)?.boss?.holdBack), ...ids.filter(id => b.actors.find((a: any) => a.id === id)?.boss?.holdBack)];
+  return { allies: side("allies"), enemies: rearLast(side("enemies")), width, guard: {} };
 }
 
 export function sideOf(f: Formation, id: string): Side { return f.allies.includes(id) ? "allies" : "enemies"; }
@@ -93,7 +95,8 @@ export function compact(b: any, f: Formation) {
     const standing = (id: string) => { const a = actor(b, id); return C.conscious(a) && !a.escaped; };
     const up = f[s].filter(standing);
     const down = f[s].filter(id => !standing(id));
-    f[s] = [...up, ...down];
+    const rear = (id: string) => { const a = actor(b, id); return !!(a.boss?.holdBack || a.bossRetreat); };
+    f[s] = [...up.filter(id => !rear(id)), ...up.filter(rear), ...down];
   }
 }
 
@@ -346,6 +349,7 @@ export function aiChoose(b: any, f: Formation, a: any, opts: { noSkills?: boolea
       if (prefersRanged && (act.kind === "cast" || w?.ranged)) score += 3;
       if (act.kind === "skill") score += 1; // use special moves when they reach
       score += 4 * (1 - t.wounds / Math.max(1, t.maxWounds)); // finish off the wounded
+      if (t.horde) score += 6;   // a horde lives as long as its commander: focus the boss
       score += Math.random();
       if (!best || score > best.score) best = { act, target: id, score };
     }
@@ -359,8 +363,9 @@ export function aiChoose(b: any, f: Formation, a: any, opts: { noSkills?: boolea
   const wantFront = i > 0 && attacks.some(x => x.from.includes(rankOf(f, side[i - 1])));
   const wantBack = i + 1 < side.length && attacks.some(x => x.from.includes(rankOf(f, side[i + 1]) + (f.width[side[i + 1]] ?? 1) - 1));
   const swap = acts.find(x => x.kind === "swap")!;
+  const stayBack = !!(a.boss?.holdBack || a.bossRetreat);
   if (usable(b, f, a, swap)) {
-    if (wantFront && C.conscious(actor(b, side[i - 1]))) return { act: swap, target: side[i - 1] };
+    if (wantFront && !stayBack && C.conscious(actor(b, side[i - 1]))) return { act: swap, target: side[i - 1] };
     if (wantBack) return { act: swap, target: side[i + 1] };
   }
   return { act: acts.find(x => x.kind === "defend")! };
@@ -542,4 +547,69 @@ function lendShield(b: any, f: Formation, t: any): () => void {
   const id = t.id;
   actor(b, id).shield = cover.shield;
   return () => { const live = actor(b, id); if (live) live.shield = 0; };
+}
+
+// ---------------------------------------------------------------- horde bosses (campaign)
+//
+// A boss profile may carry `horde` (reinforcements every round while the boss stands) and
+// `boss` behaviour: `holdBack` (stays in the rear ranks: melee cannot reach, shoot it) or
+// hit-and-run (`retreatBelow` / `returnAbove` / `regen`: falls back when hurt, heals, returns).
+// The reinforcement profiles come ready-made in b.config.horde (built by the campaign).
+
+/** Start of a round: each standing horde boss calls up to `perRound` reinforcements into free ranks. Returns them. */
+export function hordeRound(b: any, f: Formation): any[] {
+  const added: any[] = [];
+  for (const h of b.config.horde ?? []) {
+    const boss = actor(b, h.boss);
+    if (!boss || !C.conscious(boss)) continue;
+    for (let k = 0; k < (h.perRound ?? 1); k++) {
+      const side = f[boss.team as Side];
+      const used = side.filter(id => C.conscious(actor(b, id))).reduce((n, id) => n + (f.width[id] ?? 1), 0);
+      if (used >= RANKS || !h.units?.length || (h.spawned ?? 0) >= (h.max ?? 10)) break;
+      const p = h.units[(h.spawned = (h.spawned ?? 0) + 1) % h.units.length];
+      const a = C.spawnActor(b, p, boss.team);
+      if (!a) break;
+      f.width[a.id] = 1;
+      side.push(a.id);
+      added.push(a);
+      C.log(b, `${boss.name}의 부름 → ${a.name}이(가) 전열을 메운다 (다음 라운드부터 행동)`, "summon");
+    }
+    compact(b, f);
+  }
+  return added;
+}
+
+/**
+ * A hit-and-run boss's turn start. Returns a log line when the turn is spent falling back or
+ * recovering (the caller ends the turn), "" when the boss acts normally.
+ */
+export function bossTurn(b: any, f: Formation, a: any): string {
+  const s = a.boss;
+  if (!s || !s.retreatBelow || !C.conscious(a)) return "";
+  const at = `${b.round}:${b.turn}`;
+  if (a.bossTurnAt === at) return "";   // once per turn
+  a.bossTurnAt = at;
+  const side = f[a.team as Side];
+  const others = side.filter(id => id !== a.id && C.conscious(actor(b, id))).length;
+  const ratio = a.wounds / Math.max(1, a.maxWounds);
+  if (!a.bossRetreat) {
+    if (ratio >= s.retreatBelow || !others) return "";
+    a.bossRetreat = true;
+    compact(b, f);
+    const msg = `${a.name}이(가) 부하들 뒤로 몸을 뺀다 (후열에서 회복)`;
+    C.log(b, msg, "move");
+    return msg;
+  }
+  const heal = Math.ceil(a.maxWounds * (s.regen ?? 0.15));
+  a.wounds = Math.min(a.maxWounds, a.wounds + heal);
+  if (a.wounds / a.maxWounds >= (s.returnAbove ?? 0.8) || !others) {
+    a.bossRetreat = false;
+    f[a.team as Side] = [a.id, ...side.filter(id => id !== a.id)];
+    compact(b, f);
+    C.log(b, `${a.name}이(가) 운드 ${heal}을 회복하고 다시 전열로 뛰어든다`, "move");
+    return "";
+  }
+  const msg = `${a.name}이(가) 후열에서 숨을 고른다 (운드 +${heal})`;
+  C.log(b, msg, "heal");
+  return msg;
 }

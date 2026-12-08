@@ -44,6 +44,9 @@ export function createBattle(run: Run, f: FightRequest, seed: number, mode: "aut
   const allies = fighting.map(memberActor).map(a => bonus ? { ...a, stats: { ...a.stats, WS: a.stats.WS + bonus, BS: a.stats.BS + bonus } } : a);
   const enemies = f.enemies.map(id => enemyActor(id, f.doomTier ?? 0));
   const b = C.createBattle({ allies, enemies, seed, mode, controlled: allies[0]?.id, config: { background: f.background, deathsDoor: config.deathsDoor.on, deathsDoorBonus: config.deathsDoor.bonus } });
+  // horde bosses (Queek, Skarsnik): reinforcement profiles, already scaled for this Doom tier
+  b.config.horde = b.actors.filter((a: any) => a.team === "enemies" && a.horde)
+    .map((a: any) => ({ boss: a.id, perRound: a.horde.perRound ?? 1, max: a.horde.max ?? 10, units: a.horde.units.map((id: string) => enemyActor(id, f.doomTier ?? 0)) }));
   // createBattle numbers participants itself; keep the member link on each ally
   b.actors.filter((a: any) => a.team === "allies").forEach((a: any, i: number) => { a.memberId = fighting[i].id; });
   return b;
@@ -65,13 +68,15 @@ export function battleResult(run: Run, b: any): FightResult {
 export function autoBattle(run: Run, f: FightRequest, seed: number): FightResult {
   const b = createBattle(run, f, seed, "auto");
   const form = K.makeFormation(b);
-  let guard = 0, lastKey = "";
+  let guard = 0, lastKey = "", lastRound = 1;
   while (b.status === "running" && guard++ < 4000) {
     if (b.pending) { K.settlePending(b); continue; }
+    if (b.round !== lastRound) { lastRound = b.round; K.hordeRound(b, form); }
     const cur = C.current(b);
     const key = `${b.round}:${b.turn}:${cur?.id}`;
-    if (cur && key !== lastKey) { K.startTurn(form, cur); lastKey = key; }
-    if (!cur || K.cannotAct(cur)) { K.skipTurn(b, cur); continue; }
+    let spent = "";
+    if (cur && key !== lastKey) { K.startTurn(form, cur); lastKey = key; spent = K.bossTurn(b, form, cur); }
+    if (!cur || K.cannotAct(cur) || spent) { K.skipTurn(b, cur); continue; }
     let err: string | null = null;
     for (const noSkills of [false, true]) {
       const live = b.actors.find((x: any) => x.id === cur.id);

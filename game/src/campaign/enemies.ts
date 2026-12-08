@@ -105,3 +105,13 @@ book("doppelganger", "도플갱어", "chaos", 148, [4, 40, 35, 40, 30, 30, 35, 3
 });
 
 export const BOOK_ENEMIES = ["ph-cultist", "ph-magus", "tzeentch-lesser", "stormvermin", "skaven-warrior", "thug", "pit-fighter", "minotaur", "doppelganger"];
+
+// 호드 보스 (사용자 설계 2026-12-08): 보스가 서 있는 동안 매 라운드 부하가 빈 열을 메운다.
+// 퀵: 전열에서 싸우다 운드 40% 아래면 후열로 빠져 매 턴 15% 회복, 80% 이상이면 전열로 돌아온다.
+// 스카스닉: 후열을 지킨다(근접은 1~2열만 닿음) → 원거리 화력을 모아야 잡힌다.
+function tag(id: string, extra: Record<string, any>) {
+  const p = D.ENEMY_PROFILES.find((x: any) => x.id === id);
+  if (p) Object.assign(p, extra);
+}
+tag("queek", { horde: { units: ["clanrat-swarm", "skaven-warrior", "stormvermin"], perRound: 1, max: 10 }, boss: { retreatBelow: 0.4, returnAbove: 0.8, regen: 0.15 } });
+tag("skarsnik", { horde: { units: ["goblin-swarm", "goblin", "goblin"], perRound: 1, max: 10 }, boss: { holdBack: true } });
