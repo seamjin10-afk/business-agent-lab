@@ -63,6 +63,45 @@ art_src/<유닛 id>/idle.png, attack.png, hit.png, death.png ...
 
 크기 조정·여백 자르기·발 위치 맞추기는 제가 합니다.
 
+### 배경 (전투·사건 공통)
+
+| 항목 | 내용 |
+|---|---|
+| 크기 | **1536×1024 가로형 (3:2)** — GPT가 바로 내는 크기. 게임 화면(1280×848)과 비율이 같습니다 |
+| 화풍 | 캐릭터와 같은 잉크 외곽선 + 손으로 칠한 다크 판타지. 참고 그림 첨부 |
+| 공통 | 사람·괴물·글자·테두리 없음. 캐릭터보다 **어둡고 덜 세밀하게** (캐릭터가 도드라지도록) |
+
+**전투 배경** (`battle-<이름>.png`)
+
+- 지평선은 위에서 55~60% 높이.
+- 아래 40%는 **평평하고 비어 있는 바닥**. 캐릭터 8명이 이 띠 위에 가로로 늘어섭니다.
+- 바닥 위 가운데 띠(위에서 50~85%)에는 기둥·바위·나무 같은 큰 물체를 두지 않습니다. 양쪽 끝과 먼 배경에만.
+
+**사건 배경** (`event-<이름>.png`)
+
+- 화면 아래 3분의 1은 글상자가 덮습니다. 중요한 대상(건물, 제단 등)은 위쪽 가운데에.
+- 전투 배경보다 이야기가 보이는 장면이어도 됩니다.
+
+프롬프트 템플릿:
+
+```
+Use the attached image only as the art style reference: thick black ink outlines,
+hand-painted dark fantasy look, muted earthy colours, rough painterly texture.
+Paint a background scene with no characters: [장면 묘사].
+Wide landscape image 1536x1024. [전투 배경이면 아래 문장 추가]
+No people, no creatures, no text, no border. Darker and less detailed than the characters.
+```
+
+전투 배경에 추가할 문장:
+
+```
+Side view like a stage: the horizon at about 58% height, the lower 40% is open flat
+ground where a row of fighters will stand, keep the middle of the ground clear of
+pillars, rocks or trees; put scenery only at the far left, far right and in the distance.
+```
+
+올리는 위치: `art_src/bg/<파일 이름>.png`
+
 ---
 
 
