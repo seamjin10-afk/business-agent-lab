@@ -612,6 +612,42 @@ function alignVec(a: ChoiceDef["align"]): Align | null {
   return { law, good };
 }
 
+// ---------------------------------------------------------------- the clock (flowing play)
+
+/**
+ * How the flowing clock treats a step (city-year / Cityborn style): "quiet" passes as one log line,
+ * "minor" (common events) waits a few seconds and then lets it pass, "major" stops the clock.
+ */
+export function weightOf(step: Step): "quiet" | "minor" | "major" {
+  if (step.kind !== "event") return "major";
+  const v = step.view;
+  if (v.id === "@quiet") return "quiet";
+  if (v.kind !== "common") return "major";
+  if (v.choices.length === 1 && !v.choices[0].hints.length && !v.choices[0].check) return "quiet";
+  return "minor";
+}
+
+/** A minor event left alone: nothing happens, the season moves on. */
+export function pass(run: Run): Outcome {
+  if (run.pending?.kind !== "event") throw Error("흘려보낼 사건이 없습니다.");
+  const ev = run.pending.ev;
+  run.pending = null;
+  log(run, `${ev.title} — 흘려보냈다`, ev.kind);
+  return { text: "그냥 지나쳤다.", chips: [] };
+}
+
+/** Auto decision: the open choice closest to the hero's alignment (first one on a tie). */
+export function autoPick(run: Run, v: EventView): number {
+  const me = { law: Math.sign(run.align.law), good: Math.sign(run.align.good) };
+  let best = -1, bestScore = -Infinity;
+  for (const c of v.choices) {
+    if (c.locked) continue;
+    const score = c.align ? c.align.law * me.law + c.align.good * me.good : 0;
+    if (score > bestScore) { best = c.i; bestScore = score; }
+  }
+  return best;
+}
+
 export function choose(run: Run, i: number): Outcome {
   if (run.pending?.kind !== "event") throw Error("고를 사건이 없습니다.");
   const ev = run.pending.ev, c = ev.choices[i];

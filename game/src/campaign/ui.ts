@@ -53,12 +53,42 @@ const ui = {
   error: "",
   confirmDismiss: "",
   guideClosed: false,
+  // flowing clock (city-year / Cityborn style): turns pass on their own, big choices stop it
+  clock: { speed: 1, paused: false, auto: false, acc: 0, wait: 0, read: 0 },
+  feed: [] as { date: string; text: string; tone?: string }[],
 };
+
+/** x1 = one turn (2 months) every 10 s = one year a minute, as in the Cityborn game. */
+const TURN_MS = 10000;
+/** A minor choice waits 10 real seconds whatever the speed, then it is let pass (Cityborn: qs = 1e4). */
+const MINOR_MS = 10000;
+const SPEEDS = [1, 2, 4, 8, 16];
+/** A result card moves on by itself after this long (real time); the clock's pause holds it. */
+const OUTCOME_MS = 6000;
+/** x1 6 s, x2 3 s, x4 and faster 2 s: fast play still leaves a glance at the result. */
+const readMs = () => OUTCOME_MS / Math.min(ui.clock.speed, 3);
+try {
+  const c = JSON.parse(localStorage.getItem("owc-clock") || "{}");
+  if (SPEEDS.includes(c.speed)) ui.clock.speed = c.speed;
+  ui.clock.auto = !!c.auto;
+} catch { /* storage blocked: defaults */ }
+function saveClock() { try { localStorage.setItem("owc-clock", JSON.stringify({ speed: ui.clock.speed, auto: ui.clock.auto })); } catch { /* fine */ } }
 
 function save() { if (ui.run) try { localStorage.setItem(SAVE_KEY, G.save(ui.run)); } catch { /* storage full or blocked */ } }
 function loadSaved(): G.Run | null { try { const s = localStorage.getItem(SAVE_KEY); return s ? G.load(s) : null; } catch { return null; } }
 
-export function boot() { render(); }
+export function boot() {
+  render();
+  let last = performance.now();
+  setInterval(() => { const now = performance.now(); tick(Math.min(500, now - last)); last = now; }, 100);
+  document.addEventListener("keydown", e => {
+    const t = (e.target as HTMLElement)?.tagName;
+    if (ui.view !== "play" || !ui.run || t === "INPUT" || t === "SELECT" || t === "TEXTAREA") return;
+    if (e.code === "Space") { e.preventDefault(); act("pause", document.body); }
+    else if (e.key === "a" || e.key === "A") act("auto", document.body);
+    else if (/^[1-5]$/.test(e.key)) act("speed-" + SPEEDS[Number(e.key) - 1], document.body);
+  });
+}
 
 function go(view: View) { ui.view = view; ui.error = ""; render(); window.scrollTo(0, 0); }
 
@@ -171,13 +201,99 @@ function bar() {
 
 // ------------------------------------------------------------------ the event loop
 
-function ensureStep() {
-  if (!ui.step && ui.run && !ui.outcome) { ui.step = G.advance(ui.run); save(); }
+/** Moves the story on by one step (a new turn, or a chained event that comes at once). */
+function advanceOne() {
+  const run = ui.run!;
+  ui.step = G.advance(run);
+  ui.clock.acc = 0;
+  if (ui.step.kind === "event" && ui.step.turnNotes.length) feed(ui.step.turnNotes.join(" · "), "note");
+  ui.clock.wait = MINOR_MS;
+  save();
+}
+
+function feed(text: string, tone?: string) {
+  ui.feed.push({ date: G.dateLabel(ui.run!), text, tone });
+  if (ui.feed.length > 60) ui.feed.splice(0, ui.feed.length - 60);
+}
+
+/** After a step is resolved: a fight or a chained event follows at once, otherwise the season runs on. */
+function settle() {
+  const run = ui.run!;
+  ui.step = null; ui.clock.acc = 0;
+  if (!run.ended && (run.pending || run.queue.length)) advanceOne();
+  save();
+}
+
+/** The clock: called ~10 times a second. Big choices, fights, results and other screens stop it. */
+function tick(dt: number) {
+  const run = ui.run, c = ui.clock;
+  if (ui.view !== "play" || !run || c.paused || document.hidden) return;
+  if (!$("#battle-layer")?.hidden) return;
+  if (ui.outcome) {
+    c.read -= dt;
+    if (c.read <= 0 && !run.ended) { ui.outcome = null; settle(); render(); } else bars();
+    return;
+  }
+  const step = ui.step;
+  // with auto decision on, a fight that came out of a minor event is fought automatically and logged
+  if (step?.kind === "fight" && c.auto && step.fight.eventKind === "common") { startFight(false, true); return; }
+  if (!step) {
+    c.acc += dt * c.speed;
+    if (c.acc >= TURN_MS) { advanceOne(); render(); } else bars();
+    return;
+  }
+  const w = G.weightOf(step);
+  if (w === "major" || step.kind !== "event") return;
+  if (w === "quiet") {
+    const o = G.choose(run, step.view.choices[0].i);
+    feed(`${step.view.title}${o.text ? " — " + o.text : ""}`, "quiet");
+    settle(); render(); return;
+  }
+  if (c.auto) { const i = G.autoPick(run, step.view); if (i >= 0) { minorChoice(i, true); return; } }
+  c.wait -= dt;
+  if (c.wait <= 0) {
+    G.pass(run); feed(`${step.view.title} — 흘려보냈다`, "quiet");
+    settle(); render();
+  } else bars();
+}
+
+/** A minor choice resolves into the feed (no result card); its dice and changes become one line. */
+function minorChoice(i: number, auto = false) {
+  const run = ui.run!, step = ui.step;
+  if (step?.kind !== "event") return;
+  const label = step.view.choices.find(c => c.i === i)?.label ?? "";
+  const o = G.choose(run, i);
+  feed(`${step.view.title} — ${auto ? "(자동) " : ""}${label}${o.text ? ": " + o.text : ""}${o.chips.length ? " [" + o.chips.join(", ") + "]" : ""}`);
+  settle(); render();
+}
+
+/** Progress bars move without re-rendering the page. */
+function bars() {
+  const t = document.querySelector<HTMLElement>("#turn-bar i"), m = document.querySelector<HTMLElement>("#minor-bar i");
+  if (t) t.style.width = `${Math.min(100, ui.clock.acc / TURN_MS * 100)}%`;
+  if (m) m.style.width = `${Math.max(0, ui.clock.wait / MINOR_MS * 100)}%`;
+  const o = document.querySelector<HTMLElement>("#read-bar i");
+  if (o) o.style.width = `${Math.max(0, ui.clock.read / readMs() * 100)}%`;
 }
 
 function playView() {
-  ensureStep();
-  return `<div class="main"><div class="stage">${ui.error ? `<div class="card err">${esc(ui.error)}</div>` : ""}${guideView()}${stageView()}</div><div>${sideView()}</div></div>`;
+  return `<div class="main"><div class="stage">${ui.error ? `<div class="card err">${esc(ui.error)}</div>` : ""}${guideView()}${clockBar()}${feedView()}${stageView()}</div><div>${sideView()}</div></div>`;
+}
+
+function clockBar() {
+  const c = ui.clock, run = ui.run!;
+  const stopped = !!ui.outcome || (ui.step && G.weightOf(ui.step) === "major" && !run.ended);
+  return `<div class="clock">
+    <button class="quiet ${c.paused ? "on" : ""}" data-act="pause" title="스페이스">${c.paused ? "▶ 계속" : "❚❚ 일시정지"}</button>
+    ${SPEEDS.map((x, k) => `<button class="quiet spd ${c.speed === x ? "on" : ""}" data-act="speed-${x}" title="${k + 1}">x${x}</button>`).join("")}
+    <button class="quiet ${c.auto ? "on" : ""}" data-act="auto" title="A · 작은 선택만 성향대로 고른다">자동 결정 ${c.auto ? "켜짐" : "꺼짐"}</button>
+    <span class="muted">${c.paused ? "멈춤" : stopped ? "큰 선택 앞에서 시간이 멈췄다" : ""}</span>
+  </div>`;
+}
+
+function feedView() {
+  if (!ui.feed.length) return "";
+  return `<div class="feed">${ui.feed.slice(-8).map(f => `<div class="${f.tone ?? ""}"><span class="muted">${esc(f.date)}</span> ${esc(f.text)}</div>`).join("")}</div>`;
 }
 
 /** First-play guide, until dismissed (remembered in this browser when storage works). */
@@ -186,6 +302,7 @@ function guideView() {
   try { seen = localStorage.getItem("owc-guide") === "1"; } catch { /* storage blocked: show it */ }
   if (seen || ui.guideClosed) return "";
   return `<div class="card guide"><h3>처음 하는 분께</h3><ul>
+    <li><b>시간은 저절로 흐릅니다</b> (x1이면 1년에 1분). 메인 이야기·대형 퀘스트·전투 같은 <b>큰 선택</b>에서는 멈추고, <b>작은 일</b>은 10초 안에 고르지 않으면 흘려보냅니다. 스페이스로 일시정지, 1~5로 배속, A로 자동 결정(작은 선택만 성향대로).</li>
     <li><b>이야기</b>: 지역마다 큰 줄기의 메인 이야기가 있고, 그 사이에 작은 사건이 끼어듭니다. 진행 상황은 오른쪽 <b>일지</b>와 위쪽 <b>지도</b>에서 볼 수 있습니다.</li>
     <li><b>선택지</b> 아래 작은 꼬리표는 무엇이 달라질지 알려 주는 암시입니다 (평판 ▲▼, 전투 등).</li>
     <li><b>성장</b>: 단원마다 "자동"이면 XP가 직업의 주요 능력치에 저절로 쓰이고, "직접 고르기"면 XP가 쌓였을 때 <b>성장 가능</b> 단추가 뜹니다.</li>
@@ -197,7 +314,8 @@ function guideView() {
 function stageView() {
   const run = ui.run!, step = ui.step;
   if (ui.outcome) return outcomeView(ui.outcome);
-  if (!step) return "";
+  if (!step) return `<div class="card idle"><span>계절이 흐른다…</span><div class="meter" id="turn-bar"><i style="width:${Math.min(100, ui.clock.acc / TURN_MS * 100)}%"></i></div>
+    <button class="quiet" data-act="skip">다음 일로 ⏭</button></div>`;
   if (step.kind === "ended") {
     const e = step.ending;
     return `<div class="card event"><div class="bg ${bgUrl(e.bg) ? "" : "none"}" style="background-image:url('${bgUrl(e.bg)}')"></div>
@@ -208,16 +326,19 @@ function stageView() {
   if (step.kind === "fight") return fightView(step.fight);
   const v = step.view;
   const bg = bgUrl(v.bg) || bgUrl(REGION_BG[run.region]);
-  const notes = step.turnNotes.length ? `<ul class="notes">${step.turnNotes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : "";
+  const notes = "";   // turn notes (endeavour, growth) go to the feed
   const moveTo = v.id === "@move" ? (step as any).view.choices[0]?.label && Object.keys(MAP_POS).find(r => v.choices[0].label.startsWith(G.regionName(r))) : "";
   if (moveTo) return `<div class="card">${notes}<h2>${esc(v.title)}</h2><p>${esc(v.text)}</p>${mapBoard(moveTo)}
     <div class="choices" style="margin-top:10px">${v.choices.map(c => `<button class="choice" data-act="choose-${c.i}"><span>${esc(c.label)}</span></button>`).join("")}</div></div>`;
-  return `<div class="card event"><div class="bg ${bg ? "" : "none"}" style="background-image:url('${bg}')"></div>
-    <div class="text">${notes}<div class="kind">${KIND_KO[v.kind] ?? ""}</div><h2>${esc(v.title)}</h2><p>${esc(v.text)}</p>
+  const minor = G.weightOf(step) === "minor";
+  return `<div class="card event ${minor ? "minor" : "major"}"><div class="bg ${bg ? "" : "none"}" style="background-image:url('${bg}')"></div>
+    <div class="text"><div class="kind">${minor ? "작은 일" : KIND_KO[v.kind] || "큰 선택"}</div><h2>${esc(v.title)}</h2><p>${esc(v.text)}</p>
+    ${minor ? `<div class="meter countdown" id="minor-bar" title="시간이 지나면 흘려보낸다"><i style="width:${Math.max(0, ui.clock.wait / MINOR_MS * 100)}%"></i></div>` : ""}
     <div class="choices">${v.choices.map(c => `<button class="choice" data-act="choose-${c.i}" ${c.locked ? "disabled" : ""}>
       <span>${esc(c.label)}${c.locked ? ` <small class="muted">(${esc(c.locked)})</small>` : ""}</span>
       <span class="tags">${alignTags(c.align)}${c.check ? `<span class="tag">${esc(c.check)}</span>` : ""}</span>
-      ${c.hints.length ? `<span class="hints">${c.hints.map(h => `<span class="hint-tag ${/▼|지출|위태|실패/.test(h) ? "neg" : ""}">${esc(h)}</span>`).join("")}</span>` : ""}</button>`).join("")}</div>
+      ${c.hints.length ? `<span class="hints">${c.hints.map(h => `<span class="hint-tag ${/▼|지출|위태|실패/.test(h) ? "neg" : ""}">${esc(h)}</span>`).join("")}</span>` : ""}</button>`).join("")}
+      ${minor ? `<button class="choice pass" data-act="pass"><span>흘려보낸다</span></button>` : ""}</div>
     </div></div>`;
 }
 const KIND_KO: Record<string, string> = { scenario: "", common: "", grudge: "원한", doom: "파멸의 징조", major: "대형 퀘스트", system: "" };
@@ -258,7 +379,8 @@ function outcomeView(o: G.Outcome) {
     ${o.text ? `<p style="white-space:pre-wrap">${esc(o.text)}</p>` : ""}
     ${deltaView()}
     ${rest.length ? `<div class="chips">${rest.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : ""}
-    <div class="row"><button class="primary" data-act="next">${o.fight ? "전투 준비" : "계속"}</button></div></div>`;
+    <div class="row"><button class="primary" data-act="next">${o.fight ? "전투 준비" : "계속"}</button>
+      <div class="meter" id="read-bar" style="flex:1" title="잠시 뒤 저절로 넘어간다"><i style="width:${Math.max(0, ui.clock.read / readMs() * 100)}%"></i></div></div></div>`;
 }
 
 /** d100 shown as two d10 faces (tens, units), rolling before they settle (city-year style: owner and verdict on the die). */
@@ -434,15 +556,21 @@ function shopView() {
 let game: Phaser.Game | null = null;
 const PLACEHOLDER: Record<string, string> = { Human: "human-swordsman", Dwarf: "dwarf-warrior", "High Elf": "elf-mage", "Wood Elf": "elf-mage", Halfling: "human-swordsman" };
 
-function startFight(manual: boolean) {
+function startFight(manual: boolean, quietly = false) {
   const run = ui.run!, step = ui.step;
   if (step?.kind !== "fight") return;
   const seed = (run.seed * 7919 + run.turn * 104729 + run.log.length) >>> 0;
   ui.before = G.snapshot(run);
   if (!manual) {
     const r = autoBattle(run, step.fight, seed);
-    ui.outcome = G.finishFight(run, r);
+    const o = G.finishFight(run, r);
+    if (quietly && r.winner === "allies" && !run.ended) {   // a won minor fight is one log line
+      feed(`${step.fight.label} — (자동) 승리${o.text ? ": " + o.text : ""}${o.chips.length ? " [" + o.chips.join(", ") + "]" : ""}`);
+      settle(); render(); return;
+    }
+    ui.outcome = o; ui.clock.read = readMs();
     ui.outcome.chips.unshift(r.winner === "allies" ? "자동 전투 · 승리" : "자동 전투 · 전멸");
+    feed(`${step.fight.label} — ${r.winner === "allies" ? "승리" : "전멸"}`, "major");
     ui.step = null; save(); render();
     return;
   }
@@ -456,7 +584,7 @@ function startFight(manual: boolean) {
     battle: b, sprites, background: step.fight.background + (G.doomTier(run.doom) === 0 ? "-bright" : ""),
     onFinish: done => {
       $("#battle-layer").hidden = true;
-      ui.outcome = G.finishFight(run, battleResult(run, done));
+      ui.outcome = G.finishFight(run, battleResult(run, done)); ui.clock.read = readMs();
       ui.step = null; save(); render();
     },
   });
@@ -511,7 +639,7 @@ function act(name: string, el: HTMLElement) {
   try {
     ui.error = "";
     if (name === "new") { ui.draft = [null]; ui.run = null; ui.step = null; ui.outcome = null; return go("create"); }
-    if (name === "continue") { ui.run = loadSaved(); ui.step = null; ui.outcome = null; return go("play"); }
+    if (name === "continue") { ui.run = loadSaved(); ui.step = null; ui.outcome = null; ui.feed = []; ui.clock.acc = TURN_MS; return go("play"); }
     if (name === "title") return go("title");
     if (name === "play") return go("play");
     if (name === "map") { const m = $("#map-layer"); if (m) { m.remove(); return; } document.body.insertAdjacentHTML("beforeend", mapLayer()); (document.querySelector("#map-layer") as HTMLElement).onclick = () => document.querySelector("#map-layer")?.remove(); return; }
@@ -530,14 +658,24 @@ function act(name: string, el: HTMLElement) {
       const [hero, ...companions] = ui.draft;
       if (!hero) throw Error("주인공을 먼저 만드세요.");
       ui.run = G.createRun({ hero, companions: companions.filter(Boolean) });
-      ui.step = null; ui.outcome = null; save();
+      ui.step = null; ui.outcome = null; ui.feed = []; ui.clock.acc = TURN_MS; save();
       return go("play");
     }
     if (!run) return;
-    if (name.startsWith("choose-")) { ui.before = G.snapshot(run); ui.outcome = G.choose(run, Number(name.slice(7))); ui.step = null; save(); return render(); }
-    if (name === "next") {
-      ui.outcome = null; ui.step = null; ensureStep(); return render();
+    if (name.startsWith("choose-")) {
+      const i = Number(name.slice(7));
+      if (ui.step && G.weightOf(ui.step) !== "major") return minorChoice(i);
+      const v = ui.step?.kind === "event" ? ui.step.view : null;
+      ui.before = G.snapshot(run); ui.outcome = G.choose(run, i); ui.step = null; ui.clock.read = readMs(); save();
+      if (v) feed(`${v.title} — ${v.choices.find(c => c.i === i)?.label ?? ""}`, "major");
+      return render();
     }
+    if (name === "next") { ui.outcome = null; settle(); return render(); }
+    if (name === "pass" && ui.step?.kind === "event") { const t = ui.step.view.title; G.pass(run); feed(`${t} — 흘려보냈다`, "quiet"); settle(); return render(); }
+    if (name === "skip") { if (!ui.step && !ui.outcome) advanceOne(); return render(); }
+    if (name === "pause") { ui.clock.paused = !ui.clock.paused; return render(); }
+    if (name === "auto") { ui.clock.auto = !ui.clock.auto; saveClock(); return render(); }
+    if (name.startsWith("speed-")) { ui.clock.speed = Number(name.slice(6)); saveClock(); return render(); }
     if (name === "guide-close") { ui.guideClosed = true; try { localStorage.setItem("owc-guide", "1"); } catch { /* fine */ } return render(); }
     if (name === "fight-manual") return startFight(true);
     if (name === "fight-auto") return startFight(false);

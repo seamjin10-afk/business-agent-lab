@@ -120,3 +120,20 @@ button.attn{outline:2px solid #8ad58a}
 .journal{margin-top:10px}.journal ol{margin:4px 0 6px;padding-left:20px}
 .journal li.done{color:var(--muted)}.journal li.next{color:var(--gold)}
 .guide{border-color:#4f6a3a;background:#18201a}.guide ul{margin:6px 0 10px;padding-left:20px}.guide li{margin:3px 0}
+
+/* flowing clock */
+.clock{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.clock button{padding:3px 8px;font-size:12px}
+.clock button.on{border-color:var(--gold,#d9b66a);color:var(--gold,#d9b66a)}
+.clock .muted{font-size:12px;margin-left:4px}
+.feed{font-size:13px;line-height:1.5;margin-bottom:8px;padding:6px 10px;border-left:2px solid var(--line);max-height:12.5em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.feed>div{opacity:.85}
+.feed>div:last-child{opacity:1}
+.feed .quiet{opacity:.6}
+.feed .note{opacity:.6;font-size:12px}
+.feed .major{color:var(--gold,#d9b66a)}
+.card.idle{display:flex;align-items:center;gap:12px}
+.card.idle .meter{flex:1}
+.meter.countdown{margin:6px 0 10px}
+.meter.countdown i{transition:width .1s linear}
+.choice.pass{opacity:.75}
