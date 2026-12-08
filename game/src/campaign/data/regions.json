@@ -1,0 +1,124 @@
+{
+  "_note": "지역·시나리오·조우 표. 시나리오 이름(name)은 작가용이라 플레이 화면에 나오지 않는다. 한 지역의 시나리오는 모두 동시에 진행된다. 조우 표는 Doom 단계(0~3)별 1d100 표이고 마지막 max는 100이어야 한다.",
+  "regions": {
+    "empire": {
+      "name": "제국",
+      "race": "human",
+      "shopZone": "인간",
+      "background": "forest",
+      "intro": "[샘플] 라이크 강을 따라 늘어선 마을들. 순례자와 상인, 사냥꾼이 길을 메운다.",
+      "scenarios": [
+        {
+          "id": "purple-hand",
+          "name": "퍼플핸드 척결"
+        },
+        {
+          "id": "norsca",
+          "name": "노스카 침공 저지"
+        }
+      ],
+      "encounters": [
+        [
+          { "max": 40, "enemies": ["human", "human"] },
+          { "max": 75, "enemies": ["cultist", "cultist"] },
+          { "max": 100, "enemies": ["goblin-swarm", "goblin"] }
+        ],
+        [
+          { "max": 40, "enemies": ["cultist-swarm", "cultist"] },
+          { "max": 75, "enemies": ["human-swarm", "human"] },
+          { "max": 100, "enemies": ["orc", "goblin"] }
+        ],
+        [
+          { "max": 40, "enemies": ["chaos-warrior", "cultist"] },
+          { "max": 75, "enemies": ["cultist-swarm", "cultist", "cultist"] },
+          { "max": 100, "enemies": ["orc", "goblin-swarm"] }
+        ],
+        [
+          { "max": 60, "enemies": ["chaos-warrior", "cultist-swarm", "cultist"] },
+          { "max": 100, "enemies": ["chaos-lord", "cultist-swarm"] }
+        ]
+      ]
+    },
+    "ulthuan": {
+      "name": "울쑤안",
+      "race": "elf",
+      "shopZone": "엘프",
+      "background": "coast",
+      "intro": "[샘플] 하얀 탑과 푸른 바다의 섬. 이방인을 바라보는 눈길이 차갑다.",
+      "scenarios": [
+        {
+          "id": "pleasure-cult",
+          "name": "쾌락 컬트 색출"
+        },
+        {
+          "id": "nkari",
+          "name": "느카리 제거"
+        }
+      ],
+      "encounters": [
+        [
+          { "max": 60, "enemies": ["cultist", "cultist"] },
+          { "max": 100, "enemies": ["elf"] }
+        ],
+        [
+          { "max": 50, "enemies": ["scion", "cultist"] },
+          { "max": 100, "enemies": ["daemonette"] }
+        ],
+        [
+          { "max": 50, "enemies": ["scion", "scion"] },
+          { "max": 100, "enemies": ["daemonette", "cultist"] }
+        ],
+        [
+          { "max": 50, "enemies": ["scion-sentinel", "scion", "cultist"] },
+          { "max": 100, "enemies": ["daemonette-swarm", "scion"] }
+        ]
+      ]
+    },
+    "karaz": {
+      "name": "카라즈 앙코르",
+      "race": "dwarf",
+      "shopZone": "드워프",
+      "background": "mountain",
+      "intro": "[샘플] 월드엣지 산맥의 깊은 협곡. 무너진 관문 너머로 망치 소리가 울린다.",
+      "scenarios": [
+        {
+          "id": "eight-peaks",
+          "name": "팔봉산 탈환 (스케이븐·그린스킨)"
+        }
+      ],
+      "encounters": [
+        [
+          { "max": 50, "enemies": ["goblin-swarm", "goblin"] },
+          { "max": 100, "enemies": ["clanrat", "clanrat"] }
+        ],
+        [
+          { "max": 50, "enemies": ["orc", "goblin"] },
+          { "max": 100, "enemies": ["clanrat-swarm", "clanrat"] }
+        ],
+        [
+          { "max": 50, "enemies": ["orc", "goblin-swarm"] },
+          { "max": 100, "enemies": ["clanrat-swarm", "clanrat-swarm"] }
+        ],
+        [
+          { "max": 50, "enemies": ["orc-swarm", "orc"] },
+          { "max": 100, "enemies": ["clanrat-swarm", "clanrat-swarm", "clanrat"] }
+        ]
+      ]
+    }
+  },
+  "pursuers": {
+    "_note": "원한을 산 종족이 보내는 추격대",
+    "human": [
+      "human-swarm",
+      "human"
+    ],
+    "dwarf": [
+      "dwarf",
+      "dwarf"
+    ],
+    "elf": [
+      "elf",
+      "elf"
+    ]
+  }
+}

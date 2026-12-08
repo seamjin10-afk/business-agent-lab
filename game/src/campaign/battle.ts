@@ -1,0 +1,73 @@
+// Turns a campaign fight into an engine battle (same participants the rank battle screen
+// uses) and, for the headless checker, plays it out with both sides on AI.
+import { C, D } from "../rules/engine.js";
+import { rules as R, ownedItems } from "../rules/builder.js";
+import * as K from "../battle/ranks";
+import type { FightRequest, FightResult, Member, Run } from "./engine";
+
+/** Battle participant for a company member ("ally-<memberId>"). */
+export function memberActor(m: Member) {
+  const career = R.careers.find((c: any) => c.id === m.state.career);
+  const a = C.fromBuilder(R, m.state, ownedItems(m.state));
+  const ranged = a.weapons?.some((w: any) => w.ranged) && !a.weapons?.some((w: any) => !w.ranged && w.name !== "Dagger");
+  return {
+    ...a,
+    id: "ally-" + m.id,
+    careerId: m.state.career,
+    careerClass: career?.class,
+    tactic: (a.spellIds?.length || ranged) ? "ranged" : "melee",
+    loadout: K.loadoutOptions(a).map(K.skillKey).slice(0, K.LOADOUT_SIZE),
+  };
+}
+
+export function enemyActor(id: string) {
+  const p = D.ENEMY_PROFILES.find((x: any) => x.id === id);
+  if (!p) throw new Error(`없는 적 프로필: ${id}`);
+  return { ...p, tactic: D.combatTactic(p).id };
+}
+
+export function createBattle(run: Run, f: FightRequest, seed: number, mode: "auto" | "manual" = "auto") {
+  const allies = run.members.map(memberActor);
+  const enemies = f.enemies.map(enemyActor);
+  const b = C.createBattle({ allies, enemies, seed, mode, controlled: allies[0]?.id, config: { background: f.background } });
+  // createBattle numbers participants itself; keep the member link on each ally
+  b.actors.filter((a: any) => a.team === "allies").forEach((a: any, i: number) => { a.memberId = run.members[i].id; });
+  return b;
+}
+
+/** Reads the finished battle back as a campaign result. */
+export function battleResult(run: Run, b: any): FightResult {
+  return {
+    winner: b.winner === "allies" ? "allies" : "enemies",
+    allies: b.actors.filter((a: any) => a.team === "allies").map((a: any, i: number) => ({
+      memberId: a.memberId ?? run.members[i].id,
+      dead: !!a.dead,
+      fate: a.fate,
+    })),
+  };
+}
+
+/** Plays a battle to the end with both sides on AI (the screen's auto mode, without animation). */
+export function autoBattle(run: Run, f: FightRequest, seed: number): FightResult {
+  const b = createBattle(run, f, seed, "auto");
+  const form = K.makeFormation(b);
+  let guard = 0, lastKey = "";
+  while (b.status === "running" && guard++ < 4000) {
+    if (b.pending) { K.settlePending(b); continue; }
+    const cur = C.current(b);
+    const key = `${b.round}:${b.turn}:${cur?.id}`;
+    if (cur && key !== lastKey) { K.startTurn(form, cur); lastKey = key; }
+    if (!cur || K.cannotAct(cur)) { K.skipTurn(b, cur); continue; }
+    let err: string | null = null;
+    for (const noSkills of [false, true]) {
+      const live = b.actors.find((x: any) => x.id === cur.id);
+      const { act, target } = K.aiChoose(b, form, live, { noSkills });
+      err = K.perform(b, form, live, act, target);
+      if (!err) break;
+    }
+    if (err) K.skipTurn(b, cur);
+    K.compact(b, form);
+  }
+  if (b.status === "running") { b.status = "ended"; b.winner = "enemies"; }
+  return battleResult(run, b);
+}

@@ -1,0 +1,66 @@
+{
+  "_note": "모든 수치는 임시값이다. 밸런스는 이 파일만 고친다. 각 항목 설명은 docs/CAMPAIGN_DATA.md.",
+
+  "calendar": { "monthsPerTurn": 2, "maxYears": 20, "startYear": 2512, "startMonth": 1 },
+
+  "start": { "gold": 30, "doom": 10, "rep": { "human": 0, "dwarf": 0, "elf": 0 } },
+
+  "partyMax": 4,
+
+  "events": {
+    "scenarioShare": 0.6,
+    "moveOffer": { "every": 6, "chance": 0.5 },
+    "grudgeChance": 0.25,
+    "doomChance": [0, 0.1, 0.2, 0.35]
+  },
+
+  "rep": { "min": -100, "max": 100, "grudgeBelow": 0, "grudgePriceMul": 1.5 },
+
+  "doom": {
+    "max": 100,
+    "tiers": [
+      { "at": 0, "name": "고요" },
+      { "at": 30, "name": "불안" },
+      { "at": 60, "name": "암흑" },
+      { "at": 85, "name": "종말 직전" }
+    ]
+  },
+
+  "fame": {
+    "levels": [
+      { "at": 0, "name": "무명", "discount": 0, "mercXp": 0, "mercPrice": 20 },
+      { "at": 5, "name": "알려진", "discount": 0.05, "mercXp": 300, "mercPrice": 35 },
+      { "at": 15, "name": "이름난", "discount": 0.1, "mercXp": 800, "mercPrice": 60 },
+      { "at": 30, "name": "전설", "discount": 0.2, "mercXp": 1600, "mercPrice": 100 }
+    ]
+  },
+
+  "endeavour": {
+    "gain": 1,
+    "cap": 100,
+    "chance": [
+      { "at": 0, "p": 1 },
+      { "at": 70, "p": 0.75 },
+      { "at": 80, "p": 0.5 },
+      { "at": 90, "p": 0.25 }
+    ]
+  },
+
+  "fate": { "wipeExtra": 1 },
+
+  "fight": { "winXp": 40, "winGold": 8, "recruitChance": 0.6 },
+
+  "alignment": {
+    "axisMax": 30,
+    "neutralBand": 5,
+    "trustStart": 50,
+    "trustMax": 100,
+    "trustStep": 5,
+    "leaveAt": 0
+  },
+
+  "checks": {
+    "very-easy": 60, "easy": 40, "average": 20, "challenging": 0,
+    "difficult": -10, "hard": -20, "very-hard": -30
+  }
+}

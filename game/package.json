@@ -9,7 +9,8 @@
     "build": "tsc && vite build",
     "typecheck": "tsc",
     "sim": "node scripts/sim.mjs",
-    "demo-party": "node scripts/make-demo-party.mjs"
+    "demo-party": "node scripts/make-demo-party.mjs",
+    "campaign-check": "tsx scripts/campaign-check.ts"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +20,7 @@
     "phaser": "^4.2.1"
   },
   "devDependencies": {
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.3.3"
   },

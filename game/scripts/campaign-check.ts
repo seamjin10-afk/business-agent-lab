@@ -1,0 +1,102 @@
+// Campaign data check + random autoplay.
+//   npm run campaign-check            data references + 200 runs with real (auto) battles
+//   npm run campaign-check -- --n 2000 --fast   fights decided by a coin weighted by party size
+// Prints: broken references, events never seen, endings reached, deaths, Doom, warnings.
+import { D } from "../src/rules/engine.js";
+import * as G from "../src/campaign/engine";
+import { autoBattle } from "../src/campaign/battle";
+
+const args = process.argv.slice(2);
+const N = Number(args[args.indexOf("--n") + 1]) || 200;
+const FAST = args.includes("--fast");
+const VERBOSE = args.includes("--verbose");
+const PARTY = Number(args[args.indexOf("--party") + 1]) || 4; // 주인공 포함 시작 인원
+
+// ---------------------------------------------------------------- static data check
+const problems: string[] = [];
+const ids = new Set(G.events.map(e => e.id));
+const enemyIds = new Set(D.ENEMY_PROFILES.map((p: any) => p.id));
+const checkFx = (where: string, fx: any) => {
+  if (!fx) return;
+  if (fx.next && !ids.has(fx.next)) problems.push(`${where}: next → 없는 사건 ${fx.next}`);
+  if (fx.move && fx.move !== "random" && !G.regions[fx.move]) problems.push(`${where}: move → 없는 지역 ${fx.move}`);
+  if (fx.doom < 0 && !where.startsWith("major")) problems.push(`${where}: Doom 감소는 대형 퀘스트에서만 (${fx.doom})`);
+  const f = fx.fight;
+  if (f) {
+    for (const e of f.enemies || []) if (!enemyIds.has(e)) problems.push(`${where}: 없는 적 ${e}`);
+    if ((f.enemies?.length || 0) > 4) problems.push(`${where}: 적은 4열까지 (${f.enemies.length})`);
+    checkFx(where + "/win", f.win?.fx); checkFx(where + "/lose", f.lose?.fx);
+  }
+};
+const seenIds = new Set<string>();
+for (const e of G.events) {
+  if (seenIds.has(e.id)) problems.push(`중복 id: ${e.id}`);
+  seenIds.add(e.id);
+  if (e.region && e.region !== "any" && !G.regions[e.region]) problems.push(`${e.id}: 없는 지역 ${e.region}`);
+  if (!e.choices?.length) problems.push(`${e.id}: 선택지 없음`);
+  e.choices.forEach((c, i) => {
+    const w = `${e.kind === "major" ? "major:" : ""}${e.id}#${i + 1}`;
+    if (c.check && !c.fail) problems.push(`${w}: 판정이 있으면 fail이 필요`);
+    checkFx(w, c.ok?.fx); checkFx(w + "/fail", c.fail?.fx);
+  });
+}
+for (const [id, r] of Object.entries<any>(G.regions)) {
+  r.encounters.forEach((t: any[], i: number) => {
+    if (t[t.length - 1].max !== 100) problems.push(`${id} 조우 표 ${i}: 마지막 max가 100이 아님`);
+    for (const row of t) for (const e of row.enemies) if (!enemyIds.has(e)) problems.push(`${id} 조우 표 ${i}: 없는 적 ${e}`);
+  });
+}
+console.log(problems.length ? `데이터 문제 ${problems.length}건:\n  ` + problems.join("\n  ") : "데이터 참조: 문제 없음");
+
+// ---------------------------------------------------------------- autoplay
+const count = new Map<string, number>();
+const endings = new Map<string, number>();
+const warnings = new Map<string, number>();
+let fallenInFights = 0, turns = 0, doomSum = 0, fights = 0, wins = 0, hires = 0, deaths = 0, stuck = 0;
+const t0 = Date.now();
+
+for (let i = 0; i < N; i++) {
+  const hero = G.randomCharacter();
+  const taken = [G.nameOf({ state: hero } as any)];
+  const companions = Array.from({ length: PARTY - 1 }, () => { const c = G.randomCharacter({}, taken); taken.push(c.profile.name); return c; });
+  const run = G.createRun({ seed: 1000 + i, hero, companions });
+  let steps = 0;
+  for (;;) {
+    if (++steps > 2000) { stuck++; console.log(`  막힘: seed ${run.seed} turn ${run.turn}`); break; }
+    const s = G.advance(run);
+    for (const m of run.members) G.autoSpend(run, m.state); // a player spends XP between events
+    if (s.kind === "ended") { endings.set(s.ending.id, (endings.get(s.ending.id) || 0) + 1); break; }
+    if (s.kind === "fight") {
+      fights++;
+      const r = FAST ? coinFight(run) : autoBattle(run, s.fight, run.seed * 31 + steps);
+      if (r.winner === "allies") wins++;
+      fallenInFights += r.allies.filter(a => a.dead).length;
+      G.finishFight(run, r);
+      continue;
+    }
+    count.set(s.view.id, (count.get(s.view.id) || 0) + 1);
+    const open = s.view.choices.filter(c => !c.locked);
+    const pick = open[Math.floor(Math.random() * open.length)] ?? s.view.choices[0];
+    if (s.view.id === "@recruit" && !pick.label.startsWith("거절")) hires++;
+    const out = G.choose(run, pick.i);
+    if (VERBOSE) console.log(`  [${run.turn}] ${s.view.title} → ${pick.label} | ${out.chips.join(", ")}`);
+  }
+  turns += run.turn; doomSum += run.doom; deaths += run.fallen.length;
+  for (const w of run.warnings) warnings.set(w, (warnings.get(w) || 0) + 1);
+}
+
+function coinFight(run: G.Run) {
+  const win = Math.random() < 0.35 + 0.12 * run.members.length;
+  return { winner: win ? "allies" as const : "enemies" as const, allies: run.members.map(m => ({ memberId: m.id, dead: !win && Math.random() < 0.3 })) };
+}
+
+const pct = (n: number) => `${(100 * n / N).toFixed(1)}%`;
+console.log(`\n자동 진행 ${N}판, 시작 인원 ${PARTY}명 (${FAST ? "전투는 확률로" : "전투는 실제 자동 전투"}, ${((Date.now() - t0) / 1000).toFixed(1)}초)`);
+console.log(`  평균 ${(turns / N).toFixed(1)}턴 / 최대 ${G.maxTurns()}턴 · 평균 Doom ${(doomSum / N).toFixed(1)} · 막힘 ${stuck}`);
+console.log(`  전투당 쓰러져 죽은 아군 ${(fallenInFights / Math.max(1, fights)).toFixed(2)}명 (운명점으로 버틴 경우 포함)`);
+console.log(`  전투 ${fights}번, 승률 ${fights ? (100 * wins / fights).toFixed(1) : 0}% · 고용 ${hires}번 · 사망 ${deaths}명`);
+console.log(`  결말: ${[...endings].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v)}`).join(" · ")}`);
+const never = G.events.filter(e => !count.has(e.id)).map(e => e.id);
+console.log(`  한 번도 안 나온 사건 ${never.length}개${never.length ? ": " + never.join(", ") : ""}`);
+if (warnings.size) console.log(`  경고:\n    ` + [...warnings].map(([k, v]) => `${k} ×${v}`).join("\n    "));
+process.exit(problems.length || stuck ? 1 : 0);

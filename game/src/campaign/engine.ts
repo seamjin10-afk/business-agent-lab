@@ -1,0 +1,779 @@
+// Warhammer company campaign: the turn loop, events, the four resources, the company and
+// its members. No DOM: the browser UI and the headless checker (scripts/campaign-check.ts)
+// both drive it through advance() → choose() → finishFight().
+//
+// One turn = config.calendar.monthsPerTurn months. Each turn: endeavours (+1 to a chosen
+// characteristic), then one event. Chained events (fx.next) and recruit offers are "free":
+// they are shown in the same turn.
+import { C, D, E } from "../rules/engine.js";
+import { rules as R, ownedItems, autoEquip } from "../rules/builder.js";
+import CFG from "./data/config.json";
+import REG from "./data/regions.json";
+import EVD from "./data/events.json";
+import END from "./data/endings.json";
+import NAMES from "./data/names.json";
+
+// ---------------------------------------------------------------- types
+
+export type Race = "human" | "dwarf" | "elf";
+export const RACES: Race[] = ["human", "dwarf", "elf"];
+export const RACE_NAME: Record<Race, string> = { human: "인간", dwarf: "드워프", elf: "엘프" };
+export const RACE_SPECIES: Record<Race, string> = { human: "Human", dwarf: "Dwarf", elf: "High Elf" };
+export const STATS: string[] = E.STATS;
+
+export interface Align { law: number; good: number }
+
+export interface Member {
+  id: string;
+  state: any;              // v54 character state (builder/engine)
+  hero: boolean;
+  align: Align;            // members: each axis -1, 0 or 1. The hero's comes from run.align.
+  trust: number;           // members only
+  endeavour: string;       // "auto" or a characteristic key (WS, BS, ...)
+  joinedTurn: number;
+  race?: Race;
+}
+
+export interface Fx {
+  xp?: number; gold?: number; doom?: number; fame?: number;
+  rep?: Partial<Record<Race, number>>;
+  flag?: string | string[] | Record<string, number>;
+  unflag?: string | string[];
+  next?: string;
+  move?: string;           // region id or "random"
+  end?: string;            // ending id
+  fight?: FightDef;
+  gear?: string;           // item name given to the hero (v54 catalogue name)
+}
+
+export interface FightDef {
+  enemies?: string[];      // D.ENEMY_PROFILES ids
+  table?: boolean;         // roll the region's encounter table for the current Doom tier
+  pursuers?: Race;         // the grudge-holding race's pursuers
+  ally?: Race;             // fighting for this race: a win may bring a recruit offer
+  label?: string;
+  background?: string;
+  win?: Result;
+  lose?: Result;
+}
+
+export interface Result { text?: string; fx?: Fx }
+
+export interface Check { stat?: string; skill?: string; diff?: string; who?: "best" | "hero" }
+
+export interface ChoiceDef {
+  label: string;
+  req?: Req;
+  align?: string | Partial<Align>;
+  check?: Check;
+  ok?: Result;
+  fail?: Result;
+  act?: { kind: "move"; region: string } | { kind: "stay" } | { kind: "hire"; replace?: string } | { kind: "decline" };
+}
+
+export interface EventDef {
+  id: string;
+  kind: "scenario" | "common" | "grudge" | "doom" | "major" | "system";
+  region?: string;         // region id or "any"
+  scenario?: string;
+  title: string;
+  text: string;
+  bg?: string;
+  req?: Req;
+  first?: boolean;
+  weight?: number;
+  repeat?: number;         // 0/undefined = once; n = may come back n turns after it was seen
+  choices: ChoiceDef[];
+}
+
+export type Req = string | Req[] | { any: Req[] };
+
+export interface ChoiceView { i: number; label: string; locked?: string; align?: Align; check?: string }
+export interface EventView { id: string; kind: string; title: string; text: string; bg?: string; choices: ChoiceView[] }
+
+export interface Roll { who: string; label: string; target: number; roll: number; ok: boolean; sl: number }
+
+export interface FightRequest {
+  enemies: string[];
+  label: string;
+  background: string;
+  ally?: Race;
+  win?: Result;
+  lose?: Result;
+  eventKind: string;
+}
+
+export interface Outcome { text: string; chips: string[]; roll?: Roll; fight?: FightRequest }
+
+export interface FightResult {
+  winner: "allies" | "enemies";
+  /** per member: died in the battle (the engine's dead flag), and Fate left after the battle */
+  allies: { memberId: string; dead: boolean; fate?: number }[];
+}
+
+export interface LogEntry { turn: number; text: string; kind: string }
+
+export interface Ending { id: string; title: string; text: string }
+
+export interface Run {
+  v: 1;
+  seed: number;
+  rng: number;
+  turn: number;
+  region: string;
+  visited: string[];
+  gold: number;
+  rep: Record<Race, number>;
+  doom: number;
+  fame: number;
+  align: Align;
+  flags: Record<string, number>;
+  seen: Record<string, number>;         // event id → turn last seen
+  queue: string[];
+  members: Member[];
+  fallen: { name: string; turn: number; cause: string }[];
+  log: LogEntry[];
+  pending: { kind: "event"; ev: EventDef; free: boolean } | { kind: "fight"; fight: FightRequest } | null;
+  offer: { state: any; race: Race; price: number; align: Align } | null;
+  lastMove: number;
+  ended: Ending | null;
+  warnings: string[];
+  nextId: number;
+}
+
+const EVENTS: EventDef[] = (EVD as any).events;
+const EV_BY = new Map(EVENTS.map(e => [e.id, e]));
+const REGIONS: Record<string, any> = (REG as any).regions;
+const ENDINGS: any[] = (END as any).endings;
+
+export const config = CFG as any;
+export const regions = REGIONS;
+export const events = EVENTS;
+
+// ---------------------------------------------------------------- rng
+
+function next(run: Run): number {
+  // mulberry32 kept in the run so a save resumes the same sequence
+  let t = (run.rng = (run.rng + 0x6d2b79f5) >>> 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const d100 = (run: Run) => 1 + Math.floor(next(run) * 100);
+const pick = <T>(run: Run, xs: T[]): T => xs[Math.floor(next(run) * xs.length)];
+function weighted<T>(run: Run, xs: T[], w: (x: T) => number): T | undefined {
+  const total = xs.reduce((s, x) => s + w(x), 0);
+  let r = next(run) * total;
+  for (const x of xs) { r -= w(x); if (r < 0) return x; }
+  return xs[xs.length - 1];
+}
+
+// ---------------------------------------------------------------- characters
+
+export const nameOf = (m: Member) => m.state.profile?.name || "이름 없음";
+export const living = (run: Run) => run.members;
+export const hero = (run: Run) => run.members.find(m => m.hero)!;
+
+export function fateOf(s: any): number { return E.derived(s).fate; }
+export function setFate(s: any, n: number) { s.pointOverrides = { ...(s.pointOverrides || {}), fate: Math.max(0, n) }; }
+
+/** Characteristic without talent bonuses (the 100 cap and the endeavour odds use this). */
+export const baseStat = (s: any, key: string) => E.statBreakdown(s, key).ordinary;
+export const totalStat = (s: any, key: string) => E.statBreakdown(s, key).total;
+
+/** A finished v54 character, rolled at random (species/career optional). */
+export function randomCharacter(opts: { species?: string; careerId?: string; name?: string } = {}, taken: string[] = []) {
+  const s = E.randomCharacter(R, opts);
+  if (!opts.name) {
+    const all: string[] = (NAMES as any)[s.species] || (NAMES as any).Human;
+    const free = all.filter(n => !taken.includes(n));
+    const list = free.length ? free : all;
+    E.renameCharacter(s, list[Math.floor(Math.random() * list.length)]);
+  }
+  E.finalize(R, s);
+  autoEquip(s);
+  return s;
+}
+
+/** Spends XP on the cheapest legal characteristic/skill advances of the current career level. */
+export function autoSpend(run: Run | null, s: any, keep = 0) {
+  for (let guard = 0; guard < 200; guard++) {
+    const opts: { type: string; key: string; cost: number }[] = [];
+    for (const k of E.availableStats(R, s)) { const c = E.advancementCost(R, s, "stat", k); if (c != null) opts.push({ type: "stat", key: k, cost: c }); }
+    for (const k of E.availableSkills(R, s)) { const key = E.resolve(s, k); const c = E.advancementCost(R, s, "skill", key); if (c != null) opts.push({ type: "skill", key, cost: c }); }
+    const ok = opts.filter(o => o.cost <= s.xp - keep);
+    if (!ok.length) return;
+    const min = Math.min(...ok.map(o => o.cost));
+    const cheapest = ok.filter(o => o.cost === min);
+    const o = run ? pick(run, cheapest) : cheapest[0];
+    try { E.buy(R, s, o.type, o.key); } catch { return; }
+  }
+}
+
+function randomAlign(run: Run): Align {
+  return { law: Math.floor(next(run) * 3) - 1, good: Math.floor(next(run) * 3) - 1 };
+}
+
+function addMember(run: Run, state: any, hero: boolean, align: Align, race?: Race): Member {
+  const m: Member = {
+    id: "m" + run.nextId++, state, hero, align, race,
+    trust: config.alignment.trustStart, endeavour: "auto", joinedTurn: run.turn,
+  };
+  state.trained = state.trained || {};
+  run.members.push(m);
+  return m;
+}
+
+// ---------------------------------------------------------------- run setup
+
+export interface NewRunOptions {
+  seed?: number;
+  hero: any;               // v54 state
+  companions?: any[];      // characters made at the start (optional)
+}
+
+export function createRun(o: NewRunOptions): Run {
+  const seed = o.seed ?? Math.floor(Math.random() * 2 ** 31);
+  const run: Run = {
+    v: 1, seed, rng: seed >>> 0, turn: 0, region: "", visited: [],
+    gold: config.start.gold, rep: { ...config.start.rep }, doom: config.start.doom, fame: 0,
+    align: { law: 0, good: 0 }, flags: {}, seen: {}, queue: [], members: [], fallen: [], log: [],
+    pending: null, offer: null, lastMove: 0, ended: null, warnings: [], nextId: 1,
+  };
+  run.region = pick(run, Object.keys(REGIONS));
+  run.visited.push(run.region);
+  addMember(run, o.hero, true, { law: 0, good: 0 });
+  for (const c of (o.companions || []).slice(0, config.partyMax - 1)) addMember(run, c, false, randomAlign(run));
+  log(run, `${regionName(run.region)}에서 모험을 시작했다.`, "move");
+  return run;
+}
+
+export const regionName = (id: string) => REGIONS[id]?.name ?? id;
+
+// ---------------------------------------------------------------- calendar and labels
+
+export function dateOf(run: Run, turn = run.turn) {
+  const m0 = (config.calendar.startMonth - 1) + Math.max(0, turn - 1) * config.calendar.monthsPerTurn;
+  return { year: config.calendar.startYear + Math.floor(m0 / 12), month: (m0 % 12) + 1 };
+}
+export const maxTurns = () => Math.round(config.calendar.maxYears * 12 / config.calendar.monthsPerTurn);
+export function dateLabel(run: Run) { const d = dateOf(run); return `제국력 ${d.year}년 ${d.month}월`; }
+
+export function doomTier(doom: number): number {
+  let t = 0;
+  config.doom.tiers.forEach((x: any, i: number) => { if (doom >= x.at) t = i; });
+  return t;
+}
+export function fameLevel(fame: number): number {
+  let t = 0;
+  config.fame.levels.forEach((x: any, i: number) => { if (fame >= x.at) t = i; });
+  return t;
+}
+export const fameName = (fame: number) => config.fame.levels[fameLevel(fame)].name;
+export const doomName = (doom: number) => config.doom.tiers[doomTier(doom)].name;
+
+/** "질서 선", "진정한 중립" … from the hero's accumulated alignment. */
+export function alignLabel(a: Align, scaled = true): string {
+  const band = scaled ? config.alignment.neutralBand : 0.5;
+  const law = a.law >= band ? "질서" : a.law <= -band ? "혼돈" : "중립";
+  const good = a.good >= band ? "선" : a.good <= -band ? "악" : "중립";
+  return law === "중립" && good === "중립" ? "진정한 중립" : `${law} ${good}`;
+}
+export const heroAxis = (run: Run): Align => ({
+  law: Math.sign(Math.trunc(run.align.law / config.alignment.neutralBand)),
+  good: Math.sign(Math.trunc(run.align.good / config.alignment.neutralBand)),
+});
+
+// ---------------------------------------------------------------- conditions
+
+const CMP: Record<string, (a: number, b: number) => boolean> = {
+  ">=": (a, b) => a >= b, "<=": (a, b) => a <= b, ">": (a, b) => a > b, "<": (a, b) => a < b, "=": (a, b) => a === b, "==": (a, b) => a === b, "!=": (a, b) => a !== b,
+};
+
+function value(run: Run, key: string): number | null {
+  const [k, sub] = key.split(":");
+  switch (k) {
+    case "flag": return run.flags[sub] || 0;
+    case "rep": return run.rep[sub as Race] ?? null;
+    case "doom": return run.doom;
+    case "doomTier": return doomTier(run.doom);
+    case "fame": return fameLevel(run.fame);
+    case "gold": return run.gold;
+    case "turn": return run.turn;
+    case "year": return Math.floor((run.turn - 1) * config.calendar.monthsPerTurn / 12) + 1;
+    case "party": return run.members.length;
+    case "align": return run.align[sub as keyof Align] ?? null;
+    default: return null;
+  }
+}
+
+/** One condition string. See docs/CAMPAIGN_DATA.md for the list. */
+export function test(run: Run, req: Req | undefined): boolean {
+  if (req == null) return true;
+  if (Array.isArray(req)) return req.every(r => test(run, r));
+  if (typeof req === "object") return req.any.some(r => test(run, r));
+  let s = req.trim(), neg = false;
+  if (s.startsWith("!")) { neg = true; s = s.slice(1); }
+  let ok: boolean;
+  const m = s.match(/^([a-zA-Z]+(?::[\w-]+)?)\s*(>=|<=|==|!=|=|>|<)\s*(-?\d+)$/);
+  if (m) {
+    const v = value(run, m[1]);
+    if (v == null) throw Error(`알 수 없는 조건: ${req}`);
+    ok = CMP[m[2]](v, Number(m[3]));
+  } else {
+    const [k, sub] = s.split(":");
+    switch (k) {
+      case "flag": ok = (run.flags[sub] || 0) > 0; break;
+      case "region": ok = run.region === sub; break;
+      case "visited": ok = run.visited.includes(sub); break;
+      case "seen": ok = sub in run.seen; break;
+      case "grudge": ok = sub ? run.rep[sub as Race] < config.rep.grudgeBelow : RACES.some(r => run.rep[r] < config.rep.grudgeBelow); break;
+      case "species": ok = run.members.some(x => x.state.species === sub); break;
+      case "alignment": ok = alignLabel(run.align) === sub.replace(/_/g, " "); break;
+      default: throw Error(`알 수 없는 조건: ${req}`);
+    }
+  }
+  return neg ? !ok : ok;
+}
+
+// ---------------------------------------------------------------- the turn
+
+export type Step = { kind: "event"; view: EventView; turnNotes: string[] } | { kind: "fight"; fight: FightRequest } | { kind: "ended"; ending: Ending };
+
+/** Moves the run to its next decision: the pending event/fight, or a new turn's event. */
+export function advance(run: Run): Step {
+  if (run.ended) return { kind: "ended", ending: run.ended };
+  if (run.pending?.kind === "event") return { kind: "event", view: view(run, run.pending.ev), turnNotes: [] };
+  if (run.pending?.kind === "fight") return { kind: "fight", fight: run.pending.fight };
+
+  const notes: string[] = [];
+  let ev = freeEvent(run);
+  let free = !!ev;
+  if (!ev) {
+    if (run.turn >= maxTurns()) return finish(run, pickEnding(run));
+    run.turn++;
+    notes.push(...endeavours(run));
+    ev = pickEvent(run);
+    free = false;
+  }
+  run.pending = { kind: "event", ev, free };
+  run.seen[ev.id] = run.turn;
+  return { kind: "event", view: view(run, ev), turnNotes: notes };
+}
+
+function freeEvent(run: Run): EventDef | null {
+  while (run.queue.length) {
+    const id = run.queue.shift()!;
+    if (id === "@recruit" && run.offer) return recruitEvent(run);
+    const ev = EV_BY.get(id);
+    if (ev) return ev;
+    run.warnings.push(`없는 사건 id: ${id}`);
+  }
+  return null;
+}
+
+const eligible = (run: Run, e: EventDef) =>
+  (e.repeat ? !(e.id in run.seen) || run.turn - run.seen[e.id] >= e.repeat : !(e.id in run.seen)) &&
+  (!e.region || e.region === "any" || e.region === run.region) &&
+  test(run, e.req);
+
+function pickEvent(run: Run): EventDef {
+  const pool = EVENTS.filter(e => e.kind !== "system" && eligible(run, e));
+  const by = (k: string) => pool.filter(e => e.kind === k);
+  const w = (e: EventDef) => e.weight ?? 1;
+
+  const first = pool.filter(e => e.first || e.kind === "major");
+  if (first.length) return first[0];
+
+  if (run.turn - run.lastMove >= config.events.moveOffer.every && next(run) < config.events.moveOffer.chance) {
+    run.lastMove = run.turn;
+    return moveEvent(run);
+  }
+
+  const grudges = RACES.filter(r => run.rep[r] < config.rep.grudgeBelow);
+  if (grudges.length && next(run) < config.events.grudgeChance) {
+    const g = by("grudge");
+    return g.length ? weighted(run, g, w)! : pursuitEvent(run, pick(run, grudges));
+  }
+
+  const doomP = config.events.doomChance[doomTier(run.doom)] ?? 0;
+  if (next(run) < doomP && by("doom").length) return weighted(run, by("doom"), w)!;
+
+  const sc = by("scenario"), co = by("common");
+  if (sc.length && (!co.length || next(run) < config.events.scenarioShare)) return weighted(run, sc, w)!;
+  if (co.length) return weighted(run, co, w)!;
+  return quietEvent(run);
+}
+
+// ---------------------------------------------------------------- generated events
+
+function moveEvent(run: Run): EventDef {
+  const to = pick(run, Object.keys(REGIONS).filter(r => r !== run.region));
+  return {
+    id: "@move", kind: "system", title: "갈림길",
+    text: `[샘플] ${regionName(to)}(으)로 향하는 상단이 길동무를 찾는다. 함께 떠날 수도, 이곳에 남을 수도 있다.`,
+    choices: [
+      { label: `${regionName(to)}(으)로 떠난다`, act: { kind: "move", region: to } },
+      { label: `${regionName(run.region)}에 남는다`, act: { kind: "stay" } },
+    ],
+  };
+}
+
+function pursuitEvent(run: Run, race: Race): EventDef {
+  return {
+    id: "@pursuit-" + race, kind: "grudge", title: "추격대",
+    text: `[샘플] ${RACE_NAME[race]}의 원한이 당신을 쫓아왔다. 무장한 자들이 길을 막는다.`,
+    choices: [
+      { label: "맞서 싸운다", ok: { fx: { fight: { pursuers: race, label: `${RACE_NAME[race]} 추격대` } } } },
+      { label: "보상금을 치른다 (골드 20)", req: "gold>=20", ok: { text: "[샘플] 돈주머니를 받아 들고 그들은 물러갔다.", fx: { gold: -20 } } },
+    ],
+  };
+}
+
+function quietEvent(_run: Run): EventDef {
+  return {
+    id: "@quiet", kind: "system", title: "조용한 나날",
+    text: "[샘플] 별다른 일 없이 계절이 지나갔다.",
+    choices: [{ label: "계속한다", ok: {} }],
+  };
+}
+
+function recruitEvent(run: Run): EventDef {
+  const o = run.offer!;
+  const s = o.state, career = E.career(R, s);
+  const who = `${RACE_NAME[o.race]} ${career?.levels[s.level - 1]?.name ?? career?.name ?? ""} ${s.profile.name}`;
+  const choices: ChoiceDef[] = [];
+  if (run.members.length < config.partyMax) choices.push({ label: `고용한다 (골드 ${o.price})`, req: `gold>=${o.price}`, act: { kind: "hire" } });
+  else for (const m of run.members.filter(x => !x.hero)) choices.push({ label: `${nameOf(m)}을(를) 내보내고 고용한다 (골드 ${o.price})`, req: `gold>=${o.price}`, act: { kind: "hire", replace: m.id } });
+  choices.push({ label: "거절한다", act: { kind: "decline" } });
+  return {
+    id: "@recruit", kind: "system", title: "합류 제안",
+    text: `[샘플] 함께 싸운 ${who}이(가) 모험단에 들어오고 싶어 한다. 성향은 ${alignLabel(o.align, false)}.`,
+    choices,
+  };
+}
+
+function makeOffer(run: Run, race: Race) {
+  const lv = config.fame.levels[fameLevel(run.fame)];
+  const state = randomCharacter({ species: RACE_SPECIES[race] }, run.members.map(nameOf));
+  state.xp += lv.mercXp; state.xpEarned += lv.mercXp;
+  autoSpend(run, state);
+  autoEquip(state);
+  run.offer = { state, race, price: lv.mercPrice, align: randomAlign(run) };
+  run.queue.push("@recruit");
+}
+
+// ---------------------------------------------------------------- choices
+
+export function view(run: Run, ev: EventDef): EventView {
+  return {
+    id: ev.id, kind: ev.kind, title: ev.title, text: ev.text, bg: ev.bg,
+    choices: ev.choices.map((c, i) => {
+      const v: ChoiceView = { i, label: c.label };
+      if (c.req && !test(run, c.req)) v.locked = "조건 부족";
+      const a = alignVec(c.align);
+      if (a) v.align = a;
+      if (c.check) v.check = checkLabel(c.check);
+      return v;
+    }),
+  };
+}
+
+function alignVec(a: ChoiceDef["align"]): Align | null {
+  if (!a) return null;
+  if (typeof a === "object") return { law: a.law ?? 0, good: a.good ?? 0 };
+  // "LG", "NE", "CN" … (L/N/C then G/N/E); also "L", "C", "G", "E" alone
+  const s = a.toUpperCase();
+  const law = s.includes("L") ? 1 : s.includes("C") ? -1 : 0;
+  const good = s.includes("G") ? 1 : s.includes("E") ? -1 : 0;
+  return { law, good };
+}
+
+export function choose(run: Run, i: number): Outcome {
+  if (run.pending?.kind !== "event") throw Error("고를 사건이 없습니다.");
+  const ev = run.pending.ev, c = ev.choices[i];
+  if (!c) throw Error("없는 선택지입니다.");
+  if (c.req && !test(run, c.req)) throw Error("조건이 맞지 않는 선택지입니다.");
+  run.pending = null;
+  const chips: string[] = [];
+  let text = "";
+
+  if (c.act) return act(run, c, chips);
+
+  const a = alignVec(c.align);
+  if (a) chips.push(...shiftAlign(run, a));
+
+  let res = c.ok, roll: Roll | undefined;
+  if (c.check) {
+    roll = rollCheck(run, c.check);
+    res = roll.ok ? c.ok : c.fail;
+    chips.push(`${roll.who} · ${roll.label} ${roll.roll}/${roll.target} ${roll.ok ? "성공" : "실패"} (SL ${roll.sl >= 0 ? "+" : ""}${roll.sl})`);
+  }
+  text = res?.text ?? "";
+  const fight = applyFx(run, res?.fx, ev.kind, chips);
+  log(run, `${ev.title} — ${c.label}${roll ? (roll.ok ? " (성공)" : " (실패)") : ""}`, ev.kind);
+  if (fight) run.pending = { kind: "fight", fight };
+  return { text, chips, roll, fight: fight || undefined };
+}
+
+function act(run: Run, c: ChoiceDef, chips: string[]): Outcome {
+  const a = c.act!;
+  if (a.kind === "move") {
+    run.region = a.region;
+    if (!run.visited.includes(a.region)) run.visited.push(a.region);
+    chips.push(`이동 → ${regionName(a.region)}`);
+    log(run, `${regionName(a.region)}(으)로 떠났다.`, "move");
+    return { text: REGIONS[a.region].intro ?? "", chips };
+  }
+  if (a.kind === "hire" && run.offer) {
+    const o = run.offer;
+    if (a.replace) {
+      const out = run.members.find(m => m.id === a.replace);
+      if (out) { run.members = run.members.filter(m => m !== out); chips.push(`${nameOf(out)} 떠남`); log(run, `${nameOf(out)}이(가) 모험단을 떠났다.`, "party"); }
+    }
+    run.gold -= o.price;
+    const m = addMember(run, o.state, false, o.align, o.race);
+    chips.push(`골드 -${o.price}`, `${nameOf(m)} 합류`);
+    log(run, `${nameOf(m)}이(가) 모험단에 합류했다.`, "party");
+    run.offer = null;
+    return { text: "", chips };
+  }
+  if (a.kind === "decline") { run.offer = null; return { text: "", chips }; }
+  return { text: "", chips };
+}
+
+/** The hero's alignment moves; members whose own alignment agrees trust more, others less. */
+function shiftAlign(run: Run, a: Align): string[] {
+  const A = config.alignment, chips: string[] = [];
+  const before = alignLabel(run.align);
+  run.align.law = clamp(run.align.law + a.law, -A.axisMax, A.axisMax);
+  run.align.good = clamp(run.align.good + a.good, -A.axisMax, A.axisMax);
+  const after = alignLabel(run.align);
+  if (after !== before) chips.push(`성향 ${before} → ${after}`);
+  for (const m of [...run.members]) {
+    if (m.hero) continue;
+    const dot = a.law * m.align.law + a.good * m.align.good;
+    if (!dot) continue;
+    m.trust = clamp(m.trust + dot * A.trustStep, 0, A.trustMax);
+    chips.push(`${nameOf(m)} 신뢰 ${dot > 0 ? "▲" : "▼"}`);
+    if (m.trust <= A.leaveAt) {
+      run.members = run.members.filter(x => x !== m);
+      chips.push(`${nameOf(m)}이(가) 실망해 떠났다`);
+      log(run, `${nameOf(m)}이(가) 당신의 선택에 실망해 모험단을 떠났다.`, "party");
+    }
+  }
+  return chips;
+}
+
+// ---------------------------------------------------------------- tests (WFRP d100)
+
+export function checkLabel(c: Check): string {
+  const what = c.stat ? statName(c.stat) : skillName(c.skill!);
+  return `${what} 판정 (${DIFF_NAME[c.diff || "average"] ?? c.diff})`;
+}
+const DIFF_NAME: Record<string, string> = {
+  "very-easy": "매우 쉬움 +60", easy: "쉬움 +40", average: "보통 +20", challenging: "도전 +0",
+  difficult: "어려움 -10", hard: "힘듦 -20", "very-hard": "매우 힘듦 -30",
+};
+const STAT_KO: Record<string, string> = { WS: "근접술", BS: "사격술", S: "근력", T: "강인함", I: "주도력", Ag: "민첩", Dex: "손재주", Int: "지능", WP: "의지력", Fel: "친화력" };
+export const statName = (k: string) => STAT_KO[k] ?? k;
+export const skillName = (k: string) => (D.SKILL_NAMES?.[k] as string) || k;
+
+function skillValue(s: any, skill: string): number {
+  const a = C.fromBuilder(R, s, ownedItems(s));
+  if (a.skills?.[skill] != null) return a.skills[skill];
+  const info = E.skillInfo(R, skill);
+  if (!info) throw Error(`없는 기술: ${skill}`);
+  // untrained advanced skills cannot be attempted in WFRP; use half the characteristic instead
+  const base = a.stats[info.stat];
+  return info.basic ? base : Math.floor(base / 2);
+}
+
+function rollCheck(run: Run, c: Check): Roll {
+  const mod = config.checks[c.diff || "average"];
+  if (mod == null) throw Error(`없는 난이도: ${c.diff}`);
+  const cands = c.who === "hero" ? [hero(run)] : run.members;
+  let best = cands[0], bestV = -1;
+  for (const m of cands) {
+    const v = c.stat ? totalStat(m.state, c.stat) : skillValue(m.state, c.skill!);
+    if (v > bestV) { best = m; bestV = v; }
+  }
+  const target = bestV + mod, roll = d100(run);
+  const ok = roll <= 5 || (roll <= target && roll < 96);
+  return { who: nameOf(best), label: checkLabel(c), target, roll, ok, sl: Math.floor(target / 10) - Math.floor(roll / 10) };
+}
+
+// ---------------------------------------------------------------- effects
+
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+const sign = (n: number) => (n > 0 ? "+" : "") + n;
+
+function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): FightRequest | null {
+  if (!fx) return null;
+  if (fx.xp) { for (const m of run.members) { m.state.xp += fx.xp; m.state.xpEarned += fx.xp; } chips.push(`XP ${sign(fx.xp)} (전원)`); }
+  if (fx.gold) { run.gold = Math.max(0, run.gold + fx.gold); chips.push(`골드 ${sign(fx.gold)}`); }
+  if (fx.rep) for (const [r, n] of Object.entries(fx.rep)) {
+    if (!n) continue;
+    const before = run.rep[r as Race];
+    run.rep[r as Race] = clamp(before + n, config.rep.min, config.rep.max);
+    chips.push(`${RACE_NAME[r as Race]} 평판 ${sign(n)}`);
+    if (before >= config.rep.grudgeBelow && run.rep[r as Race] < config.rep.grudgeBelow) chips.push(`${RACE_NAME[r as Race]}의 원한을 샀다`);
+  }
+  if (fx.doom) {
+    if (fx.doom < 0 && kind !== "major") {
+      run.warnings.push(`Doom 감소는 대형 퀘스트에서만 가능 (${kind} 사건에서 ${fx.doom} 무시)`);
+    } else {
+      const t0 = doomTier(run.doom);
+      run.doom = clamp(run.doom + fx.doom, 0, config.doom.max);
+      chips.push(`Doom ${sign(fx.doom)}`);
+      if (doomTier(run.doom) !== t0) chips.push(`세상이 ${doomName(run.doom)}에 접어들었다`);
+    }
+  }
+  if (fx.fame) {
+    const l0 = fameLevel(run.fame);
+    run.fame = Math.max(0, run.fame + fx.fame);
+    chips.push(`명성 ${sign(fx.fame)}`);
+    if (fameLevel(run.fame) > l0) { chips.push(`모험단이 '${fameName(run.fame)}' 단계가 되었다`); log(run, `모험단의 명성이 '${fameName(run.fame)}'에 올랐다.`, "fame"); }
+  }
+  if (fx.flag) {
+    const f = typeof fx.flag === "string" ? { [fx.flag]: 1 } : Array.isArray(fx.flag) ? Object.fromEntries(fx.flag.map(k => [k, 1])) : fx.flag;
+    for (const [k, n] of Object.entries(f)) run.flags[k] = (run.flags[k] || 0) + n;
+  }
+  if (fx.unflag) for (const k of [fx.unflag].flat()) delete run.flags[k];
+  if (fx.gear) {
+    const s = hero(run).state;
+    s.extraGear.push({ item: fx.gear, automatic: false });
+    autoEquip(s);
+    chips.push(`장비 획득 · ${fx.gear}`);
+  }
+  if (fx.next) run.queue.push(fx.next);
+  if (fx.move) {
+    const to = fx.move === "random" ? pick(run, Object.keys(REGIONS).filter(r => r !== run.region)) : fx.move;
+    run.region = to; if (!run.visited.includes(to)) run.visited.push(to);
+    chips.push(`이동 → ${regionName(to)}`);
+  }
+  if (fx.end) { finish(run, endingById(fx.end)); return null; }
+  if (run.doom >= config.doom.max) { finish(run, endingById("doom")); return null; }
+  return fx.fight ? fightRequest(run, fx.fight, kind) : null;
+}
+
+function fightRequest(run: Run, f: FightDef, kind: string): FightRequest {
+  let enemies = f.enemies;
+  if (!enemies && f.pursuers) enemies = (REG as any).pursuers[f.pursuers];
+  if (!enemies) {
+    const table = REGIONS[run.region].encounters[doomTier(run.doom)] as { max: number; enemies: string[] }[];
+    const r = d100(run);
+    enemies = (table.find(x => r <= x.max) ?? table[table.length - 1]).enemies;
+  }
+  return {
+    enemies: enemies!.slice(0, 4),
+    label: f.label ?? "전투",
+    background: f.background ?? REGIONS[run.region].background,
+    ally: f.ally, win: f.win, lose: f.lose, eventKind: kind,
+  };
+}
+
+/** Applies a finished battle: Fate, deaths, rewards, the win/lose results and recruit offers. */
+export function finishFight(run: Run, r: FightResult): Outcome {
+  if (run.pending?.kind !== "fight") throw Error("진행 중인 전투가 없습니다.");
+  const f = run.pending.fight;
+  run.pending = null;
+  const chips: string[] = [];
+  const wipe = r.winner !== "allies";
+
+  for (const a of r.allies) {
+    const m = run.members.find(x => x.id === a.memberId);
+    if (!m) continue;
+    let fate = a.fate ?? fateOf(m.state);
+    const loss = (a.dead ? 1 : 0) + (wipe ? 1 + config.fate.wipeExtra - (a.dead ? 1 : 0) : 0);
+    if (!loss) { setFate(m.state, fate); continue; }
+    fate -= loss;
+    setFate(m.state, fate);
+    chips.push(`${nameOf(m)} 운명점 -${loss}${fate > 0 ? ` (남은 ${fate})` : ""}`);
+    if (fate <= 0) {
+      run.members = run.members.filter(x => x !== m);
+      run.fallen.push({ name: nameOf(m), turn: run.turn, cause: f.label });
+      chips.push(`${nameOf(m)} 사망`);
+      log(run, `${nameOf(m)}이(가) ${f.label}에서 쓰러졌다.`, "death");
+      if (m.hero) { finish(run, endingById("death")); return { text: "", chips }; }
+    }
+  }
+
+  let text = "";
+  if (!wipe) {
+    const fx: Fx = { xp: config.fight.winXp, gold: config.fight.winGold, ...(f.win?.fx || {}) };
+    if (f.win?.fx?.xp) fx.xp = config.fight.winXp + f.win.fx.xp;
+    if (f.win?.fx?.gold) fx.gold = config.fight.winGold + f.win.fx.gold;
+    text = f.win?.text ?? "";
+    const again = applyFx(run, fx, f.eventKind, chips);
+    if (again) run.pending = { kind: "fight", fight: again };
+    if (f.ally && run.rep[f.ally] >= config.rep.grudgeBelow && next(run) < config.fight.recruitChance) makeOffer(run, f.ally);
+    log(run, `${f.label} 승리`, "fight");
+  } else {
+    text = f.lose?.text ?? "모험단이 무너졌다. 겨우 목숨만 건져 물러났다.";
+    const again = applyFx(run, f.lose?.fx, f.eventKind, chips);
+    if (again) run.pending = { kind: "fight", fight: again };
+    log(run, `${f.label} 패배 (전멸)`, "fight");
+  }
+  return { text, chips };
+}
+
+// ---------------------------------------------------------------- endeavours
+
+/** Every member raises one characteristic by 1 (base value only; harder from 70/80/90). */
+function endeavours(run: Run): string[] {
+  const K = config.endeavour, notes: string[] = [];
+  for (const m of run.members) {
+    const s = m.state;
+    s.trained = s.trained || {};
+    const open = STATS.filter(k => baseStat(s, k) < K.cap);
+    let key = m.endeavour !== "auto" && STATS.includes(m.endeavour) ? m.endeavour : pick(run, open.length ? open : STATS);
+    const base = baseStat(s, key);
+    if (base >= K.cap) { notes.push(`${nameOf(m)} · ${statName(key)} 상한`); continue; }
+    let p = 1;
+    for (const t of K.chance) if (base >= t.at) p = t.p;
+    if (next(run) < p) {
+      s.trained[key] = (s.trained[key] || 0) + K.gain;
+      notes.push(`${nameOf(m)} · ${statName(key)} +${K.gain} (${baseStat(s, key)})`);
+    } else notes.push(`${nameOf(m)} · ${statName(key)} 단련 실패`);
+  }
+  return notes;
+}
+
+export function setEndeavour(run: Run, memberId: string, key: string) {
+  const m = run.members.find(x => x.id === memberId);
+  if (!m) throw Error("없는 단원입니다.");
+  if (key !== "auto" && !STATS.includes(key)) throw Error("없는 능력치입니다.");
+  m.endeavour = key;
+}
+
+// ---------------------------------------------------------------- endings
+
+function endingById(id: string): Ending {
+  const e = ENDINGS.find(x => x.id === id);
+  return e ? { id, title: e.title, text: e.text } : { id, title: id, text: "" };
+}
+function pickEnding(run: Run): Ending {
+  const e = ENDINGS.find(x => !x.special && test(run, x.req)) ?? ENDINGS.find(x => x.id === "default");
+  return { id: e.id, title: e.title, text: e.text };
+}
+function finish(run: Run, e: Ending): Step {
+  run.ended = e;
+  run.pending = null;
+  log(run, `결말 · ${e.title}`, "end");
+  return { kind: "ended", ending: e };
+}
+
+// ---------------------------------------------------------------- misc
+
+function log(run: Run, text: string, kind: string) {
+  run.log.push({ turn: run.turn, text, kind });
+  if (run.log.length > 400) run.log.splice(0, run.log.length - 400);
+}
+
+export const save = (run: Run) => JSON.stringify(run);
+export function load(json: string): Run {
+  const run = JSON.parse(json);
+  if (run?.v !== 1) throw Error("알 수 없는 저장 형식입니다.");
+  return run;
+}

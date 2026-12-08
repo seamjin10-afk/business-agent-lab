@@ -11,7 +11,7 @@ import { C, D, E } from "../rules/engine.js";
 export const RANKS = 4;
 export type Side = "allies" | "enemies";
 
-export type ActionKind = "attack" | "cast" | "channel" | "skill" | "charge" | "retreat" | "guard" | "defend" | "swap";
+export type ActionKind = "attack" | "cast" | "channel" | "skill" | "charge" | "retreat" | "guard" | "defend" | "swap" | "reload";
 
 export interface RankAction {
   kind: ActionKind;
@@ -110,11 +110,13 @@ export function actionsFor(b: any, f: Formation, a: any): RankAction[] {
   for (const w of a.weapons) {
     if (w.freeOnly || w.dropped || w.broken) continue;
     if (armed && /맨손|unarmed/i.test(w.name)) continue; // bare hands only when there is nothing else
+    if (cannotShoot(a, w)) continue; // the engine refuses untrained ranged weapons
     const r = weaponRanks(w);
     const key = r.label + w.name;
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ kind: "attack", label: `${w.name} · ${r.label}`, weaponId: w.id, from: r.from, to: r.to });
+    if (w.ranged && w.loaded === false) out.push({ kind: "reload", label: `재장전 · ${w.name}`, weaponId: w.id, from: ALL, to: [] });
+    else out.push({ kind: "attack", label: `${w.name} · ${r.label}`, weaponId: w.id, from: r.from, to: r.to });
   }
   for (const sp of a.spells || []) {
     if (isPushSpell(sp)) { // AoE around the caster: reaches the enemy front from ranks 1-2
@@ -146,6 +148,16 @@ export function actionsFor(b: any, f: Formation, a: any): RankAction[] {
   return out;
 }
 
+/**
+ * Mirrors the engine's ranged rule: without the weapon group's Ranged specialisation a
+ * character cannot shoot it at all, except crossbows and throwing weapons (−1 SL instead).
+ */
+function cannotShoot(a: any, w: any): boolean {
+  if (!w.ranged || a.npc || ["Crossbow", "Throwing"].includes(w.group)) return false;
+  const trained = a.skills?.[`Ranged (${w.group})`];
+  return !(trained > a.stats.BS);
+}
+
 /** Enemy ids this action can hit right now (rank of the user and of the targets checked). */
 export function legalTargets(b: any, f: Formation, a: any, act: RankAction): string[] {
   if (!overlaps(ranksOf(f, a.id), act.from) || !act.to.length) return [];
@@ -157,7 +169,7 @@ export function usable(b: any, f: Formation, a: any, act: RankAction): boolean {
   if (a.actionUsed || !overlaps(ranksOf(f, a.id), act.from)) return false;
   if ((act.kind === "cast" || act.kind === "channel") && !canCastNow(a, act.spellId)) return false;
   if (act.kind === "cast" && !act.to.length) return true; // Push: no single target
-  if (act.kind === "defend" || act.kind === "channel" || (act.kind === "skill" && !act.to.length)) return true;
+  if (act.kind === "defend" || act.kind === "channel" || act.kind === "reload" || (act.kind === "skill" && !act.to.length)) return true;
   if (act.kind === "swap" || act.kind === "guard") return f[a.team as Side].length > 1;
   if (act.kind === "retreat") return rankOf(f, a.id) < f[a.team as Side].length && !a.moveUsed;
   return legalTargets(b, f, a, act).length > 0;
@@ -235,7 +247,7 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
     const i = side.indexOf(a.id), j = targetId ? side.indexOf(targetId) : i + 1 < side.length ? i + 1 : i - 1;
     if (j < 0 || Math.abs(i - j) !== 1) return "바로 옆 열의 아군과만 자리를 바꿀 수 있습니다.";
     [side[i], side[j]] = [side[j], side[i]];
-    C.perform(b, a.id, "end", {});
+    endTurn(b, a);
     return null;
   }
   if (act.kind === "guard") {
@@ -247,7 +259,7 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
     b.log.push({ n: ++b.logCounter, round: b.round, kind: "visual", actor: a.id, name: a.name, team: a.team, action: "defend",
       target: side[j], targetName: actor(b, side[j]).name, label: "보호", outcome: "다음 차례까지 대신 막음",
       text: `${a.name} · 보호 → ${actor(b, side[j]).name}`, dice: [], presentationGroup: b.logCounter });
-    C.perform(b, a.id, "end", {});
+    endTurn(b, a);
     return null;
   }
   if (act.kind === "retreat") {
@@ -257,24 +269,29 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
     restore();
     const i = side.indexOf(a.id);
     if (!a.conditions?.Prone && i + 1 < side.length) [side[i], side[i + 1]] = [side[i + 1], side[i]];
-    if (b.status === "running" && C.current(b)?.id === a.id) C.perform(b, a.id, "end", {});
+    endTurn(b, a);
     return null;
   }
   if (act.kind === "cast" && !act.to.length) return castPush(b, f, a, act);
   if (act.kind === "channel") {
     const sp = C.spellFor(a, act.spellId);
     C.perform(b, a.id, "channel", { spellId: act.spellId, wind: windFor(a, sp) });
-    if (C.current(b)?.id === a.id) C.perform(b, a.id, "end", {});
+    endTurn(b, a);
     return null;
   }
   if (act.kind === "skill" && !act.to.length) {
     C.perform(b, a.id, act.action, { techniqueId: act.techniqueId, weaponId: act.weaponId });
-    if (b.status === "running" && C.current(b)?.id === a.id) C.perform(b, a.id, "end", {});
+    endTurn(b, a);
+    return null;
+  }
+  if (act.kind === "reload") {
+    try { C.perform(b, a.id, "reload", { weaponId: act.weaponId }); } catch (e) { return (e as Error).message; }
+    endTurn(b, a);
     return null;
   }
   if (act.kind === "defend") {
     C.perform(b, a.id, "defend", {});
-    if (C.current(b)?.id === a.id) C.perform(b, a.id, "end", {});
+    endTurn(b, a);
     return null;
   }
 
@@ -310,7 +327,7 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
     if (live && C.conscious(live) && i > 0) { side.splice(i, 1); side.unshift(a.id); }
   }
   compact(b, f);
-  if (b.status === "running" && C.current(b)?.id === a.id) C.perform(b, a.id, "end", {});
+  endTurn(b, a);
   return null;
 }
 
@@ -334,6 +351,8 @@ export function aiChoose(b: any, f: Formation, a: any, opts: { noSkills?: boolea
     }
   }
   if (best) return { act: best.act, target: best.target };
+  const reload = acts.find(x => x.kind === "reload");
+  if (reload) return { act: reload };
   // Nothing in reach: step toward a rank where one of our attacks works.
   const side = f[a.team as Side], i = side.indexOf(a.id);
   const attacks = acts.filter(x => x.kind === "attack" || x.kind === "cast");
@@ -361,9 +380,14 @@ export function stuckReason(a: any): string {
   return "";
 }
 
+/** Ends `a`'s turn if the battle is still running and it is still theirs. */
+function endTurn(b: any, a: any) {
+  if (b.status === "running" && !b.pending && C.current(b)?.id === a.id) C.perform(b, a.id, "end", {});
+}
+
 /** Ends a turn that has nothing left to do. */
 export function skipTurn(b: any, a: any) {
-  if (b.status === "running" && C.current(b)?.id === a.id) C.perform(b, a.id, "end", {});
+  endTurn(b, a);
 }
 
 /** Spell wind for channelling, chosen the way the workshop UI did. */
@@ -468,7 +492,7 @@ function castPush(b: any, f: Formation, a: any, act: RankAction): string | null 
     if (n) note(b, `${actor(b, m.id).name} · 밀쳐내기로 ${n}열 뒤로`);
   }
   compact(b, f);
-  if (b.status === "running" && C.current(b)?.id === a.id) C.perform(b, a.id, "end", {});
+  endTurn(b, a);
   return null;
 }
 

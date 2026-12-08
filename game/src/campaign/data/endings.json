@@ -1,0 +1,12 @@
+{
+  "_note": "결말. special이 true인 결말은 엔진이 직접 고른다(death: 주인공 사망, doom: Doom 최대). 나머지는 20년이 끝났을 때 위에서부터 req가 맞는 첫 결말.",
+  "endings": [
+    { "id": "death", "special": true, "title": "이름 없는 무덤", "text": "[샘플] 주인공의 운명이 다했다. 모험단은 흩어졌다." },
+    { "id": "doom", "special": true, "title": "세상의 끝", "text": "[샘플] 파멸의 시계가 멈췄다. 혼돈이 세상을 삼켰다." },
+    { "id": "savior", "title": "구원자", "req": [{ "any": ["flag:done-ph", "flag:done-norsca"] }, { "any": ["flag:done-cult", "flag:done-nkari"] }, "flag:done-ep"],
+      "text": "[샘플] 세 종족 모두가 모험단의 이름을 노래한다." },
+    { "id": "legend", "title": "전설의 모험단", "req": ["fame>=3", "doom<30"], "text": "[샘플] 모험단의 이름은 전설이 되었다." },
+    { "id": "grim", "title": "잿빛 시대", "req": "doom>=60", "text": "[샘플] 살아남았다. 그러나 세상은 기울고 있다." },
+    { "id": "default", "title": "길의 끝", "text": "[샘플] 스무 해의 모험이 끝났다." }
+  ]
+}
