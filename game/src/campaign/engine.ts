@@ -5,7 +5,7 @@
 // One turn = config.calendar.monthsPerTurn months. Each turn: endeavours (+1 to a chosen
 // characteristic), then one event. Chained events (fx.next) and recruit offers are "free":
 // they are shown in the same turn.
-import { A, C, D, E, X, CATALOG, MOUNTS } from "../rules/engine.js";
+import { A, C, D, E, X, CATALOG, MOUNTS, I18N } from "../rules/engine.js";
 import { rules as R, ownedItems, autoEquip } from "../rules/builder.js";
 import CFG from "./data/config.json";
 import REG from "./data/regions.json";
@@ -33,6 +33,7 @@ export interface Member {
   endeavour: string;       // "auto" or a characteristic key (WS, BS, ...)
   joinedTurn: number;
   race?: Race;
+  portrait?: string;       // player's picture (data URL, 300x400); default art otherwise
 }
 
 export interface Fx {
@@ -88,6 +89,7 @@ export interface EventDef {
   first?: boolean;
   weight?: number;
   repeat?: number;         // 0/undefined = once; n = may come back n turns after it was seen
+  chain?: boolean;         // only reached through another event's fx.next
   choices: ChoiceDef[];
 }
 
@@ -389,7 +391,7 @@ const eligible = (run: Run, e: EventDef) =>
   test(run, e.req);
 
 function pickEvent(run: Run): EventDef {
-  const pool = EVENTS.filter(e => e.kind !== "system" && eligible(run, e));
+  const pool = EVENTS.filter(e => e.kind !== "system" && !e.chain && eligible(run, e));
   const by = (k: string) => pool.filter(e => e.kind === k);
   const w = (e: EventDef) => e.weight ?? 1;
 
@@ -589,7 +591,15 @@ const DIFF_NAME: Record<string, string> = {
 };
 const STAT_KO: Record<string, string> = { WS: "근접술", BS: "사격술", S: "근력", T: "강인함", I: "주도력", Ag: "민첩", Dex: "손재주", Int: "지능", WP: "의지력", Fel: "친화력" };
 export const statName = (k: string) => STAT_KO[k] ?? k;
-export const skillName = (k: string) => (D.SKILL_NAMES?.[k] as string) || k;
+export const skillName = (k: string) => I18N.tr(k) || k;
+export const talentName = (k: string) => I18N.tr(k) || k;
+/** Korean career level name (v54 I18N), English when the workshop has no translation. */
+export function careerLevelName(s: any): string {
+  const ko = I18N.careerNames[s.career]?.path?.[s.level - 1];
+  if (ko) return ko;
+  const c = R.careers.find((x: any) => x.id === s.career);
+  return c?.levels[s.level - 1]?.name ?? c?.name ?? s.career;
+}
 
 function skillValue(s: any, skill: string): number {
   const a = C.fromBuilder(R, s, ownedItems(s));
@@ -814,6 +824,59 @@ function giveMagicItem(run: Run, m: Member, o: { type?: string; name?: string })
     } catch (e) { return `마법 물품 생성 실패 · ${(e as Error).message}`; }
   }
   return "마법 물품을 굴리지 못했다";
+}
+
+// ---------------------------------------------------------------- names for the screens
+
+export const enemyName = (id: string) => D.ENEMY_PROFILES.find((p: any) => p.id === id)?.name ?? id;
+export const runeInfo = (no: number) => (CATALOG.RUNES as any[]).find(x => x.No === no);
+export const runeName = (no: number) => runeInfo(no)?.["한글명"] ?? `룬 ${no}`;
+
+// ---------------------------------------------------------------- company and shop
+
+/** Lets a member go (not the hero). */
+export function dismiss(run: Run, memberId: string) {
+  const m = run.members.find(x => x.id === memberId);
+  if (!m || m.hero) throw Error("주인공은 내보낼 수 없습니다.");
+  run.members = run.members.filter(x => x !== m);
+  cancelRuneJob(run, m.id);
+  log(run, `${nameOf(m)}이(가) 모험단을 떠났다.`, "party");
+}
+
+export interface ShopItem { id: string; name: string; category: string; stats: string; price: number }
+const gcOf = (it: any): number => {
+  if (it.pricePennies) return it.pricePennies / 240;
+  const m = String(it.fields?.["가격/가치"] || "").match(/([\d.]+)\s*GC/);
+  return m ? Number(m[1]) : 0;
+};
+
+/** What the current region sells (v54 catalogue: weapons, armour, consumables), with fame and grudge applied. */
+export function shopItems(run: Run): ShopItem[] {
+  const zone = REGIONS[run.region].shopZone, race = REGIONS[run.region].race as Race;
+  const lv = config.fame.levels[fameLevel(run.fame)];
+  const mul = (1 - lv.discount) * (run.rep[race] < config.rep.grudgeBelow ? config.rep.grudgePriceMul : 1);
+  const seen = new Set<string>(), out: ShopItem[] = [];
+  for (const it of [...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[]) {
+    if (!/^(무기|방어구|소모품)$/.test(it.category)) continue;
+    if (/비매품|불가/.test(String(it.fields?.["상점판매"] || "") + String(it.fields?.["구매가능"] || ""))) continue;
+    if (it.zones?.length && !it.zones.includes(zone)) continue;
+    const base = gcOf(it);
+    if (!base || seen.has(it.name)) continue;
+    seen.add(it.name);
+    out.push({ id: it.id, name: it.name, category: it.category, stats: it.fields?.["핵심 수치"] || "", price: Math.max(1, Math.ceil(base * mul)) });
+  }
+  return out.sort((a, b) => a.category.localeCompare(b.category) || a.price - b.price);
+}
+
+export function buy(run: Run, memberId: string, itemId: string) {
+  const it = shopItems(run).find(x => x.id === itemId), m = run.members.find(x => x.id === memberId);
+  if (!it || !m) throw Error("살 수 없는 물건입니다.");
+  if (run.gold < it.price) throw Error("골드가 부족합니다.");
+  const src = [...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS].find((x: any) => x.id === itemId) as any;
+  run.gold -= it.price;
+  m.state.extraGear.push({ item: src.english || src.name, specId: src.id, automatic: false });
+  autoEquip(m.state);
+  log(run, `${nameOf(m)} · ${it.name} 구입 (골드 ${it.price})`, "shop");
 }
 
 // ---------------------------------------------------------------- company runesmith

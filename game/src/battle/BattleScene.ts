@@ -43,6 +43,16 @@ const HIT_AT = 0.45; // share of an attack/skill animation before the blow lands
  * ranks.ts decides what is legal and runs the engine; F turns the engine log into
  * ordered scenes and this scene plays them one at a time.
  */
+/** A battle handed in from outside (the campaign): its roster, and who to tell when it ends. */
+export interface ExternalBattle { battle: any; sprites: Record<string, string>; background: string; onFinish(b: any): void }
+let external: ExternalBattle | null = null;
+let liveScene: BattleScene | null = null;
+/** Starts a campaign battle on the battle scene (now, or as soon as the scene is ready). */
+export function runExternalBattle(ext: ExternalBattle) {
+  external = ext;
+  if (liveScene) rigsReady.then(() => liveScene!.startExternal(ext));
+}
+
 export class BattleScene extends Phaser.Scene {
   private setup: BattleSetup = DEFAULT_SETUP;
   private roster!: Roster;
@@ -104,15 +114,22 @@ export class BattleScene extends Phaser.Scene {
     this.input.on("pointermove", (p: Phaser.Input.Pointer) => this.onHover(p));
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => this.onClick(p));
     if (location.search.includes("debug")) (window as any).__battle = () => ({ scene: this, b: this.b, f: this.f, busy: this.busy, zoom: this.cameras.main.zoom, pos: (id: string) => { const u = this.units.get(id)!; return { x: u.box.x, y: u.box.y - 24 }; } });
-    rigsReady.then(() => this.start(this.hud.current));
+    liveScene = this;
+    rigsReady.then(() => external ? this.startExternal(external) : this.start(this.hud.current));
   }
 
   // ---------------------------------------------------------------- setup
 
-  private start(setup: BattleSetup) {
+  /** Campaign battle: every ally is player-controlled, the roster comes ready-made. */
+  startExternal(ext: ExternalBattle) {
+    external = ext;
+    this.start({ ...DEFAULT_SETUP, mode: "all", controlled: 0, enemies: [], background: ext.background, seed: 0 }, { battle: ext.battle, sprites: ext.sprites });
+  }
+
+  private start(setup: BattleSetup, roster?: Roster) {
     this.generation++;
     this.setup = setup;
-    this.roster = createDemoBattle(setup);
+    this.roster = roster ?? createDemoBattle(setup);
     this.f = K.makeFormation(this.b);
     this.stress = St.newBook(this.b);
     this.turnKey = ""; this.lastRound = 0; this.useFortune = false;
@@ -333,7 +350,8 @@ export class BattleScene extends Phaser.Scene {
     this.hud.order(this.b, this.view, undefined);
     this.hud.idle("전투 종료");
     this.hud.log(this.b.winner === "allies" ? "아군 승리" : this.b.winner === "enemies" ? "아군 패배" : "전투 종료", "round");
-    this.hud.result(this.b, this.view, this.stats);
+    const ext = external;
+    this.hud.result(this.b, this.view, this.stats, ext ? () => { external = null; ext.onFinish(this.b); } : undefined);
   }
 
   // ---------------------------------------------------------------- player input

@@ -176,7 +176,7 @@ export class Hud {
     $("hud-end").onclick = () => this.h.endTurn();
   }
 
-  result(b: any, view: any, stats: Record<string, { dealt: number; taken: number; actions: number }>) {
+  result(b: any, view: any, stats: Record<string, { dealt: number; taken: number; actions: number }>, onContinue?: () => void) {
     const win = b.winner === "allies";
     const rows = b.actors.map((a: any) => {
       const v = view.actors[a.id] || a, s = stats[a.id] || { dealt: 0, taken: 0, actions: 0 };
@@ -188,9 +188,11 @@ export class Hud {
       <p>${b.round}라운드</p>
       <table><thead><tr><th>이름</th><th>상태</th><th>준 피해</th><th>받은 피해</th><th>행동</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="hint">전체 행동 기록은 오른쪽 로그에 남아 있습니다.</p>
-      <button id="hud-again" class="primary">다시 하기</button></div>`;
+      <button id="hud-again" class="primary">${onContinue ? "계속" : "다시 하기"}</button></div>`;
     $("hud-result").hidden = false;
-    $("hud-again").onclick = () => this.h.newBattle({ ...this.setup, seed: Math.floor(Math.random() * 1e9) });
+    $("hud-again").onclick = onContinue
+      ? () => { $("hud-result").hidden = true; onContinue(); }
+      : () => this.h.newBattle({ ...this.setup, seed: Math.floor(Math.random() * 1e9) });
   }
 }
 

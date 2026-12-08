@@ -1,0 +1,488 @@
+// Campaign screens (DOM): title, company creation, the event loop, party, growth, shop,
+// battle hand-off and endings. All rules live in engine.ts; this file only shows them.
+import Phaser from "phaser";
+import { E, I18N } from "../rules/engine.js";
+import { rules as R, ownedItems } from "../rules/builder.js";
+import { BattleScene, runExternalBattle } from "../battle/BattleScene";
+import * as G from "./engine";
+import { autoBattle, battleResult, createBattle } from "./battle";
+import { ICON } from "./icons";
+
+const SAVE_KEY = "owc-run";
+const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
+const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+// ------------------------------------------------------------------ art
+
+const ART = import.meta.glob("../../../docs/art/*.{webp,png,jpg}", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const art = (file: string) => ART[`../../../docs/art/${file}`];
+const BG = import.meta.glob("../assets/bg/*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const bgUrl = (name?: string) => (name && BG[`../assets/bg/${name}.png`]) || "";
+const SPECIES_ART: Record<string, string> = { Human: "Human.webp", Dwarf: "Dwarf.webp", "High Elf": "High-Elf.webp", "Wood Elf": "Wood-Elf.webp", Halfling: "Halfling.webp" };
+function portraitOf(m: { state: any; portrait?: string }) {
+  return m.portrait || art(`career-${m.state.career}.webp`) || art(SPECIES_ART[m.state.species]) || "";
+}
+const REGION_BG: Record<string, string> = { empire: "event-empire-town", ulthuan: "event-ulthuan-court", karaz: "event-karaz-gate" };
+
+// ------------------------------------------------------------------ state
+
+type View = "title" | "create" | "play" | "growth" | "shop";
+const ui = {
+  view: "title" as View,
+  run: null as G.Run | null,
+  step: null as G.Step | null,
+  outcome: null as G.Outcome | null,   // shown after a choice or a battle
+  fightAuto: false,
+  tab: "party" as "party" | "log",
+  growthMember: "",
+  shopMember: "",
+  draft: [] as (any | null)[],         // company being created: [hero, companions...]
+  error: "",
+};
+
+function save() { if (ui.run) try { localStorage.setItem(SAVE_KEY, G.save(ui.run)); } catch { /* storage full or blocked */ } }
+function loadSaved(): G.Run | null { try { const s = localStorage.getItem(SAVE_KEY); return s ? G.load(s) : null; } catch { return null; } }
+
+export function boot() { render(); }
+
+function go(view: View) { ui.view = view; ui.error = ""; render(); window.scrollTo(0, 0); }
+
+function render() {
+  const root = $("#camp");
+  if (ui.view === "title") root.innerHTML = titleView();
+  else if (ui.view === "create") root.innerHTML = createView();
+  else if (ui.view === "growth") root.innerHTML = bar() + growthView();
+  else if (ui.view === "shop") root.innerHTML = bar() + shopView();
+  else root.innerHTML = bar() + playView();
+  bind(root);
+}
+
+// ------------------------------------------------------------------ title
+
+function titleView() {
+  const saved = loadSaved();
+  return `<div class="title">
+    <h1>Old World Company</h1>
+    <p class="muted">워해머 판타지 세계에서 모험단을 이끌고 스무 해를 살아남는 이야기</p>
+    <div class="card">
+      <button class="primary" data-act="new">새 모험단</button>
+      ${saved ? `<button data-act="continue">이어하기 · ${esc(G.dateLabel(saved))} · ${esc(G.nameOf(G.hero(saved)))}</button>` : ""}
+      <label class="row" style="justify-content:center"><span class="muted">저장 파일 불러오기</span><input type="file" accept=".json" data-act="import"></label>
+      <a class="muted" href="battle.html">전투 시험 화면</a>
+    </div></div>`;
+}
+
+// ------------------------------------------------------------------ company creation
+
+const SPECIES = ["Human", "Dwarf", "High Elf", "Wood Elf", "Halfling"];
+const SPECIES_KO: Record<string, string> = { Human: "인간", Dwarf: "드워프", "High Elf": "하이엘프", "Wood Elf": "우드엘프", Halfling: "하플링" };
+const CLASS_KO: Record<string, string> = { Warrior: "전사", Ranger: "레인저", Academic: "학자", Rogue: "도적", Burgher: "시민", Courtier: "궁정인", Peasant: "농민", Riverfolk: "뱃사람" };
+
+const careerName = (s: any) => G.careerLevelName(s);
+
+function sheet(s: any) {
+  const st = E.STATS.map((k: string) => `<div>${G.statName(k)}<b>${G.totalStat(s, k)}</b></div>`).join("");
+  const d = E.derived(s);
+  const weapons = ownedItems(s).filter((r: any) => r.equipped && r.item).map((r: any) => r.item.name).join(", ");
+  const sk = Object.entries(E.skillRanks(s)).filter(([, n]) => (n as number) > 0).map(([k]) => G.skillName(k)).slice(0, 10).join(", ");
+  return `<div class="statgrid">${st}</div>
+    <p class="muted" style="font-size:13px;margin:6px 0">운드 ${d.wounds} · 운명점 ${d.fate} · 행운점 ${d.fortune} · XP ${s.xp}<br>
+    장비: ${esc(weapons || "없음")}<br>기술: ${esc(sk || "-")}<br>재능: ${esc(E.selectedTalents(s).slice(0, 8).map(G.talentName).join(", ") || "-")}</p>`;
+}
+
+function slotView(i: number) {
+  const s = ui.draft[i];
+  const head = i === 0 ? "주인공" : `동료 ${i}`;
+  const speciesSel = `<select data-f="species-${i}"><option value="">무작위</option>${SPECIES.map(x => `<option value="${x}">${SPECIES_KO[x]}</option>`).join("")}</select>`;
+  return `<div class="card">
+    <div class="row" style="justify-content:space-between"><h3>${head}</h3>${i ? `<button class="quiet" data-act="drop-${i}">빼기</button>` : ""}</div>
+    <div class="row"><input placeholder="이름 (비우면 무작위)" data-f="name-${i}" size="14">${speciesSel}
+      <select data-f="career-${i}"><option value="">커리어 무작위</option></select></div>
+    <div class="row" style="margin-top:6px">
+      <button data-act="roll-${i}">v54 규칙으로 굴리기</button>
+      <label class="row"><span class="muted">공방 저장 파일</span><input type="file" accept=".json" data-act="workshop-${i}"></label>
+    </div>
+    ${s ? `<h3 style="margin-top:10px">${esc(s.profile.name)} <small class="muted">${SPECIES_KO[s.species]} · ${esc(careerName(s))}</small></h3>${sheet(s)}` : `<p class="muted">아직 만들지 않았습니다.</p>`}
+  </div>`;
+}
+
+function createView() {
+  if (!ui.draft.length) ui.draft = [null];
+  return `<div class="sheet">
+    <h2>모험단 만들기</h2>
+    <p class="muted">종족·커리어를 고르거나 비워 두고 굴리면, 나머지(능력치·기술·재능·장비)는 v54 공방 규칙대로 정해집니다.
+      워해머 공방에서 만든 캐릭터는 저장 파일(.json)로 불러올 수 있습니다. 동료는 지금만 넣을 수 있고, 이후에는 용병으로만 늘어납니다.</p>
+    <div class="grid2">${ui.draft.map((_, i) => slotView(i)).join("")}</div>
+    <div class="row" style="margin-top:12px">
+      ${ui.draft.length < G.config.partyMax ? `<button data-act="add-slot">동료 추가</button>` : ""}
+      <button class="primary" data-act="begin" ${ui.draft[0] ? "" : "disabled"}>모험 시작</button>
+      <button class="quiet" data-act="title">돌아가기</button>
+      ${ui.error ? `<span class="err">${esc(ui.error)}</span>` : ""}
+    </div></div>`;
+}
+
+function fillCareers(root: HTMLElement, i: number) {
+  const sp = (root.querySelector(`[data-f="species-${i}"]`) as HTMLSelectElement).value;
+  const sel = root.querySelector(`[data-f="career-${i}"]`) as HTMLSelectElement;
+  const list = R.careers.filter((c: any) => !sp || c.species.includes(sp));
+  const by: Record<string, any[]> = {};
+  for (const c of list) (by[c.class] ||= []).push(c);
+  sel.innerHTML = `<option value="">커리어 무작위</option>` + Object.entries(by).map(([k, cs]) =>
+    `<optgroup label="${CLASS_KO[k] || k}">${cs.map(c => `<option value="${c.id}">${esc(I18N.careerNames[c.id]?.name || c.levels[0]?.name || c.name)}</option>`).join("")}</optgroup>`).join("");
+}
+
+// ------------------------------------------------------------------ top bar
+
+function bar() {
+  const run = ui.run!;
+  const rep = (r: G.Race, icon: string) => `<span class="res ${run.rep[r] < 0 ? "rep-neg" : ""}" title="${G.RACE_NAME[r]} 평판${run.rep[r] < 0 ? " (원한)" : ""}">${icon}<b>${run.rep[r]}</b></span>`;
+  return `<div class="bar">
+    <span class="res"><b>${esc(G.dateLabel(run))}</b></span>
+    <span class="res">${esc(G.regionName(run.region))}</span>
+    <span class="res" title="골드">${ICON.gold}<b>${run.gold}</b></span>
+    ${rep("human", ICON.human)}${rep("dwarf", ICON.dwarf)}${rep("elf", ICON.elf)}
+    <span class="res doom" title="파멸(Doom) · ${esc(G.doomName(run.doom))}">${ICON.doom}<b>${run.doom}</b> <span class="muted">${esc(G.doomName(run.doom))}</span></span>
+    <span class="res" title="명성">${ICON.fame}<b>${esc(G.fameName(run.fame))}</b></span>
+    <span class="res muted">성향 ${esc(G.alignLabel(run.align))}</span>
+    <span class="spacer"></span>
+    <button class="quiet" data-act="play">모험</button>
+    <button class="quiet" data-act="shop">상점</button>
+    <button class="quiet" data-act="growth">성장</button>
+    <button class="quiet" data-act="export">저장 파일</button>
+    <button class="quiet" data-act="title">타이틀</button>
+  </div>`;
+}
+
+// ------------------------------------------------------------------ the event loop
+
+function ensureStep() {
+  if (!ui.step && ui.run && !ui.outcome) { ui.step = G.advance(ui.run); save(); }
+}
+
+function playView() {
+  ensureStep();
+  return `<div class="main"><div class="stage">${stageView()}</div><div>${sideView()}</div></div>`;
+}
+
+function stageView() {
+  const run = ui.run!, step = ui.step;
+  if (ui.outcome) return outcomeView(ui.outcome);
+  if (!step) return "";
+  if (step.kind === "ended") {
+    const e = step.ending;
+    return `<div class="card event"><div class="bg ${bgUrl("ending-" + e.id) ? "" : "none"}" style="background-image:url('${bgUrl("ending-" + e.id)}')"></div>
+      <div class="text"><div class="kind">결말</div><h2>${esc(e.title)}</h2><p>${esc(e.text)}</p>
+      <p class="muted">${esc(G.dateLabel(run))} · 명성 ${esc(G.fameName(run.fame))} · Doom ${run.doom} · 쓰러진 이 ${run.fallen.length}명</p>
+      <div class="row"><button class="primary" data-act="new">새 모험단</button></div></div></div>`;
+  }
+  if (step.kind === "fight") return fightView(step.fight);
+  const v = step.view;
+  const bg = bgUrl(v.bg) || bgUrl(REGION_BG[run.region]);
+  const notes = step.turnNotes.length ? `<ul class="notes">${step.turnNotes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : "";
+  return `<div class="card event"><div class="bg ${bg ? "" : "none"}" style="background-image:url('${bg}')"></div>
+    <div class="text">${notes}<div class="kind">${KIND_KO[v.kind] ?? ""}</div><h2>${esc(v.title)}</h2><p>${esc(v.text)}</p>
+    <div class="choices">${v.choices.map(c => `<button class="choice" data-act="choose-${c.i}" ${c.locked ? "disabled" : ""}>
+      <span>${esc(c.label)}${c.locked ? ` <small class="muted">(${esc(c.locked)})</small>` : ""}</span>
+      <span class="tags">${alignTags(c.align)}${c.check ? `<span class="tag">${esc(c.check)}</span>` : ""}</span></button>`).join("")}</div>
+    </div></div>`;
+}
+const KIND_KO: Record<string, string> = { scenario: "", common: "", grudge: "원한", doom: "파멸의 징조", major: "대형 퀘스트", system: "" };
+
+function alignTags(a?: G.Align) {
+  if (!a) return "";
+  const t: string[] = [];
+  if (a.law > 0) t.push(`<span class="tag law">질서</span>`); if (a.law < 0) t.push(`<span class="tag chaos">혼돈</span>`);
+  if (a.good > 0) t.push(`<span class="tag good">선</span>`); if (a.good < 0) t.push(`<span class="tag evil">악</span>`);
+  return t.join("");
+}
+
+function outcomeView(o: G.Outcome) {
+  return `<div class="card">
+    ${o.roll ? diceView(o.roll) : ""}
+    ${o.text ? `<p style="white-space:pre-wrap">${esc(o.text)}</p>` : ""}
+    ${o.chips.length ? `<div class="chips">${o.chips.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : ""}
+    <div class="row"><button class="primary" data-act="next">${o.fight ? "전투 준비" : "계속"}</button></div></div>`;
+}
+
+/** d100 shown as two d10 faces (tens, units), rolling before they settle (city-year style: owner and verdict on the die). */
+function diceView(r: G.Roll) {
+  const tens = Math.floor((r.roll % 100) / 10), units = r.roll % 10;
+  return `<div class="dice rolling" data-roll="${r.roll}" data-ok="${r.ok ? 1 : 0}">
+    <div><div class="who">${esc(r.who)} · ${esc(r.label)}</div><div class="who">목표 ${r.target} 이하</div></div>
+    <div class="faces"><div class="face" data-final="${tens}">?</div><div class="face" data-final="${units}">?</div></div>
+    <div class="verdict ${r.ok ? "ok" : "no"}" style="visibility:hidden">${r.roll} · ${r.ok ? "성공" : "실패"} (SL ${r.sl >= 0 ? "+" : ""}${r.sl})</div></div>`;
+}
+function animateDice(root: HTMLElement) {
+  root.querySelectorAll<HTMLElement>(".dice.rolling").forEach(d => {
+    const faces = [...d.querySelectorAll<HTMLElement>(".face")];
+    const timer = setInterval(() => faces.forEach(f => { f.textContent = String(Math.floor(Math.random() * 10)); }), 60);
+    setTimeout(() => {
+      clearInterval(timer);
+      faces.forEach(f => { f.textContent = f.dataset.final!; });
+      d.classList.remove("rolling");
+      (d.querySelector(".verdict") as HTMLElement).style.visibility = "visible";
+    }, 900);
+  });
+}
+
+function fightView(f: G.FightRequest) {
+  const names = f.enemies.map(id => G.enemyName(id)).join(", ");
+  return `<div class="card">
+    <div class="kind muted">전투</div><h2>${esc(f.label)}</h2>
+    <p>적: ${esc(names)}${f.doomTier ? ` <span class="muted">(Doom ${f.doomTier}단계 · 적 강화)</span>` : ""}</p>
+    ${f.support ? `<p class="muted">${esc(f.support)}</p>` : ""}
+    <div class="row"><button class="primary" data-act="fight-manual">직접 지휘</button><button data-act="fight-auto">자동 전투</button></div></div>`;
+}
+
+// ------------------------------------------------------------------ side panel
+
+function sideView() {
+  const run = ui.run!;
+  const tabs = `<div class="tabs"><button class="${ui.tab === "party" ? "on" : ""}" data-act="tab-party">모험단</button><button class="${ui.tab === "log" ? "on" : ""}" data-act="tab-log">기록</button></div>`;
+  if (ui.tab === "log") return `<div class="card">${tabs}<div class="log">${[...run.log].reverse().map(l => `<div>${l.turn}턴 · ${esc(l.text)}</div>`).join("")}</div></div>`;
+  return `<div class="party">${tabs}${run.members.map(memberCard).join("")}</div>`;
+}
+
+function memberCard(m: G.Member) {
+  const s = m.state, run = ui.run!;
+  const stats = E.STATS.map((k: string) => `<option value="${k}" ${m.endeavour === k ? "selected" : ""}>${G.statName(k)} ${G.baseStat(s, k)}</option>`).join("");
+  const job = run.runeJobs?.find(j => j.smith === m.id);
+  const rune = G.isRunesmith(m) ? runePanel(m, job) : "";
+  return `<div class="member ${m.hero ? "hero" : ""}">
+    <div><div class="portrait" style="background-image:url('${portraitOf(m)}')"></div>
+      <label class="muted" style="font-size:11px;cursor:pointer">초상화<input type="file" accept="image/*" hidden data-act="portrait-${m.id}"></label></div>
+    <div>
+      <div class="name">${esc(G.nameOf(m))} ${m.hero ? `<small>주인공</small>` : ""}</div>
+      <small>${SPECIES_KO[s.species]} · ${esc(careerName(s))}</small>
+      <div class="stats">운명점 ${G.fateOf(s)} · XP ${s.xp} · 운드 ${E.derived(s).wounds}${m.hero ? "" : ` · ${esc(G.alignLabel(m.align, false))}`}</div>
+      ${m.hero ? "" : `<div class="stats">신뢰 ${m.trust}</div><div class="meter"><i style="width:${m.trust}%"></i></div>`}
+      ${job ? "" : `<div class="row" style="margin-top:4px"><span class="muted" style="font-size:12px">엔데버</span>
+        <select data-f="endeavour-${m.id}"><option value="auto" ${m.endeavour === "auto" ? "selected" : ""}>자동</option>${stats}</select></div>`}
+      ${rune}
+      ${m.hero ? "" : `<button class="quiet" style="font-size:12px;padding:2px 6px" data-act="dismiss-${m.id}">내보내기</button>`}
+    </div></div>`;
+}
+
+function runePanel(m: G.Member, job?: G.RuneJob) {
+  const run = ui.run!;
+  if (job) {
+    const t = run.members.find(x => x.id === job.target);
+    return `<div class="stats">룬 작업: ${esc(G.runeName(job.rune))} → ${esc(t ? G.nameOf(t) : "?")} (${job.sl}/${job.need} SL) <button class="quiet" style="font-size:12px;padding:1px 6px" data-act="rune-cancel-${m.id}">중단</button></div>`;
+  }
+  const runes = E.learnedRunes(m.state).filter((no: number) => Number(G.runeInfo(no)?.["필요 SL"]) > 0);
+  const targets = run.members.flatMap(t => ownedItems(t.state).filter((r: any) => r.equipped && r.item && !/맨손/.test(r.name)).map((r: any) => ({ v: `${t.id}|${r.key}`, l: `${G.nameOf(t)} · ${r.item.name}` })));
+  return `<div class="row" style="margin-top:4px;font-size:12px"><span class="muted">룬 작업 (엔데버 대신)</span>
+    <select data-f="rune-no-${m.id}">${runes.map((no: number) => `<option value="${no}">${esc(G.runeName(no))} (SL ${G.runeInfo(no)["필요 SL"]})</option>`).join("")}</select>
+    <select data-f="rune-target-${m.id}">${targets.map(t => `<option value="${t.v}">${esc(t.l)}</option>`).join("")}</select>
+    <button style="font-size:12px;padding:2px 8px" data-act="rune-start-${m.id}">시작</button></div>`;
+}
+
+// ------------------------------------------------------------------ growth
+
+function growthView() {
+  const run = ui.run!;
+  const m = run.members.find(x => x.id === ui.growthMember) ?? run.members[0];
+  ui.growthMember = m.id;
+  const s = m.state;
+  const row = (type: string, key: string, label: string, cur: string) => {
+    const cost = E.advancementCost(R, s, type, key);
+    return `<tr><td>${esc(label)}</td><td>${cur}</td><td>${cost ?? "-"}</td><td><button style="padding:2px 10px" data-act="buy-${type}-${encodeURIComponent(key)}" ${cost == null || cost > s.xp ? "disabled" : ""}>성장</button></td></tr>`;
+  };
+  const stats = E.availableStats(R, s).map((k: string) => row("stat", k, G.statName(k), String(G.totalStat(s, k)))).join("");
+  const ranks = E.skillRanks(s);
+  const skills = E.availableSkills(R, s).map((k: string) => { const key = E.resolve(s, k); return row("skill", key, G.skillName(key), `+${(ranks[key] || 0) * 5}`); }).join("");
+  const talents = E.availableTalents(R, s).map((k: string) => row("talent", k, G.talentName(k), E.selectedTalents(s).includes(k) ? "보유" : "")).join("");
+  const need = E.promotionNeed(s);
+  return `<div class="sheet">
+    <div class="row">${run.members.map(x => `<button class="${x.id === m.id ? "primary" : ""}" data-act="grow-${x.id}">${esc(G.nameOf(x))}</button>`).join("")}</div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card"><h2>${esc(G.nameOf(m))} <small class="muted">${esc(careerName(s))}</small></h2>${sheet(s)}
+        <p>XP <b>${s.xp}</b> · 성장 추적 ${s.tracker}/${need || "-"}
+        <button data-act="promote" ${need && s.tracker >= need && s.xp >= 100 ? "" : "disabled"}>다음 커리어 단계로 승급 (100 XP)</button></p>
+        ${ui.error ? `<p class="err">${esc(ui.error)}</p>` : ""}</div>
+      <div class="card"><h3>능력치</h3><table class="list"><tr><th>항목</th><th>현재</th><th>XP</th><th></th></tr>${stats}</table>
+        <h3>기술</h3><table class="list"><tr><th>항목</th><th>현재</th><th>XP</th><th></th></tr>${skills}</table>
+        <h3>재능</h3><table class="list"><tr><th>항목</th><th></th><th>XP</th><th></th></tr>${talents}</table></div>
+    </div></div>`;
+}
+
+// ------------------------------------------------------------------ shop
+
+function shopView() {
+  const run = ui.run!;
+  const items = G.shopItems(run);
+  const who = run.members.find(x => x.id === ui.shopMember) ?? run.members[0];
+  ui.shopMember = who.id;
+  return `<div class="sheet"><h2>${esc(G.regionName(run.region))} 상점 <small class="muted">골드 ${run.gold} · 명성 할인 ${Math.round(G.config.fame.levels[G.fameLevel(run.fame)].discount * 100)}%</small></h2>
+    <div class="row">받을 사람 ${run.members.map(x => `<button class="${x.id === who.id ? "primary" : ""}" data-act="shopfor-${x.id}">${esc(G.nameOf(x))}</button>`).join("")}</div>
+    ${ui.error ? `<p class="err">${esc(ui.error)}</p>` : ""}
+    <table class="list" style="margin-top:10px"><tr><th>물건</th><th>종류</th><th>수치</th><th>값</th><th></th></tr>
+    ${items.map(it => `<tr><td>${esc(it.name)}</td><td class="muted">${esc(it.category)}</td><td class="muted">${esc(it.stats)}</td><td>${it.price}</td>
+      <td><button style="padding:2px 10px" data-act="buyitem-${encodeURIComponent(it.id)}" ${it.price > run.gold ? "disabled" : ""}>사기</button></td></tr>`).join("")}
+    </table></div>`;
+}
+
+// ------------------------------------------------------------------ battle
+
+let game: Phaser.Game | null = null;
+const PLACEHOLDER: Record<string, string> = { Human: "human-swordsman", Dwarf: "dwarf-warrior", "High Elf": "elf-mage", "Wood Elf": "elf-mage", Halfling: "human-swordsman" };
+
+function startFight(manual: boolean) {
+  const run = ui.run!, step = ui.step;
+  if (step?.kind !== "fight") return;
+  const seed = (run.seed * 7919 + run.turn * 104729 + run.log.length) >>> 0;
+  if (!manual) {
+    const r = autoBattle(run, step.fight, seed);
+    ui.outcome = G.finishFight(run, r);
+    ui.outcome.chips.unshift(r.winner === "allies" ? "자동 전투 · 승리" : "자동 전투 · 전멸");
+    ui.step = null; save(); render();
+    return;
+  }
+  const b = createBattle(run, step.fight, seed, "manual");
+  const sprites: Record<string, string> = {};
+  b.actors.forEach((a: any) => {
+    sprites[a.id] = a.team === "allies" ? PLACEHOLDER[a.species] || "human-swordsman" : String(a.profileId || "").replace(/-swarm$/, "");
+  });
+  $("#battle-layer").hidden = false;
+  runExternalBattle({
+    battle: b, sprites, background: step.fight.background,
+    onFinish: done => {
+      $("#battle-layer").hidden = true;
+      ui.outcome = G.finishFight(run, battleResult(run, done));
+      ui.step = null; save(); render();
+    },
+  });
+  if (!game) game = new Phaser.Game({
+    type: Phaser.AUTO, parent: "board", width: 1280, height: 848, pixelArt: true, backgroundColor: "#0b0a0e",
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, expandParent: false },
+    scene: [BattleScene],
+  });
+}
+
+// ------------------------------------------------------------------ events
+
+function readJson(input: HTMLInputElement): Promise<any> {
+  return new Promise((ok, fail) => {
+    const f = input.files?.[0];
+    if (!f) return fail(Error("파일이 없습니다."));
+    const r = new FileReader();
+    r.onload = () => { try { ok(JSON.parse(String(r.result))); } catch { fail(Error("JSON 파일이 아닙니다.")); } };
+    r.readAsText(f);
+  });
+}
+
+/** Shrinks a picture to a 300x400 centre crop (portraits are saved in the run). */
+function readPortrait(input: HTMLInputElement): Promise<string> {
+  return new Promise((ok, fail) => {
+    const f = input.files?.[0];
+    if (!f) return fail(Error("파일이 없습니다."));
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas"); c.width = 300; c.height = 400;
+      const k = Math.max(300 / img.width, 400 / img.height), w = img.width * k, h = img.height * k;
+      c.getContext("2d")!.drawImage(img, (300 - w) / 2, (400 - h) / 2, w, h);
+      ok(c.toDataURL("image/jpeg", 0.85));
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => fail(Error("그림 파일을 읽지 못했습니다."));
+    img.src = URL.createObjectURL(f);
+  });
+}
+
+function download(name: string, text: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function act(name: string, el: HTMLElement) {
+  const run = ui.run;
+  const val = (f: string) => (document.querySelector(`[data-f="${f}"]`) as HTMLInputElement | HTMLSelectElement | null)?.value ?? "";
+  try {
+    ui.error = "";
+    if (name === "new") { ui.draft = [null]; ui.run = null; ui.step = null; ui.outcome = null; return go("create"); }
+    if (name === "continue") { ui.run = loadSaved(); ui.step = null; ui.outcome = null; return go("play"); }
+    if (name === "title") return go("title");
+    if (name === "play") return go("play");
+    if (name === "shop") return go("shop");
+    if (name === "growth") return go("growth");
+    if (name === "export" && run) return download(`old-world-company-${run.turn}.json`, G.save(run));
+    if (name === "add-slot") { ui.draft.push(null); return render(); }
+    if (name.startsWith("drop-")) { ui.draft.splice(Number(name.slice(5)), 1); return render(); }
+    if (name.startsWith("roll-")) {
+      const i = Number(name.slice(5));
+      const taken = ui.draft.filter(Boolean).map((s: any) => s.profile.name);
+      ui.draft[i] = G.randomCharacter({ species: val(`species-${i}`) || undefined, careerId: val(`career-${i}`) || undefined, name: val(`name-${i}`).trim() || undefined }, taken);
+      return render();
+    }
+    if (name === "begin") {
+      const [hero, ...companions] = ui.draft;
+      if (!hero) throw Error("주인공을 먼저 만드세요.");
+      ui.run = G.createRun({ hero, companions: companions.filter(Boolean) });
+      ui.step = null; ui.outcome = null; save();
+      return go("play");
+    }
+    if (!run) return;
+    if (name.startsWith("choose-")) { ui.outcome = G.choose(run, Number(name.slice(7))); ui.step = null; save(); return render(); }
+    if (name === "next") {
+      ui.outcome = null; ui.step = null; ensureStep(); return render();
+    }
+    if (name === "fight-manual") return startFight(true);
+    if (name === "fight-auto") return startFight(false);
+    if (name === "tab-party" || name === "tab-log") { ui.tab = name.slice(4) as any; return render(); }
+    if (name.startsWith("dismiss-")) { if (confirm("정말 내보낼까요?")) { G.dismiss(run, name.slice(8)); save(); } return render(); }
+    if (name.startsWith("rune-start-")) {
+      const id = name.slice(11), [target, key] = val(`rune-target-${id}`).split("|");
+      G.startRuneJob(run, id, target, key, Number(val(`rune-no-${id}`)));
+      save(); return render();
+    }
+    if (name.startsWith("rune-cancel-")) { G.cancelRuneJob(run, name.slice(12)); save(); return render(); }
+    if (name.startsWith("grow-")) { ui.growthMember = name.slice(5); return render(); }
+    if (name.startsWith("buy-")) {
+      const [, type, key] = name.match(/^buy-(\w+)-(.*)$/)!;
+      const m = run.members.find(x => x.id === ui.growthMember)!;
+      E.buy(R, m.state, type, decodeURIComponent(key)); save(); return render();
+    }
+    if (name === "promote") { const m = run.members.find(x => x.id === ui.growthMember)!; E.promote(m.state, R); save(); return render(); }
+    if (name.startsWith("shopfor-")) { ui.shopMember = name.slice(8); return render(); }
+    if (name.startsWith("buyitem-")) { G.buy(run, ui.shopMember, decodeURIComponent(name.slice(8))); save(); return render(); }
+  } catch (e) {
+    ui.error = (e as Error).message;
+    if (ui.view === "play") alert(ui.error);
+    render();
+  }
+}
+
+function bind(root: HTMLElement) {
+  root.querySelectorAll<HTMLElement>("[data-act]").forEach(el => {
+    const name = el.dataset.act!;
+    if (el instanceof HTMLInputElement && el.type === "file") {
+      el.onchange = async () => {
+        try {
+          if (name === "import") { ui.run = G.load(JSON.stringify(await readJson(el))); ui.step = null; ui.outcome = null; save(); go("play"); }
+          else if (name.startsWith("workshop-")) {
+            const s = await readJson(el);
+            if (!s?.finalized || !s.profile || !s.career) throw Error("완성된 공방 캐릭터 저장 파일이 아닙니다.");
+            E.validateImport(R, s);
+            s.trained = s.trained || {};
+            ui.draft[Number(name.slice(9))] = s; render();
+          } else if (name.startsWith("portrait-") && ui.run) {
+            const m = ui.run.members.find(x => x.id === name.slice(9));
+            if (m) { m.portrait = await readPortrait(el); save(); render(); }
+          }
+        } catch (e) { ui.error = (e as Error).message; alert(ui.error); }
+      };
+    } else el.onclick = () => act(name, el);
+  });
+  root.querySelectorAll<HTMLSelectElement>("[data-f^='species-']").forEach(sel => {
+    const i = Number(sel.dataset.f!.slice(8));
+    sel.onchange = () => fillCareers(root, i);
+    fillCareers(root, i);
+  });
+  root.querySelectorAll<HTMLSelectElement>("[data-f^='endeavour-']").forEach(sel => {
+    sel.onchange = () => { if (ui.run) { G.setEndeavour(ui.run, sel.dataset.f!.slice(10), sel.value); save(); } };
+  });
+  animateDice(root);
+}
