@@ -284,15 +284,18 @@ NK = json.loads((P.parent / "config.json").read_text(encoding="utf-8"))["nkari"]
 WON = dict(doom=-20, fame=8, rep={"elf": 15}, flag="done-nkari")
 LOST = "그것은 다시 봉인석 아래로 스며들었다. 기반이 남아 있는 한 다시 나타날 것이다."
 
+RETREAT = c("물러선다 — 사슬이 풀린 채로 두고 떠난다", align={"law": 0, "good": -1},
+            ok=r("당신은 봉인석에서 등을 돌렸다.", next="major-nkari-massacre"))
 
-def nk(stage, title, text, choice):
+
+def nk(stage, title, text, *choices):
     return {"id": f"major-nkari-{stage}", "kind": "major", "region": "any", "chain": True, "bg": "major-nkari",
-            "title": title, "text": T + text, "choices": [choice]}
+            "title": title, "text": T + text, "choices": list(choices)}
 
 
 hidden = [
     {"id": "major-nkari", "kind": "major", "region": R, "hidden": True, "bg": "major-nkari",
-     "req": ["main:ulthuan>=27", "rep:elf>=80", "!flag:done-nkari"], "repeat": 6,   # failed: it comes back 6 turns later
+     "req": ["main:ulthuan>=27", "rep:elf>=80", "!flag:done-nkari", "!flag:nkari-gone"], "repeat": 6,   # failed: it comes back 6 turns later
      "title": "공개되지 않은 이름",
      "text": T + "분리 보관된 기록이 당신에게 맡겨졌다. 남은 증인들, 구속 체계의 잔존 기반, 그리고 봉인석 아래의 이름. 말레리온의 사슬이 아직 그것을 붙들고 있다.",
      "choices": [c("엘프 마법사들과 봉인석으로 간다",
@@ -310,14 +313,17 @@ hidden = [
                                       fate=1, corruption={"skill": "Cool", "diff": "average"}, **WON))),
     nk("half", "반쯤 풀린 사슬",
        "사슬 몇 줄이 끊어졌다. 반쯤 풀려난 대악마가 봉인석 위로 몸을 일으킨다. 아직 온전한 힘은 아니다.",
-       c("맞선다", ok=r(fight=fight(["nkari-bound"], "사슬에 묶인 느카리", bg="battle-temple", ally="elf",
+       c("맞선다 (룬이나 마법 무기 없이는 승산이 거의 없다)", ok=r(fight=fight(["nkari-bound"], "사슬에 묶인 느카리", bg="battle-temple", ally="elf",
                                    win=r("현현체는 사슬 속으로 끌려 들어가 부서졌다.", **WON),
-                                   lose=r("막지 못했다. " + LOST, doom=10))))),
+                                   lose=r("막지 못했다. " + LOST, doom=10)))), RETREAT),
     nk("free", "풀려난 이름",
        "세상이 너무 어두워졌다. 사슬은 끊어졌고, 쾌락의 대악마가 온전한 모습으로 봉인석 위에 섰다.",
-       c("맞선다", ok=r(fight=fight(["nkari", "daemonette-swarm"], "느카리", bg="battle-temple", ally="elf",
+       c("맞선다 (룬이나 마법 무기 없이는 승산이 거의 없다)", ok=r(fight=fight(["nkari", "daemonette-swarm"], "느카리", bg="battle-temple", ally="elf",
                                    win=r("믿을 수 없는 일이 일어났다. 현현체는 쫓겨났다.", **WON),
-                                   lose=r("막지 못했다. " + LOST, doom=10))))),
+                                   lose=r("막지 못했다. " + LOST, doom=10)))), RETREAT),
+    nk("massacre", "코티크의 피",
+       "사슬을 끊고 나온 그것은 곧장 코티크로 향했다. 아에나리온의 피를 이은 가문들이 하룻밤 사이에 사라졌다. 저택마다 웃음소리가 들렸다고 한다. 그리고 그것은 바다 너머로 떠났다. 울쑤안은 그날 밤을 잊지 않을 것이다.",
+       c("…", ok=r("느카리는 울쑤안을 떠났다. 어디로 갔는지는 아무도 모른다.", doom=25, rep={"elf": -20}, flag="nkari-gone"))),
 ]
 
 data = json.loads(P.read_text(encoding="utf-8"))

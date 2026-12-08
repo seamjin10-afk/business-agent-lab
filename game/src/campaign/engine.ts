@@ -579,6 +579,7 @@ export function hintsFor(c: ChoiceDef, kind: string): string[] {
   if (c.act) return [];
   const seen = new Map<string, boolean>();   // hint -> sure (false = only on failure)
   const note = (h: string, sure: boolean) => seen.set(h, (seen.get(h) ?? false) || sure);
+  const followed = new Set<string>();       // chain events already looked into (no loops)
   const walk = (fx: Fx | undefined, sure: boolean) => {
     if (!fx) return;
     for (const [r, n] of Object.entries(fx.rep || {})) if (n) note(`${RACE_NAME[r as Race]} 평판 ${n > 0 ? "▲" : "▼"}`, sure);
@@ -590,6 +591,9 @@ export function hintsFor(c: ChoiceDef, kind: string): string[] {
     for (const b of fx.bond ? [fx.bond].flat() : []) if (b.n) note(`${(COMP as any).companions[b.id]?.name ?? b.id}의 마음 ${b.n > 0 ? "▲" : "▼"}`, sure);
     if (fx.companion?.do === "join" || fx.companion?.do === "accept") note(`${(COMP as any).companions[fx.companion.id]?.name ?? fx.companion.id} 동행`, sure);
     if (fx.corruption) note("오염될 수 있다", sure);
+    // a chain event with a single choice is where this choice really lands: hint its effects too
+    const after = fx.next ? EV_BY.get(fx.next) : undefined;
+    if (after && after.choices.length === 1 && !followed.has(after.id)) followed.add(after.id), walk(after.choices[0].ok?.fx, sure);
     if (fx.fight) { note("전투", sure); walk(fx.fight.win?.fx, sure); walk(fx.fight.lose?.fx, false); }
   };
   walk(c.ok?.fx, true);
