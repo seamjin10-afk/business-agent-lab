@@ -126,7 +126,7 @@ function createView() {
   return `<div class="sheet">
     <h2>모험단 만들기</h2>
     <p class="muted">종족·커리어를 고르거나 비워 두고 굴리면, 나머지(능력치·기술·재능·장비)는 v54 공방 규칙대로 정해집니다.
-      워해머 공방에서 만든 캐릭터는 저장 파일(.json)로 불러올 수 있습니다. 동료는 지금만 넣을 수 있고, 이후에는 용병으로만 늘어납니다.</p>
+      워해머 공방에서 만든 캐릭터는 저장 파일(.json)로 불러올 수 있습니다. 직접 만든 동료는 지금만 넣을 수 있습니다. 이후 동료는 이야기 속에서 만나는 인물들입니다.</p>
     <div class="grid2">${ui.draft.map((_, i) => slotView(i)).join("")}</div>
     <div class="row" style="margin-top:12px">
       ${ui.draft.length < G.config.partyMax ? `<button data-act="add-slot">동료 추가</button>` : ""}
@@ -313,15 +313,22 @@ function memberCard(m: G.Member) {
       <div class="name">${esc(G.nameOf(m))} ${m.hero ? `<small>주인공</small>` : ""}</div>
       <small>${SPECIES_KO[s.species]} · ${esc(careerName(s))}</small>
       <div class="stats">운명점 ${G.fateOf(s)} · XP ${s.xp} · 운드 ${E.derived(s).wounds}${m.hero ? "" : ` · ${esc(G.alignLabel(m.align, false))}`}</div>
-      ${m.hero ? "" : `<div class="stats">신뢰 ${m.trust}</div><div class="meter"><i style="width:${m.trust}%"></i></div>`}
+      ${m.companion ? companionLine(m) : m.hero ? "" : `<div class="stats">신뢰 ${m.trust}</div><div class="meter"><i style="width:${m.trust}%"></i></div>`}
       <div class="row" style="margin-top:4px"><span class="muted" style="font-size:12px">성장</span>
         <select data-f="growth-${m.id}"><option value="auto" ${(m.growth ?? "auto") === "auto" ? "selected" : ""}>자동 (직업 주요 능력치)</option><option value="manual" ${m.growth === "manual" ? "selected" : ""}>직접 고르기</option></select>
         ${m.growth === "manual" && G.canGrow(m) ? `<button class="grow-badge" data-act="growfor-${m.id}">성장 가능</button>` : ""}</div>
       ${job ? "" : `<div class="row" style="margin-top:4px"><span class="muted" style="font-size:12px">엔데버</span>
         <select data-f="endeavour-${m.id}"><option value="auto" ${m.endeavour === "auto" ? "selected" : ""}>자동</option>${stats}</select></div>`}
       ${rune}
-      ${m.hero ? "" : `<button class="quiet" style="font-size:12px;padding:2px 6px" data-act="dismiss-${m.id}">${ui.confirmDismiss === m.id ? "정말 내보내기 (한 번 더)" : "내보내기"}</button>`}
+      ${m.hero || m.temp ? "" : `<button class="quiet" style="font-size:12px;padding:2px 6px" data-act="dismiss-${m.id}">${ui.confirmDismiss === m.id ? "정말 내보내기 (한 번 더)" : "내보내기"}</button>`}
     </div></div>`;
+}
+
+/** A quest companion: how far they trust us, and whether they travel for this quest only or fight from the back. */
+function companionLine(m: G.Member) {
+  const c = ui.run!.companions?.[m.companion!], n = c?.bond ?? 0, sb = G.companionConfig.supportBonus;
+  const tag = m.support ? `임시 동행 · 뒤에서 지원 (아군 WS/BS +${sb.per}, 최대 +${sb.max})` : m.temp ? "임시 동행 (이번 의뢰까지)" : "정식 동료";
+  return `<div class="stats">${tag}</div><div class="stats">관계: ${esc(G.bondWord(n))}</div><div class="meter"><i style="width:${Math.max(0, Math.min(100, n))}%"></i></div>`;
 }
 
 function runePanel(m: G.Member, job?: G.RuneJob) {
@@ -346,7 +353,7 @@ function mapBoard(highlight?: string) {
   const run = ui.run!;
   const marks = Object.keys(MAP_POS).map(r => {
     const [x, y] = MAP_POS[r], done = G.mainDone(run, r), total = G.mainTotal(r);
-    const majors = G.majorsOf(r).filter(e => e.id !== "major-ep-2");
+    const majors = G.visibleMajors(run, r);
     const won = majors.filter(e => run.flags["done-" + e.id.replace(/^major-/, "")]).length;
     const here = run.region === r, known = run.visited.includes(r);
     return `<div class="map-mark ${here ? "here" : ""} ${highlight === r ? "target" : ""}" style="left:${x}%;top:${y}%">
@@ -369,7 +376,7 @@ function journalView() {
   return regions.map(r => {
     const evs = G.mainEvents(r), done = G.mainDone(run, r);
     const next = evs[done];
-    const majors = G.majorsOf(r).filter(e => e.id !== "major-ep-2");
+    const majors = G.visibleMajors(run, r);
     return `<div class="journal"><h3>${esc(G.regionName(r))} ${run.region === r ? `<small class="muted">· 지금 여기</small>` : ""}</h3>
       <ol>${evs.slice(0, done).map(e => `<li class="done">${esc(e.title)}</li>`).join("")}
       ${next ? `<li class="next">${run.region === r ? "다음 이야기가 곧 찾아온다" : "이 지역에 돌아오면 이어진다"}</li>` : `<li class="done">이 지역의 이야기를 모두 겪었다</li>`}</ol>

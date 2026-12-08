@@ -10,6 +10,7 @@ const args = process.argv.slice(2);
 const N = Number(args[args.indexOf("--n") + 1]) || 200;
 const FAST = args.includes("--fast");
 const VERBOSE = args.includes("--verbose");
+const SEED = Number(args.find(a => a.startsWith("--seed="))?.slice(7) ?? 1000);
 const PARTY = Number(args[args.indexOf("--party") + 1]) || 4; // 주인공 포함 시작 인원
 // --policy good: 선(G)·질서(L) 선택을 고름 / evil: 악(E)·혼돈(C) 선택을 고름 / random(기본)
 const POLICY = args.includes("--policy") ? args[args.indexOf("--policy") + 1] : "random";
@@ -58,12 +59,13 @@ const warnings = new Map<string, number>();
 const majors = new Map<string, number>();
 let repSum = 0, fallenInFights = 0, turns = 0, doomSum = 0, fights = 0, wins = 0, hires = 0, deaths = 0, stuck = 0;
 const t0 = Date.now();
+const mainSum = new Map<string, number>(), mainVisit = new Map<string, number>(), joined = new Map<string, number>();
 
 for (let i = 0; i < N; i++) {
   const hero = G.randomCharacter();
   const taken = [G.nameOf({ state: hero } as any)];
   const companions = Array.from({ length: PARTY - 1 }, () => { const c = G.randomCharacter({}, taken); taken.push(c.profile.name); return c; });
-  const run = G.createRun({ seed: 1000 + i, hero, companions });
+  const run = G.createRun({ seed: SEED + i, hero, companions });
   let steps = 0;
   for (;;) {
     if (++steps > 2000) { stuck++; console.log(`  막힘: seed ${run.seed} turn ${run.turn}`); break; }
@@ -90,6 +92,8 @@ for (let i = 0; i < N; i++) {
   }
   turns += run.turn; doomSum += run.doom; deaths += run.fallen.length;
   for (const k of Object.keys(run.flags)) if (k.startsWith("done-")) majors.set(k, (majors.get(k) || 0) + 1);
+  for (const r of Object.keys(run.main || {})) { mainSum.set(r, (mainSum.get(r) || 0) + run.main[r]); if (run.visited.includes(r)) mainVisit.set(r, (mainVisit.get(r) || 0) + 1); }
+  for (const [id, c] of Object.entries(run.companions || {})) if ((c as any).stage === "joined") joined.set(id, (joined.get(id) || 0) + 1);
   repSum += Math.max(run.rep.human, run.rep.dwarf, run.rep.elf);
   for (const w of run.warnings) warnings.set(w, (warnings.get(w) || 0) + 1);
 }
@@ -106,6 +110,7 @@ console.log(`  전투당 쓰러져 죽은 아군 ${(fallenInFights / Math.max(1,
 console.log(`  전투 ${fights}번, 승률 ${fights ? (100 * wins / fights).toFixed(1) : 0}% · 고용 ${hires}번 · 사망 ${deaths}명`);
 console.log(`  선택 방식 ${POLICY} · 가장 높은 종족 평판 평균 ${(repSum / N).toFixed(1)} · 대형 퀘스트 성공: ${[...majors].map(([k, v]) => `${k} ${pct(v)}`).join(" · ") || "없음"}`);
 console.log(`  결말: ${[...endings].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v)}`).join(" · ")}`);
+console.log(`  메인 진행(방문한 판 기준 평균): ${[...mainSum].map(([r, v]) => `${r} ${(v / Math.max(1, mainVisit.get(r) || 1)).toFixed(1)}/${G.mainTotal(r)}`).join(" · ")} · 정식 동료: ${[...joined].map(([k, v]) => `${k} ${pct(v)}`).join(" · ") || "없음"}`);
 const never = G.events.filter(e => !count.has(e.id)).map(e => e.id);
 console.log(`  한 번도 안 나온 사건 ${never.length}개${never.length ? ": " + never.join(", ") : ""}`);
 if (warnings.size) console.log(`  경고:\n    ` + [...warnings].map(([k, v]) => `${k} ×${v}`).join("\n    "));

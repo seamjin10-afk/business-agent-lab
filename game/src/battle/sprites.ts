@@ -58,6 +58,7 @@ const ART_ALIAS: Record<string, string> = {
   "ph-cultist": "cultist", "ph-magus": "cultist", "cult-acolyte": "cult-noble", "skaven-warrior": "clanrat",
   stormvermin: "clanrat", thug: "bandit", "pit-fighter": "bandit", human: "bandit", "tzeentch-lesser": "pink-horror",
   "scion-sentinel": "scion", dwarf: "D1", elf: "E1", "blue-horror": "pink-horror",
+  "druchii-corsair": "scion", "druchii-assassin": "cult-noble",
 };
 /** The picture set to draw for a unit id: its own, a stand-in, or the id itself (placeholder path). */
 export const artFor = (unit: string) => (painted.has(unit) ? unit : ART_ALIAS[unit] && painted.has(ART_ALIAS[unit]) ? ART_ALIAS[unit] : unit);

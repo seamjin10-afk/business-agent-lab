@@ -12,6 +12,7 @@ import REG from "./data/regions.json";
 import EVD from "./data/events.json";
 import END from "./data/endings.json";
 import NAMES from "./data/names.json";
+import COMP from "./data/companions.json";
 import "./enemies";
 
 // ---------------------------------------------------------------- types
@@ -35,6 +36,9 @@ export interface Member {
   race?: Race;
   portrait?: string;       // player's picture (data URL, 300x400); default art otherwise
   growth?: "auto" | "manual";  // auto: XP goes into the career's characteristics each turn
+  companion?: string;      // a quest companion's id (data/companions.json)
+  temp?: boolean;          // with the company for the current quest only
+  support?: boolean;       // a temporary companion beyond the 4 fighters: backs the others up instead
 }
 
 export interface Fx {
@@ -51,6 +55,8 @@ export interface Fx {
   fate?: number;           // Fate points for every member
   magicItem?: { type?: string; name?: string };   // a magic item rolled on the v54 Archives tables (type: weapon, armour, shield, wand, ring, talisman, oddity, arrow, staff, scroll, random)
   barding?: "mail" | "plate" | "ithilmar";        // barding for the hero's mount
+  companion?: { id: string; do: "meet" | "join" | "leave" | "accept" | "part" };  // quest companion story
+  bond?: { id: string; n: number; key: string; why?: string } | { id: string; n: number; key: string; why?: string }[];
 }
 
 export interface FightDef {
@@ -92,6 +98,7 @@ export interface EventDef {
   weight?: number;
   repeat?: number;         // 0/undefined = once; n = may come back n turns after it was seen
   chain?: boolean;         // only reached through another event's fx.next
+  hidden?: boolean;        // major quest kept off the journal and map until its conditions are met
   choices: ChoiceDef[];
 }
 
@@ -121,6 +128,14 @@ export interface FightResult {
   winner: "allies" | "enemies";
   /** per member: died in the battle (the engine's dead flag), and Fate left after the battle */
   allies: { memberId: string; dead: boolean; fate?: number }[];
+}
+
+/** A quest companion's story with the company (never a resource to spend). */
+export interface CompanionState {
+  stage: "met" | "temp" | "away" | "joined" | "parted";
+  bond: number;
+  state?: any;             // their character, kept while they are away
+  keys: string[];          // bond changes already applied (each happens once)
 }
 
 /** A company runesmith's engraving work (v54 extended Runesmithing test, SL piles up each turn). */
@@ -156,6 +171,7 @@ export interface Run {
   nextId: number;
   runeJobs?: RuneJob[];
   main?: Record<string, number>;   // region -> main story events completed
+  companions?: Record<string, CompanionState>;
   nextMain?: number;               // turn from which the next main story event may come
 }
 
@@ -322,6 +338,7 @@ function value(run: Run, key: string): number | null {
     case "party": return run.members.length;
     case "align": return run.align[sub as keyof Align] ?? null;
     case "main": return run.main?.[sub] ?? 0;
+    case "bond": return run.companions?.[sub]?.bond ?? 0;
     default: return null;
   }
 }
@@ -349,6 +366,9 @@ export function test(run: Run, req: Req | undefined): boolean {
       case "grudge": ok = sub ? run.rep[sub as Race] < config.rep.grudgeBelow : RACES.some(r => run.rep[r] < config.rep.grudgeBelow); break;
       case "species": ok = run.members.some(x => x.state.species === sub); break;
       case "alignment": ok = alignLabel(run.align) === sub.replace(/_/g, " "); break;
+      case "with": ok = run.members.some(m => m.companion === sub); break;               // travelling with us now
+      case "joined": ok = run.companions?.[sub]?.stage === "joined"; break;               // formal companion
+      case "met": ok = !!run.companions?.[sub]; break;
       default: throw Error(`알 수 없는 조건: ${req}`);
     }
   }
@@ -410,14 +430,20 @@ function nextMain(run: Run): EventDef | null {
 function completeMain(run: Run, ev: EventDef) {
   (run.main ||= {})[ev.region!] = Math.max(run.main[ev.region!] ?? 0, ev.order ?? 0);
   const M = config.main;
-  run.nextMain = run.turn + 1 + M.gapMin + Math.floor(next(run) * (M.gapMax - M.gapMin + 1));
+  // steps of the same scenario follow on the next turn; a new scenario waits a gap of common events
+  const after = EVENTS.find(e => e.kind === "main" && e.region === ev.region && e.order === (ev.order ?? 0) + 1);
+  run.nextMain = ev.scenario && after?.scenario === ev.scenario ? run.turn + 1
+    : run.turn + 1 + M.gapMin + Math.floor(next(run) * (M.gapMax - M.gapMin + 1));
   log(run, `이야기 진행 · ${ev.title}`, "main");
 }
 
 export const mainTotal = (region: string) => EVENTS.filter(e => e.kind === "main" && e.region === region).length;
 export const mainDone = (run: Run, region: string) => run.main?.[region] ?? 0;
 export const mainEvents = (region: string) => EVENTS.filter(e => e.kind === "main" && e.region === region).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-export const majorsOf = (region: string) => EVENTS.filter(e => e.kind === "major" && e.region === region);
+export const majorsOf = (region: string) => EVENTS.filter(e => e.kind === "major" && e.region === region && !e.chain);
+/** Majors the player may know about: hidden ones stay unnamed until they open up or are done. */
+export const visibleMajors = (run: Run, region: string) =>
+  majorsOf(region).filter(e => !e.hidden || run.flags["done-" + e.id.replace(/^major-/, "")] || test(run, e.req));
 
 function pickEvent(run: Run): EventDef {
   const pool = EVENTS.filter(e => e.kind !== "system" && e.kind !== "main" && !e.chain && eligible(run, e));
@@ -743,6 +769,8 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
     chips.push(run.rep.dwarf >= need ? engraveRune(hero(run), fx.rune) : `드워프 평판 ${need} 이상이어야 룬을 새겨 준다 (지금 ${run.rep.dwarf})`);
   }
   if (fx.magicItem) chips.push(giveMagicItem(run, hero(run), fx.magicItem));
+  if (fx.companion) chips.push(...companionStep(run, fx.companion.id, fx.companion.do));
+  for (const b of [fx.bond ?? []].flat()) chips.push(...bondChange(run, b.id, b.n, b.key, b.why));
   if (fx.barding) {
     const s = hero(run).state;
     if (s.mount) { s.mount.barding = fx.barding; chips.push(`${nameOf(hero(run))}의 탈것에 ${MOUNTS.profile(s)?.barding ?? "마갑"}`); }
@@ -821,7 +849,7 @@ export function finishFight(run: Run, r: FightResult): Outcome {
     if (f.eventKind === "major") chips.push(...gainFate(run, config.fate.onMajor, "대형 퀘스트"));
     const mainEv = f.mainEvent && EV_BY.get(f.mainEvent);
     if (mainEv) completeMain(run, mainEv);
-    if (f.ally && run.rep[f.ally] >= config.rep.grudgeBelow && next(run) < config.fight.recruitChance) makeOffer(run, f.ally);
+    // (no gold recruits: companions come only through quests — user rule 2026-12-08)
     log(run, `${f.label} 승리`, "fight");
   } else {
     text = f.lose?.text ?? "모험단이 무너졌다. 겨우 목숨만 건져 물러났다.";
@@ -906,6 +934,8 @@ export function dismiss(run: Run, memberId: string) {
   const m = run.members.find(x => x.id === memberId);
   if (!m || m.hero) throw Error("주인공은 내보낼 수 없습니다.");
   run.members = run.members.filter(x => x !== m);
+  if (m.companion) { const c = companionState(run, m.companion); c.state = m.state; c.stage = m.temp ? "away" : "parted"; }
+  arrangeParty(run);
   cancelRuneJob(run, m.id);
   log(run, `${nameOf(m)}이(가) 모험단을 떠났다.`, "party");
 }
@@ -994,6 +1024,95 @@ function runeWork(run: Run, m: Member, job: RuneJob): string {
   try { E.attachRune(target.state, job.itemKey, job.rune, true); } catch (e) { return `${nameOf(m)} · 각인 실패: ${(e as Error).message}`; }
   log(run, `${nameOf(m)}이(가) ${nameOf(target)}의 장비에 ${name}을(를) 새겼다.`, "rune");
   return `${nameOf(m)} · ${nameOf(target)}의 장비에 ${name} 완성`;
+}
+
+// ---------------------------------------------------------------- quest companions
+
+const CDEF: Record<string, any> = (COMP as any).companions;
+export const companionDefs = CDEF;
+export const companionConfig = COMP as any;
+export const fighters = (run: Run) => run.members.filter(m => !m.support);
+export const formalCount = (run: Run) => run.members.filter(m => !m.temp).length;
+
+/** Bond in words, never the number (경계 · 협력 · 신뢰 · 깊은 신뢰). */
+export function bondWord(n: number): string {
+  let w = "";
+  for (const [at, word] of (COMP as any).bond.words) if (n >= at) w = word;
+  return w;
+}
+
+function companionState(run: Run, id: string): CompanionState {
+  const all = (run.companions ||= {});
+  return all[id] ||= { stage: "met", bond: (COMP as any).bond.start, keys: [] };
+}
+
+function companionCharacter(id: string): any {
+  const d = CDEF[id];
+  const s = randomCharacter({ species: d.species, careerId: d.careerId, name: d.name });
+  s.xp += d.xp || 0; s.xpEarned += d.xp || 0;
+  autoSpend(null, s);
+  if (d.mount) s.mount = { ...d.mount };
+  autoEquip(s);
+  return s;
+}
+
+/** Re-balances fighters and supporters: at most config.partyMax fight, temporary companions step back first. */
+function arrangeParty(run: Run) {
+  let room = config.partyMax - run.members.filter(m => !m.temp).length;
+  for (const m of run.members.filter(x => x.temp)) { m.support = room <= 0; if (room > 0) room--; }
+}
+
+function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "accept" | "part"): string[] {
+  const d = CDEF[id];
+  if (!d) { run.warnings.push(`없는 동료: ${id}`); return []; }
+  const c = companionState(run, id);
+  const inParty = run.members.find(m => m.companion === id);
+  if (step === "meet") return [`${d.name}을(를) 만났다`];
+  if (step === "join") {
+    if (inParty || c.stage === "parted") return [];
+    const state = c.state ?? companionCharacter(id);
+    const m = addMember(run, state, false, { ...d.align }, undefined);
+    m.companion = id; m.temp = c.stage !== "joined";
+    c.stage = c.stage === "joined" ? "joined" : "temp";
+    arrangeParty(run);
+    log(run, `${d.name}이(가) ${m.temp ? "이번 일에 함께한다" : "모험단에 돌아왔다"}.`, "party");
+    return [`${d.name} ${m.temp ? "임시 동행" : "합류"}${m.support ? " (정원이 차서 뒤에서 지원)" : ""}`];
+  }
+  if (step === "leave") {
+    if (!inParty || !inParty.temp) return [];
+    c.state = inParty.state; c.stage = "away";
+    run.members = run.members.filter(m => m !== inParty);
+    arrangeParty(run);
+    log(run, `${d.name}이(가) 자기 일로 돌아갔다.`, "party");
+    return [`${d.name}이(가) 본업으로 돌아갔다`];
+  }
+  if (step === "accept") {
+    if (formalCount(run) >= config.partyMax && !(inParty && !inParty.temp)) return [`정원이 차서 ${d.name}을(를) 정식으로 맞을 수 없다 (먼저 한 명을 내보내야 한다)`];
+    c.stage = "joined";
+    if (inParty) inParty.temp = false;
+    else { const m = addMember(run, c.state ?? companionCharacter(id), false, { ...d.align }); m.companion = id; m.temp = false; }
+    arrangeParty(run);
+    log(run, `${d.name}이(가) 정식으로 모험단에 합류했다.`, "party");
+    return [`${d.name} 정식 합류`];
+  }
+  // part: goes their own way for good
+  if (inParty) { c.state = inParty.state; run.members = run.members.filter(m => m !== inParty); arrangeParty(run); }
+  c.stage = "parted";
+  log(run, `${d.name}과(와) 헤어졌다.`, "party");
+  return [`${d.name}과(와) 각자의 길로`];
+}
+
+/** A bond change tied to one concrete deed; the same deed never counts twice. */
+function bondChange(run: Run, id: string, n: number, key: string, why?: string): string[] {
+  const d = CDEF[id];
+  if (!d || !n) return [];
+  const c = companionState(run, id);
+  if (c.keys.includes(key)) return [];
+  c.keys.push(key);
+  const before = bondWord(c.bond);
+  c.bond = clamp(c.bond + n, 0, 100);
+  const after = bondWord(c.bond);
+  return [`${d.name} ${n > 0 ? "▲" : "▼"}${why ? ` · ${why}` : ""}${after !== before ? ` (${before} → ${after})` : ""}`];
 }
 
 // ---------------------------------------------------------------- growth

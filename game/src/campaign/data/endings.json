@@ -27,7 +27,7 @@
         },
         {
           "any": [
-            "flag:done-cult",
+            "main:ulthuan>=27",
             "flag:done-nkari"
           ]
         },

@@ -30,11 +30,15 @@ derive("elf", "cult-noble", { name: "쾌락 컬트 귀족", faction: "chaos", st
 derive("human", "bandit", { name: "산적", faction: "humans", stats: { WS: 30, BS: 25 }, maxWounds: 11, weapons: [weapon("몽둥이", 5)] });
 derive("human", "norse-raider", { name: "노스카 약탈자", faction: "chaos", stats: { WS: 40, S: 40, T: 40 }, maxWounds: 15, weapons: [weapon("도끼", 8)] });
 
+// [임시 수치] 울쑤안 시나리오 4~5의 드루키(다크엘프). 원서 스탯을 찾으면 교체.
+derive("elf", "druchii-corsair", { name: "드루키 해적", faction: "druchii", stats: { WS: 45, BS: 40, WP: 35 }, maxWounds: 14, armour: { head: 0, body: 2, leftArm: 2, rightArm: 2, leftLeg: 0, rightLeg: 0 }, weapons: [weapon("굽은 검", 7)] });
+derive("elf", "druchii-assassin", { name: "드루키 암살자", faction: "druchii", stats: { WS: 60, I: 65, Ag: 60, Dex: 50 }, maxWounds: 14, weapons: [weapon("독 단검", 6, { reach: "Very Short", qualities: { Fast: 1 } })] });
+
 // 블랙오크 = 오크 + 엘리트 특성 (4판 코어 339쪽: WS +20, BS +20, WP +20). 무기·갑옷은 오크 그대로.
 elite("orc", "black-orc", "블랙오크");
 
 // [임시 수치] 위 derive()는 원서 스탯이 없는 적만 쓴다. (블랙오크는 원서 엘리트 규칙)
-export const CAMPAIGN_ENEMIES = ["cult-acolyte", "cult-noble", "bandit", "norse-raider", "black-orc"];
+export const CAMPAIGN_ENEMIES = ["cult-acolyte", "cult-noble", "bandit", "norse-raider", "black-orc", "druchii-corsair", "druchii-assassin"];
 
 // ---------------------------------------------------------------- 원서 스탯 (번역 자료)
 // docs/warhammer-campaign-inputs/2026-12-08/sources/WFRP_제국_젠취컬트와시나리오_전문.md
