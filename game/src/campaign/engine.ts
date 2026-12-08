@@ -569,6 +569,8 @@ export function hintsFor(c: ChoiceDef, kind: string): string[] {
     if (fx.fame) note("명성", sure);
     if (fx.doom && fx.doom > 0 && DOOM_KINDS.includes(kind)) note("세상이 위태로워질 수 있다", sure);
     if (fx.gear || fx.magicItem || fx.rune) note("보상", sure);
+    for (const b of fx.bond ? [fx.bond].flat() : []) if (b.n) note(`${(COMP as any).companions[b.id]?.name ?? b.id}의 마음 ${b.n > 0 ? "▲" : "▼"}`, sure);
+    if (fx.companion?.do === "join" || fx.companion?.do === "accept") note(`${(COMP as any).companions[fx.companion.id]?.name ?? fx.companion.id} 동행`, sure);
     if (fx.fight) { note("전투", sure); walk(fx.fight.win?.fx, sure); walk(fx.fight.lose?.fx, false); }
   };
   walk(c.ok?.fx, true);
