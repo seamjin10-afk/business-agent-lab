@@ -16,8 +16,15 @@ const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&a
 
 const ART = import.meta.glob("../../../docs/art/*.{webp,png,jpg}", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const art = (file: string) => ART[`../../../docs/art/${file}`];
-const BG = import.meta.glob("../assets/bg/*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
-const bgUrl = (name?: string) => (name && BG[`../assets/bg/${name}.png`]) || "";
+const BG = import.meta.glob("../assets/bg/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const UI_ART = import.meta.glob("../assets/ui/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const uiArt = (name: string) => UI_ART[`../assets/ui/${name}.webp`] || "";
+/** Background picture; while the world is still calm (Doom tier 0) the bright version is used. */
+function bgUrl(name?: string) {
+  if (!name) return "";
+  const bright = ui.run && G.doomTier(ui.run.doom) === 0 ? BG[`../assets/bg/${name}-bright.webp`] : "";
+  return bright || BG[`../assets/bg/${name}.webp`] || "";
+}
 const SPECIES_ART: Record<string, string> = { Human: "Human.webp", Dwarf: "Dwarf.webp", "High Elf": "High-Elf.webp", "Wood Elf": "Wood-Elf.webp", Halfling: "Halfling.webp" };
 function portraitOf(m: { state: any; portrait?: string }) {
   return m.portrait || art(`career-${m.state.career}.webp`) || art(SPECIES_ART[m.state.species]) || "";
@@ -61,7 +68,7 @@ function render() {
 
 function titleView() {
   const saved = loadSaved();
-  return `<div class="title">
+  return `<div class="title-bg" style="background-image:url('${uiArt("title")}')"></div><div class="title">
     <h1>Old World Company</h1>
     <p class="muted">워해머 판타지 세계에서 모험단을 이끌고 스무 해를 살아남는 이야기</p>
     <div class="card">
@@ -145,6 +152,7 @@ function bar() {
     <span class="res" title="명성">${ICON.fame}<b>${esc(G.fameName(run.fame))}</b></span>
     <span class="res muted">성향 ${esc(G.alignLabel(run.align))}</span>
     <span class="spacer"></span>
+    <button class="quiet" data-act="map">지도</button>
     <button class="quiet" data-act="play">모험</button>
     <button class="quiet" data-act="shop">상점</button>
     <button class="quiet" data-act="growth">성장</button>
@@ -170,7 +178,7 @@ function stageView() {
   if (!step) return "";
   if (step.kind === "ended") {
     const e = step.ending;
-    return `<div class="card event"><div class="bg ${bgUrl("ending-" + e.id) ? "" : "none"}" style="background-image:url('${bgUrl("ending-" + e.id)}')"></div>
+    return `<div class="card event"><div class="bg ${bgUrl(e.bg) ? "" : "none"}" style="background-image:url('${bgUrl(e.bg)}')"></div>
       <div class="text"><div class="kind">결말</div><h2>${esc(e.title)}</h2><p>${esc(e.text)}</p>
       <p class="muted">${esc(G.dateLabel(run))} · 명성 ${esc(G.fameName(run.fame))} · Doom ${run.doom} · 쓰러진 이 ${run.fallen.length}명</p>
       <div class="row"><button class="primary" data-act="new">새 모험단</button></div></div></div>`;
@@ -277,6 +285,13 @@ function runePanel(m: G.Member, job?: G.RuneJob) {
     <button style="font-size:12px;padding:2px 8px" data-act="rune-start-${m.id}">시작</button></div>`;
 }
 
+function mapLayer() {
+  const run = ui.run!;
+  const visited = run.visited.map(G.regionName).join(", ");
+  return `<div id="map-layer"><div class="card"><img src="${uiArt("map")}" alt="구세계 지도">
+    <p>지금 있는 곳: <b>${esc(G.regionName(run.region))}</b> · 가 본 곳: ${esc(visited)}</p><p class="muted">아무 곳이나 누르면 닫힙니다.</p></div></div>`;
+}
+
 // ------------------------------------------------------------------ growth
 
 function growthView() {
@@ -345,7 +360,7 @@ function startFight(manual: boolean) {
   });
   $("#battle-layer").hidden = false;
   runExternalBattle({
-    battle: b, sprites, background: step.fight.background,
+    battle: b, sprites, background: step.fight.background + (G.doomTier(run.doom) === 0 ? "-bright" : ""),
     onFinish: done => {
       $("#battle-layer").hidden = true;
       ui.outcome = G.finishFight(run, battleResult(run, done));
@@ -406,6 +421,7 @@ function act(name: string, el: HTMLElement) {
     if (name === "continue") { ui.run = loadSaved(); ui.step = null; ui.outcome = null; return go("play"); }
     if (name === "title") return go("title");
     if (name === "play") return go("play");
+    if (name === "map") { const m = $("#map-layer"); if (m) { m.remove(); return; } document.body.insertAdjacentHTML("beforeend", mapLayer()); (document.querySelector("#map-layer") as HTMLElement).onclick = () => document.querySelector("#map-layer")?.remove(); return; }
     if (name === "shop") return go("shop");
     if (name === "growth") return go("growth");
     if (name === "export" && run) return download(`old-world-company-${run.turn}.json`, G.save(run));

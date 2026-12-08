@@ -93,3 +93,9 @@ table.list th{color:var(--muted);font-weight:400}
 #battle-layer .app{grid-template-rows:0 minmax(0,1fr) auto}
 #battle-layer #board{grid-row:2;grid-column:1}
 #battle-layer #hud-actions{grid-row:3;grid-column:1}
+
+.title-bg{position:fixed;inset:0;background:center/cover no-repeat;opacity:.45;z-index:-1}
+.title .card{background:rgba(29,26,36,.85)}
+#map-layer{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:16px}
+#map-layer .card{max-width:min(1100px,96vw)}
+#map-layer img{width:100%;height:auto;border-radius:6px;display:block}

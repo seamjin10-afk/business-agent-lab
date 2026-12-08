@@ -1,11 +1,11 @@
 {
-  "_note": "지역·시나리오·조우 표. 시나리오 이름(name)은 작가용이라 플레이 화면에 나오지 않는다. 한 지역의 시나리오는 모두 동시에 진행된다. 조우 표는 Doom 단계(0~3)별 1d100 표이고 마지막 max는 100이어야 한다.",
+  "_note": "지역·시나리오·조우 표. 시나리오 이름(name)은 작가용이라 플레이 화면에 나오지 않는다. 한 지역의 시나리오는 모두 동시에 진행된다. 조우 표는 Doom 단계(0~3)별 1d100 표이고 마지막 max는 100이어야 한다. background: 전투 배경 이름(battle-*). Doom 0단계(고요)에는 -bright 판을 쓴다.",
   "regions": {
     "empire": {
       "name": "제국",
       "race": "human",
       "shopZone": "인간",
-      "background": "forest",
+      "background": "battle-forest",
       "intro": "[샘플] 라이크 강을 따라 늘어선 마을들. 순례자와 상인, 사냥꾼이 길을 메운다.",
       "scenarios": [
         {
@@ -44,7 +44,7 @@
       "name": "울쑤안",
       "race": "elf",
       "shopZone": "엘프",
-      "background": "coast",
+      "background": "battle-coast",
       "intro": "[샘플] 하얀 탑과 푸른 바다의 섬. 이방인을 바라보는 눈길이 차갑다.",
       "scenarios": [
         {
@@ -79,7 +79,7 @@
       "name": "카라즈 앙코르",
       "race": "dwarf",
       "shopZone": "드워프",
-      "background": "mountain",
+      "background": "battle-hall",
       "intro": "[샘플] 월드엣지 산맥의 깊은 협곡. 무너진 관문 너머로 망치 소리가 울린다.",
       "scenarios": [
         {
@@ -97,11 +97,11 @@
           { "max": 100, "enemies": ["skaven-warrior", "skaven-warrior", "skaven-warrior"] }
         ],
         [
-          { "max": 50, "enemies": ["orc", "goblin-swarm"] },
+          { "max": 50, "enemies": ["black-orc", "orc", "goblin"] },
           { "max": 100, "enemies": ["stormvermin", "skaven-warrior", "skaven-warrior"] }
         ],
         [
-          { "max": 50, "enemies": ["orc-swarm", "orc"] },
+          { "max": 50, "enemies": ["black-orc", "black-orc", "orc"] },
           { "max": 100, "enemies": ["stormvermin", "stormvermin", "clanrat-swarm"] }
         ]
       ]

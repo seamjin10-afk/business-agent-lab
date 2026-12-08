@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { C, D, F } from "../rules/engine.js";
 import { BattleSetup, DEFAULT_SETUP, Roster, createDemoBattle, partyActors, playerControls } from "./setup";
-import { Pose, allyArt, buildGenericTextures, hasPose, isPainted, preloadSprites, relativeHeight, spriteKey } from "./sprites";
+import { Pose, allyArt, artFor, buildGenericTextures, hasPose, isPainted, preloadSprites, relativeHeight, spriteKey, spriteMeta } from "./sprites";
 import { Hud, Speed } from "./hud";
 import * as K from "./ranks";
 import * as St from "./stress";
@@ -75,6 +75,7 @@ export class BattleScene extends Phaser.Scene {
   private useFortune = false;                        // spend Fortune on the next roll
   private hoverId = "";
   private dim?: Phaser.GameObjects.Rectangle;        // close-up backdrop shade
+  private backdrop?: Phaser.GameObjects.Image;
 
   constructor() { super("battle"); }
 
@@ -134,6 +135,12 @@ export class BattleScene extends Phaser.Scene {
     this.stress = St.newBook(this.b);
     this.turnKey = ""; this.lastRound = 0; this.useFortune = false;
     this.units.forEach(u => { u.box.destroy(); if (u.rig) this.textures.remove(u.rig.tex); });
+    // Painted battle background (battle-<name>[-bright].webp) over the drawn fallback.
+    this.backdrop?.destroy();
+    const bgName = String(setup.background).replace(/^(forest|coast|town|temple|hall)$/, "battle-$1").replace(/^mountain$/, "battle-hall");
+    const bgKey = [`bg:${bgName}`, `bg:${bgName.replace(/-bright$/, "")}`].find(k => this.textures.exists(k)) ?? "";
+    this.backdrop = bgKey ? this.add.image(W / 2, H / 2, bgKey).setDepth(1) : undefined;
+    if (this.backdrop) this.backdrop.setScale(Math.max(W / this.backdrop.width, H / this.backdrop.height));
     this.units.clear();
     this.tweens.killAll();
     this.time.removeAllEvents(); // a battle restarted mid-animation must not touch the old units
@@ -155,6 +162,7 @@ export class BattleScene extends Phaser.Scene {
   private makeUnit(a: any): Unit {
     let sprite = this.roster.sprites[a.id] || "generic";
     if (a.team === "allies" && isPainted(allyArt(a))) sprite = allyArt(a);   // delivered pictures win over rigs
+    else if (a.team !== "allies") sprite = artFor(sprite);
     const paintedFig = isPainted(sprite) ? PAINTED_HUMAN * relativeHeight(sprite, a) : 0;
     const n = C.footprint(a) > 1 && !C.trait(a, "Swarm") ? 1.5 : 1;
     const box = this.add.container(0, GROUND);
@@ -176,8 +184,9 @@ export class BattleScene extends Phaser.Scene {
       body = this.add.image(0, 0, key).setOrigin(0.5, 1 - (RIG_FOOT * 2) / tex.height).setScale(0.5);
     } else if (paintedFig) {
       // Pose pictures share one scale per unit (tools/import_art.py), so idle sets it for all.
-      body = this.add.image(0, 0, spriteKey(sprite, "idle")).setOrigin(0.5, 1);
-      body.setScale(paintedFig / body.height);
+      const meta = spriteMeta(sprite);
+      body = this.add.image(0, 0, spriteKey(sprite, "idle")).setOrigin(0.5, meta ? meta.baseline / meta.height : 1);
+      body.setScale(paintedFig / (meta?.body ?? body.height));
     } else {
       body = this.add.image(0, 0, spriteKey(sprite, "idle")).setOrigin(0.5, 1);
       body.setScale((64 * n) / body.width);

@@ -5,7 +5,12 @@ export const POSES = ["idle", "move", "melee", "ranged", "cast", "hit", "death"]
 export type Pose = (typeof POSES)[number];
 
 // Final sprites: src/assets/sprites/<unit>/<pose>.png (from tools/pixelize.py).
-const finals = import.meta.glob("../assets/sprites/*/*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const finals = import.meta.glob("../assets/sprites/*/*.{png,webp}", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+// tools/import_art.py: { body: idle body height px, baseline: feet line px from the top, height: canvas px }
+const metas = import.meta.glob("../assets/sprites/*/meta.json", { eager: true, import: "default" }) as Record<string, { body: number; baseline: number; height: number }>;
+export const spriteMeta = (unit: string) => metas[`../assets/sprites/${unit}/meta.json`];
+// Backgrounds (battle-*.webp are drawn behind the ranks; the campaign uses the rest).
+const backgrounds = import.meta.glob("../assets/bg/battle-*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 // Stand-ins downscaled from the reference illustrations until GPT sprites arrive.
 const placeholders = import.meta.glob("../assets/placeholder/*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 
@@ -14,11 +19,12 @@ const painted = new Set<string>();   // units with delivered pose pictures (not 
 
 export function preloadSprites(scene: Phaser.Scene) {
   for (const [path, url] of Object.entries(finals)) {
-    const [, unit, pose] = path.match(/sprites\/([^/]+)\/([^/]+)\.png$/)!;
+    const [, unit, pose] = path.match(/sprites\/([^/]+)\/([^/]+)\.(?:png|webp)$/)!;
     scene.load.image(`${unit}:${pose}`, url);
     available.add(`${unit}:${pose}`);
     if (pose === "idle") painted.add(unit);
   }
+  for (const [path, url] of Object.entries(backgrounds)) scene.load.image(`bg:${path.match(/bg\/(.+)\.webp$/)![1]}`, url);
   for (const [path, url] of Object.entries(placeholders)) {
     const unit = path.match(/placeholder\/([^/]+)\.png$/)![1];
     scene.load.image(`${unit}:placeholder`, url);
@@ -47,11 +53,22 @@ export function allyArt(a: any): string {
   return sp + type;
 }
 
+/** Stand-ins until a unit's own pictures arrive: enemy id -> a delivered unit that looks close. */
+const ART_ALIAS: Record<string, string> = {
+  "ph-cultist": "cultist", "ph-magus": "cultist", "cult-acolyte": "cult-noble", "skaven-warrior": "clanrat",
+  stormvermin: "clanrat", thug: "bandit", "pit-fighter": "bandit", human: "bandit", "tzeentch-lesser": "pink-horror",
+  "scion-sentinel": "scion", dwarf: "D1", elf: "E1", "blue-horror": "pink-horror",
+};
+/** The picture set to draw for a unit id: its own, a stand-in, or the id itself (placeholder path). */
+export const artFor = (unit: string) => (painted.has(unit) ? unit : ART_ALIAS[unit] && painted.has(ART_ALIAS[unit]) ? ART_ALIAS[unit] : unit);
+
 /** Figure height relative to a human, for painted pictures (species and creature size). */
 const RELATIVE: Record<string, number> = {
   H: 1, E: 1.04, W: 1.04, D: 0.82, F: 0.68,
   goblin: 0.75, clanrat: 0.85, "skaven-warrior": 0.85, stormvermin: 0.9, queek: 0.9, skarsnik: 1.3,
-  orc: 1.1, "chaos-warrior": 1.15, "chaos-lord": 1.2, "norse-raider": 1.05,
+  orc: 1.1, "black-orc": 1.2, "chaos-warrior": 1.15, "norse-raider": 1.05,
+  // art handoff (UNIT_DISPLAY_SIZES.json): Chaos Lord 1.4x a human, greater daemons 2x
+  "chaos-lord": 1.4, "keeper-of-secrets": 2, bloodthirster: 2, "great-unclean-one": 2, "lord-of-change": 2,
 };
 const SIZE: Record<string, number> = { Large: 1.6, Enormous: 2.4, Monstrous: 3 };
 export function relativeHeight(unit: string, a: any): number {

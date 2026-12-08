@@ -125,7 +125,7 @@ export interface RuneJob { smith: string; target: string; itemKey: string; rune:
 
 export interface LogEntry { turn: number; text: string; kind: string }
 
-export interface Ending { id: string; title: string; text: string }
+export interface Ending { id: string; title: string; text: string; bg?: string }
 
 export interface Run {
   v: 1;
@@ -940,11 +940,11 @@ export function setEndeavour(run: Run, memberId: string, key: string) {
 
 function endingById(id: string): Ending {
   const e = ENDINGS.find(x => x.id === id);
-  return e ? { id, title: e.title, text: e.text } : { id, title: id, text: "" };
+  return e ? { id, title: e.title, text: e.text, bg: e.bg } : { id, title: id, text: "" };
 }
 function pickEnding(run: Run): Ending {
   const e = ENDINGS.find(x => !x.special && test(run, x.req)) ?? ENDINGS.find(x => x.id === "default");
-  return { id: e.id, title: e.title, text: e.text };
+  return { id: e.id, title: e.title, text: e.text, bg: e.bg };
 }
 function finish(run: Run, e: Ending): Step {
   run.ended = e;

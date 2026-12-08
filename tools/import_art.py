@@ -16,7 +16,7 @@ For characters:
 Usage: python3 tools/import_art.py [codes...]   (no codes = everything in art_src)
 """
 from pathlib import Path
-import sys
+import json, sys
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,10 +32,12 @@ ENEMY = {
     "B6": "goblin", "B7": "bandit", "B8": "chaos-lord", "B9": "queek", "B10": "skarsnik",
     "B11": "scion", "B12": "elf-lord", "B13": "norse-raider", "B14": "daemonette",
     "B15": "bloodletter", "B16": "plaguebearer", "B17": "pink-horror", "B18": "keeper-of-secrets",
-    "B19": "bloodthirster", "B20": "great-unclean-one", "B21": "lord-of-change",
+    "B19": "bloodthirster", "B20": "great-unclean-one", "B21": "lord-of-change", "B22": "black-orc",
 }
 POSE = {"attack": "melee", "melee": "melee", "idle": "idle", "hit": "hit", "death": "death",
-        "cast": "cast", "ranged": "ranged", "move": "move", "dance": "cast"}
+        "cast": "cast", "ranged": "ranged", "move": "move", "dance": "cast",
+        "rune": "cast"}   # D3 runesmith: rune activation plays where other units cast
+BASELINE = 960            # delivered canvases put the feet on this line (CLAUDE_HANDOFF.ko.md)
 
 
 def cut_out(im: Image.Image) -> Image.Image:
@@ -66,7 +68,13 @@ def unit_of(code: str) -> str:
     return ENEMY.get(code.upper(), code)
 
 
+def bbox(im):
+    return im.getchannel("A").point(lambda a: 255 if a > 16 else 0).getbbox()
+
+
 def import_unit(folder: Path):
+    """All poses of a unit share one crop and one scale, so the feet stay put when poses swap.
+    Writes <pose>.webp and meta.json {body: idle body height px, baseline: px from the top}."""
     files = {p.stem.lower(): p for p in folder.glob("*.png")}
     if not files:
         return
@@ -77,32 +85,58 @@ def import_unit(folder: Path):
         if not pose:
             print(f"  skip {p.name}: unknown pose")
             continue
-        pics[pose] = trim(cut_out(Image.open(p)))
-    ref = pics.get("idle") or next(iter(pics.values()))
-    k = IDLE_PX / ref.height
+        if pose in pics and stem != "cast":
+            continue  # cast.png wins over an alias (dance/rune) if both exist
+        pics[pose] = cut_out(Image.open(p))
+    boxes = {k: bbox(v) for k, v in pics.items() if bbox(v)}
+    if not boxes:
+        return
+    sized = len({v.size for v in pics.values()}) == 1
+    if sized:   # delivered set: one canvas, one baseline
+        x0 = min(b[0] for b in boxes.values()); y0 = min(b[1] for b in boxes.values())
+        x1 = max(b[2] for b in boxes.values()); y1 = max(max(b[3] for b in boxes.values()), BASELINE)
+        cx = (x0 + x1) / 2
+        half = max(cx - x0, x1 - cx)
+        crop = (int(cx - half), y0, int(cx + half) + 1, y1)
+        ref = boxes.get("idle") or next(iter(boxes.values()))
+        body = ref[3] - ref[1]
+        baseline = BASELINE - y0
+        cropped = {k: v.crop(crop) for k, v in pics.items()}
+    else:       # loose pictures: trim each, feet at the bottom
+        cropped = {k: trim(v) for k, v in pics.items()}
+        body = (cropped.get("idle") or next(iter(cropped.values()))).height
+        baseline = None
+    k = IDLE_PX / body
     out = SPRITES / unit
     out.mkdir(parents=True, exist_ok=True)
-    for pose, im in pics.items():
+    for old in out.glob("*"):
+        old.unlink()
+    for pose, im in cropped.items():
         im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
-        im.save(out / f"{pose}.png", optimize=True)
-    print(f"{folder.name} -> sprites/{unit}: {', '.join(sorted(pics))}")
+        im.save(out / f"{pose}.webp", quality=88, method=6)
+    h = round(next(iter(cropped.values())).height * k)
+    (out / "meta.json").write_text(json.dumps({"body": IDLE_PX, "baseline": round(baseline * k) if baseline is not None else h, "height": h}), encoding="utf-8")
+    print(f"{folder.name} -> sprites/{unit}: {', '.join(sorted(cropped))}")
 
 
 def import_flat(folder: Path, dest: Path, size=None):
+    """Backgrounds and UI as WebP (a 1536x1024 PNG is ~3 MB; WebP ~0.3 MB)."""
     dest.mkdir(parents=True, exist_ok=True)
     for p in folder.glob("*.png"):
         im = Image.open(p).convert("RGBA" if dest == UI else "RGB")
-        if size:
+        if size and im.size != size:
             im = im.resize(size, Image.LANCZOS)
-        im.save(dest / p.name, optimize=True)
-        print(f"{folder.name}/{p.name} -> {dest.relative_to(ROOT)}/{p.name}")
+        im.save(dest / (p.stem + ".webp"), quality=86, method=6)
+        print(f"{folder.name}/{p.name} -> {dest.relative_to(ROOT)}/{p.stem}.webp")
 
 
 def main(codes):
-    for folder in sorted(SRC.iterdir()) if SRC.exists() else []:
+    src = Path(next((a.split("=", 1)[1] for a in codes if a.startswith("--src=")), SRC))
+    codes = [c for c in codes if not c.startswith("--src=")]
+    for folder in sorted(src.iterdir()) if src.exists() else []:
         if not folder.is_dir() or (codes and folder.name not in codes):
             continue
-        if folder.name == "bg":
+        if folder.name in ("bg", "backgrounds"):
             import_flat(folder, BG, (1536, 1024))
         elif folder.name == "ui":
             import_flat(folder, UI)

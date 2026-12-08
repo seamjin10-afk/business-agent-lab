@@ -44,7 +44,8 @@
             "text": "[샘플] 다음 날 자국은 지워져 있었다."
           }
         }
-      ]
+      ],
+      "bg": "event-empire-town"
     },
     {
       "id": "ph-02",
@@ -104,7 +105,8 @@
             "text": "[샘플] 그는 웃으며 물러났다."
           }
         }
-      ]
+      ],
+      "bg": "event-empire-town"
     },
     {
       "id": "ph-03",
@@ -136,7 +138,8 @@
                 },
                 "lose": {
                   "text": "[샘플] 교단원들은 흩어졌고, 당신은 겨우 빠져나왔다."
-                }
+                },
+                "background": "battle-town"
               }
             }
           }
@@ -154,7 +157,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "event-empire-town"
     },
     {
       "id": "no-01",
@@ -214,7 +218,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "event-empire-forest"
     },
     {
       "id": "no-02",
@@ -254,7 +259,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "event-empire-forest"
     },
     {
       "id": "cu-01",
@@ -294,7 +300,8 @@
             "text": "[샘플] 초대장은 불 속에서 보랏빛으로 탔다."
           }
         }
-      ]
+      ],
+      "bg": "event-ulthuan-court"
     },
     {
       "id": "cu-02",
@@ -323,7 +330,8 @@
                     },
                     "fame": 1
                   }
-                }
+                },
+                "background": "battle-temple"
               }
             }
           }
@@ -339,7 +347,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "event-ulthuan-court"
     },
     {
       "id": "nk-01",
@@ -379,7 +388,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "event-ulthuan-coast"
     },
     {
       "id": "nk-02",
@@ -415,7 +425,8 @@
                   "fx": {
                     "doom": 5
                   }
-                }
+                },
+                "background": "battle-coast"
               }
             }
           }
@@ -430,7 +441,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "event-ulthuan-coast"
     },
     {
       "id": "ep-01",
@@ -478,7 +490,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "event-karaz-gate"
     },
     {
       "id": "ep-02",
@@ -528,7 +541,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "event-karaz-hall"
     },
     {
       "id": "ep-03",
@@ -564,7 +578,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "event-karaz-hall"
     },
     {
       "id": "major-ph",
@@ -605,12 +620,14 @@
                   "fx": {
                     "doom": 8
                   }
-                }
+                },
+                "background": "battle-town"
               }
             }
           }
         }
-      ]
+      ],
+      "bg": "major-purple-hand"
     },
     {
       "id": "major-norsca",
@@ -655,7 +672,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "major-norsca"
     },
     {
       "id": "major-cult",
@@ -695,12 +713,14 @@
                   "fx": {
                     "doom": 8
                   }
-                }
+                },
+                "background": "battle-temple"
               }
             }
           }
         }
-      ]
+      ],
+      "bg": "major-masquerade"
     },
     {
       "id": "major-nkari",
@@ -739,12 +759,14 @@
                   "fx": {
                     "doom": 12
                   }
-                }
+                },
+                "background": "battle-temple"
               }
             }
           }
         }
-      ]
+      ],
+      "bg": "major-nkari"
     },
     {
       "id": "major-ep",
@@ -785,7 +807,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "major-eight-peaks"
     },
     {
       "id": "major-ep-2",
@@ -827,7 +850,8 @@
           }
         }
       ],
-      "chain": true
+      "chain": true,
+      "bg": "major-eight-peaks"
     },
     {
       "id": "co-tainted-grain",
@@ -869,7 +893,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "event-market"
     },
     {
       "id": "co-wounded",
@@ -904,7 +929,8 @@
             "text": "[샘플] 뒤돌아보지 않았다."
           }
         }
-      ]
+      ],
+      "bg": "event-road"
     },
     {
       "id": "co-bounty",
@@ -936,7 +962,8 @@
           "label": "다음 기회로",
           "ok": {}
         }
-      ]
+      ],
+      "bg": "event-market"
     },
     {
       "id": "co-dwarf-caravan",
@@ -974,7 +1001,8 @@
           "label": "거절한다",
           "ok": {}
         }
-      ]
+      ],
+      "bg": "event-road"
     },
     {
       "id": "co-elf-patrol",
@@ -1008,7 +1036,8 @@
           "label": "길을 비켜 준다",
           "ok": {}
         }
-      ]
+      ],
+      "bg": "event-road"
     },
     {
       "id": "co-militia",
@@ -1052,7 +1081,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "event-empire-forest"
     },
     {
       "id": "gr-merchant",
@@ -1075,7 +1105,8 @@
           "label": "그냥 나간다",
           "ok": {}
         }
-      ]
+      ],
+      "bg": "event-market"
     },
     {
       "id": "dm-blood-rain",
@@ -1235,7 +1266,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "event-karaz-gate"
     },
     {
       "id": "gromril-02",
@@ -1273,7 +1305,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "event-karaz-hall"
     },
     {
       "id": "gromril-03",
@@ -1317,7 +1350,8 @@
             }
           }
         }
-      ]
+      ],
+      "bg": "event-karaz-gate"
     }
   ]
 }

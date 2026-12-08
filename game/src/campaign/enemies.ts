@@ -21,8 +21,10 @@ derive("elf", "cult-noble", { name: "쾌락 컬트 귀족", faction: "chaos", st
 derive("human", "bandit", { name: "산적", faction: "humans", stats: { WS: 30, BS: 25 }, maxWounds: 11, weapons: [weapon("몽둥이", 5)] });
 derive("human", "norse-raider", { name: "노스카 약탈자", faction: "chaos", stats: { WS: 40, S: 40, T: 40 }, maxWounds: 15, weapons: [weapon("도끼", 8)] });
 
+derive("orc", "black-orc", { name: "블랙오크", stats: { WS: 45, S: 45, T: 45, WP: 40 }, maxWounds: 18, armour: { head: 3, body: 3, leftArm: 3, rightArm: 3, leftLeg: 3, rightLeg: 3 }, weapons: [weapon("큰 도끼", 10, { group: "Two-Handed" })] });
+
 // [임시 수치] 위 derive()는 원서 스탯이 없는 적만 쓴다.
-export const CAMPAIGN_ENEMIES = ["cult-acolyte", "cult-noble", "bandit", "norse-raider"];
+export const CAMPAIGN_ENEMIES = ["cult-acolyte", "cult-noble", "bandit", "norse-raider", "black-orc"];
 
 // ---------------------------------------------------------------- 원서 스탯 (번역 자료)
 // docs/warhammer-campaign-inputs/2026-12-08/sources/WFRP_제국_젠취컬트와시나리오_전문.md
