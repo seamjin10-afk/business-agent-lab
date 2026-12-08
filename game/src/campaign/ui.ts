@@ -45,6 +45,7 @@ const ui = {
   shopMember: "",
   draft: [] as (any | null)[],         // company being created: [hero, companions...]
   error: "",
+  confirmDismiss: "",
 };
 
 function save() { if (ui.run) try { localStorage.setItem(SAVE_KEY, G.save(ui.run)); } catch { /* storage full or blocked */ } }
@@ -169,7 +170,7 @@ function ensureStep() {
 
 function playView() {
   ensureStep();
-  return `<div class="main"><div class="stage">${stageView()}</div><div>${sideView()}</div></div>`;
+  return `<div class="main"><div class="stage">${ui.error ? `<div class="card err">${esc(ui.error)}</div>` : ""}${stageView()}</div><div>${sideView()}</div></div>`;
 }
 
 function stageView() {
@@ -267,7 +268,7 @@ function memberCard(m: G.Member) {
       ${job ? "" : `<div class="row" style="margin-top:4px"><span class="muted" style="font-size:12px">엔데버</span>
         <select data-f="endeavour-${m.id}"><option value="auto" ${m.endeavour === "auto" ? "selected" : ""}>자동</option>${stats}</select></div>`}
       ${rune}
-      ${m.hero ? "" : `<button class="quiet" style="font-size:12px;padding:2px 6px" data-act="dismiss-${m.id}">내보내기</button>`}
+      ${m.hero ? "" : `<button class="quiet" style="font-size:12px;padding:2px 6px" data-act="dismiss-${m.id}">${ui.confirmDismiss === m.id ? "정말 내보내기 (한 번 더)" : "내보내기"}</button>`}
     </div></div>`;
 }
 
@@ -448,7 +449,12 @@ function act(name: string, el: HTMLElement) {
     if (name === "fight-manual") return startFight(true);
     if (name === "fight-auto") return startFight(false);
     if (name === "tab-party" || name === "tab-log") { ui.tab = name.slice(4) as any; return render(); }
-    if (name.startsWith("dismiss-")) { if (confirm("정말 내보낼까요?")) { G.dismiss(run, name.slice(8)); save(); } return render(); }
+    if (name.startsWith("dismiss-")) {
+      // two clicks instead of confirm() (dialogs may be blocked where the page is embedded)
+      const id = name.slice(8);
+      if (ui.confirmDismiss === id) { G.dismiss(run, id); ui.confirmDismiss = ""; save(); } else ui.confirmDismiss = id;
+      return render();
+    }
     if (name.startsWith("rune-start-")) {
       const id = name.slice(11), [target, key] = val(`rune-target-${id}`).split("|");
       G.startRuneJob(run, id, target, key, Number(val(`rune-no-${id}`)));
@@ -466,7 +472,6 @@ function act(name: string, el: HTMLElement) {
     if (name.startsWith("buyitem-")) { G.buy(run, ui.shopMember, decodeURIComponent(name.slice(8))); save(); return render(); }
   } catch (e) {
     ui.error = (e as Error).message;
-    if (ui.view === "play") alert(ui.error);
     render();
   }
 }
@@ -488,7 +493,7 @@ function bind(root: HTMLElement) {
             const m = ui.run.members.find(x => x.id === name.slice(9));
             if (m) { m.portrait = await readPortrait(el); save(); render(); }
           }
-        } catch (e) { ui.error = (e as Error).message; alert(ui.error); }
+        } catch (e) { ui.error = (e as Error).message; render(); }
       };
     } else el.onclick = () => act(name, el);
   });
