@@ -137,3 +137,63 @@ button.attn{outline:2px solid #8ad58a}
 .meter.countdown{margin:6px 0 10px}
 .meter.countdown i{transition:width .1s linear}
 .choice.pass{opacity:.75}
+
+/* character forge (workshop creation steps in the game's style) */
+.fg-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.fg-tab{background:transparent;border-color:transparent;color:var(--muted);font-size:13px}
+.fg-tab.on{color:var(--gold);border-color:var(--gold)}
+.fg-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;align-items:start}
+@media (max-width:900px){.fg-layout{grid-template-columns:1fr}}
+.fg-summary{position:sticky;top:60px}
+.fg-summary h3{margin:2px 0}
+.fg-mini{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0;text-align:center;font-weight:600}
+.fg-mini small{display:block;color:var(--muted);font-size:10px;font-weight:400}
+.fg-progress{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
+.fg-block{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.fg-block h3{margin:0 0 8px;font-size:15px;display:flex;gap:8px;align-items:center}
+.fg-block h4{margin:4px 0 6px;font-size:13px;color:var(--muted)}
+.fg-block p{margin:4px 0}
+.fg-chip{font-size:12px;padding:4px 10px;border-radius:14px}
+.fg-chip.on{border-color:var(--gold);color:var(--gold)}
+.fg-species-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.fg-species{display:flex;flex-direction:column;gap:4px;text-align:left;padding:0 0 8px;overflow:hidden}
+.fg-species .fg-art{display:block;height:150px;background:#0b0a0e center top/cover no-repeat}
+.fg-species b,.fg-species small,.fg-species .fg-facts{padding:0 8px}
+.fg-species small{color:var(--muted);font-size:12px;line-height:1.35}
+.fg-species.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.fg-facts{display:flex;gap:6px;font-size:11px;color:var(--muted)}
+.fg-extra{margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
+.fg-field{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+.fg-field.wide input{width:100%}
+.fg-check{font-size:13px}
+.fg-career-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-top:8px}
+.fg-career{display:flex;flex-direction:column;gap:2px;text-align:left}
+.fg-career small{font-size:11px;color:var(--muted)}
+.fg-career.on{border-color:var(--gold);color:var(--gold)}
+.fg-tags{font-size:11px;color:var(--muted)}
+.fg-path{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.fg-path span{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:13px;display:flex;flex-direction:column}
+.fg-path span small{font-size:10px;color:var(--muted)}
+.fg-path span.on{border-color:var(--gold)}
+.fg-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.fg-stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.fg-stat b{font-size:22px}
+.fg-stat.on{border-color:var(--gold)}
+.fg-stat input,.fg-stat select{width:100%}
+.fg-step{display:inline-flex;align-items:center;gap:6px}
+.fg-step button{padding:1px 8px}
+.fg-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line);font-size:13px}
+.fg-row.on span:first-child{color:var(--gold)}
+.fg-talents{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
+.fg-talent{border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.fg-talent p{color:var(--muted);font-size:12px;margin:2px 0 4px}
+.fg-talent.on{border-color:var(--gold)}
+.fg-gears{display:flex;flex-wrap:wrap;gap:6px}
+.fg-gear{border:1px solid var(--line);border-radius:12px;padding:2px 10px;font-size:13px}
+.fg-gear button{padding:0 6px;font-size:11px}
+.fg-note{background:#262130;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px}
+.fg-warn{color:var(--bad);font-size:13px}
+.fg-good{color:var(--good);font-size:13px}
+.fg-issues{color:var(--bad);font-size:13px;margin:4px 0 10px;padding-left:18px}
+.fg-pick{border-color:var(--gold);margin-bottom:10px}
+.fg-pair{margin-top:10px}

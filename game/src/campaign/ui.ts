@@ -9,6 +9,8 @@ import { autoBattle, battleResult, createBattle } from "./battle";
 import { ICON } from "./icons";
 import { allyArt } from "../battle/sprites";
 
+import { newForge, forgeView, forgeAct, forgeInput, type Forge } from "./forge";
+
 const SAVE_KEY = "owc-run";
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -26,7 +28,7 @@ function bgUrl(name?: string) {
   const bright = ui.run && G.doomTier(ui.run.doom) === 0 ? BG[`../assets/bg/${name}-bright.webp`] : "";
   return bright || BG[`../assets/bg/${name}.webp`] || "";
 }
-const SPECIES_ART: Record<string, string> = { Human: "Human.webp", Dwarf: "Dwarf.webp", "High Elf": "High-Elf.webp", "Wood Elf": "Wood-Elf.webp", Halfling: "Halfling.webp" };
+const SPECIES_ART: Record<string, string> = { Human: "Human.webp", Dwarf: "Dwarf.webp", "High Elf": "High-Elf.webp", "Wood Elf": "Wood-Elf.webp", Halfling: "Halfling-portrait.webp" };
 const SPRITES = import.meta.glob("../assets/sprites/*/idle.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 /** Portrait: the player's picture, else the career illustration, else the delivered battle picture of that type, else the species art. */
 function portraitOf(m: { state: any; portrait?: string }) {
@@ -38,7 +40,7 @@ const REGION_BG: Record<string, string> = { empire: "event-empire-town", ulthuan
 
 // ------------------------------------------------------------------ state
 
-type View = "title" | "create" | "play" | "growth" | "shop";
+type View = "title" | "create" | "forge" | "play" | "growth" | "shop";
 const ui = {
   view: "title" as View,
   run: null as G.Run | null,
@@ -53,6 +55,7 @@ const ui = {
   error: "",
   confirmDismiss: "",
   guideClosed: false,
+  forge: null as Forge | null,         // a character being made step by step (workshop rules)
   // flowing clock (city-year / Cityborn style): turns pass on their own, big choices stop it
   clock: { speed: 1, paused: false, auto: false, acc: 0, wait: 0, read: 0 },
   feed: [] as { date: string; text: string; tone?: string }[],
@@ -96,6 +99,7 @@ function render() {
   const root = $("#camp");
   if (ui.view === "title") root.innerHTML = titleView();
   else if (ui.view === "create") root.innerHTML = createView();
+  else if (ui.view === "forge" && ui.forge) root.innerHTML = forgeView(ui.forge, ui.forge.slot === 0 ? "주인공" : `동료 ${ui.forge.slot}`, sp => art(SPECIES_ART[sp]) || "");
   else if (ui.view === "growth") root.innerHTML = bar() + growthView();
   else if (ui.view === "shop") root.innerHTML = bar() + shopView();
   else root.innerHTML = bar() + playView();
@@ -144,7 +148,8 @@ function slotView(i: number) {
     <div class="row"><input placeholder="이름 (비우면 무작위)" data-f="name-${i}" size="14">${speciesSel}
       <select data-f="career-${i}"><option value="">커리어 무작위</option></select></div>
     <div class="row" style="margin-top:6px">
-      <button data-act="roll-${i}">v54 규칙으로 굴리기</button>
+      <button class="primary" data-act="forge-${i}">직접 만들기 (공방 생성 단계)</button>
+      <button data-act="roll-${i}">무작위로 굴리기</button>
       <label class="row"><span class="muted">공방 저장 파일</span><input type="file" accept=".json" data-act="workshop-${i}"></label>
     </div>
     ${s ? `<h3 style="margin-top:10px">${esc(s.profile.name)} <small class="muted">${SPECIES_KO[s.species]} · ${esc(careerName(s))}</small></h3>${sheet(s)}` : `<p class="muted">아직 만들지 않았습니다.</p>`}
@@ -155,8 +160,8 @@ function createView() {
   if (!ui.draft.length) ui.draft = [null];
   return `<div class="sheet">
     <h2>모험단 만들기</h2>
-    <p class="muted">종족·커리어를 고르거나 비워 두고 굴리면, 나머지(능력치·기술·재능·장비)는 v54 공방 규칙대로 정해집니다.
-      워해머 공방에서 만든 캐릭터는 저장 파일(.json)로 불러올 수 있습니다. 직접 만든 동료는 지금만 넣을 수 있습니다. 이후 동료는 이야기 속에서 만나는 인물들입니다.</p>
+    <p class="muted"><b>직접 만들기</b>를 누르면 워해머 공방과 같은 순서(종족 → 커리어 → 능력치 → 기술 → 재능 → 장비 → 이름)로 한 단계씩 만듭니다.
+      종족·커리어만 정하고 <b>무작위로 굴리기</b>를 해도 되고, 공방에서 만든 캐릭터를 저장 파일(.json)로 불러와도 됩니다. 직접 만든 동료는 지금만 넣을 수 있습니다. 이후 동료는 이야기 속에서 만나는 인물들입니다.</p>
     <div class="grid2">${ui.draft.map((_, i) => slotView(i)).join("")}</div>
     <div class="row" style="margin-top:12px">
       ${ui.draft.length < G.config.partyMax ? `<button data-act="add-slot">동료 추가</button>` : ""}
@@ -450,8 +455,7 @@ function memberCard(m: G.Member) {
 function careerOpts(m: G.Member) {
   const list = G.careerOptions(m);
   if (!list.length) return "";
-  const cost = G.careerChangeCost(m.state);
-  return `<optgroup label="직업 변경 (XP ${cost}, 이번 턴 단련 대신)">${list.map(c => `<option value="career:${c.id}" ${m.endeavour === "career:" + c.id ? "selected" : ""}>→ ${esc(c.name)}</option>`).join("")}</optgroup>`;
+  return `<optgroup label="직업 변경 (이번 턴 단련 대신 · 같은 클래스 100 / 다른 클래스 200 XP)">${list.map(c => `<option value="career:${c.id}" ${m.endeavour === "career:" + c.id ? "selected" : ""}>→ ${esc(c.name)} (${G.careerChangeCost(m.state, c.id)} XP)</option>`).join("")}</optgroup>`;
 }
 
 /** A quest companion: how far they trust us, and whether they travel for this quest only or fight from the back. */
@@ -655,6 +659,14 @@ function act(name: string, el: HTMLElement) {
     if (name === "growth") return go("growth");
     if (name === "export" && run) return download(`old-world-company-${run.turn}.json`, G.save(run));
     if (name === "add-slot") { ui.draft.push(null); return render(); }
+    if (name.startsWith("forge-")) { ui.forge = newForge(Number(name.slice(6))); return go("forge"); }
+    if (name === "fg-close") { ui.forge = null; return go("create"); }
+    if (name.startsWith("fg-") && ui.forge) {
+      const done = forgeAct(ui.forge, name.slice(3), el);
+      if (done) { ui.draft[ui.forge.slot] = done; ui.forge = null; return go("create"); }
+      if (name === "fg-step") window.scrollTo(0, 0);
+      return render();
+    }
     if (name.startsWith("drop-")) { ui.draft.splice(Number(name.slice(5)), 1); return render(); }
     if (name.startsWith("roll-")) {
       const i = Number(name.slice(5));
@@ -712,6 +724,7 @@ function act(name: string, el: HTMLElement) {
     if (name.startsWith("buyitem-")) { G.buy(run, ui.shopMember, decodeURIComponent(name.slice(8))); save(); return render(); }
   } catch (e) {
     ui.error = (e as Error).message;
+    if (ui.view === "forge" && ui.forge) ui.forge.msg = ui.error;
     render();
   }
 }
@@ -736,6 +749,14 @@ function bind(root: HTMLElement) {
         } catch (e) { ui.error = (e as Error).message; render(); }
       };
     } else el.onclick = () => act(name, el);
+  });
+  root.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[data-fg]").forEach(el => {
+    const f = ui.forge;
+    if (!f) return;
+    const typing = el instanceof HTMLInputElement && el.type === "text" || (el instanceof HTMLInputElement && !el.type);
+    const apply = (redraw: boolean) => { try { forgeInput(f, el); f.msg = ""; } catch (e) { f.msg = (e as Error).message; redraw = true; } if (redraw) render(); };
+    if (typing && el.dataset.fg!.startsWith("profile-")) el.oninput = () => apply(false);   // names: no redraw while typing
+    else el.onchange = () => apply(true);
   });
   root.querySelectorAll<HTMLSelectElement>("[data-f^='species-']").forEach(sel => {
     const i = Number(sel.dataset.f!.slice(8));

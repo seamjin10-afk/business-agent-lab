@@ -893,10 +893,11 @@ function applyCareer(run: Run, m: Member, careerId: string, cost: number): strin
 export const ELITE: string[] = (config as any).careers.elite;
 export const careerTitle = (id: string) => I18N.careerNames[id]?.name ?? SUPP_KO[id] ?? R.careers.find((c: any) => c.id === id)?.name ?? id;
 
-/** XP for a career change by endeavour: less when the current career level is complete (4e rule). */
-export function careerChangeCost(s: any): number {
+/** XP for a career change (the workshop's rule): same class 100, another class 200; Noble with Noble Blood 100. */
+export function careerChangeCost(s: any, toId: string): number {
   const X = (config as any).careers.changeXp;
-  return s.tracker >= E.promotionNeed(s) ? X.done : X.notDone;
+  const from = R.careers.find((c: any) => c.id === s.career), to = R.careers.find((c: any) => c.id === toId);
+  return to && (to.class === from?.class || (to.name === "Noble" && E.has(s, "Noble Blood"))) ? X.sameClass : X.otherClass;
 }
 
 /** Ordinary careers a member may switch to by endeavour (elite ones come only through story events). */
@@ -1133,7 +1134,7 @@ function endeavours(run: Run): string[] {
     const job = run.runeJobs?.find(j => j.smith === m.id);
     if (job) { notes.push(runeWork(run, m, job)); continue; }   // rune work instead of the endeavour
     if (m.endeavour.startsWith("career:")) {   // career change instead of training this turn
-      const id = m.endeavour.slice(7), cost = careerChangeCost(s);
+      const id = m.endeavour.slice(7), cost = careerChangeCost(s, id);
       if (s.xp < cost) { notes.push(`${nameOf(m)} · 직업 변경 대기 (XP ${cost} 필요)`); continue; }
       s.xp -= cost;
       notes.push(...applyCareer(run, m, id, cost).map(x => `${x} (XP -${cost})`));
