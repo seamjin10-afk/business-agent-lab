@@ -150,7 +150,9 @@
     "_note": "onFame: 명성 단계가 오를 때 전원 +, onMajor: 대형 퀘스트 전투 승리 때 전원 +"
   },
   "solo": {
-    "xpMult": 4
+    "xpMult": 4,
+    "enemyShare": 0.5,
+    "_note": "혼자(싸울 단원이 주인공 하나)일 때: 경험치 xpMult배, 적은 enemyShare만큼(올림, 하나면 그대로) — 보스부터 남긴다. 결투는 그대로 (사용자 지시 2026-12-09)."
   },
   "rewards": {
     "_note": "사건을 해결하면 해결한 내용에 맞는 보상 (사용자 지시 2026-12-09). 전투 승리: fightBase + 적마다 위협도/threatPerXp 경험치(위협도 = 운드 × (WS+S+T+I)/4, 파멸 단계마다 doomTierBonus 더; 대악마는 최소 greaterDaemonXp — 사용자 지시), 골드는 fightGoldBase + 적 경험치 × goldPerXp. 사건: 성공한 결과(빈 결과·실패 제외)에 등급별 경험치 event[등급 또는 종류]를 더한다. 사건이 전투로 이어지면 이겼을 때 준다. 대형 퀘스트는 단계마다 받는다.",
@@ -423,7 +425,7 @@
     "_craft": "전직할 때 함께 배우는 기술과 룬. 룬스미스: 룬 세공 1단계, 쪼개기의 룬(무기, SL 10)·돌의 룬(방어구 · 방어점 +1, SL 10)"
   },
   "bosses": {
-    "_note": "이름 있는 보스의 연출 (src/campaign/bossfx.ts). scene = 등장 장면(rats 쥐떼 / waagh 그린스킨의 파도 / axe 도끼 상처 / mist 분홍 안개와 팔 / mist-chained 사슬 / plague 파리·점액 / warpfire 푸른 불꽃·깃털 / sails 검은 돛 / wings 날개 그림자·화염), victory = 격파 장면(shatter 금이 가고 터진 뒤 새벽 / shatter-sea 바다의 새벽 / tunnel 땅굴 붕괴와 등불 / banner 방패벽과 카라크 여덟 봉우리 깃발 / sinking 불타 가라앉는 돛 / bow 고개 숙인 용), epithet 칭호, shout 등장 대사, power 색, caption·headline 격파 문구, where 속보에 붙는 장소",
+    "_note": "이름 있는 보스의 연출 (src/campaign/bossfx.ts). scene = 등장 장면(rats 쥐떼 / waagh 그린스킨의 파도 / axe 도끼 상처 / mist 깨지는 포도주병 / mist-chained 사슬에 묶인 포도주병 / plague 파리·점액 / warpfire 푸른 불꽃·깃털 / sails 검은 돛 / wings 날개 그림자·화염), victory = 격파 장면(shatter 금이 가고 터진 뒤 새벽 / shatter-sea 바다의 새벽 / tunnel 땅굴 붕괴와 등불 / banner 방패벽과 카라크 여덟 봉우리 깃발 / sinking 불타 가라앉는 돛 / bow 고개 숙인 용), epithet 칭호, shout 등장 대사, power 색, caption·headline 격파 문구, where 속보에 붙는 장소",
     "bloodthirster": {
       "epithet": "코른의 대악마",
       "power": "khorne",
@@ -504,6 +506,16 @@
       "shout": "북방의 신들이 이 해안을 원한다.",
       "scene": "sails",
       "where": "북방 해안"
+    },
+    "dragon-elite": {
+      "epithet": "칼레도르의 정예 용",
+      "power": "dragon",
+      "victory": "bow",
+      "caption": "늙은 정예 용이 고개를 숙인다",
+      "headline": "칼레도르의 정예 용을 길들였다",
+      "shout": "(오래된 비늘이 갈라지는 소리와 함께 용의 포효가 산을 울린다)",
+      "scene": "wings",
+      "where": "칼레도르"
     },
     "dragon": {
       "epithet": "칼레도르의 용",

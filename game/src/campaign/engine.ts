@@ -148,6 +148,7 @@ export interface FightRequest {
   duel?: boolean;          // hero alone, nobody dies and no Fate is lost (FightDef.duel)
   hold?: number;           // hold out this many rounds to win (FightDef.hold)
   note?: string;           // shown before the fight (a rare stronger foe, ...)
+  solo?: string;           // alone: only half the enemies came (config.solo.enemyShare)
   eventXp?: number;        // the event's own resolution reward, paid on a win (config.rewards.event)
 }
 
@@ -1185,6 +1186,15 @@ function fightRequest(run: Run, f: FightDef, kind: string): FightRequest {
     enemies.push(...(v.add ?? []));
   }
   enemies = enemies!.slice(0, 4);
+  // alone (one fighter, not a duel): only half the enemies come, rounded up, bosses kept first (user 2026-12-09)
+  let solo: string | undefined;
+  if (!f.duel && fighters(run).length === 1 && enemies.length > 1) {
+    const keep = Math.ceil(enemies.length * config.solo.enemyShare), before = enemies.length;
+    const boss = (id: string) => !!(config.bosses?.[id] || (D.ENEMY_PROFILES.find((p: any) => p.id === id) as any)?.boss || GREATER_DAEMONS.includes(id));
+    const kept = new Set(enemies.map((id, i) => ({ id, i })).sort((a, b) => Number(boss(b.id)) - Number(boss(a.id)) || a.i - b.i).slice(0, keep).map(x => x.i));
+    enemies = enemies.filter((_, i) => kept.has(i));
+    if (enemies.length < before) solo = `혼자라 적이 절반만 나왔다 (${before}명 → ${enemies.length}명)`;
+  }
   // Regional support: a race that likes the company holds back part of the enemy.
   const race = REGIONS[run.region].race as Race, S = config.rep.support;
   let support: string | undefined;
@@ -1193,7 +1203,7 @@ function fightRequest(run: Run, f: FightDef, kind: string): FightRequest {
     support = `${RACE_NAME[race]} 지원군이 적 ${S.removeEnemies}명을 맡았다`;
   }
   return {
-    enemies, doomTier: doomTier(run.doom), support, ...(f.duel ? { duel: true } : {}), ...(f.hold ? { hold: f.hold } : {}), ...(note ? { note } : {}),
+    enemies, doomTier: doomTier(run.doom), support, ...(f.duel ? { duel: true } : {}), ...(f.hold ? { hold: f.hold } : {}), ...(note ? { note } : {}), ...(solo ? { solo } : {}),
     label: label ?? "전투",
     background: f.background ?? REGIONS[run.region].background,
     ally: f.ally, win, lose: f.lose, eventKind: kind,

@@ -481,6 +481,7 @@ function fightView(f: G.FightRequest) {
     <p>적: ${esc(names)}${f.doomTier ? ` <span class="muted">(파멸 ${f.doomTier}단계 · 적 강화)</span>` : ""}</p>
     ${f.note ? `<p><b>${esc(f.note)}</b></p>` : ""}
     ${f.hold ? `<p>목표: <b>${f.hold}라운드 버티기</b> (적을 다 쓰러뜨려도 이긴다)</p>` : ""}
+    ${f.solo ? `<p class="muted">${esc(f.solo)}</p>` : ""}
     ${f.support ? `<p class="muted">${esc(f.support)}</p>` : ""}
     <div class="row"><button class="primary" data-act="fight-manual">직접 지휘</button><button data-act="fight-auto">자동 전투</button></div></div>`;
 }
