@@ -64,6 +64,8 @@ export interface Fx {
   learnRune?: boolean;     // a runesmith in the party learns one rune they do not know yet (config.rune.lore)
   bless?: { key: string; name: string };   // Sigmar's temple blesses this weapon of the hero: it counts as magical
   magicItem?: { type?: string; name?: string };   // a magic item rolled on the v54 Archives tables (type: weapon, armour, shield, wand, ring, talisman, oddity, arrow, staff, scroll, random)
+  relic?: string;          // an ancient relic (giveRelic): dwarf-runic-weapon:axe|hammer, dwarf-runic-armour, asur-magic-hoeth, asur-magic-weapon:spear|sword, asur-magic-armour, anvil-of-doom
+  anvilSupport?: number;   // a clan runesmith brings the Anvil of Doom to the next main/major battle this many times
   barding?: "mail" | "plate" | "ithilmar";        // barding for the hero's mount
   companion?: CompanionFx | CompanionFx[];  // quest companion story (several at once: a list)
   bond?: { id: string; n: number; key: string; why?: string } | { id: string; n: number; key: string; why?: string }[];
@@ -109,6 +111,7 @@ export interface EventDef {
   req?: Req;
   first?: boolean;
   weight?: number;
+  tier?: "low" | "mid" | "high";   // how often it comes up: low everyday, high rare and big (config.events.tierWeight); story events have none
   repeat?: number;         // 0/undefined = once; n = may come back n turns after it was seen
   chain?: boolean;         // only reached through another event's fx.next
   urgent?: boolean;        // shown as soon as its conditions hold, before the story (a companion leaving, ...)
@@ -164,6 +167,7 @@ export interface Ending { id: string; title: string; text: string; bg?: string }
 
 export interface Run {
   title?: number;                  // the hero's noble rank (0 none)
+  anvilSupport?: number;           // uses left of the clan's Anvil of Doom support (relic event A3)
   v: 1;
   seed: number;
   rng: number;
@@ -507,7 +511,8 @@ export const visibleMajors = (run: Run, region: string) =>
 function pickEvent(run: Run): EventDef {
   const pool = EVENTS.filter(e => e.kind !== "system" && e.kind !== "main" && !e.chain && eligible(run, e));
   const by = (k: string) => pool.filter(e => e.kind === k);
-  const w = (e: EventDef) => e.weight ?? 1;
+  const TW = (config.events as any).tierWeight || {};
+  const w = (e: EventDef) => (e.weight ?? 1) * (e.tier ? TW[e.tier] ?? 1 : 1);
 
   const first = pool.filter(e => e.first || (e.kind === "major" && !(e.id in run.seen)));
   if (first.length) return first[0];
@@ -531,9 +536,14 @@ function pickEvent(run: Run): EventDef {
   const doomP = config.events.doomChance[doomTier(run.doom)] ?? 0;
   if (next(run) < doomP && by("doom").length) return weighted(run, by("doom"), w)!;
 
+  // rare, big events (tier "high", e.g. relics in ruins) get their own small chance per free turn, so they stay
+  // rare however few other events are open; everything else is chosen as before
   const sc = [...by("scenario"), ...by("payoff")], co = by("common");
-  if (sc.length && (!co.length || next(run) < config.events.scenarioShare)) return weighted(run, sc, w)!;
-  if (co.length) return weighted(run, co, w)!;
+  const rare = [...sc, ...co].filter(e => e.tier === "high");
+  if (rare.length && next(run) < ((config.events as any).rareChance ?? 0.06)) return weighted(run, rare, w)!;
+  const scN = sc.filter(e => e.tier !== "high"), coN = co.filter(e => e.tier !== "high");
+  if (scN.length && (!coN.length || next(run) < config.events.scenarioShare)) return weighted(run, scN, w)!;
+  if (coN.length) return weighted(run, coN, w)!;
   return quietEvent(run);
 }
 
@@ -1101,6 +1111,8 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
     chips.push(run.rep.dwarf >= need ? engraveRune(hero(run), fx.rune) : `드워프 평판 ${need} 이상이어야 룬을 새겨 준다 (지금 ${run.rep.dwarf})`);
   }
   if (fx.magicItem) chips.push(giveMagicItem(run, hero(run), fx.magicItem));
+  if (fx.relic) chips.push(giveRelic(run, fx.relic));
+  if (fx.anvilSupport) { run.anvilSupport = (run.anvilSupport || 0) + fx.anvilSupport; chips.push(`파멸의 모루 지원 ${run.anvilSupport}회 (다음 본편·대형 전투)`); }
   if (fx.title) {
     const T = config.titles, h = hero(run); run.title = Math.max(run.title ?? 0, fx.title); h.title = T.names[run.title];
     chips.push(`작위 · ${T.names[run.title]}${T.discount[run.title] ? ` (제국 상점 ${Math.round(T.discount[run.title] * 100)}% 할인)` : ""}`);
@@ -1281,6 +1293,81 @@ function giveMagicItem(run: Run, m: Member, o: { type?: string; name?: string })
     } catch (e) { return `마법 물품 생성 실패 · ${(e as Error).message}`; }
   }
   return "마법 물품을 굴리지 못했다";
+}
+
+// ---------------------------------------------------------------- ancient relics (GPT relic events, 2026-12-09)
+
+/** Base items of the relic rewards: catalog id, and the archive-table type for the elven magic ones. */
+const RELIC: Record<string, { items: string[]; magic?: "weapon" | "armour"; runes?: "무기 룬" | "방어구 룬"; anvil?: boolean }> = {
+  "dwarf-runic-weapon:axe": { items: ["1"], runes: "무기 룬" },
+  "dwarf-runic-weapon:hammer": { items: ["2"], runes: "무기 룬" },
+  "dwarf-runic-armour": { items: ["33"], runes: "방어구 룬" },
+  "asur-magic-hoeth": { items: ["supp-greatsword-of-hoeth"], magic: "weapon" },
+  "asur-magic-weapon:spear": { items: ["supp-high-elf-spear"], magic: "weapon" },
+  "asur-magic-weapon:sword": { items: ["supp-high-elf-sword"], magic: "weapon" },
+  "asur-magic-armour": { items: ["supp-ithilmar-breastplate", "supp-ithilmar-helm", "supp-ithilmar-bracers", "supp-ithilmar-plate-leggings"], magic: "armour" },
+  "anvil-of-doom": { items: ["49"], anvil: true },
+};
+const RUNE_COUNT_NAME = ["", "옛 룬 장비", "숙련 장인의 유산", "고대 걸작", "셋의 법칙을 넘어선 걸작"];
+
+/** Who carries the relic: a dwarf (runic gear), a high elf (asur gear) or a runesmith (the anvil), else the hero. */
+function relicBearer(run: Run, r: (typeof RELIC)[string]): Member {
+  const pick = (f: (m: Member) => boolean) => run.members.find(m => m.hero && f(m)) ?? run.members.find(f);
+  return (r.anvil ? pick(m => isRunesmith(m)) : r.runes ? pick(m => m.state.species === "Dwarf") : pick(m => m.state.species === "High Elf")) ?? hero(run);
+}
+
+/** Rolls and hands over one relic; the result is generated once and kept with the item. */
+export function giveRelic(run: Run, id: string): string {
+  const r = RELIC[id];
+  if (!r) return `알 수 없는 유물 ${id}`;
+  const m = relicBearer(run, r), s = m.state;
+  const all = [...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[];
+  if (r.magic) {
+    const it = all.find(x => x.id === r.items[0]);
+    const base = A.archiveBases(r.magic).find((b: any) => b.english === it?.english);
+    if (!base) return `유물 기본형을 찾지 못했다 (${it?.name ?? r.items[0]})`;
+    const draw = (n = 100) => 1 + Math.floor(next(run) * n);
+    for (let i = 0; i < 50; i++) {
+      const design = A.createArchiveDesign(R, { type: r.magic, base, found: false, draw });
+      if (design.pending?.length || !design.abilities?.length) continue;
+      design.found = true;   // an old enchanted weapon found as it is: the base stays the one the event names
+      try {
+        const item = A.acquireArchiveItem(R, s, { name: it.name, design, verified: true, identified: true, note: `유물 발견 ${run.turn}턴` });
+        if (/Greatsword of Hoeth/i.test(it.english)) { const c = s.customItems.find((x: any) => x.id === item.id); if (c) c.swordDance = true; }
+        for (const extra of r.items.slice(1)) giveGear(s, extra);   // the rest of the suit
+        autoEquip(s);
+        const names = Object.values(X.ARCHIVE_TABLES as Record<string, any[]>).flat();
+        const abil = (design.abilities || []).map((k: string) => names.find(x => x.id === k)?.name ?? k).join(", ");
+        return `${nameOf(m)} · 유물 획득: ${it.name}${r.items.length > 1 ? " 한 벌" : ""} (${abil})`;
+      } catch (e) { return `유물 생성 실패 · ${(e as Error).message}`; }
+    }
+    return "유물의 마법을 굴리지 못했다";
+  }
+  if (r.anvil) {
+    if ("anvil-owned" in run.flags) return "파멸의 모루는 이미 모험단에 있다";
+    run.flags["anvil-owned"] = run.turn;
+    giveGear(s, r.items[0]);
+    return `${nameOf(m)} · 파멸의 모루 확보${isRunesmith(m) ? " (파멸 룬을 아는 룬스미스가 전투에서 쓸 수 있다)" : ""}`;
+  }
+  // dwarf runic gear: 1-3 runes (60/30/9), exactly 1% four (user rule); only runes the battle engine implements
+  const roll = 1 + Math.floor(next(run) * 100);
+  const n = roll === 100 ? 4 : roll >= 91 ? 3 : roll >= 61 ? 2 : 1;
+  const L = config.rune.lore, cat = r.runes!;
+  const pool = (ids: number[]) => ids.filter(no => runeInfo(no)?.["분류"] === cat);
+  const shuffle = (a: number[]) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(next(run) * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const runes = [...shuffle(pool(L.normal)).slice(0, n === 4 ? 3 : n), ...(n === 4 ? shuffle(pool(L.master)).slice(0, 1) : [])];
+  const it = all.find(x => x.id === r.items[0]);
+  giveGear(s, r.items[0]);
+  const row = (ownedItems(s) as any[]).filter(x => x.item?.id === r.items[0] && !(s.runeItems?.[x.key]?.length)).pop();
+  if (!row) return `유물 지급 실패 (${it?.name})`;
+  s.runeItems = s.runeItems || {};
+  runes.forEach((no, i) => {
+    if (i < 3) { try { E.attachRune(s, row.key, no, true); return; } catch { /* the 4th goes past the rule of three below */ } }
+    (s.runeItems[row.key] ??= []).push(no);
+  });
+  if (runes.length > 3) (s.ancientRunes ||= {})[row.key] = true;   // a proven ancient exception, not a licence for a 4th rune
+  autoEquip(s);
+  return `${nameOf(m)} · ${RUNE_COUNT_NAME[runes.length]}: ${it?.name} (${runes.map(no => runeName(no)).join(", ")})`;
 }
 
 // ---------------------------------------------------------------- names for the screens

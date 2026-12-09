@@ -53,6 +53,11 @@ export function createBattle(run: Run, f: FightRequest, seed: number, mode: "aut
   const fighting = run.members.filter(m => !m.support).slice(0, config.partyMax);
   const bonus = supportBonus(run);
   const allies = fighting.map(memberActor).map(a => bonus ? { ...a, stats: { ...a.stats, WS: a.stats.WS + bonus, BS: a.stats.BS + bonus } } : a);
+  // the clan's Anvil of Doom (relic event A3): a runesmith strikes the Rune of Oath and Steel over the company once
+  if ((run.anvilSupport || 0) > 0 && /^(main|major)$/.test(f.eventKind)) {
+    run.anvilSupport!--;
+    for (const a of allies) a.armour = Object.fromEntries(Object.entries(a.armour || {}).map(([k, v]) => [k, (v as number) + config.rune.anvilSupportAP]));
+  }
   const enemies = f.enemies.map(id => enemyActor(id, f.doomTier ?? 0));
   const b = C.createBattle({ allies, enemies, seed, mode, controlled: allies[0]?.id, config: { background: f.background, deathsDoor: config.deathsDoor.on, deathsDoorBonus: config.deathsDoor.bonus } });
   // horde bosses (Queek, Skarsnik): reinforcement profiles, already scaled for this Doom tier
