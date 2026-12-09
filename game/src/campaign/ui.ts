@@ -9,7 +9,7 @@ import { autoBattle, battleResult, createBattle } from "./battle";
 import { ICON } from "./icons";
 import { allyArt } from "../battle/sprites";
 
-import { newForge, forgeView, forgeAct, forgeInput, type Forge } from "./forge";
+import { newForge, forgeView, forgeAct, forgeInput, loadPhoto, paintPhoto, type Forge } from "./forge";
 
 const SAVE_KEY = "owc-run";
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
@@ -34,7 +34,7 @@ const SPRITES = import.meta.glob("../assets/sprites/*/idle.webp", { eager: true,
 function portraitOf(m: { state: any; portrait?: string }) {
   const s = m.state, cls = R.careers.find((c: any) => c.id === s.career)?.class;
   const code = allyArt({ species: s.species, careerClass: cls, mountProfile: s.mount?.mounted ? s.mount : null });
-  return m.portrait || art(`career-${s.career}.webp`) || SPRITES[`../assets/sprites/${code}/idle.webp`] || art(SPECIES_ART[s.species]) || "";
+  return m.portrait || s.portrait || art(`career-${s.career}.webp`) || SPRITES[`../assets/sprites/${code}/idle.webp`] || art(SPECIES_ART[s.species]) || "";
 }
 const REGION_BG: Record<string, string> = { empire: "event-empire-town", ulthuan: "event-ulthuan-court", karaz: "event-karaz-gate" };
 
@@ -103,6 +103,7 @@ function render() {
   else if (ui.view === "growth") root.innerHTML = bar() + growthView();
   else if (ui.view === "shop") root.innerHTML = bar() + shopView();
   else root.innerHTML = bar() + playView();
+  if (ui.view === "forge") paintPhoto(ui.forge);   // the portrait preview is drawn on its canvas after the page
   bind(root);
 }
 
@@ -753,6 +754,11 @@ function bind(root: HTMLElement) {
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[data-fg]").forEach(el => {
     const f = ui.forge;
     if (!f) return;
+    if (el.dataset.fg === "photo-file") {
+      el.onchange = async () => { try { await loadPhoto(f, (el as HTMLInputElement).files?.[0]); f.msg = ""; } catch (e) { f.msg = (e as Error).message; } render(); };
+      return;
+    }
+    if (el.dataset.fg!.startsWith("photo-")) { el.oninput = () => { try { forgeInput(f, el); } catch (e) { f.msg = (e as Error).message; render(); } }; return; }
     const typing = el instanceof HTMLInputElement && el.type === "text" || (el instanceof HTMLInputElement && !el.type);
     const apply = (redraw: boolean) => { try { forgeInput(f, el); f.msg = ""; } catch (e) { f.msg = (e as Error).message; redraw = true; } if (redraw) render(); };
     if (typing && el.dataset.fg!.startsWith("profile-")) el.oninput = () => apply(false);   // names: no redraw while typing

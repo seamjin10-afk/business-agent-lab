@@ -197,3 +197,11 @@ button.attn{outline:2px solid #8ad58a}
 .fg-issues{color:var(--bad);font-size:13px;margin:4px 0 10px;padding-left:18px}
 .fg-pick{border-color:var(--gold);margin-bottom:10px}
 .fg-pair{margin-top:10px}
+.fg-photo{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start}
+.fg-photo-frame{width:120px;height:160px;border:1px solid var(--line);border-radius:6px;background:#0b0a0e center top/cover no-repeat;display:flex;align-items:flex-end;justify-content:center}
+.fg-photo-frame small{font-size:10px;color:var(--muted);background:rgba(0,0,0,.6);padding:1px 6px;border-radius:4px;margin-bottom:4px}
+.fg-photo-edit{background:var(--panel);border:1px solid var(--gold);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.fg-photo-crop{display:grid;grid-template-columns:225px 1fr;gap:14px;margin:8px 0}
+.fg-photo-crop canvas{width:225px;height:300px;border:1px solid var(--line);border-radius:6px}
+.fg-photo-sliders{display:flex;flex-direction:column;gap:10px}
+.fg-photo-sliders input{width:100%}

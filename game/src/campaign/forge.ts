@@ -20,6 +20,9 @@ export interface Forge {
   q: string;
   pick: Pick | null;
   msg: string;
+  /** the workshop's portrait editor: a picture being framed (3:4, zoom and position) */
+  photo: { img: HTMLImageElement; url: string; zoom: number; x: number; y: number } | null;
+  photoOpen: boolean;
 }
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -60,7 +63,7 @@ const btn = (act: string, text: string, opts: { cls?: string; off?: boolean; tit
 export function newForge(slot: number): Forge {
   const S = E.empty();
   S.difficulty = 1;
-  return { slot, S, step: "species", cls: "all", q: "", pick: null, msg: "" };
+  return { slot, S, step: "species", cls: "all", q: "", pick: null, msg: "", photo: null, photoOpen: false };
 }
 
 /** Choices for a specialisation, the workshop's specialOptions(). */
@@ -128,6 +131,20 @@ export function forgeAct(f: Forge, name: string, el: HTMLElement): any | null {
   const S = f.S, k = el.dataset.k ?? "", i = Number(el.dataset.i ?? -1), d = Number(el.dataset.d ?? 0);
   f.msg = "";
   if (name === "step") { f.step = k as Step; f.pick = null; return null; }
+  if (name === "photo-open") { f.photoOpen = true; return null; }
+  if (name === "photo-cancel") { closePhoto(f); return null; }
+  if (name === "photo-remove") { S.portrait = ""; return null; }
+  if (name === "photo-save") {
+    if (!f.photo) throw Error("사진을 먼저 고르세요.");
+    paintPhoto(f);
+    const canvas = document.querySelector("#fg-photo-canvas") as HTMLCanvasElement;
+    let data = "";
+    for (const q of [0.86, 0.72, 0.58, 0.44, 0.30]) { data = canvas.toDataURL("image/jpeg", q); if (data.length <= 180000) break; }
+    E.validatePortrait(data);
+    S.portrait = data;
+    closePhoto(f);
+    return null;
+  }
   if (name === "pick") { const p = f.pick!; f.pick = null; p.then(k); return null; }
   if (name === "pick-free") { const v = (document.querySelector("#fg-free") as HTMLInputElement)?.value.trim(); if (!v) throw Error("전문 분야를 입력하세요."); const p = f.pick!; f.pick = null; p.then(v); return null; }
   if (name === "pick-cancel") { f.pick = null; return null; }
@@ -195,10 +212,59 @@ export function forgeAct(f: Forge, name: string, el: HTMLElement): any | null {
   return null;
 }
 
+// ---------------------------------------------------------------- portrait (the workshop's editor, same limits)
+
+function closePhoto(f: Forge) {
+  if (f.photo?.url) URL.revokeObjectURL(f.photo.url);
+  f.photo = null; f.photoOpen = false;
+}
+
+/** Reads the chosen picture: JPEG, PNG or WebP up to 12 MB and 40 megapixels, as the workshop did. */
+export async function loadPhoto(f: Forge, file: File | undefined) {
+  if (!file) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 12000000 || file.size === 0) throw Error("12 MB 이하의 JPEG·PNG·WebP 사진을 고르세요.");
+  const url = URL.createObjectURL(file), img = new Image();
+  try { await new Promise((ok, bad) => { img.onload = ok; img.onerror = () => bad(Error("사진을 읽을 수 없습니다. 다른 파일을 고르세요.")); img.src = url; }); }
+  catch (e) { URL.revokeObjectURL(url); throw e; }
+  if (!img.naturalWidth || !img.naturalHeight || img.naturalWidth * img.naturalHeight > 40000000) { URL.revokeObjectURL(url); throw Error("사진 해상도가 너무 큽니다. 4천만 화소 이하로 줄여 주세요."); }
+  if (f.photo?.url) URL.revokeObjectURL(f.photo.url);
+  f.photo = { img, url, zoom: 1, x: 50, y: 50 };
+}
+
+/** Draws the framed picture on the 450x600 preview (the same crop is what gets saved). */
+export function paintPhoto(f: Forge | null) {
+  const canvas = document.querySelector("#fg-photo-canvas") as HTMLCanvasElement | null;
+  if (!f?.photo || !canvas) return;
+  const { img, zoom, x, y } = f.photo, ctx = canvas.getContext("2d");
+  if (!ctx) throw Error("이 브라우저에서는 사진 편집을 쓸 수 없습니다.");
+  const scale = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight) * zoom, w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+  ctx.fillStyle = "#ece6da"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, (canvas.width - w) * x / 100, (canvas.height - h) * y / 100, w, h);
+}
+
+function photoView(f: Forge, art: (sp: string) => string) {
+  const S = f.S, shown = S.portrait || art(S.species);
+  const editor = f.photoOpen ? `<div class="fg-photo-edit">
+      <label class="fg-field">사진 파일<input type="file" accept="image/jpeg,image/png,image/webp" data-fg="photo-file"></label>
+      <p class="muted">${f.photo ? "미리보기처럼 잘라 저장합니다. 원본 파일은 바뀌지 않습니다." : "12 MB 이하 JPEG·PNG·WebP를 고르세요."}</p>
+      ${f.photo ? `<div class="fg-photo-crop"><canvas id="fg-photo-canvas" width="450" height="600"></canvas>
+        <div class="fg-photo-sliders">
+          <label class="fg-field">확대율<input type="range" min="1" max="3" step="0.05" value="${f.photo.zoom}" data-fg="photo-zoom"></label>
+          <label class="fg-field">좌우 위치<input type="range" min="0" max="100" step="1" value="${f.photo.x}" data-fg="photo-x"></label>
+          <label class="fg-field">상하 위치<input type="range" min="0" max="100" step="1" value="${f.photo.y}" data-fg="photo-y"></label>
+        </div></div>` : ""}
+      <div class="row">${btn("photo-cancel", "취소")}${btn("photo-save", "이 사진으로 정하기", { cls: "primary", off: !f.photo })}</div></div>` : "";
+  return `<div class="fg-block fg-photo"><div class="fg-photo-frame" style="background-image:url('${attr(shown)}')">${S.portrait ? "" : `<small>기본 그림</small>`}</div>
+    <div><h3>초상화</h3><p class="muted">사진을 고르고 위치·확대율을 맞추세요. 모험 내내 이 초상화가 쓰입니다. 넣지 않으면 직업·종족 기본 그림이 나옵니다.</p>
+      <div class="row">${btn("photo-open", S.portrait ? "사진 바꾸기" : "사진 넣기", { cls: "primary" })}${S.portrait ? btn("photo-remove", "사진 지우기") : ""}</div>
+      <small class="muted">JPEG · PNG · WebP / 캐릭터 저장 파일에도 함께 들어갑니다.</small></div></div>${editor}`;
+}
+
 /** Selects and text fields inside the forge (data-fg="..."). */
 export function forgeInput(f: Forge, el: HTMLInputElement | HTMLSelectElement) {
   const S = f.S, id = el.dataset.fg!, v = el.value, on = (el as HTMLInputElement).checked;
   if (id === "q") { f.q = v; return; }
+  if (id === "photo-zoom" || id === "photo-x" || id === "photo-y") { if (f.photo) { (f.photo as any)[id.slice(6)] = Number(v); paintPhoto(f); } return; }
   if (id.startsWith("profile-")) { S.profile[id.slice(8)] = v; return; }
   if (id === "point") { const n = Number(v); if (!Number.isInteger(n) || n < 4 || n > 16) throw Error("각 능력치에는 4~16점만 배분할 수 있습니다."); S.points[Number(el.dataset.i)] = n; return; }
   if (id === "order") { const i = Number(el.dataset.i), j = Number(v), other = S.order.indexOf(j), prev = S.order[i]; S.order[i] = j; S.order[other] = prev; return; }
@@ -364,13 +430,13 @@ function gearStep(f: Forge) {
       ${S.wealth !== null ? `<p><b style="font-size:22px">${S.wealth}</b> ${coin}</p>` : ""}</div>`;
 }
 
-function backgroundStep(f: Forge) {
+function backgroundStep(f: Forge, art: (sp: string) => string) {
   const S = f.S;
   if (!S.species) return `<p class="muted">먼저 종족을 고르세요.</p>`;
   const issues: string[] = E.validate(R, S);
   if (!String(S.profile.name || "").trim()) issues.unshift("이름을 정해 주세요.");
   const field = (k: string, label: string) => `<label class="fg-field">${label}<input data-fg="profile-${k}" value="${attr(S.profile[k])}" maxlength="200"></label>`;
-  return `<div class="fg-block"><div class="row">${field("name", "이름")}${field("age", "나이")}${field("height", "키")}${btn("appearance", "종족 기준 나이·키 굴리기")}</div>
+  return `${photoView(f, art)}<div class="fg-block"><div class="row">${field("name", "이름")}${field("age", "나이")}${field("height", "키")}${btn("appearance", "종족 기준 나이·키 굴리기")}</div>
       <div class="row">${field("eyes", "눈 색")}${field("hair", "머리 색")}${field("faith", "신앙")}</div>
       <label class="fg-field wide">개인 야망<input data-fg="profile-ambition" value="${attr(S.profile.ambition)}" maxlength="200"></label></div>
     <div class="fg-block"><h3>완성</h3>${issues.length ? `<ul class="fg-issues">${issues.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="fg-good">모든 단계를 마쳤습니다.</p>`}
@@ -397,7 +463,7 @@ function pickView(p: Pick) {
 
 export function forgeView(f: Forge, head: string, art: (sp: string) => string) {
   const steps = STEPS.map(([id, label], i) => `<button class="fg-tab ${f.step === id ? "on" : ""}" data-act="fg-step" data-k="${id}">${i + 1}. ${label}</button>`).join("");
-  const body = ({ species: () => speciesStep(f, art), career: () => careerStep(f), stats: () => statsStep(f), skills: () => skillsStep(f), talents: () => talentsStep(f), gear: () => gearStep(f), background: () => backgroundStep(f) })[f.step]();
+  const body = ({ species: () => speciesStep(f, art), career: () => careerStep(f), stats: () => statsStep(f), skills: () => skillsStep(f), talents: () => talentsStep(f), gear: () => gearStep(f), background: () => backgroundStep(f, art) })[f.step]();
   const idx = STEPS.findIndex(([id]) => id === f.step);
   const nav = `<div class="row" style="justify-content:space-between;margin-top:12px">
     ${idx > 0 ? `<button data-act="fg-step" data-k="${STEPS[idx - 1][0]}">← ${STEPS[idx - 1][1]}</button>` : "<span></span>"}
