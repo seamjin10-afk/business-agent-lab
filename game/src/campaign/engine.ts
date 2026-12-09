@@ -1341,8 +1341,9 @@ export function giveRelic(run: Run, id: string): string {
     const base = A.archiveBases(r.magic).find((b: any) => b.english === it?.english);
     if (!base) return `유물 기본형을 찾지 못했다 (${it?.name ?? r.items[0]})`;
     const draw = (n = 100) => 1 + Math.floor(next(run) * n);
-    // like the dwarf runes: 1 ability 60%, 2 30%, 3 9%, 4 exactly 1% (user 2026-12-09), each from the v54 table
-    const roll = 1 + Math.floor(next(run) * 100), want = roll === 100 ? 4 : roll >= 91 ? 3 : roll >= 61 ? 2 : 1;
+    // how many magic effects (config.relicMagic.chance: 1 89.9% · 2 9% · 3 1% · 4 0.1%, user 2026-12-09); each from the v54 table
+    let want = 1;
+    { let r = next(run), acc = 0; const ch: number[] = config.relicMagic.chance; for (let k = 0; k < ch.length; k++) { acc += ch[k]; if (r < acc) { want = k + 1; break; } } }
     const got: string[] = [];
     let design: any = null;
     for (let i = 0; i < 200 && got.length < want; i++) {
