@@ -286,8 +286,9 @@ body[data-doom="2"] .bar,body[data-doom="3"] .bar{border-bottom-color:var(--bloo
 .vs-clouds b:nth-child(3){left:10vw;top:10vh;animation:vs-cloud-l 4.2s ease-in 1.8s forwards}
 .vs-clouds b:nth-child(4){left:55vw;top:14vh;animation:vs-cloud-r 4.2s ease-in 1.5s forwards}
 .vs-clouds b:nth-child(5){left:25vw;top:-20vh;animation:vs-cloud-up 4s ease-in 1.7s forwards}
-.vs-bolt{left:58%;top:0;width:90px;height:48vh;opacity:0;animation:vs-bolt 1.6s steps(1) .2s}
-.vs-bolt polyline{fill:none;stroke:#eef3ff;stroke-width:4;filter:drop-shadow(0 0 8px #9fc0ff)}
+.vs-bolt{left:52%;top:0;width:220px;height:74vh;opacity:0;animation:vs-bolt 1.6s steps(1) .2s}
+.vs-bolt polyline{fill:none;stroke:#f4f7ff;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px #b8d0ff) drop-shadow(0 0 18px #6f9cff)}
+.vs-bolt .b0{stroke-width:4}.vs-bolt .b1{stroke-width:2.4;opacity:.85}.vs-bolt .b2{stroke-width:1.4;opacity:.7}
 .vs-flash{inset:0;background:#dfe8ff;opacity:0;animation:vs-flash 1.6s steps(1) .2s}
 /* the Eight Peaks: dawn behind the mountains, the king's banner rises on the middle peak */
 .vs-banner .vs-sky{background:linear-gradient(180deg,#120e18,#2a1a20 55%,#3a2020);animation:vs-dawn 4s ease-in-out .3s forwards}
@@ -309,8 +310,7 @@ body[data-doom="2"] .bar,body[data-doom="3"] .bar{border-bottom-color:var(--bloo
 .vs-sp{left:50%;top:calc(18% + 110px)}
 .vs-banner .vs-sp{top:calc(45vh - 22vh * .1)}
 .vs-sp i{animation:vs-spark 1.4s ease-out 2.3s both}
-.vs-storm .vs-clouds,.vs-storm .vs-bolt{animation-name:vs-shake;animation-duration:.7s;animation-iteration-count:2}
-.vs-storm .vs-clouds{animation:vs-shake .35s ease-in-out .2s 3,none}
+.vs-storm .vs-clouds{animation:vs-shake .35s ease-in-out .2s 3}
 @keyframes vs-shake{0%,100%{translate:0 0}25%{translate:-6px 3px}50%{translate:6px -3px}75%{translate:-4px 2px}}
 @keyframes vs-spark{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
 @keyframes vs-out{to{opacity:0}}

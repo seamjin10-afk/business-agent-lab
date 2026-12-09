@@ -115,7 +115,10 @@ function render() {
 // ------------------------------------------------------------------ boss victory
 
 const RAYS = Array.from({ length: 9 }, (_, i) => `<i style="--a:${-40 + i * 10}deg;--d:${(i % 3) * 0.25}s"></i>`).join("");
-const BOLT = `<svg class="vs-bolt" viewBox="0 0 100 300" preserveAspectRatio="none"><polyline points="55,0 40,110 62,120 35,300" /></svg>`;
+const BOLT = `<svg class="vs-bolt" viewBox="0 0 200 400" preserveAspectRatio="none">
+  <polyline class="b0" points="112,0 98,46 118,62 90,118 108,132 74,206 92,214 60,300 76,306 48,400"/>
+  <polyline class="b1" points="108,132 140,176 132,190 168,250"/><polyline class="b1" points="92,214 60,236 64,252 30,296"/>
+  <polyline class="b2" points="118,62 146,88"/><polyline class="b2" points="76,306 104,342 98,356 120,392"/></svg>`;
 const PEAKS = `<svg class="vs-peaks" viewBox="0 0 1200 400" preserveAspectRatio="none">
   <polygon class="far" points="0,400 0,250 90,170 170,240 260,130 350,220 430,150 520,230 600,90 680,220 770,140 850,230 940,120 1030,220 1110,160 1200,230 1200,400"/>
   <polygon class="near" points="0,400 0,320 140,250 260,320 400,230 520,300 600,180 680,300 800,240 940,320 1060,260 1200,330 1200,400"/></svg>`;
