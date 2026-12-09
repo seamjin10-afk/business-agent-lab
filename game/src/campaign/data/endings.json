@@ -27,7 +27,7 @@
         },
         {
           "any": [
-            "main:ulthuan>=27",
+            "main:ulthuan>=24",
             "flag:done-nkari"
           ]
         },

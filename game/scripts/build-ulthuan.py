@@ -3,6 +3,8 @@ into game/src/campaign/data/events.json, replacing the older ul-main samples and
 
 All text is a draft marked [초안] for the user to rewrite. Run: python3 scripts/build-ulthuan.py
 """
+import sys
+sys.exit("이 스크립트는 2026-12-09 세 지역 통합 시나리오로 대체되었다: python3 scripts/build-integrated.py (느카리 단계 사건은 events.json에 남아 있다)")
 import json
 from pathlib import Path
 

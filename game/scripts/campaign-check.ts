@@ -33,6 +33,7 @@ const checkFx = (where: string, fx: any) => {
   const f = fx.fight;
   if (f) {
     for (const e of f.enemies || []) if (!enemyIds.has(e)) problems.push(`${where}: 없는 적 ${e}`);
+    for (const v of f.vary || []) for (const e of v.add || []) if (!enemyIds.has(e)) problems.push(`${where}: 변형에 없는 적 ${e}`);
     if ((f.enemies?.length || 0) > 4) problems.push(`${where}: 적은 4열까지 (${f.enemies.length})`);
     checkFx(where + "/win", f.win?.fx); checkFx(where + "/lose", f.lose?.fx);
   }

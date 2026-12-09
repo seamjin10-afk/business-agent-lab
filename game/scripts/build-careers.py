@@ -32,7 +32,8 @@ def elite(id_, career, region, bg, title, text, accept, accepted, req, decline="
             "choices": [c(accept, ok=r(accepted, careerChange=career, **kw)), c(decline, ok=r(declined))]}
 
 
-SHAME = ["flag:kz-gate-abandoned", "flag:kz-garrison-cargo", "flag:kz-cargo-first", "flag:kz-dorin-scapegoated", "flag:kz-grudge-sold"]
+# a dishonourable choice in the Karaz main story (integrated scenario 2026-12-09: every k-NN-taken record)
+SHAME = [f"flag:k-{i:02d}-taken" for i in range(1, 25)]
 
 events = [
     # ------------------------------------------------ 드워프
@@ -50,7 +51,7 @@ events = [
           "늙은 룬로드가 대장간 문 앞에서 {who:dwarf-runesmith}을(를) 불러 세운다. '주인 있는 물건을 주인에게 돌려준 자라고 들었다. 룬은 정직한 손에만 머문다. 내 도제가 되겠느냐? 비밀을 지키는 것도 일이다.'",
           "{who:dwarf-runesmith}이(가) 룬로드의 도제가 된다",
           "모루 앞에서 첫 맹세를 했다. 룬의 이름 하나를 배우는 데도 몇 해가 걸린다고 한다. 그래도 시작이다.",
-          ["rep:dwarf>=50", {"any": ["flag:returned-gromril", "flag:kz-heirloom-returned", "flag:returned-dwarf-goods"]}]),
+          ["rep:dwarf>=50", {"any": ["flag:returned-gromril", "flag:k-heirloom-returned", "flag:returned-dwarf-goods"]}]),
     elite("career-thane", "dwarf-thane", "karaz", "event-karaz-gate", "가문의 이름",
           "팔봉산과 관문을 지킨 공으로 원로회가 {who:dwarf-thane}에게 가문의 영지와 이름을 내리겠다고 한다. 데인이 된다는 것은 가문의 원한과 맹세까지 짊어진다는 뜻이다.",
           "{who:dwarf-thane}이(가) 데인의 이름을 받는다",
@@ -97,7 +98,7 @@ events = [
           "광산에서 드루키와 싸운 소식을 들은 회색 망토의 엘프가 {who:elf-shadow-warrior}에게 다가온다. 나가리스의 섀도 워리어다. '그들은 우리의 형제였다. 그래서 우리가 그들을 사냥한다. 함께하겠느냐?'",
           "{who:elf-shadow-warrior}이(가) 섀도 워리어의 길을 받아들인다",
           "그림자 속에서 활과 칼을 다루는 법, 소리 없이 움직이는 법을 배우기 시작했다.",
-          ["rep:elf>=30", "main:ulthuan>=15"]),
+          ["rep:elf>=30", "main:ulthuan>=14"]),
     elite("career-silver-helm", "elf-silver-helm", "ulthuan", "event-ulthuan-court", "은빛 투구",
           "귀족 기사단의 사절이 {who:elf-silver-helm}에게 실버 헬름의 자리를 권한다. 다만 말과 갑주는 스스로 마련해야 한다.",
           "{who:elf-silver-helm}이(가) 말과 갑주를 마련해 실버 헬름이 된다 (골드 50)",
@@ -107,7 +108,7 @@ events = [
           "카엘라의 추천장이 칼레도르의 드래곤 프린스들에게 닿았다. 코티크를 구한 자라면 칼레도르의 기사단에 설 자격이 있다는 답이 왔다. {who:elf-dragon-prince}에게 용의 비늘 갑주를 입을 길이 열렸다.",
           "{who:elf-dragon-prince}이(가) 드래곤 프린스의 서약을 한다",
           "칼레도르의 불꽃 문장이 망토에 새겨졌다. 화염을 막는 드래곤 아머 한 벌이 함께 내려졌다. 잠든 용들이 깨어나는 날, 그는 그 곁에 설 것이다.",
-          ["rep:elf>=70", "main:ulthuan>=27", "bond:kaela>=45"], rep={"elf": 5}),
+          ["rep:elf>=70", "main:ulthuan>=24", "bond:kaela>=45"], rep={"elf": 5}),
 
     # 지거나 사양하면 2년(12턴) 뒤에 다시 용의 산에 오를 기회가 온다 (사용자 2026-12-09)
     {"id": "career-dragon-tame", "kind": "scenario", "region": "ulthuan", "bg": "event-ulthuan-coast", "weight": 3, "repeat": 12,

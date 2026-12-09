@@ -48,6 +48,8 @@ export interface Fx {
   unflag?: string | string[];
   next?: string;
   nextBy?: { req: Req; id: string }[];   // the first chain event whose condition holds (e.g. by Doom)
+  nextAll?: { req: Req; id: string }[];  // every chain event whose condition holds (two companions' offers at once)
+  flagIf?: { req: Req; flag: string }[]; // flags set only when their condition holds
   corruption?: Check;      // every member tests; each failure gains 1 Corruption point
   careerChange?: string;   // a member of the right species takes up this career (hero first; see canBecome)
   dragonTame?: boolean;    // the Drakemaster tamed a dragon (mount; Dragon Rider promotion opens)
@@ -70,6 +72,7 @@ export interface FightDef {
   table?: boolean;         // roll the region's encounter table for the current Doom tier
   pursuers?: Race;         // the grudge-holding race's pursuers
   ally?: Race;             // fighting for this race: a win may bring a recruit offer
+  vary?: { req: Req; add?: string[]; drop?: string[] }[];   // enemies added or removed by what happened before (4 at most)
   label?: string;
   background?: string;
   win?: Result;
@@ -78,7 +81,7 @@ export interface FightDef {
 
 export interface Result { text?: string; fx?: Fx }
 
-export interface Check { stat?: string; skill?: string; diff?: string; who?: "best" | "hero" }
+export interface Check { stat?: string; skill?: string; diff?: string; who?: "best" | "hero"; alt?: { req: Req; diff: string } }
 
 export interface ChoiceDef {
   label: string;
@@ -105,6 +108,8 @@ export interface EventDef {
   repeat?: number;         // 0/undefined = once; n = may come back n turns after it was seen
   chain?: boolean;         // only reached through another event's fx.next
   urgent?: boolean;        // shown as soon as its conditions hold, before the story (a companion leaving, ...)
+  bundle?: boolean;        // main story: the next step follows at once, no time passes (one night, one siege)
+  advanceOnLoss?: boolean; // main story: a lost fight still moves the story on (with its setback record)
   hidden?: boolean;        // major quest kept off the journal and map until its conditions are met
   choices: ChoiceDef[];
 }
@@ -445,6 +450,7 @@ function completeMain(run: Run, ev: EventDef) {
   const M = config.main;
   // steps of the same scenario follow on the next turn; a new scenario waits a gap of common events
   const after = EVENTS.find(e => e.kind === "main" && e.region === ev.region && e.order === (ev.order ?? 0) + 1);
+  if (ev.bundle && after) { run.queue.push(after.id); log(run, `이야기 진행 · ${ev.title}`, "main"); return; }   // same night: no turn, no common events
   run.nextMain = ev.scenario && after?.scenario === ev.scenario ? run.turn + 1
     : run.turn + 1 + M.gapMin + Math.floor(next(run) * (M.gapMax - M.gapMin + 1));
   log(run, `이야기 진행 · ${ev.title}`, "main");
@@ -754,7 +760,7 @@ function shiftAlign(run: Run, a: Align): string[] {
 
 export function checkLabel(c: Check): string {
   const what = c.stat ? statName(c.stat) : skillName(c.skill!);
-  return `${what} 판정 (${DIFF_NAME[c.diff || "average"] ?? c.diff})`;
+  return `${what} 판정 (${DIFF_NAME[c.diff || "average"] ?? c.diff})${c.alt ? " · 조건에 따라 달라짐" : ""}`;
 }
 const DIFF_NAME: Record<string, string> = {
   "very-easy": "매우 쉬움 +60", easy: "쉬움 +40", average: "보통 +20", challenging: "도전 +0",
@@ -920,6 +926,7 @@ function corruptionTest(run: Run, c: Check): string[] {
 }
 
 function rollCheck(run: Run, c: Check): Roll {
+  if (c.alt && test(run, c.alt.req)) c = { ...c, diff: c.alt.diff, alt: undefined };   // eased (or hardened) by an earlier record
   const mod = config.checks[c.diff || "average"];
   if (mod == null) throw Error(`없는 난이도: ${c.diff}`);
   const cands = c.who === "hero" ? [hero(run)] : run.members;
@@ -955,11 +962,14 @@ function countSlip(run: Run, region: string, fx: Fx | undefined) {
  * choices) against companions.json "recruit": strict by default, a little easier with an elf in the
  * company, much easier when the hero is a High Elf.
  */
+const REGION_FOLK: Record<string, string> = { ulthuan: "High Elf", karaz: "Dwarf", empire: "Human" };
 export function canRecruit(run: Run, id: string): boolean {
   const R = (COMP as any).recruit, d = (COMP as any).companions[id];
   const hero = run.members.find(m => m.hero);
-  const key = hero?.state.species === "High Elf" ? "elfHero"
-    : run.members.some(m => !m.hero && m.companion !== id && m.state.species === "High Elf") ? "elfParty" : "normal";
+  // the eased bars follow the companion's home people: High Elves in Ulthuan, Dwarfs in Karaz, Humans in the Empire
+  const folk = REGION_FOLK[d?.region ?? "ulthuan"] ?? "High Elf";
+  const key = hero?.state.species === folk ? "elfHero"
+    : run.members.some(m => !m.hero && !m.temp && m.companion !== id && m.state.species === folk) ? "elfParty" : "normal";
   const tier = d?.recruit?.[key] ?? R[key];   // a companion may set its own bar (Kaela, a Dragon Prince)
   const slips = run.flags[`slip-${d?.region ?? "ulthuan"}`] || 0;
   return (run.companions?.[id]?.bond ?? 0) >= tier.bond && slips <= tier.slips;
@@ -1003,6 +1013,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
     for (const [k, n] of Object.entries(f)) run.flags[k] = (run.flags[k] || 0) + n;
   }
   if (fx.unflag) for (const k of [fx.unflag].flat()) delete run.flags[k];
+  for (const x of fx.flagIf ?? []) if (test(run, x.req)) run.flags[x.flag] = (run.flags[x.flag] || 0) + 1;
   if (fx.gear) chips.push(giveGear(hero(run).state, fx.gear));
   if (fx.dragonTame) chips.push(...tameDragon(run));
   if (fx.rune) {
@@ -1020,6 +1031,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   }
   if (fx.fate) for (const m of run.members) { setFate(m.state, fateOf(m.state) + fx.fate); chips.push(`${nameOf(m)} 운명점 ${sign(fx.fate)}`); }
   if (fx.next) run.queue.push(fx.next);
+  for (const n of fx.nextAll ?? []) if (test(run, n.req)) run.queue.push(n.id);
   if (fx.nextBy) { const n = fx.nextBy.find(x => test(run, x.req)); if (n) run.queue.push(n.id); /* no match: nothing follows */ }
   if (fx.corruption) chips.push(...corruptionTest(run, fx.corruption));
   if (fx.careerChange) chips.push(...changeCareer(run, fx.careerChange));
@@ -1040,6 +1052,11 @@ function fightRequest(run: Run, f: FightDef, kind: string): FightRequest {
     const table = REGIONS[run.region].encounters[doomTier(run.doom)] as { max: number; enemies: string[] }[];
     const r = d100(run);
     enemies = (table.find(x => r <= x.max) ?? table[table.length - 1]).enemies;
+  }
+  for (const v of f.vary ?? []) if (test(run, v.req)) {
+    enemies = [...enemies!];
+    for (const d of v.drop ?? []) { const i = enemies.indexOf(d); if (i >= 0) enemies.splice(i, 1); }
+    enemies.push(...(v.add ?? []));
   }
   enemies = enemies!.slice(0, 4);
   // Regional support: a race that likes the company holds back part of the enemy.
@@ -1099,9 +1116,11 @@ export function finishFight(run: Run, r: FightResult): Outcome {
     log(run, `${f.label} 승리`, "fight");
   } else {
     text = f.lose?.text ?? "모험단이 무너졌다. 겨우 목숨만 건져 물러났다.";
-    if (f.mainEvent) { run.nextMain = run.turn + 1 + config.main.gapMax; chips.push("이 일은 아직 끝나지 않았다"); }
-    const again = applyFx(run, f.lose?.fx, f.eventKind, chips);
+    const lostMain = f.mainEvent ? EV_BY.get(f.mainEvent) : undefined;
+    const again = applyFx(run, f.lose?.fx, f.eventKind, chips);   // its own follow-up (a rescue, ...) comes before the next step
     if (again) run.pending = { kind: "fight", fight: again };
+    if (lostMain?.advanceOnLoss) completeMain(run, lostMain);
+    else if (f.mainEvent) { run.nextMain = run.turn + 1 + config.main.gapMax; chips.push("이 일은 아직 끝나지 않았다"); }
     log(run, `${f.label} 패배 (전멸)`, "fight");
   }
   return { text, chips };
@@ -1308,6 +1327,7 @@ function companionCharacter(id: string): any {
   const s = randomCharacter({ species: d.species, careerId: d.careerId, name: d.name });
   s.xp += d.xp || 0; s.xpEarned += d.xp || 0;
   autoSpend(null, s);
+  if (d.level) s.level = d.level;   // a companion met mid-career (e.g. Leon, Merchant level 2)
   if (d.mount) s.mount = { ...d.mount, custom: true };   // a companion's own mount is theirs to keep
   for (const id of d.gear ?? []) giveGear(s, id);
   autoEquip(s);
@@ -1471,5 +1491,39 @@ export const save = (run: Run) => JSON.stringify(run);
 export function load(json: string): Run {
   const run = JSON.parse(json);
   if (run?.v !== 1) throw Error("알 수 없는 저장 형식입니다.");
+  migrate(run);
   return run;
+}
+
+/** Old records read with the integrated scenario's meaning (docs/story/WFRP_THREE_REGIONS_INTEGRATED.ko.md, 2026-12-09). */
+const FLAG_ALIAS: Record<string, string> = {
+  "kz-heirloom-returned": "k-heirloom-returned", "kz-heirloom-sold": "k-04-taken", "kz-dorin-duty-settled": "k-dorin-duty-settled",
+  "kz-fallen-names": "k-fallen-returned", "kz-outpost-secured": "k-outpost-held", "kz-outpost-ruined": "k-outpost-lost",
+  "kz-gate-held": "k-gate-held", "kz-main-complete": "k-main-complete", "kz-eight-peaks-won": "kg-complete",
+};
+
+/**
+ * A save from before the integrated scenario keeps its characters, companions, bonds, gear and rewards; only
+ * story positions and record names are read anew. Nothing is paid out again and nothing is taken back.
+ */
+function migrate(run: Run) {
+  if ((run as any).story >= 2) return;
+  (run as any).story = 2;
+  const old = Object.keys(run.seen ?? {}).some(k => /^(ul-|kz-|kd-|kg-|ph-0|no-0)/.test(k));
+  if (!old) return;
+  for (const [a, b] of Object.entries(FLAG_ALIAS)) if (run.flags[a] && !run.flags[b]) run.flags[b] = run.flags[a];
+  // old personal events seen: their new counterparts are not replayed
+  for (const [a, b] of [["kd-d", "p-do"], ["kg-g", "p-ga"]]) for (const n of [1, 2, 3])
+    if (run.seen[a + n] != null) { run.seen[b + n] ??= run.seen[a + n]; run.flags[`${b}${n}-done`] = 1; }
+  const M = (run.main ||= {});
+  // Ulthuan: the old 27 steps were six parts (1-4, 5-7, 8-12, 13-18, 19-23, 24-27); a finished part is a finished new scenario
+  if (M.ulthuan) M.ulthuan = 4 * [4, 7, 12, 18, 23, 27].filter(e => M.ulthuan >= e).length;
+  // Karaz kept its 24 steps; the old five-step Empire sample is replaced by the new 24-step story
+  if (M.empire && M.empire <= 5 && !run.flags["done-ph"] && !run.flags["done-norsca"]) M.empire = 0;
+  if (M.ulthuan >= 24) run.flags["u-main-complete"] = 1;
+  // a pending or queued event that no longer exists is dropped (its turn already passed)
+  run.queue = (run.queue ?? []).filter(id => id.startsWith("@") || EV_BY.has(id));
+  if (run.pending?.kind === "event" && !EV_BY.has(run.pending.ev.id) && !run.pending.ev.id.startsWith("@")) run.pending = null as any;
+  run.nextMain = Math.min(run.nextMain ?? 0, run.turn + 1);
+  log(run, "이야기가 새 통합 시나리오로 이어진다. 지금까지의 동료·성장·소지품·완료 기록은 그대로다.", "main");
 }
