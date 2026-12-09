@@ -6,7 +6,7 @@
 
 type Ctx = CanvasRenderingContext2D;
 export interface V { c: Ctx; W: number; H: number; D: number; t: number; dt: number; idle: number; G: HTMLElement | null; o: HTMLElement; S: any; q: (s: string) => HTMLElement | null }
-export interface Scene { T: number; hold?: boolean; card: number; html: (d: any) => string; init?: (v: V, d: any) => void; frame: (v: V, d: any) => void; sound?: (s: Snd, d: any) => void }
+export interface Scene { T: number; hold?: boolean; low?: boolean; card: number; html: (d: any) => string; init?: (v: V, d: any) => void; frame: (v: V, d: any) => void; sound?: (s: Snd, d: any) => void }
 
 // ---------------------------------------------------------------- timing helpers
 const cl = (x: number, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
@@ -368,8 +368,111 @@ function armPoints(bx: number, by: number, lens: number[], angs: number[]) {
   lens.forEach((l, i) => { const a0 = angs[Math.max(0, i - 1)], a1 = angs[i], n = 8; for (let k = 1; k <= n; k++) { const a = lerp(a0, a1, Math.min(1, (k / n) * 1.6)); x += Math.cos(a) * l / n; y += Math.sin(a) * l / n; out.push([x, y]); } });
   return out;
 }
+/** N'Kari's hand (user composition 2026-12-09): the arm comes down from the upper right, the hand hangs palm-down
+ *  in the middle of the screen and beckons the way one calls someone near — long clawed fingers curling in toward the
+ *  palm and falling open again, one after another. Bound: an iron shackle, chains pulling up and off the screen. */
+function nkariHand(v: V, chained: boolean, strain: number) {
+  const { c, W, H, t } = v, idle = t + v.idle;
+  const enter = seg(t, 0.85, 2.35), p = oc(enter);
+  if (p <= 0) return;
+  const k = Math.min(H / 560, W / 340);                           // one hand-unit on this screen
+  const tx = W * 0.5 + 70 * k, ty = H * 0.09;                      // where the wrist settles
+  const wx = lerp(W + 260 * k, tx, p) + Math.sin(idle * 0.6) * 4 * k, wy = lerp(-380 * k, ty, p) + Math.sin(idle * 0.8) * 3 * k;
+  const tw = chained ? Math.sin(idle * 26) * 0.012 * strain * 5 : 0;
+  const rot = 0.3 + (1 - p) * 0.7 + Math.sin(idle * 0.7) * 0.02 + tw;   // the hand hangs a little to the left, swinging in
+  const open = seg(t, 2.0, 2.6);                                    // closed while it comes, then it opens and beckons
+  // palm toward you, fingers hanging down; to beckon they fold toward you and up, one after another (index → little)
+  const curlOf = (i: number) => lerp(0.85, 0.04 + 0.72 * (1 - Math.cos(Math.max(0, idle - 2.0) * 2.4 - i * 0.55)) / 2, open);
+  const SK = (l: number, a = 1) => `hsla(292,30%,${l}%,${a})`;
+
+  c.save(); c.lineJoin = "round"; c.lineCap = "round";
+  // the forearm, from beyond the upper-right edge down to the wrist
+  const ax = W + 200 * k, ay = -200 * k, dx = wx - ax, dy = wy - ay, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+  const armLine = (o: number) => [...Array(18)].map((_, q) => { const u = q / 17, bow = Math.sin(u * Math.PI) * 30 * k; return [lerp(ax, wx, u) + nx * (bow + o), lerp(ay, wy, u) + ny * (bow + o)]; });
+  const ag = c.createLinearGradient(wx + nx * 40 * k, wy + ny * 40 * k, wx - nx * 40 * k, wy - ny * 40 * k);
+  ag.addColorStop(0, SK(50)); ag.addColorStop(0.45, SK(80)); ag.addColorStop(1, SK(40));
+  c.fillStyle = ag; c.shadowColor = "rgba(255,110,200,.6)"; c.shadowBlur = 34 * k; limb(c, armLine(0), 62 * k, 36 * k); c.fill(); c.shadowBlur = 0;
+  const fade = c.createLinearGradient(ax, ay, lerp(ax, wx, 0.55), lerp(ay, wy, 0.55)); fade.addColorStop(0, "rgba(28,6,34,.95)"); fade.addColorStop(1, "rgba(28,6,34,0)");
+  c.fillStyle = fade; limb(c, armLine(0), 66 * k, 40 * k); c.fill();
+
+  c.translate(wx, wy); c.rotate(rot); const K = k;
+  // the palm, turned toward you: narrow at the wrist, broad at the knuckles, the mound of the thumb on the left
+  const palm = () => {
+    c.beginPath(); c.moveTo(-32 * K, 0);
+    c.bezierCurveTo(-48 * K, 26 * K, -66 * K, 54 * K, -60 * K, 92 * K);   // the thumb's mound
+    c.quadraticCurveTo(-58 * K, 116 * K, -50 * K, 122 * K);
+    c.quadraticCurveTo(0, 132 * K, 48 * K, 116 * K);                      // the knuckle line (palm side)
+    c.quadraticCurveTo(56 * K, 70 * K, 40 * K, 14 * K); c.quadraticCurveTo(36 * K, 2 * K, 32 * K, 0); c.closePath();
+  };
+  const nail = (x: number, y: number, a: number, len: number, hw: number) => {
+    const g = c.createLinearGradient(x, y, x + Math.cos(a) * len, y + Math.sin(a) * len); g.addColorStop(0, "#5c1868"); g.addColorStop(1, "#180318");
+    c.fillStyle = g; c.strokeStyle = "rgba(255,170,230,.6)"; c.lineWidth = 1.2 * K;
+    c.beginPath(); c.moveTo(x + Math.cos(a + 1.57) * hw, y + Math.sin(a + 1.57) * hw);
+    c.quadraticCurveTo(x + Math.cos(a + 0.2) * len * 0.6, y + Math.sin(a + 0.2) * len * 0.6, x + Math.cos(a - 0.25) * len, y + Math.sin(a - 0.25) * len);
+    c.quadraticCurveTo(x + Math.cos(a - 0.6) * len * 0.45, y + Math.sin(a - 0.6) * len * 0.45, x + Math.cos(a - 1.57) * hw, y + Math.sin(a - 1.57) * hw);
+    c.closePath(); c.fill(); c.stroke();
+  };  const thumbC = curlOf(0) * 0.35;
+  { let x = -46 * K, y = 66 * K, a = 2.05 - thumbC * 0.4; const pts = [[x, y]];
+    for (const [l, b] of [[58, 0], [42, 0.22]] as number[][]) { a -= b; for (let q = 1; q <= 6; q++) { x += Math.cos(a) * l * K / 6; y += Math.sin(a) * l * K / 6; pts.push([x, y]); } }
+    const g = c.createLinearGradient(pts[0][0] - 14 * K, 0, pts[0][0] + 14 * K, 0); g.addColorStop(0, SK(70)); g.addColorStop(0.5, SK(88)); g.addColorStop(1, SK(74));
+    c.fillStyle = g; c.shadowColor = "rgba(255,120,205,.5)"; c.shadowBlur = 10 * K; limb(c, pts, 19 * K, 11 * K); c.fill(); c.shadowBlur = 0; nail(x, y, a, 34 * K, 8 * K); }
+
+  const pg = c.createRadialGradient(-6 * K, 70 * K, 6 * K, -6 * K, 70 * K, 80 * K); pg.addColorStop(0, SK(80)); pg.addColorStop(0.7, SK(88)); pg.addColorStop(1, SK(66));
+  c.fillStyle = pg; c.shadowColor = "rgba(255,120,205,.85)"; c.shadowBlur = 30 * K; palm(); c.fill(); c.shadowBlur = 0;
+  c.save(); palm(); c.clip();
+  c.strokeStyle = SK(58, 0.28); c.lineWidth = 1.6 * K;                    // two faint palm lines
+  c.beginPath(); c.moveTo(-36 * K, 34 * K); c.bezierCurveTo(-20 * K, 60 * K, -16 * K, 84 * K, -28 * K, 108 * K); c.stroke();
+  c.beginPath(); c.moveTo(-46 * K, 70 * K); c.bezierCurveTo(-14 * K, 82 * K, 18 * K, 70 * K, 42 * K, 80 * K); c.stroke();
+  blob(c, -42 * K, 70 * K, 26 * K, "255,235,250", 0.35);                // the thumb's mound catching the light
+  c.restore();
+
+  // the thumb, from the lower left of the palm, hanging down and out
+
+  { const kg = c.createLinearGradient(0, 96 * K, 0, 140 * K); kg.addColorStop(0, SK(86)); kg.addColorStop(1, SK(78));
+    c.fillStyle = kg; c.beginPath(); c.moveTo(-50 * K, 100 * K); c.quadraticCurveTo(-2 * K, 92 * K, 47 * K, 100 * K); c.quadraticCurveTo(50 * K, 122 * K, 44 * K, 132 * K);
+    c.quadraticCurveTo(-2 * K, 146 * K, -49 * K, 132 * K); c.closePath(); c.fill(); }
+  // the four fingers, side by side along the knuckles: index, middle, ring, little
+  const F = [{ x: -36, y: 120, l: [70, 52, 40], w: 12.5 }, { x: -12, y: 126, l: [78, 58, 44], w: 13 }, { x: 12, y: 124, l: [72, 54, 41], w: 12.5 }, { x: 34, y: 114, l: [58, 43, 34], w: 11 }];
+  const order = [3, 2, 1, 0];
+  for (const i of order) {
+    const f = F[i], curl = curlOf(i), spread = (i - 1.5) * 0.06;
+    let x = f.x * K, y = f.y * K, B = 0; const pts = [[x, y]], widths: number[] = [];
+    f.l.forEach((l, j) => { const b = [0.7, 1.1, 0.9][j] * curl; for (let q = 1; q <= 6; q++) { const bb = B + b * (q / 6); x += Math.sin(spread + bb * 0.12) * l * K / 6; y += Math.cos(bb) * l * K / 6; pts.push([x, y]); } B += b; });
+    const near = Math.min(1, B / 2.4);                                   // folded toward you: a touch larger and darker
+    const g = c.createLinearGradient(f.x * K - f.w * K, 0, f.x * K + f.w * K, 0);
+    g.addColorStop(0, SK(64 - near * 10)); g.addColorStop(0.5, SK(88 - near * 8)); g.addColorStop(1, SK(60 - near * 10));
+    c.fillStyle = g; c.shadowColor = "rgba(255,120,205,.45)"; c.shadowBlur = 8 * K;
+    limb(c, pts, f.w * K * (1 + near * 0.12), f.w * 0.62 * K * (1 + near * 0.3)); c.fill(); c.shadowBlur = 0;
+    c.strokeStyle = SK(52, 0.5); c.lineWidth = 1.5 * K;                 // the creases at the joints (palm side)
+    for (const q of [6, 12]) { const [jx, jy] = pts[q]; c.beginPath(); c.moveTo(jx - f.w * 0.7 * K, jy); c.quadraticCurveTo(jx, jy + 2.5 * K, jx + f.w * 0.7 * K, jy); c.stroke(); }
+    const [ex, ey] = pts[pts.length - 1], [px, py] = pts[pts.length - 2], ea = Math.atan2(ey - py, ex - px);
+    nail(ex, ey, ea, (38 - near * 6) * K, f.w * 0.55 * K * (1 + near * 0.25));
+  }
+
+  // a cuff on the wrist: gold with a pink stone for N'Kari, an iron shackle for the bound one
+  c.save(); c.translate(0, -4 * K);
+  const cg = c.createLinearGradient(0, -14 * K, 0, 14 * K);
+  if (chained) { cg.addColorStop(0, "#9aa6c4"); cg.addColorStop(1, "#4c5470"); } else { cg.addColorStop(0, "#ffe08a"); cg.addColorStop(0.5, "#d9a23c"); cg.addColorStop(1, "#8a5a18"); }
+  c.fillStyle = cg; c.strokeStyle = chained ? "rgba(200,220,255,.9)" : "#fff3c0"; c.lineWidth = 2 * K;
+  c.beginPath(); c.roundRect(-38 * K, -14 * K, 76 * K, 26 * K, 7 * K); c.fill(); c.stroke();
+  if (!chained) { blob(c, 0, 0, 18 * K, "255,120,200", 0.95); c.fillStyle = "#ff8ad0"; c.beginPath(); c.ellipse(0, 0, 7 * K, 8 * K, 0, 0, TAU); c.fill(); c.fillStyle = "rgba(255,255,255,.8)"; c.beginPath(); c.arc(-2 * K, -3 * K, 2.2 * K, 0, TAU); c.fill(); }
+  c.restore();
+  c.restore();
+
+  // the Chains of Malerion: from the shackle up and out of the screen on both sides, drawn taut when it strains
+  if (chained && p > 0.7) {
+    for (const [ex, ey] of [[W * 0.14, -30 * k], [W + 30 * k, H * 0.34]]) {
+      const ddx = ex - wx, ddy = ey - wy, LL = Math.hypot(ddx, ddy), n = Math.floor(LL / (24 * k)), sag = (1 - strain) * 34 * k;
+      c.save(); c.strokeStyle = "rgba(190,210,255,.9)"; c.lineWidth = 3.2 * k; c.shadowColor = "rgba(150,180,255,.9)"; c.shadowBlur = 10 * k * (0.5 + strain);
+      for (let q = 0; q < n; q++) { const uu = q / n, x = wx + ddx * uu + Math.sin(idle * 30 + q) * strain * 3 * k, y = wy + ddy * uu + Math.sin(uu * Math.PI) * sag;
+        c.beginPath(); c.ellipse(x, y, 12 * k, 6.5 * k, Math.atan2(ddy, ddx) + (q % 2 ? Math.PI / 2 : 0), 0, TAU); c.stroke(); }
+      c.restore();
+    }
+  }
+}
+
 const mist = (chained: boolean): Scene => ({
-  T: 5.7, card: 2.95, html: entranceHtml,
+  T: 5.7, card: 2.95, low: true, html: entranceHtml,
   init(v) {
     const r = rng(chained ? 41 : 37), { W, H, D } = v, cols = ["255,130,200", "200,90,225", "255,205,235", "235,110,180"];
     v.S.blobs = [...Array(80)].map((_, i) => ({ side: i % 2 ? 1 : -1, y: r() * H, r: (120 + r() * 260) * D, d: r() * 0.7, ph: r() * 9, col: cols[i % 4], a: 0.12 + r() * 0.18, front: r() < 0.35, reach: 0.25 + r() * 0.3 }));
@@ -388,51 +491,7 @@ const mist = (chained: boolean): Scene => ({
       c.globalCompositeOperation = "source-over";
     };
     drawMist(false);
-    // an arm comes out of the mist on the right and reaches toward you, the one looking at the screen: the hand grows as it
-    // nears, fingers spread toward you — the index reaching, the others slowly closing and opening again. Come to me.
-    const reach = seg(t, 0.9, 2.4), p = oc(reach), u = H / 800;
-    if (p > 0) {
-      const tw = chained ? Math.sin(idle * 23) * 0.01 * strain * 6 : 0;
-      const breathe = 1 + Math.sin(idle * 1.3) * 0.025, sc = lerp(0.35, 1, p) * (1 + 0.06 * Math.sin(Math.PI * reach)) * breathe;
-      const wx = lerp(W * 0.95, W * 0.66, p) + Math.sin(idle * 0.7) * 6 * u, wy = lerp(H * 0.58, H * 0.43, p) + Math.sin(idle * 0.9) * 5 * u;
-      // the arm: thin far back at the edge of the mist, broad at the wrist close to us
-      c.save(); c.lineJoin = "round"; c.lineCap = "round";
-      const ag = c.createLinearGradient(W + 40 * u, 0, wx, 0); ag.addColorStop(0, "#4a2056"); ag.addColorStop(1, "#d6bae0"); c.fillStyle = ag;
-      c.beginPath(); c.moveTo(W + 40 * u, H * 0.62 - 26 * u); c.quadraticCurveTo((W + wx) / 2, wy + 10 * u, wx + 10 * u, wy - 46 * u * sc); c.lineTo(wx + 10 * u, wy + 46 * u * sc); c.quadraticCurveTo((W + wx) / 2, wy + 60 * u, W + 40 * u, H * 0.62 + 30 * u); c.closePath(); c.fill();
-      c.translate(wx, wy); c.rotate(0.42 + tw); c.scale(sc, sc);
-      const U = 2.0 * u;
-      // back of the hand, turned a little toward us
-      c.shadowColor = "rgba(255,120,200,.8)"; c.shadowBlur = 30 * u;
-      const hg = c.createLinearGradient(0, -45 * U, 0, 45 * U); hg.addColorStop(0, "#f6eaf8"); hg.addColorStop(0.6, "#e0c8e8"); hg.addColorStop(1, "#b48cc2"); c.fillStyle = hg;
-      c.beginPath(); c.moveTo(4 * U, -40 * U); c.quadraticCurveTo(-60 * U, -50 * U, -108 * U, -40 * U); c.quadraticCurveTo(-118 * U, 0, -104 * U, 40 * U); c.quadraticCurveTo(-56 * U, 50 * U, 4 * U, 40 * U); c.closePath(); c.fill(); c.shadowBlur = 0;
-      c.strokeStyle = "rgba(140,90,160,.35)"; c.lineWidth = 2 * U; for (const y of [-26, -8, 10, 28]) { c.beginPath(); c.moveTo(-20 * U, y * 0.4 * U); c.quadraticCurveTo(-60 * U, y * 0.8 * U, -100 * U, y * U); c.stroke(); }
-      // the fingers: spread toward you; a bent joint shortens on screen and turns a little toward the palm
-      const F = [[-36, 3.14 + 0.6, [40, 27, 20], 0.12, 1.0], [-12, 3.14 + 0.22, [44, 30, 22], 0.75, 0.97], [12, 3.14 - 0.16, [41, 28, 20], 0.6, 0.93], [34, 3.14 - 0.55, [32, 22, 17], 0.35, 0.85]];
-      F.forEach(([ky, a0, lens, curlAmt, wk], i) => {
-        const beck = 0.25 + 0.75 * ((1 - Math.cos(idle * 2.0 - i * 0.45)) / 2), k = (curlAmt as number) * beck;
-        let x = -104 * U, y = (ky as number) * U, a = a0 as number; const pts = [[x, y]], th: number[] = [];
-        (lens as number[]).forEach((l, j) => { const bend = k * [0.5, 1.1, 0.9][j]; a += bend * 0.35 * (i < 2 ? 1 : -1); x += Math.cos(a) * l * U * Math.cos(bend); y += Math.sin(a) * l * U * Math.cos(bend); pts.push([x, y]); th.push(bend); });
-        for (let j = 0; j < 3; j++) { c.strokeStyle = `hsl(292,40%,${91 - th[j] * 12 - j * 2}%)`; c.lineWidth = [21, 22, 23][j] * U * (wk as number); c.beginPath(); c.moveTo(pts[j][0], pts[j][1]); c.lineTo(pts[j + 1][0], pts[j + 1][1]); c.stroke(); }
-        c.fillStyle = "rgba(170,120,185,.5)"; for (let j = 1; j < 3; j++) { c.beginPath(); c.arc(pts[j][0], pts[j][1], 4 * U * (wk as number), 0, TAU); c.fill(); }
-        const [nx, ny] = pts[3], na = a, nl = 26 * U * Math.cos(th[2] * 0.8);
-        c.fillStyle = "#4a0f52"; poly(c, [[nx + Math.cos(na + 1.57) * 7 * U, ny + Math.sin(na + 1.57) * 7 * U], [nx + Math.cos(na) * nl, ny + Math.sin(na) * nl], [nx + Math.cos(na - 1.57) * 7 * U, ny + Math.sin(na - 1.57) * 7 * U]]); c.fill();
-      });
-      // the thumb, tucked along the top of the hand
-      c.strokeStyle = "#e9d6ee"; c.lineWidth = 22 * U; c.beginPath(); c.moveTo(-30 * U, -40 * U); c.quadraticCurveTo(-60 * U, -66 * U, -86 * U, -62 * U); c.stroke();
-      c.fillStyle = "#4a0f52"; poly(c, [[-84 * U, -68 * U], [-110 * U, -62 * U], [-86 * U, -56 * U]]); c.fill();
-      // a cuff on the wrist: gold for N'Kari, iron for the bound one
-      c.fillStyle = chained ? "#7a86a8" : "#e2b24a"; c.strokeStyle = chained ? "rgba(200,220,255,.9)" : "#fff0b0"; c.lineWidth = 2 * U;
-      c.beginPath(); c.moveTo(6 * U, -48 * U); c.lineTo(34 * U, -52 * U); c.lineTo(34 * U, 52 * U); c.lineTo(6 * U, 48 * U); c.closePath(); c.fill(); c.stroke();
-      if (!chained) { blob(c, 20 * U, 0, 14 * U, "255,120,200", 0.9); c.fillStyle = "#ff8ad0"; c.beginPath(); c.arc(20 * U, 0, 6 * U, 0, TAU); c.fill(); }
-      c.restore();
-      if (chained && p > 0.8) { // the Chains of Malerion pull the cuff back toward the edges
-        const cr = Math.cos(0.42), sr = Math.sin(0.42), mx = wx + (20 * U * cr) * sc, my = wy + (20 * U * sr) * sc;
-        for (const ty of [-20 * u, H + 20 * u]) { const tx = W * 0.92, dx = tx - mx, dy = ty - my, L = Math.hypot(dx, dy), n = Math.floor(L / (22 * u));
-          c.save(); c.strokeStyle = "rgba(190,210,255,.9)"; c.lineWidth = 3 * u; c.shadowColor = "rgba(150,180,255,.9)"; c.shadowBlur = 10 * u * (0.5 + strain);
-          for (let k = 0; k < n; k++) { const uu = k / n, x = mx + dx * uu + Math.sin(idle * 30 + k) * strain * 3 * u, y = my + dy * uu; c.beginPath(); c.ellipse(x, y, 11 * u, 6 * u, Math.atan2(dy, dx) + (k % 2 ? Math.PI / 2 : 0), 0, TAU); c.stroke(); }
-          c.restore(); }
-      }
-    }
+    nkariHand(v, chained, strain);
     drawMist(true);
     cardBand(v, seg(t, 2.8, 3.2) * (1 - seg(t, 5.25, 5.7)));
     entranceText(v, 2.95, 5.7);
@@ -786,7 +845,7 @@ export interface PlayOpts { seek?: number; freeze?: boolean; onEnd?: () => void 
 /** Plays a scene over everything (#cutin, so the campaign clock waits). seek/freeze are for screenshots in development. */
 export function play(scene: Scene, d: any, opts: PlayOpts = {}) {
   document.getElementById("cutin")?.remove();
-  const o = document.createElement("div"); o.id = "cutin"; o.className = `bfx${scene.hold ? " v" : ""}`;
+  const o = document.createElement("div"); o.id = "cutin"; o.className = `bfx${scene.hold ? " v" : ""}${scene.low ? " low" : ""}`;
   o.innerHTML = `<canvas aria-hidden="true"></canvas>${scene.html(d)}<span class="bf-skip">누르면 넘어갑니다</span>${scene.hold ? `<span class="bf-hint">누르면 닫힙니다</span>` : ""}`;
   document.body.appendChild(o);
   const cv = o.querySelector("canvas")!, c = cv.getContext("2d")!, G = document.getElementById("camp");

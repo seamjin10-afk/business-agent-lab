@@ -294,3 +294,4 @@ body[data-doom="2"] .bar,body[data-doom="3"] .bar{border-bottom-color:var(--bloo
 .main.three > * { min-width: 0; }
 .market select { width: 100%; flex-basis: 100%; }
 .market .tbl { overflow-x: auto; max-width: 100%; }
+.bfx.low .bf-card{top:auto;bottom:5%;transform:none}
