@@ -61,6 +61,7 @@ export interface Fx {
   rune?: { no: number; on?: "weapon" | "armour" };  // a runesmith engraves a v54 rune on the hero's gear
   fate?: number;           // Fate points for every member
   title?: number;          // the hero's noble rank (config.titles): 1 남작 · 2 백작 · 3 공작 · 4 선제후
+  learnRune?: boolean;     // a runesmith in the party learns one rune they do not know yet (config.rune.lore)
   bless?: { key: string; name: string };   // Sigmar's temple blesses this weapon of the hero: it counts as magical
   magicItem?: { type?: string; name?: string };   // a magic item rolled on the v54 Archives tables (type: weapon, armour, shield, wand, ring, talisman, oddity, arrow, staff, scroll, random)
   barding?: "mail" | "plate" | "ithilmar";        // barding for the hero's mount
@@ -388,6 +389,7 @@ export function test(run: Run, req: Req | undefined): boolean {
       case "grudge": ok = sub ? run.rep[sub as Race] < config.rep.grudgeBelow : RACES.some(r => run.rep[r] < config.rep.grudgeBelow); break;
       case "species": ok = run.members.some(x => x.state.species === sub); break;
       case "hero": ok = hero(run)?.state.species === sub; break;   // events only for a hero of this people
+      case "runesmith": ok = run.members.some(m => isRunesmith(m)); break;   // a runesmith travels with the company
       case "alignment": ok = alignLabel(run.align) === sub.replace(/_/g, " "); break;
       case "with": ok = run.members.some(m => m.companion === sub); break;               // travelling with us now
       case "joined": ok = run.members.some(m => m.companion === sub && !m.temp); break;    // formal companion, in the company now
@@ -1093,6 +1095,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
     chips.push(`작위 · ${T.names[run.title]}${T.discount[run.title] ? ` (제국 상점 ${Math.round(T.discount[run.title] * 100)}% 할인)` : ""}`);
     log(run, `${nameOf(h)}: ${T.names[run.title]} 작위를 받았다.`, "fame");
   }
+  if (fx.learnRune) chips.push(learnLostRune(run));
   if (fx.bless) { const s = hero(run).state; s.blessed = [...(s.blessed || []).filter((b: any) => b.key !== fx.bless!.key), fx.bless]; chips.push(`지그마의 축복 · ${fx.bless.name} (마법 무기)`); }
   for (const x of [fx.companion ?? []].flat()) chips.push(...companionStep(run, x.id, x.do));
   for (const b of [fx.bond ?? []].flat()) chips.push(...bondChange(run, b.id, b.n, b.key, b.why));
@@ -1350,6 +1353,22 @@ export function runeBlock(run: Run, smithId: string, targetId: string, itemKey: 
   }
   try { E.checkRuneItem(target.state, itemKey, rune); } catch (e) { return (e as Error).message; }
   return "";
+}
+
+/** Forgotten rune lore: the party's runesmith learns a rune they lack — a master rune one time in four (config.rune.lore). */
+function learnLostRune(run: Run): string {
+  const L = config.rune.lore, smiths = run.members.filter(m => isRunesmith(m));
+  if (!smiths.length) return "룬을 읽을 룬스미스가 없다";
+  const lacks = (m: Member, ids: number[]) => ids.filter(no => !E.learnedRunes(m.state).includes(no));
+  const m = smiths.slice().sort((a, b) => lacks(b, [...L.normal, ...L.master]).length - lacks(a, [...L.normal, ...L.master]).length)[0];
+  const wantMaster = next(run) < L.masterChance;
+  let pool = lacks(m, wantMaster ? L.master : L.normal);
+  if (!pool.length) pool = lacks(m, wantMaster ? L.normal : L.master);
+  if (!pool.length) return `${nameOf(m)}은(는) 이미 모든 룬을 안다`;
+  const no = pool[Math.floor(next(run) * pool.length)], master = L.master.includes(no), firstMaster = master && !E.learnedRunes(m.state).some((x: number) => L.master.includes(x));
+  m.state.runeRecipes = [...new Set([...(m.state.runeRecipes || []), no])];
+  log(run, `${nameOf(m)}이(가) 잊혀진 ${runeName(no)}을(를) 되찾았다.`, "party");
+  return `${nameOf(m)} · ${master ? "마스터 룬 " : ""}${runeName(no)} 습득${firstMaster ? " (이제 파멸 룬도 다룰 수 있다)" : ""}`;
 }
 
 /** Starts an engraving; the smith gives up their endeavour every turn until it is done or cancelled. */
