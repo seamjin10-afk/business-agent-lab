@@ -732,6 +732,7 @@ export function choose(run: Run, i: number): Outcome {
   const ev = run.pending.ev, c = ev.choices[i];
   if (!c) throw Error("없는 선택지입니다.");
   if (c.req && !test(run, c.req)) throw Error("조건이 맞지 않는 선택지입니다.");
+  const said = `${fill(run, ev.title)} — ${fill(run, c.label)}`;   // names filled before the choice changes who fits
   run.pending = null;
   const chips: string[] = [];
   let text = "";
@@ -750,7 +751,7 @@ export function choose(run: Run, i: number): Outcome {
   text = res?.text ?? "";
   if (ev.kind === "main") countSlip(run, ev.region!, res?.fx);
   const fight = applyFx(run, res?.fx, ev.kind, chips);
-  log(run, `${ev.title} — ${c.label}${roll ? (roll.ok ? " (성공)" : " (실패)") : ""}`, ev.kind);
+  log(run, `${said}${roll ? (roll.ok ? " (성공)" : " (실패)") : ""}`, ev.kind);
   if (fight) { if (ev.kind === "main") fight.mainEvent = ev.id; run.pending = { kind: "fight", fight }; }
   else if (ev.kind === "main" && !run.ended) completeMain(run, ev);
   return { text, chips, roll, fight: fight || undefined };
@@ -948,6 +949,14 @@ function applyCareer(run: Run, m: Member, careerId: string, cost: number): strin
   ensureMount(s);
   const gear: string[] = (config as any).careers.gear?.[careerId] ?? [];
   const got = gear.map(id => giveGear(s, id));
+  // a craft taught with the career (the runesmith's master gives the apprentice the craft and a first rune or two)
+  const craft = (config as any).careers.craft?.[careerId];
+  if (craft) {
+    s.skillAdv = s.skillAdv || {};
+    for (const [k, n] of Object.entries(craft.skills || {})) if (!(E.skillRanks(s)[k] > 0)) s.skillAdv[k] = (s.skillAdv[k] || 0) + (n as number);
+    s.runeRecipes = [...new Set([...(s.runeRecipes || []), ...(craft.runes || [])])];
+    if (craft.runes?.length) got.push(`배운 룬 · ${craft.runes.map((no: number) => runeName(no)).join(", ")}`);
+  }
   const to = careerLevelName(s);
   log(run, `${nameOf(m)}: ${from} → ${to} 전직`, "party");
   return [`${nameOf(m)} 전직: ${from} → ${to}`, ...got];
@@ -1204,7 +1213,7 @@ function engraveRune(m: Member, r: { no: number; on?: "weapon" | "armour" }): st
   const rune = (CATALOG.RUNES as any[]).find(x => x.No === r.no);
   if (!row || !rune) return "룬을 새길 장비가 없다";
   try { E.attachRune(s, row.key, r.no, true); } catch (e) { return `룬 각인 실패 · ${(e as Error).message}`; }
-  return `${nameOf(m)}의 ${row.name}에 ${rune["한글명"]} 각인`;
+  return `${nameOf(m)}의 ${row.item?.name || row.name}에 ${rune["한글명"]} 각인`;
 }
 
 // ---------------------------------------------------------------- endeavours
@@ -1226,7 +1235,9 @@ function endeavours(run: Run): string[] {
     }
     s.trained = s.trained || {};
     const open = STATS.filter(k => baseStat(s, k) < K.cap);
-    let key = m.endeavour !== "auto" && STATS.includes(m.endeavour) ? m.endeavour : pick(run, open.length ? open : STATS);
+    // "알아서": the lowest characteristic that can still grow (ties: the first in the sheet's order)
+    const lowest = (open.length ? open : STATS).slice().sort((a, b) => baseStat(s, a) - baseStat(s, b))[0];
+    let key = m.endeavour !== "auto" && STATS.includes(m.endeavour) ? m.endeavour : lowest;
     const base = baseStat(s, key);
     if (base >= K.cap) { notes.push(`${nameOf(m)} · ${statName(key)} 상한`); continue; }
     let p = 1;
@@ -1489,10 +1500,14 @@ function autoGrowth(run: Run): string[] {
       if (need && s.tracker >= need && s.xp >= 100 && s.level < E.maxLevel(R, s) && !promoteBlock(s)) {
         try { E.promote(s, R); ensureMount(s); bought.push(`승급 → ${careerLevelName(s)}`); continue; } catch { /* not allowed yet */ }
       }
-      const opts = E.availableStats(R, s).map((k: string) => ({ k, c: E.advancementCost(R, s, "stat", k) })).filter((o: any) => o.c != null && o.c <= s.xp);
+      // characteristics and skills of the career, cheapest first: skills are what fill the tracker for a promotion
+      const opts = [
+        ...E.availableStats(R, s).map((k: string) => ({ t: "stat", k, c: E.advancementCost(R, s, "stat", k), n: statName(k) })),
+        ...E.availableSkills(R, s).map((k: string) => { const key = E.resolve(s, k); return { t: "skill", k: key, c: E.advancementCost(R, s, "skill", key), n: skillName(key) }; }),
+      ].filter((o: any) => o.c != null && o.c <= s.xp);
       if (!opts.length) break;
-      const o = opts.sort((a: any, b: any) => a.c - b.c)[0];
-      try { E.buy(R, s, "stat", o.k); bought.push(statName(o.k)); } catch { break; }
+      const min = Math.min(...opts.map((o: any) => o.c)), o = opts.filter((x: any) => x.c === min).sort((a: any, b: any) => (a.t === b.t ? 0 : a.t === "skill" ? -1 : 1))[0];
+      try { E.buy(R, s, o.t, o.k); bought.push(o.n); } catch { break; }
     }
     if (bought.length) notes.push(`${nameOf(m)} · 자동 성장: ${bought.join(", ")}`);
   }

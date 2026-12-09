@@ -115,3 +115,10 @@ function tag(id: string, extra: Record<string, any>) {
 }
 tag("queek", { horde: { units: ["clanrat-swarm", "skaven-warrior", "stormvermin"], perRound: 1, max: 10 }, boss: { retreatBelow: 0.4, returnAbove: 0.8, regen: 0.15 } });
 tag("skarsnik", { horde: { units: ["goblin-swarm", "goblin", "goblin"], perRound: 1, max: 10 }, boss: { holdBack: true } });
+
+// 영체 보스 (2026-12-09 user rule): greater daemons take only half the wounds from attacks that are not magical
+// (runes, magic items, Sigmar's blessing, spells and daemonic attacks count as magical). Applied in rules/engine.js inflictDamage.
+for (const id of ["nkari", "nkari-bound", "keeper-of-secrets", "bloodthirster", "great-unclean-one", "lord-of-change"]) {
+  const p = D.ENEMY_PROFILES.find((x: any) => x.id === id);
+  if (p) p.halfMundane = true;
+}

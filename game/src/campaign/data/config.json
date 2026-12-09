@@ -301,7 +301,19 @@
           "Halfling": "mail"
         }
       }
-    }
+    },
+    "craft": {
+      "dwarf-runesmith": {
+        "skills": {
+          "Runesmithing": 1
+        },
+        "runes": [
+          1,
+          23
+        ]
+      }
+    },
+    "_craft": "전직할 때 함께 배우는 기술과 룬. 룬스미스: 룬 세공 1단계, 쪼개기의 룬(무기, SL 10)·돌의 룬(방어구, SL 10)"
   },
   "bosses": {
     "_note": "이름 있는 보스의 연출 (src/campaign/bossfx.ts). scene = 등장 장면(rats 쥐떼 / waagh 그린스킨의 파도 / axe 도끼 상처 / mist 분홍 안개와 팔 / mist-chained 사슬 / plague 파리·점액 / warpfire 푸른 불꽃·깃털 / sails 검은 돛 / wings 날개 그림자·화염), victory = 격파 장면(shatter 금이 가고 터진 뒤 새벽 / shatter-sea 바다의 새벽 / tunnel 땅굴 붕괴와 등불 / banner 방패벽과 팔봉산 깃발 / sinking 불타 가라앉는 돛 / bow 고개 숙인 용), epithet 칭호, shout 등장 대사, power 색, caption·headline 격파 문구, where 속보에 붙는 장소",
