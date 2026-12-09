@@ -1078,7 +1078,11 @@ export function canRecruit(run: Run, id: string): boolean {
 
 function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): FightRequest | null {
   if (!fx) return null;
-  if (fx.xp) { for (const m of run.members) { m.state.xp += fx.xp; m.state.xpEarned += fx.xp; } chips.push(`경험치 ${sign(fx.xp)} (전원)`); }
+  if (fx.xp) {   // a hero on their own grows faster (config.solo.xpMult, user 2026-12-09)
+    const solo = fx.xp > 0 && formalCount(run) === 1, xp = solo ? fx.xp * config.solo.xpMult : fx.xp;
+    for (const m of run.members) { m.state.xp += xp; m.state.xpEarned += xp; }
+    chips.push(`경험치 ${sign(xp)} (${solo ? `혼자라 ${config.solo.xpMult}배` : "전원"})`);
+  }
   if (fx.gold) { run.gold = Math.max(0, run.gold + fx.gold); chips.push(`골드 ${sign(fx.gold)}`); }
   if (fx.rep) for (const [r, n] of Object.entries(fx.rep)) {
     if (!n) continue;

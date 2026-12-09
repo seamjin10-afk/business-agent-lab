@@ -149,6 +149,9 @@
     "onMajor": 1,
     "_note": "onFame: 명성 단계가 오를 때 전원 +, onMajor: 대형 퀘스트 전투 승리 때 전원 +"
   },
+  "solo": {
+    "xpMult": 4
+  },
   "fight": {
     "winXp": 40,
     "winGold": 8,
