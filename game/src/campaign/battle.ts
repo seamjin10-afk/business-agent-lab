@@ -50,8 +50,8 @@ export function supportBonus(run: Run) {
 }
 
 export function createBattle(run: Run, f: FightRequest, seed: number, mode: "auto" | "manual" = "auto") {
-  const fighting = run.members.filter(m => !m.support).slice(0, config.partyMax);
-  const bonus = supportBonus(run);
+  const fighting = f.duel ? run.members.filter(m => m.hero) : run.members.filter(m => !m.support).slice(0, config.partyMax);
+  const bonus = f.duel ? 0 : supportBonus(run);
   const allies = fighting.map(memberActor).map(a => bonus ? { ...a, stats: { ...a.stats, WS: a.stats.WS + bonus, BS: a.stats.BS + bonus } } : a);
   // the clan's Anvil of Doom (relic event A3): a runesmith strikes the Rune of Oath and Steel over the company once
   if ((run.anvilSupport || 0) > 0 && /^(main|major)$/.test(f.eventKind)) {

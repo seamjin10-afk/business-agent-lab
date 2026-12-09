@@ -64,6 +64,7 @@ export interface Fx {
   learnRune?: boolean;     // a runesmith in the party learns one rune they do not know yet (config.rune.lore)
   bless?: { key: string; name: string };   // Sigmar's temple blesses this weapon of the hero: it counts as magical
   magicItem?: { type?: string; name?: string };   // a magic item rolled on the v54 Archives tables (type: weapon, armour, shield, wand, ring, talisman, oddity, arrow, staff, scroll, random)
+  titleUp?: boolean;       // one noble rank up (tournament win, human reputation milestones), up to 공작
   relic?: string;          // an ancient relic (giveRelic): dwarf-runic-weapon:axe|hammer, dwarf-runic-armour, asur-magic-hoeth, asur-magic-weapon:spear|sword, asur-magic-armour, anvil-of-doom
   anvilSupport?: number;   // a clan runesmith brings the Anvil of Doom to the next main/major battle this many times
   barding?: "mail" | "plate" | "ithilmar";        // barding for the hero's mount
@@ -81,6 +82,7 @@ export interface FightDef {
   vary?: { req: Req; add?: string[]; drop?: string[] }[];   // enemies added or removed by what happened before (4 at most)
   label?: string;
   background?: string;
+  duel?: boolean;          // the hero alone against one opponent, to yield, not to the death (tournament)
   win?: Result;
   lose?: Result;
 }
@@ -140,6 +142,7 @@ export interface FightRequest {
   mainEvent?: string;      // a main story event that is completed by winning this fight
   support?: string;        // why an enemy was taken off (regional support)
   retried?: boolean;       // already fought again once after a defeat (one retry per fight)
+  duel?: boolean;          // hero alone, nobody dies and no Fate is lost (FightDef.duel)
 }
 
 export interface Outcome { text: string; chips: string[]; roll?: Roll; fight?: FightRequest }
@@ -364,6 +367,7 @@ function value(run: Run, key: string): number | null {
     case "doomTier": return doomTier(run.doom);
     case "fame": return fameLevel(run.fame);
     case "gold": return run.gold;
+    case "title": return run.title ?? 0;   // noble rank: 1 남작 2 백작 3 공작 4 선제후
     case "turn": return run.turn;
     case "year": return Math.floor((run.turn - 1) * config.calendar.monthsPerTurn / 12) + 1;
     case "party": return run.members.length;
@@ -648,7 +652,8 @@ function makeOffer(run: Run, race: Race) {
 
 /** "{who:careerId}" in an event's text names the member who would take up that career. */
 const fill = (run: Run, t: string) => t.replace(/\{who:([\w-]+)\}/g, (_, id) => { const m = careerCandidate(run, id); return m ? nameOf(m) : "단원"; })
-  .replace(/\{tamer\}/g, () => { const m = dragonTamer(run); return m ? nameOf(m) : "드레이크마스터"; });
+  .replace(/\{tamer\}/g, () => { const m = dragonTamer(run); return m ? nameOf(m) : "드레이크마스터"; })
+  .replace(/\{nextTitle\}/g, () => config.titles.names[Math.min(config.titles.maxStep, (run.title ?? 0) + 1)]);
 
 export function view(run: Run, ev: EventDef): EventView {
   if (ev.id === "black-market" && run.market?.turn !== run.turn) stockMarket(run);
@@ -1119,8 +1124,9 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   if (fx.magicItem) chips.push(giveMagicItem(run, hero(run), fx.magicItem));
   if (fx.relic) chips.push(giveRelic(run, fx.relic));
   if (fx.anvilSupport) { run.anvilSupport = (run.anvilSupport || 0) + fx.anvilSupport; chips.push(`파멸의 모루 지원 ${run.anvilSupport}회 (다음 본편·대형 전투)`); }
-  if (fx.title) {
-    const T = config.titles, h = hero(run); run.title = Math.max(run.title ?? 0, fx.title); h.title = T.names[run.title];
+  if (fx.title || fx.titleUp) {
+    const T = config.titles, h = hero(run);
+    run.title = fx.title ? Math.max(run.title ?? 0, fx.title) : Math.min(T.maxStep, (run.title ?? 0) + 1); h.title = T.names[run.title];
     chips.push(`작위 · ${T.names[run.title]}${T.discount[run.title] ? ` (제국 상점 ${Math.round(T.discount[run.title] * 100)}% 할인)` : ""}`);
     log(run, `${nameOf(h)}: ${T.names[run.title]} 작위를 받았다.`, "fame");
   }
@@ -1166,12 +1172,12 @@ function fightRequest(run: Run, f: FightDef, kind: string): FightRequest {
   // Regional support: a race that likes the company holds back part of the enemy.
   const race = REGIONS[run.region].race as Race, S = config.rep.support;
   let support: string | undefined;
-  if (!f.pursuers && kind !== "major" && run.rep[race] >= S.at && enemies.length > S.removeEnemies) {
+  if (!f.pursuers && !f.duel && kind !== "major" && run.rep[race] >= S.at && enemies.length > S.removeEnemies) {
     enemies = enemies.slice(0, enemies.length - S.removeEnemies);
     support = `${RACE_NAME[race]} 지원군이 적 ${S.removeEnemies}명을 맡았다`;
   }
   return {
-    enemies, doomTier: doomTier(run.doom), support,
+    enemies, doomTier: doomTier(run.doom), support, ...(f.duel ? { duel: true } : {}),
     label: f.label ?? "전투",
     background: f.background ?? REGIONS[run.region].background,
     ally: f.ally, win: f.win, lose: f.lose, eventKind: kind,
@@ -1186,7 +1192,7 @@ export function finishFight(run: Run, r: FightResult): Outcome {
   const chips: string[] = [];
   const wipe = r.winner !== "allies";
 
-  for (const a of r.allies) {
+  for (const a of (f.duel ? [] : r.allies)) {   // a tournament duel ends when one side yields
     const m = run.members.find(x => x.id === a.memberId);
     if (!m) continue;
     let fate = a.fate ?? fateOf(m.state);

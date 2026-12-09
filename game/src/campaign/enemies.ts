@@ -96,6 +96,10 @@ book("thug", "폭력배", "humans", 94, [4, 42, 28, 56, 41, 35, 36, 29, 33, 25, 
 book("pit-fighter", "투기장 투사", "humans", 110, [4, 51, 36, 53, 47, 58, 38, 33, 21, 28, 28, 19], {
   weapons: [weapon("군용 도리깨", 11, { group: "Flail", qualities: { Distract: 1, Wrap: 1 } })], armour: AP(4, 2),
 });
+// [임시 수치] 황제의 검술대회 결승 상대 (사용자 설계 2026-12-09): 결투사 계열, 1대1
+book("tourney-champion", "지난 대회의 챔피언", "humans", 0, [4, 47, 30, 35, 38, 42, 42, 35, 30, 38, 35, 12], {
+  weapons: [weapon("결투용 장검", 7, { group: "Fencing", reach: "Long", qualities: { Fast: 1, Impale: 1 } })], armour: AP(1),
+});
 book("minotaur", "미노타우르스", "chaos", 67, [6, 65, 25, 51, 50, 25, 35, 25, 20, 30, 15, 36], {
   weapons: [weapon("몽둥이", 9), weapon("뿔", 9, { group: "Brawling" })], size: "Large",
   traits: { Belligerent: 1, Fury: 1, Horns: 9, NightVision: 1 },
