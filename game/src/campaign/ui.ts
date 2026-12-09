@@ -9,7 +9,7 @@ import { autoBattle, battleResult, createBattle } from "./battle";
 import { ICON } from "./icons";
 import { allyArt } from "../battle/sprites";
 
-import { newForge, forgeView, forgeAct, forgeInput, loadPhoto, paintPhoto, type Forge } from "./forge";
+import { newForge, forgeView, forgeAct, forgeInput, loadPhoto, paintPhoto, photoView, type Forge } from "./forge";
 
 const SAVE_KEY = "owc-run";
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
@@ -56,6 +56,7 @@ const ui = {
   confirmDismiss: "",
   guideClosed: false,
   forge: null as Forge | null,         // a character being made step by step (workshop rules)
+  photoEdit: null as (Forge & { memberId: string }) | null,   // a member's portrait being reframed during play
   // flowing clock (city-year / Cityborn style): turns pass on their own, big choices stop it
   clock: { speed: 1, paused: false, auto: false, acc: 0, wait: 0, read: 0 },
   feed: [] as { date: string; text: string; tone?: string }[],
@@ -103,7 +104,7 @@ function render() {
   else if (ui.view === "growth") root.innerHTML = bar() + growthView();
   else if (ui.view === "shop") root.innerHTML = bar() + shopView();
   else root.innerHTML = bar() + playView();
-  if (ui.view === "forge") paintPhoto(ui.forge);   // the portrait preview is drawn on its canvas after the page
+  paintPhoto(ui.view === "forge" ? ui.forge : ui.photoEdit);   // the portrait preview is drawn on its canvas after the page
   bind(root);
 }
 
@@ -233,7 +234,7 @@ function settle() {
 /** The clock: called ~10 times a second. Big choices, fights, results and other screens stop it. */
 function tick(dt: number) {
   const run = ui.run, c = ui.clock;
-  if (ui.view !== "play" || !run || c.paused || document.hidden) return;
+  if (ui.view !== "play" || !run || c.paused || document.hidden || ui.photoEdit) return;
   if (!$("#battle-layer")?.hidden) return;
   if (ui.outcome) {
     c.read -= dt;
@@ -282,8 +283,16 @@ function bars() {
   if (o) o.style.width = `${Math.max(0, ui.clock.read / readMs() * 100)}%`;
 }
 
+/** The workshop's portrait editor over the play screen, for a member of the company. */
+function photoLayer() {
+  const p = ui.photoEdit, m = p && ui.run?.members.find(x => x.id === p.memberId);
+  if (!p || !m) return "";
+  return `<div id="photo-layer"><div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(G.nameOf(m))}의 초상화</h3><button class="quiet" data-act="photo-close">닫기</button></div>
+    ${p.msg ? `<p class="fg-note">${esc(p.msg)}</p>` : ""}${photoView(p, sp => art(SPECIES_ART[sp]) || "")}</div></div>`;
+}
+
 function playView() {
-  return `<div class="main"><div class="stage">${ui.error ? `<div class="card err">${esc(ui.error)}</div>` : ""}${guideView()}${clockBar()}${feedView()}${stageView()}</div><div>${sideView()}</div></div>`;
+  return `${photoLayer()}<div class="main"><div class="stage">${ui.error ? `<div class="card err">${esc(ui.error)}</div>` : ""}${guideView()}${clockBar()}${feedView()}${stageView()}</div><div>${sideView()}</div></div>`;
 }
 
 function clockBar() {
@@ -436,7 +445,7 @@ function memberCard(m: G.Member) {
   const rune = G.isRunesmith(m) ? runePanel(m, job) : "";
   return `<div class="member ${m.hero ? "hero" : ""}">
     <div><div class="portrait" style="background-image:url('${portraitOf(m)}')"></div>
-      <label class="muted" style="font-size:11px;cursor:pointer">초상화<input type="file" accept="image/*" hidden data-act="portrait-${m.id}"></label></div>
+      <button class="quiet" style="font-size:11px;padding:1px 6px" data-act="portrait-${m.id}">초상화</button></div>
     <div>
       <div class="name">${esc(G.nameOf(m))} ${m.hero ? `<small>주인공</small>` : ""}</div>
       <small>${SPECIES_KO[s.species]} · ${esc(careerName(s))}</small>
@@ -620,24 +629,6 @@ function readJson(input: HTMLInputElement): Promise<any> {
   });
 }
 
-/** Shrinks a picture to a 300x400 centre crop (portraits are saved in the run). */
-function readPortrait(input: HTMLInputElement): Promise<string> {
-  return new Promise((ok, fail) => {
-    const f = input.files?.[0];
-    if (!f) return fail(Error("파일이 없습니다."));
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement("canvas"); c.width = 300; c.height = 400;
-      const k = Math.max(300 / img.width, 400 / img.height), w = img.width * k, h = img.height * k;
-      c.getContext("2d")!.drawImage(img, (300 - w) / 2, (400 - h) / 2, w, h);
-      ok(c.toDataURL("image/jpeg", 0.85));
-      URL.revokeObjectURL(img.src);
-    };
-    img.onerror = () => fail(Error("그림 파일을 읽지 못했습니다."));
-    img.src = URL.createObjectURL(f);
-  });
-}
-
 function download(name: string, text: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
@@ -662,6 +653,21 @@ function act(name: string, el: HTMLElement) {
     if (name === "add-slot") { ui.draft.push(null); return render(); }
     if (name.startsWith("forge-")) { ui.forge = newForge(Number(name.slice(6))); return go("forge"); }
     if (name === "fg-close") { ui.forge = null; return go("create"); }
+    if (name.startsWith("portrait-") && run) {
+      const m = run.members.find(x => x.id === name.slice(9));
+      if (m) { const f = newForge(0); f.S = m.state; f.photoOpen = true; ui.photoEdit = { ...f, memberId: m.id }; }
+      return render();
+    }
+    if (name === "photo-close") { if (ui.photoEdit?.photo?.url) URL.revokeObjectURL(ui.photoEdit.photo.url); ui.photoEdit = null; return render(); }
+    if (name.startsWith("fg-photo") && ui.photoEdit && ui.view !== "forge") {
+      const p = ui.photoEdit, m = run?.members.find(x => x.id === p.memberId);
+      p.msg = "";
+      forgeAct(p, name.slice(3), el);
+      if (m && (name === "fg-photo-save" || name === "fg-photo-remove")) { delete m.portrait; save(); }   // the character's own portrait wins
+      if (!p.photoOpen && name !== "fg-photo-remove") ui.photoEdit = null;
+      else if (name === "fg-photo-remove") p.photoOpen = true;
+      return render();
+    }
     if (name.startsWith("fg-") && ui.forge) {
       const done = forgeAct(ui.forge, name.slice(3), el);
       if (done) { ui.draft[ui.forge.slot] = done; ui.forge = null; return go("create"); }
@@ -726,6 +732,7 @@ function act(name: string, el: HTMLElement) {
   } catch (e) {
     ui.error = (e as Error).message;
     if (ui.view === "forge" && ui.forge) ui.forge.msg = ui.error;
+    else if (ui.photoEdit) ui.photoEdit.msg = ui.error;
     render();
   }
 }
@@ -743,16 +750,13 @@ function bind(root: HTMLElement) {
             E.validateImport(R, s);
             s.trained = s.trained || {};
             ui.draft[Number(name.slice(9))] = s; render();
-          } else if (name.startsWith("portrait-") && ui.run) {
-            const m = ui.run.members.find(x => x.id === name.slice(9));
-            if (m) { m.portrait = await readPortrait(el); save(); render(); }
           }
         } catch (e) { ui.error = (e as Error).message; render(); }
       };
     } else el.onclick = () => act(name, el);
   });
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[data-fg]").forEach(el => {
-    const f = ui.forge;
+    const f = ui.view === "forge" ? ui.forge : ui.photoEdit;
     if (!f) return;
     if (el.dataset.fg === "photo-file") {
       el.onchange = async () => { try { await loadPhoto(f, (el as HTMLInputElement).files?.[0]); f.msg = ""; } catch (e) { f.msg = (e as Error).message; } render(); };

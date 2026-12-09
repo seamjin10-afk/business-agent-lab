@@ -205,3 +205,5 @@ button.attn{outline:2px solid #8ad58a}
 .fg-photo-crop canvas{width:225px;height:300px;border:1px solid var(--line);border-radius:6px}
 .fg-photo-sliders{display:flex;flex-direction:column;gap:10px}
 .fg-photo-sliders input{width:100%}
+#photo-layer{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.7);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 16px}
+#photo-layer>.card{width:min(720px,100%)}

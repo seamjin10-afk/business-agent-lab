@@ -242,7 +242,7 @@ export function paintPhoto(f: Forge | null) {
   ctx.drawImage(img, (canvas.width - w) * x / 100, (canvas.height - h) * y / 100, w, h);
 }
 
-function photoView(f: Forge, art: (sp: string) => string) {
+export function photoView(f: Forge, art: (sp: string) => string) {
   const S = f.S, shown = S.portrait || art(S.species);
   const editor = f.photoOpen ? `<div class="fg-photo-edit">
       <label class="fg-field">사진 파일<input type="file" accept="image/jpeg,image/png,image/webp" data-fg="photo-file"></label>
