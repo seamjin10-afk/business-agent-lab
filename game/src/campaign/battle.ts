@@ -7,10 +7,19 @@ import { config, companionConfig, ensureMount, type FightRequest, type FightResu
 import "./enemies";
 
 /** Battle participant for a company member ("ally-<memberId>"). */
+/** A weapon blessed at Sigmar's temple counts as magical (its blows are magical damage, they can wound daemons). */
+function blessed(s: any, r: any) {
+  if (!r.item || !(s.blessed || []).some((b: any) => b.key === r.key || b.name === r.name)) return r;
+  const f = { ...r.item.fields }, q = String(f["품질/특성"] || "").split(/[,;·]/).map((x: string) => x.trim()).filter((x: string) => x && x !== "-");
+  if (!q.some((x: string) => /^(Magical|마법)$/i.test(x))) q.push("Magical");
+  f["품질/특성"] = q.join(", ");
+  return { ...r, item: { ...r.item, fields: f } };
+}
+
 export function memberActor(m: Member) {
   if (!m.companion) ensureMount(m.state);   // cavalry careers ride their career mount (covers older saves too)
   const career = R.careers.find((c: any) => c.id === m.state.career);
-  const a = C.fromBuilder(R, m.state, ownedItems(m.state));
+  const a = C.fromBuilder(R, m.state, ownedItems(m.state).map((r: any) => blessed(m.state, r)));
   const ranged = a.weapons?.some((w: any) => w.ranged) && !a.weapons?.some((w: any) => !w.ranged && w.name !== "Dagger");
   return {
     ...a,

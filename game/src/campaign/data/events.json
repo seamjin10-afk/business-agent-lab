@@ -721,6 +721,217 @@
       "bg": "event-karaz-gate"
     },
     {
+      "id": "gift-dwarf",
+      "kind": "scenario",
+      "region": "any",
+      "first": true,
+      "bg": "event-karaz-hall",
+      "req": [
+        "rep:dwarf>=60",
+        "!flag:gift-dwarf"
+      ],
+      "title": "은혜의 장부",
+      "text": "드워프 장로 셋이 모험단을 찾아온다. 원한서가 아니라 은혜의 장부에 모험단의 이름이 올랐다고 한다. 가장 늙은 장로가 천을 걷자 대대로 내려온 그롬릴 갑옷 한 벌이 드러난다. '빚을 진 채로 무덤에 가는 드워프는 없다.'",
+      "choices": [
+        {
+          "label": "갑옷을 받는다",
+          "ok": {
+            "text": "그롬릴은 차갑고 가벼웠다. 장로들은 그것을 입은 모습을 한참 바라보다 고개를 끄덕였다.",
+            "fx": {
+              "gear": [
+                "30",
+                "32",
+                "33",
+                "31"
+              ],
+              "flag": "gift-dwarf"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gift-elf",
+      "kind": "scenario",
+      "region": "any",
+      "first": true,
+      "bg": "event-ulthuan-court",
+      "req": [
+        "rep:elf>=60",
+        "!flag:gift-elf"
+      ],
+      "title": "탑에서 온 상자",
+      "text": "백색탑의 문장이 찍힌 상자가 도착한다. 편지에는 짧게 적혀 있다. '아수르의 친구에게. 오래 쓰이기를.' 상자 안에서 오래된 마법이 조용히 울린다.",
+      "choices": [
+        {
+          "label": "상자를 연다",
+          "ok": {
+            "text": "엘프들은 감사 인사를 길게 하지 않는다. 그 대신 오래 남는 것을 준다.",
+            "fx": {
+              "magicItem": {
+                "type": "random"
+              },
+              "flag": "gift-elf"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "title-1",
+      "kind": "scenario",
+      "region": "empire",
+      "first": true,
+      "bg": "event-empire-town",
+      "req": [
+        "rep:human>=60",
+        "!flag:title-1"
+      ],
+      "title": "황궁에서 온 봉인",
+      "text": "황제의 문장이 찍힌 봉인 서신이 도착한다. 영지는 따르지 않으나 대대로 이어지는 작위를 내린다는 내용이다. 서임식은 짧았다. 칼등이 어깨에 닿고, 서기관이 이름 앞에 새 칭호를 적는다.",
+      "choices": [
+        {
+          "label": "남작 작위를 받는다",
+          "ok": {
+            "text": "땅은 없어도 이름은 무거워졌다. 제국의 상인들은 이제 값을 부르기 전에 한 번 더 생각한다.",
+            "fx": {
+              "title": 1,
+              "flag": "title-1",
+              "fame": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "title-2",
+      "kind": "scenario",
+      "region": "empire",
+      "first": true,
+      "bg": "event-empire-town",
+      "req": [
+        "rep:human>=80",
+        "flag:title-1",
+        "!flag:title-2"
+      ],
+      "title": "백작의 반지",
+      "text": "궁정은 모험단의 이름을 더는 모르는 척하지 않는다. 대신들이 모인 자리에서 칭호가 하나 더 높아진다. 반지에는 땅의 이름 대신 모험단의 문장이 새겨져 있다.",
+      "choices": [
+        {
+          "label": "백작 작위를 받는다",
+          "ok": {
+            "text": "귀족들의 인사가 달라졌다. 몇몇은 질투를 숨기지 않았다.",
+            "fx": {
+              "title": 2,
+              "flag": "title-2",
+              "fame": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "title-3",
+      "kind": "scenario",
+      "region": "empire",
+      "first": true,
+      "bg": "event-empire-town",
+      "req": [
+        "rep:human>=95",
+        "flag:title-2",
+        "!flag:title-3"
+      ],
+      "title": "공작의 망토",
+      "text": "제국 전역에서 모험단을 부르는 이름이 같아졌다. 황제는 영지 없는 공작이라는 드문 칭호를 내린다. 신하가 아니라 제국이 빚진 사람에게 주는 이름이다.",
+      "choices": [
+        {
+          "label": "공작 작위를 받는다",
+          "ok": {
+            "text": "공작의 망토는 무거웠다. 그것을 입은 사람이 무엇을 지켰는지 모두가 알기 때문이다.",
+            "fx": {
+              "title": 3,
+              "flag": "title-3",
+              "fame": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "title-4",
+      "kind": "scenario",
+      "region": "empire",
+      "first": true,
+      "bg": "event-empire-town",
+      "req": [
+        "flag:title-3",
+        "flag:done-norsca",
+        "!flag:title-4",
+        "!flag:title-4-declined"
+      ],
+      "title": "빈 선제후의 자리",
+      "text": "아스바르 검은돛의 손에 쓰러진 노르트란트 선제후의 자리가 아직 비어 있다. 북방을 지켜 낸 공작에게 선제후들이 사절을 보낸다. 황제 선출에 한 표를 던지는 자리다. 영광만큼 적도 많아질 것이다.",
+      "choices": [
+        {
+          "label": "선제후의 자리에 오른다",
+          "ok": {
+            "text": "선제후의 관이 머리에 얹혔다. 이제 제국의 운명을 정하는 일곱 손 가운데 하나가 되었다.",
+            "fx": {
+              "title": 4,
+              "flag": "title-4",
+              "fame": 3
+            }
+          }
+        },
+        {
+          "label": "자리는 노르트란트 사람에게 돌려준다",
+          "align": "LG",
+          "ok": {
+            "text": "공작은 고개를 저었다. 그 땅의 일은 그 땅 사람이 정해야 한다. 북방은 그 결정을 오래 기억했다.",
+            "fx": {
+              "flag": "title-4-declined",
+              "rep": {
+                "human": 5
+              },
+              "fame": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "temple-sigmar",
+      "kind": "scenario",
+      "region": "empire",
+      "bg": "event-empire-town",
+      "repeat": 8,
+      "weight": 2,
+      "req": [
+        "rep:human>=30",
+        "!flag:sigmar-blessed"
+      ],
+      "title": "망치의 사제",
+      "text": "지그마 신전의 늙은 사제가 모험단을 불러 세운다. 소문을 들었다고 한다. 백성을 지킨 손이 드는 무기라면 망치의 축복을 내릴 수 있다고 말한다. 축복받은 쇠는 어둠의 것들에게도 상처를 낸다.",
+      "choices": [
+        {
+          "label": "무기 하나에 축복을 청한다",
+          "align": "L",
+          "ok": {
+            "text": "사제가 성수를 가져오라고 이른다.",
+            "fx": {
+              "next": "@bless"
+            }
+          }
+        },
+        {
+          "label": "다음에 다시 찾아온다",
+          "ok": {
+            "text": "사제는 문을 열어 둔 채 기다리겠다고 했다."
+          }
+        }
+      ]
+    },
+    {
       "id": "u01",
       "kind": "main",
       "region": "ulthuan",
@@ -6414,7 +6625,7 @@
       "kind": "major",
       "bg": "major-norsca",
       "title": "대형 퀘스트 · 북방의 문을 닫다",
-      "text": "방어군은 항구 하나를 지켜도 약탈군이 다른 곳에서 보급받으면 침공이 계속된다는 것을 안다. 본편의 어선·내륙 길·봉화 기록이 선단의 연결을 가리킨다. 마르텐이 영입되지 않았어도 군의 정찰대가 자료를 전달한다. 모험단은 주력이 움직일 동안 적의 상륙 보급 연결을 끊는 부대를 맡는다.",
+      "text": "방어군은 항구 하나를 지켜도 약탈군이 다른 곳에서 보급받으면 침공이 계속된다는 것을 안다. 본편의 어선·내륙 길·봉화 기록이 선단의 연결을 가리킨다. 마르텐이 영입되지 않았어도 군의 정찰대가 자료를 전달한다. 모험단은 주력이 움직일 동안 적의 상륙 보급 연결을 끊는 부대를 맡는다. 노르트란트의 선제후는 이미 아스바르 검은돛의 손에 쓰러졌다. 북방 해안을 지킬 사람이 비어 있다.",
       "choices": [
         {
           "label": "정찰과 해안 협력자를 모아 연결 차단 작전을 시작한다.",
@@ -6548,7 +6759,7 @@
                 "label": "북방의 문",
                 "background": "battle-coast",
                 "win": {
-                  "text": "후속 상륙과 보급이 끊기고 침공군이 물러난다",
+                  "text": "후속 상륙과 보급이 끊기고 침공군이 물러난다 선제후를 죽인 자가 쓰러졌다. 빈 자리를 누가 채울지, 제국이 지켜본다.",
                   "fx": {
                     "xp": 250,
                     "gold": 40,
@@ -10157,63 +10368,6 @@
           "ok": {
             "text": "[초안] 제안은 거둬졌다. 언젠가 다시 올지도 모른다.",
             "fx": {}
-          }
-        }
-      ]
-    },
-    {
-      "id": "gift-dwarf",
-      "kind": "scenario",
-      "region": "any",
-      "first": true,
-      "bg": "event-karaz-hall",
-      "req": [
-        "rep:dwarf>=60",
-        "!flag:gift-dwarf"
-      ],
-      "title": "은혜의 장부",
-      "text": "드워프 장로 셋이 모험단을 찾아온다. 원한서가 아니라 은혜의 장부에 모험단의 이름이 올랐다고 한다. 가장 늙은 장로가 천을 걷자 대대로 내려온 그롬릴 갑옷 한 벌이 드러난다. '빚을 진 채로 무덤에 가는 드워프는 없다.'",
-      "choices": [
-        {
-          "label": "갑옷을 받는다",
-          "ok": {
-            "text": "그롬릴은 차갑고 가벼웠다. 장로들은 그것을 입은 모습을 한참 바라보다 고개를 끄덕였다.",
-            "fx": {
-              "gear": [
-                "30",
-                "32",
-                "33",
-                "31"
-              ],
-              "flag": "gift-dwarf"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "gift-elf",
-      "kind": "scenario",
-      "region": "any",
-      "first": true,
-      "bg": "event-ulthuan-court",
-      "req": [
-        "rep:elf>=60",
-        "!flag:gift-elf"
-      ],
-      "title": "탑에서 온 상자",
-      "text": "백색탑의 문장이 찍힌 상자가 도착한다. 편지에는 짧게 적혀 있다. '아수르의 친구에게. 오래 쓰이기를.' 상자 안에서 오래된 마법이 조용히 울린다.",
-      "choices": [
-        {
-          "label": "상자를 연다",
-          "ok": {
-            "text": "엘프들은 감사 인사를 길게 하지 않는다. 그 대신 오래 남는 것을 준다.",
-            "fx": {
-              "magicItem": {
-                "type": "random"
-              },
-              "flag": "gift-elf"
-            }
           }
         }
       ]

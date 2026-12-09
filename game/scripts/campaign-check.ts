@@ -22,7 +22,7 @@ const ids = new Set(G.events.map(e => e.id));
 const enemyIds = new Set(D.ENEMY_PROFILES.map((p: any) => p.id));
 const checkFx = (where: string, fx: any) => {
   if (!fx) return;
-  if (fx.next && !ids.has(fx.next)) problems.push(`${where}: next → 없는 사건 ${fx.next}`);
+  if (fx.next && !fx.next.startsWith("@") && !ids.has(fx.next)) problems.push(`${where}: next → 없는 사건 ${fx.next}`);
   if (fx.move && fx.move !== "random" && !G.regions[fx.move]) problems.push(`${where}: move → 없는 지역 ${fx.move}`);
   if (fx.doom < 0 && !where.startsWith("major")) problems.push(`${where}: Doom 감소는 대형 퀘스트에서만 (${fx.doom})`);
   if (fx.doom > 0 && !/^(main|major|doom):/.test(where)) problems.push(`${where}: Doom 상승은 메인·대형·파멸 사건에서만 (${fx.doom})`);

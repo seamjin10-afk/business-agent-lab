@@ -39,6 +39,7 @@ export interface Member {
   companion?: string;      // a quest companion's id (data/companions.json)
   temp?: boolean;          // with the company for the current quest only
   support?: boolean;       // a temporary companion beyond the 4 fighters: backs the others up instead
+  title?: string;          // a noble title before the name (the hero: 남작 → 백작 → 공작 → 선제후)
 }
 
 export interface Fx {
@@ -59,6 +60,8 @@ export interface Fx {
   gear?: string | string[]; // catalogue id(s) given to the hero (a set of armour is a list)
   rune?: { no: number; on?: "weapon" | "armour" };  // a runesmith engraves a v54 rune on the hero's gear
   fate?: number;           // Fate points for every member
+  title?: number;          // the hero's noble rank (config.titles): 1 남작 · 2 백작 · 3 공작 · 4 선제후
+  bless?: { key: string; name: string };   // Sigmar's temple blesses this weapon of the hero: it counts as magical
   magicItem?: { type?: string; name?: string };   // a magic item rolled on the v54 Archives tables (type: weapon, armour, shield, wand, ring, talisman, oddity, arrow, staff, scroll, random)
   barding?: "mail" | "plate" | "ithilmar";        // barding for the hero's mount
   companion?: CompanionFx | CompanionFx[];  // quest companion story (several at once: a list)
@@ -159,6 +162,7 @@ export interface LogEntry { turn: number; text: string; kind: string }
 export interface Ending { id: string; title: string; text: string; bg?: string }
 
 export interface Run {
+  title?: number;                  // the hero's noble rank (0 none)
   v: 1;
   seed: number;
   rng: number;
@@ -174,7 +178,8 @@ export interface Run {
   seen: Record<string, number>;         // event id → turn last seen
   queue: string[];
   members: Member[];
-  fallen: { name: string; turn: number; cause: string }[];
+  fallen: { name: string; turn: number; cause: string; hero?: boolean }[];
+  heroState?: any;                 // the hero's sheet kept when they fall (for the end-of-life summary)
   log: LogEntry[];
   pending: { kind: "event"; ev: EventDef; free: boolean } | { kind: "fight"; fight: FightRequest } | null;
   offer: { state: any; race: Race; price: number; align: Align } | null;
@@ -218,7 +223,7 @@ function weighted<T>(run: Run, xs: T[], w: (x: T) => number): T | undefined {
 
 // ---------------------------------------------------------------- characters
 
-export const nameOf = (m: Member) => m.state.profile?.name || "이름 없음";
+export const nameOf = (m: Member) => `${m.title ? m.title + " " : ""}${m.state.profile?.name || "이름 없음"}`;
 export const living = (run: Run) => run.members;
 export const hero = (run: Run) => run.members.find(m => m.hero)!;
 
@@ -382,6 +387,7 @@ export function test(run: Run, req: Req | undefined): boolean {
       case "seen": ok = sub in run.seen; break;
       case "grudge": ok = sub ? run.rep[sub as Race] < config.rep.grudgeBelow : RACES.some(r => run.rep[r] < config.rep.grudgeBelow); break;
       case "species": ok = run.members.some(x => x.state.species === sub); break;
+      case "hero": ok = hero(run)?.state.species === sub; break;   // events only for a hero of this people
       case "alignment": ok = alignLabel(run.align) === sub.replace(/_/g, " "); break;
       case "with": ok = run.members.some(m => m.companion === sub); break;               // travelling with us now
       case "joined": ok = run.members.some(m => m.companion === sub && !m.temp); break;    // formal companion, in the company now
@@ -426,6 +432,7 @@ function freeEvent(run: Run): EventDef | null {
     const id = run.queue.shift()!;
     if (id === "@recruit" && run.offer) return recruitEvent(run);
     if (id.startsWith("@swap:") && CDEF[id.slice(6)]) return swapEvent(run, id.slice(6));
+    if (id === "@bless") return blessEvent(run);
     const ev = EV_BY.get(id);
     if (ev) return ev;
     run.warnings.push(`없는 사건 id: ${id}`);
@@ -461,6 +468,23 @@ function completeMain(run: Run, ev: EventDef) {
     : run.turn + 1 + M.gapMin + Math.floor(next(run) * (M.gapMax - M.gapMin + 1));
   if (!same) run.restTurn = run.turn + 1;
   log(run, `이야기 진행 · ${ev.title}`, "main");
+}
+
+/** The life told in a few lines at the end: age at the start and the end, how it ended, what the company did. */
+export function lifeSummary(run: Run) {
+  const h = run.members.find(m => m.hero), fallen = run.fallen.find(f => (f as any).hero) ?? (h ? null : run.fallen[run.fallen.length - 1]);
+  const st = h?.state ?? run.heroState;
+  const months = run.turn * config.calendar.monthsPerTurn, startAge = Number(st?.profile?.age) || 0;
+  const majors = EVENTS.filter(e => e.kind === "major" && !e.chain && run.flags["done-" + e.id.replace(/^major-/, "")]).map(e => e.title.replace(/^대형 퀘스트 · /, ""));
+  const comps = Object.entries(run.companions || {}).map(([id, c]: any) => ({ name: CDEF[id]?.name ?? id, stage: c.stage })).filter(c => ["joined", "dead", "parted", "benched"].includes(c.stage));
+  return {
+    name: h ? nameOf(h) : fallen?.name ?? "주인공", species: st?.species, career: st ? careerLevelName(st) : "",
+    startAge, endAge: startAge + Math.floor(months / 12), years: Math.floor(months / 12), months: months % 12,
+    died: run.ended?.id === "death", cause: fallen?.cause, regions: run.visited.map(regionName),
+    main: run.visited.map(r => ({ region: regionName(r), done: mainDone(run, r), total: mainTotal(r) })),
+    majors, companions: comps, lost: run.fallen.filter(f => f.name !== fallen?.name).map(f => f.name),
+    fame: fameName(run.fame), rep: { ...run.rep }, doom: run.doom, title: config.titles.names[run.title ?? 0] || "",
+  };
 }
 
 export const mainTotal = (region: string) => EVENTS.filter(e => e.kind === "main" && e.region === region).length;
@@ -563,6 +587,18 @@ function recruitEvent(run: Run): EventDef {
     id: "@recruit", kind: "system", title: "합류 제안",
     text: `함께 싸운 ${who}이(가) 모험단에 들어오고 싶어 한다. 성향은 ${alignLabel(o.align, false)}.`,
     choices,
+  };
+}
+
+/** Sigmar's priest blesses one weapon the hero carries: it then counts as a magical weapon (it can wound daemons). */
+export const heroWeapons = (run: Run) => ownedItems(hero(run).state).filter((r: any) => r.item && String(r.item.category).startsWith("무기") && !/맨손/.test(r.name));
+function blessEvent(run: Run): EventDef {
+  const ws = heroWeapons(run);
+  return {
+    id: "@bless", kind: "scenario", title: "망치 앞의 서약", bg: "event-empire-town",
+    text: "사제가 성수를 적신 손으로 무기 위에 망치의 표식을 긋는다. '지그마는 자기 백성을 지킨 손을 기억한다. 이 무기는 이제 어둠이 두려워하는 쇠다.' 어느 무기를 내밀지 고른다.",
+    choices: [...ws.map((w: any) => { const nm = w.item?.name || w.name; return { label: `${nm}을(를) 내민다`, ok: { text: `${nm}에 망치의 표식이 새겨졌다. 날 끝에 희미한 빛이 머문다.`, fx: { bless: { key: w.key, name: nm }, flag: "sigmar-blessed" } } }; }),
+      { label: "지금은 사양한다", ok: { text: "사제는 고개를 끄덕였다. '준비가 되면 다시 오라.'" } }],
   };
 }
 
@@ -1043,6 +1079,12 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
     chips.push(run.rep.dwarf >= need ? engraveRune(hero(run), fx.rune) : `드워프 평판 ${need} 이상이어야 룬을 새겨 준다 (지금 ${run.rep.dwarf})`);
   }
   if (fx.magicItem) chips.push(giveMagicItem(run, hero(run), fx.magicItem));
+  if (fx.title) {
+    const T = config.titles, h = hero(run); run.title = Math.max(run.title ?? 0, fx.title); h.title = T.names[run.title];
+    chips.push(`작위 · ${T.names[run.title]}${T.discount[run.title] ? ` (제국 상점 ${Math.round(T.discount[run.title] * 100)}% 할인)` : ""}`);
+    log(run, `${nameOf(h)}: ${T.names[run.title]} 작위를 받았다.`, "fame");
+  }
+  if (fx.bless) { const s = hero(run).state; s.blessed = [...(s.blessed || []).filter((b: any) => b.key !== fx.bless!.key), fx.bless]; chips.push(`지그마의 축복 · ${fx.bless.name} (마법 무기)`); }
   for (const x of [fx.companion ?? []].flat()) chips.push(...companionStep(run, x.id, x.do));
   for (const b of [fx.bond ?? []].flat()) chips.push(...bondChange(run, b.id, b.n, b.key, b.why));
   if (fx.barding) {
@@ -1114,7 +1156,8 @@ export function finishFight(run: Run, r: FightResult): Outcome {
     chips.push(`${nameOf(m)} 운명점 -${loss}${fate > 0 ? ` (남은 ${fate})` : ""}`);
     if (fate <= 0) {
       run.members = run.members.filter(x => x !== m);
-      run.fallen.push({ name: nameOf(m), turn: run.turn, cause: f.label });
+      run.fallen.push({ name: nameOf(m), turn: run.turn, cause: f.label, ...(m.hero ? { hero: true } : {}) });
+      if (m.hero) run.heroState = m.state;
       if (m.companion) companionState(run, m.companion).stage = "dead";   // their remaining story closes
       chips.push(`${nameOf(m)} 사망`);
       log(run, `${nameOf(m)}이(가) ${f.label}에서 쓰러졌다.`, "death");
@@ -1248,7 +1291,8 @@ const gcOf = (it: any): number => {
 export function shopItems(run: Run): ShopItem[] {
   const zone = REGIONS[run.region].shopZone, race = REGIONS[run.region].race as Race;
   const lv = config.fame.levels[fameLevel(run.fame)];
-  const mul = (1 - lv.discount) * (run.rep[race] < config.rep.grudgeBelow ? config.rep.grudgePriceMul : 1);
+  const titleOff = run.region === "empire" ? config.titles.discount[run.title ?? 0] ?? 0 : 0;   // a noble title opens Imperial purses
+  const mul = (1 - Math.min(0.5, lv.discount + titleOff)) * (run.rep[race] < config.rep.grudgeBelow ? config.rep.grudgePriceMul : 1);
   const seen = new Set<string>(), out: ShopItem[] = [];
   for (const it of [...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[]) {
     if (!/^(무기|방어구|소모품)$/.test(it.category)) continue;

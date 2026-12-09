@@ -434,6 +434,7 @@ def majors(raw):
 
     # EN (Norsca)
     en1 = ev("EN1", region="empire", repeat=2, req=["main:empire>=24", "rep:human>=60", "!flag:done-norsca"], title="대형 퀘스트 · 북방의 문을 닫다")
+    en1["text"] += " 노르트란트의 선제후는 이미 아스바르 검은돛의 손에 쓰러졌다. 북방 해안을 지킬 사람이 비어 있다."   # user concept 2026-12-09
     en1["choices"][0]["ok"]["fx"]["flagIf"] = [{"req": ["flag:e-beacons-lit", "flag:e-civilian-muster"], "flag": "en-support"},
                                                 {"req": {"any": ["!flag:e-beacons-lit", "!flag:e-civilian-muster"]}, "flag": "en-delayed-support"}]
     en2 = ev("EN2", region="any", chain=True, title="북방 · " + raw["EN2"]["title"])
@@ -441,6 +442,7 @@ def majors(raw):
     w = en3["choices"][0]["ok"]["fx"]["fight"]
     w["vary"] = [{"req": "flag:en-prisoners-free", "add": ["chaos-warrior"]}, {"req": "flag:en-delayed-support", "add": ["norse-raider"]}]
     w["win"]["fx"]["flag"] = ["en-complete", "done-norsca"]
+    w["win"]["text"] += " 선제후를 죽인 자가 쓰러졌다. 빈 자리를 누가 채울지, 제국이 지켜본다."
     out += [en1, en2, en3]
     return out
 

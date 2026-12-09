@@ -256,7 +256,8 @@ function feed(text: string, tone?: string) {
 function settle() {
   const run = ui.run!;
   ui.step = null; ui.clock.acc = 0;
-  if (!run.ended && (run.pending || run.queue.length)) advanceOne();
+  if (run.ended) ui.step = G.advance(run);   // the end shows at once, not after another season
+  else if (run.pending || run.queue.length) advanceOne();
   save();
 }
 
@@ -365,7 +366,7 @@ function stageView() {
     const e = step.ending;
     return `<div class="card event"><div class="bg ${bgUrl(e.bg) ? "" : "none"}" style="background-image:url('${bgUrl(e.bg)}')"></div>
       <div class="text"><div class="kind">결말</div><h2>${esc(e.title)}</h2><p>${esc(e.text)}</p>
-      <p class="muted">${esc(G.dateLabel(run))} · 명성 ${esc(G.fameName(run.fame))} · Doom ${run.doom} · 쓰러진 이 ${run.fallen.length}명</p>
+      ${lifeView()}
       <div class="row"><button class="primary" data-act="new">새 모험단</button></div></div></div>`;
   }
   if (step.kind === "fight") return fightView(step.fight);
@@ -448,6 +449,27 @@ function animateDice(root: HTMLElement) {
       (d.querySelector(".verdict") as HTMLElement).style.visibility = "visible";
     }, 900);
   });
+}
+
+/** The end of a life, told plainly: the age it began and ended, how, and what the company left behind. */
+function lifeView() {
+  const run = ui.run!, L = G.lifeSummary(run);
+  const span = `${L.years}년${L.months ? ` ${L.months}개월` : ""}`;
+  const head = L.died
+    ? `${esc(L.name)}, ${L.startAge}세에 길을 떠나 ${L.endAge}세에 ${L.cause ? `「${esc(L.cause)}」에서 ` : ""}쓰러졌다.`
+    : `${esc(L.name)}, ${L.startAge}세에 길을 떠나 ${L.endAge}세까지 살아남았다.`;
+  const comp = (st: string) => L.companions.filter(c => c.stage === st).map(c => esc(c.name)).join(", ");
+  const rows = [
+    ["모험", `${span} · ${esc(L.species ? SPECIES_KO[L.species] : "")} · ${esc(L.career)}${L.title ? ` · ${esc(L.title)}` : ""}`],
+    ["다녀간 곳", L.main.map(m => `${esc(m.region)} ${m.done}/${m.total}`).join(" · ") || "-"],
+    ["대형 퀘스트", L.majors.map(esc).join(", ") || "없음"],
+    ["함께한 동료", comp("joined") || "없음"],
+    ...(comp("dead") ? [["먼저 간 동료", comp("dead")]] : []),
+    ...(L.lost.length ? [["잃은 단원", L.lost.map(esc).join(", ")]] : []),
+    ["명성 · 평판", `${esc(L.fame)} · 인간 ${L.rep.human} · 드워프 ${L.rep.dwarf} · 엘프 ${L.rep.elf}`],
+    ["세상의 파멸", `${L.doom} (${esc(G.doomName(L.doom))})`],
+  ];
+  return `<div class="life"><p class="life-head">${head}</p><table>${rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table></div>`;
 }
 
 function fightView(f: G.FightRequest) {
