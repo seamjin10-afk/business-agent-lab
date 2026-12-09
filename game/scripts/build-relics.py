@@ -115,8 +115,37 @@ def build():
     return out
 
 
+# Runic jewellery discoveries (user 2026-12-09: relic events also give talisman-rune jewellery — ring, amulet, necklace).
+# Written by Claude in the same shape as the document's events; rewards dwarf-runic-talisman:<kind>.
+def trinket(code, region, title, text, check, look, pay, leave, kind, take, fail, paid, left):
+    rid, flag = f"relic-{code}", f"relic-{code}-resolved"
+    return {"id": rid, "kind": "scenario", "tier": "high", "region": region, "bg": BG[region], "title": title, "text": text, "choices": [
+        {"label": look, "check": check, "ok": {"text": take, "fx": {"flag": flag, "relic": f"dwarf-runic-talisman:{kind}"}}, "fail": {"text": fail, "fx": {"flag": flag}}},
+        {"label": pay[0], "req": f"gold>={pay[1]}", "align": "L", "ok": {"text": paid, "fx": {"gold": -pay[1], "flag": flag, "relic": f"dwarf-runic-talisman:{kind}"}}},
+        {"label": leave, "ok": {"text": left, "fx": {"flag": flag}}}]}
+
+
+TRINKETS = [
+    trinket("t1", "empire", "대장간 바닥의 반지함",
+            "불탄 마을 대장간의 바닥돌 아래에서 작은 철함이 나온다. 뚜껑에는 드워프 문자로 맡긴 사람의 이름이 새겨져 있다. 피난 길에 들렀던 드워프 장인이 수리비 대신 남기고 끝내 찾으러 오지 않은 물건이라고, 마을 노인이 기억해 낸다.",
+            {"skill": "Perception", "diff": "average"}, "녹슨 잠금 장치의 홈을 살펴 함을 연다", ("마을 자물쇠장이에게 여는 일을 맡긴다", 20), "함을 노인에게 맡기고 떠난다", "ring",
+            "잠금이 풀리자 천에 싸인 반지 하나가 나온다. 안쪽에 룬이 새겨져 있다.", "장치가 걸려 함이 더 열리지 않는다. 억지로 부수면 안의 물건도 상할 것이다.",
+            "자물쇠장이가 장치를 풀어 반지를 건넨다. 안쪽에 룬이 새겨져 있다.", "노인은 함을 집 안 선반에 올려 두었다."),
+    trinket("t2", "ulthuan", "전리품 목록의 마지막 줄",
+            "오래된 창고의 목록에는 수염전쟁 때 올드 월드에서 실려 온 드워프 물건이 몇 줄 적혀 있다. 대부분은 오래전에 돌려보냈지만, 마지막 줄의 작은 부적 하나는 상자째 남아 있다. 창고지기는 처분해 달라며 손을 젓는다.",
+            {"stat": "Int", "diff": "average"}, "목록과 상자의 표식을 대조해 부적을 찾는다", ("기록관에게 상자를 찾아 달라고 한다", 25), "상자를 그대로 두고 나온다", "amulet",
+            "먼지 쌓인 상자 바닥에서 룬이 새겨진 부적을 찾는다.", "표식이 닳아 어느 상자인지 끝내 가려내지 못한다.",
+            "기록관이 상자를 찾아 부적을 꺼내 준다.", "창고 문이 다시 닫혔다."),
+    trinket("t3", "karaz", "막힌 갱도의 목걸이",
+            "무너진 옛 갱도 끝에서 광부 한 명의 유골이 발견된다. 목에 걸린 목걸이의 펜던트에 룬이 희미하게 빛난다. 갱도를 맡은 씨족은 이미 오래전에 끊겼고, 현지 광부들은 목걸이를 꺼내 오면 가져가도 좋다고 한다.",
+            {"stat": "S", "diff": "average"}, "무너진 받침목을 들어 올리고 목걸이를 꺼낸다", ("광부들에게 갱도 정리를 맡긴다", 25), "유골을 그대로 두고 갱도를 나온다", "necklace",
+            "받침목을 받쳐 놓고 조심스럽게 목걸이를 풀어 낸다. 룬이 손안에서 따뜻하다.", "흙이 다시 흘러내려 더 들어갈 수 없다.",
+            "광부들이 갱도를 받친 뒤 목걸이를 꺼내 건넨다.", "갱도 입구에 작은 돌무더기를 쌓아 두었다."),
+]
+
+
 def main():
-    events = build()
+    events = build() + TRINKETS
     data = json.loads(EVP.read_text(encoding="utf-8"))
     data["events"] = [e for e in data["events"] if not e["id"].startswith("relic-")] + events
     EVP.write_text(normalize(json.dumps(data, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")

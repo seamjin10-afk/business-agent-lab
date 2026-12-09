@@ -14057,6 +14057,80 @@
       ]
     },
     {
+      "id": "black-market",
+      "kind": "scenario",
+      "tier": "mid",
+      "region": "any",
+      "bg": "event-market",
+      "repeat": 12,
+      "title": "암상인",
+      "text": "장부에 없는 물건을 다루는 사람이 모험단을 골목 안쪽으로 부른다. 이번에 들어온 물건은 출처를 묻지 않는 대신 시세보다 싸다. 원하는 물건을 대어 주면 값은 두 배지만 두 달 안에 구해 오겠다고 한다.",
+      "choices": [
+        {
+          "label": "거래를 마치고 떠난다",
+          "ok": {
+            "text": "암상인은 다음에 또 보자며 골목 안으로 사라졌다.",
+            "fx": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "tourney-emperor",
+      "kind": "scenario",
+      "tier": "mid",
+      "region": "empire",
+      "bg": "event-empire-town",
+      "repeat": 10,
+      "req": [
+        "!flag:tourney-champion"
+      ],
+      "title": "황제의 검술대회",
+      "text": "광장에 깃발이 오르고 제국 각지의 검객이 모여든다. 우승자에게는 황제가 영지 없는 작위를 내린다는 포고가 붙었다. 예선을 통과한 출전자는 결승에서 지난 대회의 챔피언과 홀로 맞선다. 상대가 항복하면 끝나는 경기다.",
+      "choices": [
+        {
+          "label": "참가비를 내고 직접 출전한다 (골드 30)",
+          "req": "gold>=30",
+          "ok": {
+            "text": "예선을 지나 결승의 모래판에 선다. 관중석이 조용해진다.",
+            "fx": {
+              "gold": -30,
+              "fight": {
+                "enemies": [
+                  "tourney-champion"
+                ],
+                "label": "검술대회 결승",
+                "background": "battle-town",
+                "duel": true,
+                "win": {
+                  "text": "챔피언의 검이 모래 위에 떨어졌다. 전령이 이름을 외치고, 황실 관리가 작위 증서를 건넨다.",
+                  "fx": {
+                    "titleUp": true,
+                    "flag": "tourney-champion",
+                    "fame": 2,
+                    "rep": {
+                      "human": 5
+                    }
+                  }
+                },
+                "lose": {
+                  "text": "무릎이 모래에 닿았다. 관중은 박수를 보냈지만 우승자의 이름은 다른 사람의 것이 되었다. 대회는 다시 열린다.",
+                  "fx": {}
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "구경만 하고 떠난다",
+          "ok": {
+            "text": "환호가 등 뒤에서 멀어진다.",
+            "fx": {}
+          }
+        }
+      ]
+    },
+    {
       "id": "relic-e1",
       "kind": "scenario",
       "tier": "high",
@@ -14798,75 +14872,160 @@
       "chain": true
     },
     {
-      "id": "black-market",
+      "id": "relic-t1",
       "kind": "scenario",
-      "tier": "mid",
-      "region": "any",
-      "bg": "event-market",
-      "repeat": 12,
-      "title": "암상인",
-      "text": "장부에 없는 물건을 다루는 사람이 모험단을 골목 안쪽으로 부른다. 이번에 들어온 물건은 출처를 묻지 않는 대신 시세보다 싸다. 원하는 물건을 대어 주면 값은 두 배지만 두 달 안에 구해 오겠다고 한다.",
+      "tier": "high",
+      "region": "empire",
+      "bg": "event-empire-forest",
+      "title": "대장간 바닥의 반지함",
+      "text": "불탄 마을 대장간의 바닥돌 아래에서 작은 철함이 나온다. 뚜껑에는 드워프 문자로 맡긴 사람의 이름이 새겨져 있다. 피난 길에 들렀던 드워프 장인이 수리비 대신 남기고 끝내 찾으러 오지 않은 물건이라고, 마을 노인이 기억해 낸다.",
       "choices": [
         {
-          "label": "거래를 마치고 떠난다",
+          "label": "녹슨 잠금 장치의 홈을 살펴 함을 연다",
+          "check": {
+            "skill": "Perception",
+            "diff": "average"
+          },
           "ok": {
-            "text": "암상인은 다음에 또 보자며 골목 안으로 사라졌다.",
-            "fx": {}
+            "text": "잠금이 풀리자 천에 싸인 반지 하나가 나온다. 안쪽에 룬이 새겨져 있다.",
+            "fx": {
+              "flag": "relic-t1-resolved",
+              "relic": "dwarf-runic-talisman:ring"
+            }
+          },
+          "fail": {
+            "text": "장치가 걸려 함이 더 열리지 않는다. 억지로 부수면 안의 물건도 상할 것이다.",
+            "fx": {
+              "flag": "relic-t1-resolved"
+            }
+          }
+        },
+        {
+          "label": "마을 자물쇠장이에게 여는 일을 맡긴다",
+          "req": "gold>=20",
+          "align": "L",
+          "ok": {
+            "text": "자물쇠장이가 장치를 풀어 반지를 건넨다. 안쪽에 룬이 새겨져 있다.",
+            "fx": {
+              "gold": -20,
+              "flag": "relic-t1-resolved",
+              "relic": "dwarf-runic-talisman:ring"
+            }
+          }
+        },
+        {
+          "label": "함을 노인에게 맡기고 떠난다",
+          "ok": {
+            "text": "노인은 함을 집 안 선반에 올려 두었다.",
+            "fx": {
+              "flag": "relic-t1-resolved"
+            }
           }
         }
       ]
     },
     {
-      "id": "tourney-emperor",
+      "id": "relic-t2",
       "kind": "scenario",
-      "tier": "mid",
-      "region": "empire",
-      "bg": "event-empire-town",
-      "repeat": 10,
-      "req": [
-        "!flag:tourney-champion"
-      ],
-      "title": "황제의 검술대회",
-      "text": "광장에 깃발이 오르고 제국 각지의 검객이 모여든다. 우승자에게는 황제가 영지 없는 작위를 내린다는 포고가 붙었다. 예선을 통과한 출전자는 결승에서 지난 대회의 챔피언과 홀로 맞선다. 상대가 항복하면 끝나는 경기다.",
+      "tier": "high",
+      "region": "ulthuan",
+      "bg": "event-ulthuan-coast",
+      "title": "전리품 목록의 마지막 줄",
+      "text": "오래된 창고의 목록에는 수염전쟁 때 올드 월드에서 실려 온 드워프 물건이 몇 줄 적혀 있다. 대부분은 오래전에 돌려보냈지만, 마지막 줄의 작은 부적 하나는 상자째 남아 있다. 창고지기는 처분해 달라며 손을 젓는다.",
       "choices": [
         {
-          "label": "참가비를 내고 직접 출전한다 (골드 30)",
-          "req": "gold>=30",
+          "label": "목록과 상자의 표식을 대조해 부적을 찾는다",
+          "check": {
+            "stat": "Int",
+            "diff": "average"
+          },
           "ok": {
-            "text": "예선을 지나 결승의 모래판에 선다. 관중석이 조용해진다.",
+            "text": "먼지 쌓인 상자 바닥에서 룬이 새겨진 부적을 찾는다.",
             "fx": {
-              "gold": -30,
-              "fight": {
-                "enemies": [
-                  "tourney-champion"
-                ],
-                "label": "검술대회 결승",
-                "background": "battle-town",
-                "duel": true,
-                "win": {
-                  "text": "챔피언의 검이 모래 위에 떨어졌다. 전령이 이름을 외치고, 황실 관리가 작위 증서를 건넨다.",
-                  "fx": {
-                    "titleUp": true,
-                    "flag": "tourney-champion",
-                    "fame": 2,
-                    "rep": {
-                      "human": 5
-                    }
-                  }
-                },
-                "lose": {
-                  "text": "무릎이 모래에 닿았다. 관중은 박수를 보냈지만 우승자의 이름은 다른 사람의 것이 되었다. 대회는 다시 열린다.",
-                  "fx": {}
-                }
-              }
+              "flag": "relic-t2-resolved",
+              "relic": "dwarf-runic-talisman:amulet"
+            }
+          },
+          "fail": {
+            "text": "표식이 닳아 어느 상자인지 끝내 가려내지 못한다.",
+            "fx": {
+              "flag": "relic-t2-resolved"
             }
           }
         },
         {
-          "label": "구경만 하고 떠난다",
+          "label": "기록관에게 상자를 찾아 달라고 한다",
+          "req": "gold>=25",
+          "align": "L",
           "ok": {
-            "text": "환호가 등 뒤에서 멀어진다.",
-            "fx": {}
+            "text": "기록관이 상자를 찾아 부적을 꺼내 준다.",
+            "fx": {
+              "gold": -25,
+              "flag": "relic-t2-resolved",
+              "relic": "dwarf-runic-talisman:amulet"
+            }
+          }
+        },
+        {
+          "label": "상자를 그대로 두고 나온다",
+          "ok": {
+            "text": "창고 문이 다시 닫혔다.",
+            "fx": {
+              "flag": "relic-t2-resolved"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "relic-t3",
+      "kind": "scenario",
+      "tier": "high",
+      "region": "karaz",
+      "bg": "event-karaz-hall",
+      "title": "막힌 갱도의 목걸이",
+      "text": "무너진 옛 갱도 끝에서 광부 한 명의 유골이 발견된다. 목에 걸린 목걸이의 펜던트에 룬이 희미하게 빛난다. 갱도를 맡은 씨족은 이미 오래전에 끊겼고, 현지 광부들은 목걸이를 꺼내 오면 가져가도 좋다고 한다.",
+      "choices": [
+        {
+          "label": "무너진 받침목을 들어 올리고 목걸이를 꺼낸다",
+          "check": {
+            "stat": "S",
+            "diff": "average"
+          },
+          "ok": {
+            "text": "받침목을 받쳐 놓고 조심스럽게 목걸이를 풀어 낸다. 룬이 손안에서 따뜻하다.",
+            "fx": {
+              "flag": "relic-t3-resolved",
+              "relic": "dwarf-runic-talisman:necklace"
+            }
+          },
+          "fail": {
+            "text": "흙이 다시 흘러내려 더 들어갈 수 없다.",
+            "fx": {
+              "flag": "relic-t3-resolved"
+            }
+          }
+        },
+        {
+          "label": "광부들에게 갱도 정리를 맡긴다",
+          "req": "gold>=25",
+          "align": "L",
+          "ok": {
+            "text": "광부들이 갱도를 받친 뒤 목걸이를 꺼내 건넨다.",
+            "fx": {
+              "gold": -25,
+              "flag": "relic-t3-resolved",
+              "relic": "dwarf-runic-talisman:necklace"
+            }
+          }
+        },
+        {
+          "label": "유골을 그대로 두고 갱도를 나온다",
+          "ok": {
+            "text": "갱도 입구에 작은 돌무더기를 쌓아 두었다.",
+            "fx": {
+              "flag": "relic-t3-resolved"
+            }
           }
         }
       ]

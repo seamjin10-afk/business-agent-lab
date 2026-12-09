@@ -3,7 +3,7 @@
 import { C, D } from "../rules/engine.js";
 import { rules as R, ownedItems } from "../rules/builder.js";
 import * as K from "../battle/ranks";
-import { config, companionConfig, ensureMount, type FightRequest, type FightResult, type Member, type Run } from "./engine";
+import { config, companionConfig, ensureMount, companyBanner, nameOf, runeName, type FightRequest, type FightResult, type Member, type Run } from "./engine";
 import "./enemies";
 
 /** Battle participant for a company member ("ally-<memberId>"). */
@@ -16,10 +16,12 @@ function blessed(s: any, r: any) {
   return { ...r, item: { ...r.item, fields: f } };
 }
 
-export function memberActor(m: Member) {
+export function memberActor(m: Member, opt: { equip?: string[]; strip?: Set<string> } = {}) {
   if (!m.companion) ensureMount(m.state);   // cavalry careers ride their career mount (covers older saves too)
   const career = R.careers.find((c: any) => c.id === m.state.career);
-  const a = C.fromBuilder(R, m.state, ownedItems(m.state).map((r: any) => blessed(m.state, r)));
+  const rows = ownedItems(m.state).map((r: any) => blessed(m.state, r))
+    .map((r: any) => ({ ...r, equipped: r.equipped || !!opt.equip?.includes(r.key), runes: opt.strip?.has(r.key) ? [] : r.runes }));
+  const a = C.fromBuilder(R, m.state, rows);
   const ranged = a.weapons?.some((w: any) => w.ranged) && !a.weapons?.some((w: any) => !w.ranged && w.name !== "Dagger");
   return {
     ...a,
@@ -49,10 +51,28 @@ export function supportBonus(run: Run) {
   return Math.min(S.max, run.members.filter(m => m.support).length * S.per);
 }
 
+/** Law of Pride (Dwarf Player's Guide p.124, user rule: exact same rune combination only, masters free):
+ *  of rune items with the very same runes, only the first (oldest in the company's order) works in this battle. */
+export function lawOfPride(members: Member[], banner: { member: Member; key: string } | null) {
+  const seen = new Map<string, string>(), strip = new Map<string, Set<string>>(), notes: string[] = [];
+  for (const m of members) for (const r of ownedItems(m.state) as any[]) {
+    if (!(r.equipped || (banner?.member === m && banner.key === r.key)) || !r.runes?.length) continue;
+    const combo = r.runes.map((x: any) => x.No).sort((a: number, b: number) => a - b).join("-");
+    if (!seen.has(combo)) { seen.set(combo, `${nameOf(m)}의 ${r.item?.name ?? r.name}`); continue; }
+    (strip.get(m.id) ?? strip.set(m.id, new Set()).get(m.id)!).add(r.key);
+    notes.push(`자부심의 법칙 · ${nameOf(m)}의 ${r.item?.name ?? r.name}: ${seen.get(combo)}과(와) 룬이 똑같아 잠든다`);
+  }
+  return { strip, notes };
+}
+
 export function createBattle(run: Run, f: FightRequest, seed: number, mode: "auto" | "manual" = "auto") {
   const fighting = f.duel ? run.members.filter(m => m.hero) : run.members.filter(m => !m.support).slice(0, config.partyMax);
   const bonus = f.duel ? 0 : supportBonus(run);
-  const allies = fighting.map(memberActor).map(a => bonus ? { ...a, stats: { ...a.stats, WS: a.stats.WS + bonus, BS: a.stats.BS + bonus } } : a);
+  // one battle standard for the company, raised by its owner; the Law of Pride silences exact copies of a rune combination
+  const banner = companyBanner(run, fighting);
+  const pride = lawOfPride(fighting, banner);
+  const allies = fighting.map(m => memberActor(m, { equip: banner?.member === m ? [banner.key] : [], strip: pride.strip.get(m.id) }))
+    .map(a => bonus ? { ...a, stats: { ...a.stats, WS: a.stats.WS + bonus, BS: a.stats.BS + bonus } } : a);
   // the clan's Anvil of Doom (relic event A3): a runesmith strikes the Rune of Oath and Steel over the company once
   if ((run.anvilSupport || 0) > 0 && /^(main|major)$/.test(f.eventKind)) {
     run.anvilSupport!--;
@@ -60,6 +80,8 @@ export function createBattle(run: Run, f: FightRequest, seed: number, mode: "aut
   }
   const enemies = f.enemies.map(id => enemyActor(id, f.doomTier ?? 0));
   const b = C.createBattle({ allies, enemies, seed, mode, controlled: allies[0]?.id, config: { background: f.background, deathsDoor: config.deathsDoor.on, deathsDoorBonus: config.deathsDoor.bonus } });
+  if (banner?.runes.length) C.log(b, `${nameOf(banner.member)}이(가) ${banner.name}을(를) 든다 · ${banner.runes.map(runeName).join(", ")}`, "rune");
+  for (const t of pride.notes) C.log(b, t, "rune");
   // horde bosses (Queek, Skarsnik): reinforcement profiles, already scaled for this Doom tier
   b.config.horde = b.actors.filter((a: any) => a.team === "enemies" && a.horde)
     .map((a: any) => ({ boss: a.id, perRound: a.horde.perRound ?? 1, max: a.horde.max ?? 10, units: a.horde.units.map((id: string) => enemyActor(id, f.doomTier ?? 0)) }));

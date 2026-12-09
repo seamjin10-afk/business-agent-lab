@@ -7,6 +7,22 @@ import R from "./rules.json" with { type: "json" };
 const { ITEMS, SUPPLEMENTAL_ITEMS, RUNES, resolveItemSpec } = CATALOG;
 E.configureRunes(RUNES);
 
+// Campaign rune forms (user decision 2026-12-09): the engine's rule of forms, with talisman runes only on jewellery
+// (ring, amulet, necklace, pendant, signet ring) and protection runes only on a battle standard.
+const JEWELLERY = /Amulet|Jewellery|Pendant|Medallion|Signet Ring|Necklace/i;
+export function runeForms(item) {
+  if (!item || item.magicalArtifact) return [];
+  if (item.category === "장신구") return ["탈리스만 룬"];
+  const en = item.english || "";
+  return CATALOG.runeFormsFor(item).filter(f => f === "탈리스만 룬" ? JEWELLERY.test(en) : f === "보호 룬" ? /Battle Standard/i.test(en) : true);
+}
+export const isJewellery = item => !!item && runeForms(item).includes("탈리스만 룬");
+export const isBanner = item => !!item && runeForms(item).includes("보호 룬");
+E.configureRuneItemResolver((state, key) => {
+  const row = ownedItems(state).find(r => r.key === key);
+  return row ? { ...row, runeForms: runeForms(row.item) } : null;
+});
+
 export const rules = R;
 
 export function initialGear(state) {
@@ -58,6 +74,9 @@ export function autoEquip(state) {
     } else if (String(row.item.category).startsWith("무기")) keep.add(row.key);
   }
   best.forEach(row => row && keep.add(row.key));
+  // one piece of jewellery per person: the one with the most runes (a plain trinket does nothing, so none is worn)
+  const jewel = rows.filter(r => isJewellery(r.item) && r.runes.length).sort((a, b) => b.runes.length - a.runes.length)[0];
+  if (jewel) keep.add(jewel.key);
   state.equipped = rows.filter(r => keep.has(r.key)).map(r => r.key);
   return state;
 }

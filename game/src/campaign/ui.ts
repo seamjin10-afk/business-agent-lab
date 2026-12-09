@@ -513,7 +513,8 @@ function memberSlot(m: G.Member) {
       <div class="portrait" style="background-image:url('${portraitOf(m)}')" data-act="portrait-${m.id}" title="초상화 바꾸기"></div>
       <div class="slot-id"><div class="name">${esc(G.nameOf(m))}</div><small>${esc(sub)}</small>
         <div class="career">${SPECIES_KO[s.species]} · ${esc(careerName(s))}</div>
-        <div class="vit">운명 ${G.fateOf(s)} · 운드 ${E.derived(s).wounds} · 경험치 ${s.xp}${s.corruption ? ` · <span style="color:#c58bd8">오염 ${s.corruption}</span>` : ""}</div></div>
+        <div class="vit">운명 ${G.fateOf(s)} · 운드 ${E.derived(s).wounds} · 경험치 ${s.xp}${s.corruption ? ` · <span style="color:#c58bd8">오염 ${s.corruption}</span>` : ""}</div>
+        ${(() => { const j = G.wornJewellery(m), bn = G.companyBanner(run); const bits = [j ? `${j.name}${j.runes.length ? ` (${j.runes.join(", ")})` : ""}` : "", bn?.member === m ? `깃발 ${bn.name}${bn.runes.length ? ` (${bn.runes.map(n => G.runeName(n)).join(", ")})` : ""}` : ""].filter(Boolean); return bits.length ? `<div class="vit muted" style="font-size:11px">${esc(bits.join(" · "))}</div>` : ""; })()}</div>
     </div>
     <div class="stgrid">${stats}</div>
     <div class="endv-now">엔데버 · <b>${esc(endeavourLabel(m))}</b></div>
@@ -540,7 +541,8 @@ function runePanel(m: G.Member, job?: G.RuneJob) {
     return `<div class="stats">룬 작업: ${esc(G.runeName(job.rune))} → ${esc(t ? G.nameOf(t) : "?")} (성공 등급 ${job.sl}/${job.need}) <button class="quiet" style="font-size:12px;padding:1px 6px" data-act="rune-cancel-${m.id}">중단</button></div>`;
   }
   const runes = E.learnedRunes(m.state).filter((no: number) => Number(G.runeInfo(no)?.["필요 SL"]) > 0);
-  const targets = run.members.flatMap(t => ownedItems(t.state).filter((r: any) => r.equipped && r.item && !/맨손/.test(r.name)).map((r: any) => ({ v: `${t.id}|${r.key}`, l: `${G.nameOf(t)} · ${r.item.name}` })));
+  // anything that takes runes (weapons, metal armour, jewellery, the battle standard), equipped or not
+  const targets = run.members.flatMap(t => G.runeTargets(t).map(r => ({ v: `${t.id}|${r.key}`, l: `${G.nameOf(t)} · ${r.name} (${r.forms.join("·")})` })));
   return `<div class="row" style="margin-top:4px;font-size:12px"><span class="muted">룬 작업 (엔데버 대신)</span>
     <select data-f="rune-no-${m.id}">${runes.map((no: number) => `<option value="${no}">${esc(G.runeName(no))} (성공 등급 ${G.runeInfo(no)["필요 SL"]})</option>`).join("")}</select>
     <select data-f="rune-target-${m.id}">${targets.map(t => `<option value="${t.v}">${esc(t.l)}</option>`).join("")}</select>

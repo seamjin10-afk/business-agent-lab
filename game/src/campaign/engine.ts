@@ -6,7 +6,7 @@
 // characteristic), then one event. Chained events (fx.next) and recruit offers are "free":
 // they are shown in the same turn.
 import { A, C, D, E, X, CATALOG, MOUNTS, I18N } from "../rules/engine.js";
-import { rules as R, ownedItems, autoEquip } from "../rules/builder.js";
+import { rules as R, ownedItems, autoEquip, runeForms, isBanner } from "../rules/builder.js";
 import CFG from "./data/config.json";
 import REG from "./data/regions.json";
 import EVD from "./data/events.json";
@@ -14,6 +14,7 @@ import END from "./data/endings.json";
 import NAMES from "./data/names.json";
 import COMP from "./data/companions.json";
 import "./enemies";
+import { BANNER_ID } from "./items";
 
 // ---------------------------------------------------------------- types
 
@@ -1308,10 +1309,34 @@ function giveMagicItem(run: Run, m: Member, o: { type?: string; name?: string })
   return "마법 물품을 굴리지 못했다";
 }
 
+// ---------------------------------------------------------------- company battle standard and runic jewellery
+
+/** The company's one battle standard (user rule: one per company): the banner with the most runes, carried by its owner. */
+export function companyBanner(run: Run, members: Member[] = run.members): { member: Member; key: string; name: string; runes: number[] } | null {
+  let best: { member: Member; key: string; name: string; runes: number[] } | null = null;
+  for (const m of members) for (const r of ownedItems(m.state) as any[]) {
+    if (!isBanner(r.item)) continue;
+    const runes = (r.runes || []).map((x: any) => x.No);
+    if (!best || runes.length > best.runes.length) best = { member: m, key: r.key, name: r.item.name, runes };
+  }
+  return best;
+}
+
+/** The piece of jewellery a member wears (one per person), if any. */
+export function wornJewellery(m: Member): { name: string; runes: string[] } | null {
+  const r = (ownedItems(m.state) as any[]).find(x => x.equipped && x.item?.category === "장신구" || x.equipped && runeForms(x.item).includes("탈리스만 룬"));
+  return r ? { name: r.item.name, runes: (r.runes || []).map((x: any) => x["한글명"]) } : null;
+}
+
+/** Items of a member that can take some kind of rune, with the kinds (for the rune work screen). */
+export function runeTargets(m: Member): { key: string; name: string; forms: string[] }[] {
+  return (ownedItems(m.state) as any[]).map(r => ({ key: r.key, name: r.item?.name ?? r.name, forms: runeForms(r.item) })).filter(x => x.forms.length);
+}
+
 // ---------------------------------------------------------------- ancient relics (GPT relic events, 2026-12-09)
 
 /** Base items of the relic rewards: catalog id, and the archive-table type for the elven magic ones. */
-const RELIC: Record<string, { items: string[]; magic?: "weapon" | "armour"; runes?: "무기 룬" | "방어구 룬"; anvil?: boolean }> = {
+const RELIC: Record<string, { items: string[]; magic?: "weapon" | "armour"; runes?: "무기 룬" | "방어구 룬" | "탈리스만 룬"; anvil?: boolean }> = {
   "dwarf-runic-weapon:axe": { items: ["1"], runes: "무기 룬" },
   "dwarf-runic-weapon:hammer": { items: ["2"], runes: "무기 룬" },
   "dwarf-runic-armour": { items: ["33"], runes: "방어구 룬" },
@@ -1320,6 +1345,9 @@ const RELIC: Record<string, { items: string[]; magic?: "weapon" | "armour"; rune
   "asur-magic-weapon:sword": { items: ["supp-high-elf-sword"], magic: "weapon" },
   "asur-magic-armour": { items: ["supp-ithilmar-breastplate", "supp-ithilmar-helm", "supp-ithilmar-bracers", "supp-ithilmar-plate-leggings"], magic: "armour" },
   "anvil-of-doom": { items: ["49"], anvil: true },
+  "dwarf-runic-talisman:ring": { items: ["acc-ring"], runes: "탈리스만 룬" },
+  "dwarf-runic-talisman:amulet": { items: ["acc-amulet"], runes: "탈리스만 룬" },
+  "dwarf-runic-talisman:necklace": { items: ["acc-necklace"], runes: "탈리스만 룬" },
 };
 const RUNE_COUNT_NAME = ["", "옛 룬 장비", "숙련 장인의 유산", "고대 걸작", "셋의 법칙을 넘어선 걸작"];
 const ELF_COUNT_NAME = ["", "옛 아수르 장비", "명장의 유산", "고대 걸작", "전설의 걸작"];
@@ -1451,9 +1479,10 @@ export function shopItems(run: Run): ShopItem[] {
   const mul = (1 - Math.min(0.5, lv.discount + titleOff)) * (run.rep[race] < config.rep.grudgeBelow ? config.rep.grudgePriceMul : 1);
   const seen = new Set<string>(), out: ShopItem[] = [];
   for (const it of [...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[]) {
-    if (!/^(무기|방어구|소모품)$/.test(it.category)) continue;
-    if (/비매품|불가/.test(String(it.fields?.["상점판매"] || "") + String(it.fields?.["구매가능"] || ""))) continue;
-    if (it.zones?.length && !it.zones.includes(zone)) continue;
+    const extra = it.category === "장신구" || it.id === BANNER_ID;   // jewellery and the battle standard: every shop
+    if (!extra && !/^(무기|방어구|소모품)$/.test(it.category)) continue;
+    if (!extra && /비매품|불가/.test(String(it.fields?.["상점판매"] || "") + String(it.fields?.["구매가능"] || ""))) continue;
+    if (!extra && it.zones?.length && !it.zones.includes(zone)) continue;
     const base = gcOf(it);
     if (!base || seen.has(it.name)) continue;
     seen.add(it.name);
