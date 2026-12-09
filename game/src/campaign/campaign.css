@@ -250,3 +250,30 @@ body[data-doom="2"] .bar,body[data-doom="3"] .bar{border-bottom-color:var(--bloo
 @keyframes bf-out{to{opacity:0}}
 @keyframes bf-blink{50%{opacity:.35}}
 @media (max-width:640px){.bfx.v .bf-card{bottom:20%}.bf-tick{bottom:9%}}
+
+/* ---------------------------------------------------------------- party column (Baldur's Gate style, left) */
+.main.three{grid-template-columns:268px minmax(0,1fr) 320px;max-width:1500px}
+.partycol{display:flex;flex-direction:column;gap:8px;align-self:start;position:sticky;top:58px;max-height:calc(100vh - 70px);overflow:auto;padding-right:2px}
+.slot{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.slot.hero{border-color:#6b5a38}
+.slot-top{display:grid;grid-template-columns:64px 1fr;gap:8px}
+.slot .portrait{cursor:pointer}
+.slot-id .name{font-weight:700;color:var(--gold)}
+.slot-id small{display:block;color:var(--muted);font-size:11px}
+.slot-id .career{font-size:12.5px;margin-top:2px}
+.slot-id .vit{font-size:11.5px;color:var(--muted);margin-top:2px}
+.stgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.stgrid .st{display:flex;flex-direction:column;align-items:center;background:var(--panel2);border-radius:3px;padding:2px 0}
+.stgrid .st i{font-style:normal;font-size:10px;color:var(--muted)}
+.stgrid .st b{font-size:13px}
+.endv-now{font-size:12px;color:var(--muted);padding:3px 6px;background:#241e14;border-left:2px solid var(--gold);border-radius:2px}
+.endv-now b{color:#f1e6bd;font-weight:600}
+.ebtns{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.ebtns .eb:nth-last-child(-n+2){grid-column:span 2}
+.eb{font-size:11px;padding:3px 0;border-radius:3px;background:#221d29}
+.eb.on{background:#5a4620;border-color:var(--gold);color:#fff3cf}
+.cpick{display:flex;flex-direction:column;gap:3px}
+.cpick .eb{padding:4px 6px;text-align:left}
+.slot .dismiss{font-size:11px;padding:2px 6px;align-self:flex-start}
+@media (max-width:1180px){.main.three{grid-template-columns:240px minmax(0,1fr)}.main.three>div:last-child{grid-column:1 / -1}}
+@media (max-width:760px){.main.three{grid-template-columns:1fr}.partycol{position:static;max-height:none;flex-direction:row;overflow-x:auto}.slot{min-width:240px}}

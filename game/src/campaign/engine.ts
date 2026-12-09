@@ -56,7 +56,7 @@ export interface Fx {
   move?: string;           // region id or "random"
   end?: string;            // ending id
   fight?: FightDef;
-  gear?: string;           // item name given to the hero (v54 catalogue name)
+  gear?: string | string[]; // catalogue id(s) given to the hero (a set of armour is a list)
   rune?: { no: number; on?: "weapon" | "armour" };  // a runesmith engraves a v54 rune on the hero's gear
   fate?: number;           // Fate points for every member
   magicItem?: { type?: string; name?: string };   // a magic item rolled on the v54 Archives tables (type: weapon, armour, shield, wand, ring, talisman, oddity, arrow, staff, scroll, random)
@@ -132,6 +132,7 @@ export interface FightRequest {
   doomTier: number;        // enemies get config.doom.enemyBonus[doomTier]
   mainEvent?: string;      // a main story event that is completed by winning this fight
   support?: string;        // why an enemy was taken off (regional support)
+  retried?: boolean;       // already fought again once after a defeat (one retry per fight)
 }
 
 export interface Outcome { text: string; chips: string[]; roll?: Roll; fight?: FightRequest }
@@ -185,6 +186,7 @@ export interface Run {
   main?: Record<string, number>;   // region -> main story events completed
   companions?: Record<string, CompanionState>;
   nextMain?: number;               // turn from which the next main story event may come
+  restTurn?: number;               // a turn kept free for rest and repair (after a scenario ends or a main fight is lost)
 }
 
 const EVENTS: EventDef[] = (EVD as any).events;
@@ -278,6 +280,7 @@ export interface NewRunOptions {
   seed?: number;
   hero: any;               // v54 state
   companions?: any[];      // characters made at the start (optional)
+  region?: string;         // starting region; random when absent
 }
 
 export function createRun(o: NewRunOptions): Run {
@@ -288,7 +291,7 @@ export function createRun(o: NewRunOptions): Run {
     align: { law: 0, good: 0 }, flags: {}, seen: {}, queue: [], members: [], fallen: [], log: [],
     pending: null, offer: null, lastMove: 0, ended: null, warnings: [], nextId: 1,
   };
-  run.region = pick(run, Object.keys(REGIONS));
+  run.region = o.region && REGIONS[o.region] ? o.region : pick(run, Object.keys(REGIONS));
   run.visited.push(run.region);
   addMember(run, o.hero, true, { law: 0, good: 0 });
   for (const c of (o.companions || []).slice(0, config.partyMax - 1)) addMember(run, c, false, randomAlign(run));
@@ -410,7 +413,7 @@ export function advance(run: Run): Step {
     run.turn++;
     notes.push(...endeavours(run));
     notes.push(...autoGrowth(run));
-    ev = pickEvent(run);
+    ev = run.restTurn === run.turn && !EVENTS.some(e => e.urgent && eligible(run, e)) ? restEvent(run) : pickEvent(run);
     free = false;
   }
   run.pending = { kind: "event", ev, free };
@@ -451,14 +454,25 @@ function completeMain(run: Run, ev: EventDef) {
   // steps of the same scenario follow on the next turn; a new scenario waits a gap of common events
   const after = EVENTS.find(e => e.kind === "main" && e.region === ev.region && e.order === (ev.order ?? 0) + 1);
   if (ev.bundle && after) { run.queue.push(after.id); log(run, `이야기 진행 · ${ev.title}`, "main"); return; }   // same night: no turn, no common events
-  run.nextMain = ev.scenario && after?.scenario === ev.scenario ? run.turn + 1
+  // each step is a small event of its own: the next one comes after some flowing time (turns of minor events);
+  // a new scenario starts after a rest turn and a longer gap
+  const same = ev.scenario && after?.scenario === ev.scenario;
+  run.nextMain = same ? run.turn + 1 + (M.stepGap ?? 1)
     : run.turn + 1 + M.gapMin + Math.floor(next(run) * (M.gapMax - M.gapMin + 1));
+  if (!same) run.restTurn = run.turn + 1;
   log(run, `이야기 진행 · ${ev.title}`, "main");
 }
 
 export const mainTotal = (region: string) => EVENTS.filter(e => e.kind === "main" && e.region === region).length;
 export const mainDone = (run: Run, region: string) => run.main?.[region] ?? 0;
 export const mainEvents = (region: string) => EVENTS.filter(e => e.kind === "main" && e.region === region).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+/** Major quests already announced and open again now: the journal offers to start them (they no longer pop up by themselves). */
+export const startableMajors = (run: Run) => EVENTS.filter(e => e.kind === "major" && !e.chain && e.id in run.seen && (!e.region || e.region === "any" || e.region === run.region) && test(run, e.req));
+export function startMajor(run: Run, id: string) {
+  const e = startableMajors(run).find(x => x.id === id);
+  if (!e) throw Error("지금은 시작할 수 없는 대형 퀘스트입니다.");
+  if (!run.queue.includes(id)) run.queue.push(id);
+}
 export const majorsOf = (region: string) => EVENTS.filter(e => e.kind === "major" && e.region === region && !e.chain);
 /** Majors the player may know about: hidden ones stay unnamed until they open up or are done. */
 export const visibleMajors = (run: Run, region: string) =>
@@ -469,7 +483,7 @@ function pickEvent(run: Run): EventDef {
   const by = (k: string) => pool.filter(e => e.kind === k);
   const w = (e: EventDef) => e.weight ?? 1;
 
-  const first = pool.filter(e => e.first || e.kind === "major");
+  const first = pool.filter(e => e.first || (e.kind === "major" && !(e.id in run.seen)));
   if (first.length) return first[0];
   const urgent = pool.filter(e => e.urgent);
   if (urgent.length) return urgent[0];
@@ -503,7 +517,7 @@ function moveEvent(run: Run): EventDef {
   const to = pick(run, Object.keys(REGIONS).filter(r => r !== run.region));
   return {
     id: "@move", kind: "system", title: "갈림길",
-    text: `[샘플] ${regionName(to)}(으)로 향하는 상단이 길동무를 찾는다. 함께 떠날 수도, 이곳에 남을 수도 있다.`,
+    text: `${regionName(to)}(으)로 향하는 상단이 길동무를 찾는다. 몇 달 길이지만 호위가 있으면 든든하다고 한다. 함께 떠날 수도, 이곳에 남을 수도 있다.`,
     choices: [
       { label: `${regionName(to)}(으)로 떠난다`, act: { kind: "move", region: to } },
       { label: `${regionName(run.region)}에 남는다`, act: { kind: "stay" } },
@@ -514,20 +528,27 @@ function moveEvent(run: Run): EventDef {
 function pursuitEvent(run: Run, race: Race): EventDef {
   return {
     id: "@pursuit-" + race, kind: "grudge", title: "추격대",
-    text: `[샘플] ${RACE_NAME[race]}의 원한이 당신을 쫓아왔다. 무장한 자들이 길을 막는다.`,
+    text: `${RACE_NAME[race]}의 원한이 당신을 쫓아왔다. 무장한 자들이 길을 막는다.`,
     choices: [
       { label: "맞서 싸운다", ok: { fx: { fight: { pursuers: race, label: `${RACE_NAME[race]} 추격대` } } } },
-      { label: "보상금을 치른다 (골드 20)", req: "gold>=20", ok: { text: "[샘플] 돈주머니를 받아 들고 그들은 물러갔다.", fx: { gold: -20 } } },
+      { label: "보상금을 치른다 (골드 20)", req: "gold>=20", ok: { text: "돈주머니를 받아 들고 그들은 물러갔다.", fx: { gold: -20 } } },
     ],
   };
 }
 
-function quietEvent(_run: Run): EventDef {
-  return {
-    id: "@quiet", kind: "system", title: "조용한 나날",
-    text: "[샘플] 별다른 일 없이 계절이 지나갔다.",
-    choices: [{ label: "계속한다", ok: {} }],
-  };
+const QUIET = [
+  "별다른 일 없이 계절이 지나갔다. 길 위의 날들이 조용히 쌓였다.",
+  "비가 그치지 않는 몇 주였다. 모험단은 주막에 머물며 소식을 기다렸다.",
+  "장터를 몇 번 지났고, 몇 번 길을 잘못 들었다. 큰일은 없었다.",
+  "밤마다 불가에서 같은 이야기가 오갔다. 그래도 아무도 지루해하지 않았다.",
+  "작은 의뢰 몇 개로 끼니를 이었다. 이름을 남길 일은 아니었다.",
+];
+function quietEvent(run: Run): EventDef {
+  return { id: "@quiet", kind: "system", title: "조용한 나날", text: QUIET[Math.floor(next(run) * QUIET.length)], choices: [{ label: "계속한다", ok: {} }] };
+}
+/** The rest turn after a scenario or a lost main fight: no event, the company mends and trains. */
+function restEvent(_run: Run): EventDef {
+  return { id: "@quiet", kind: "system", title: "정비", text: "한 고비를 넘긴 모험단은 숨을 고른다. 상처를 싸매고 장비를 손보고, 다음 일을 이야기한다.", choices: [{ label: "계속한다", ok: {} }] };
 }
 
 function recruitEvent(run: Run): EventDef {
@@ -540,7 +561,7 @@ function recruitEvent(run: Run): EventDef {
   choices.push({ label: "거절한다", act: { kind: "decline" } });
   return {
     id: "@recruit", kind: "system", title: "합류 제안",
-    text: `[샘플] 함께 싸운 ${who}이(가) 모험단에 들어오고 싶어 한다. 성향은 ${alignLabel(o.align, false)}.`,
+    text: `함께 싸운 ${who}이(가) 모험단에 들어오고 싶어 한다. 성향은 ${alignLabel(o.align, false)}.`,
     choices,
   };
 }
@@ -1014,7 +1035,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   }
   if (fx.unflag) for (const k of [fx.unflag].flat()) delete run.flags[k];
   for (const x of fx.flagIf ?? []) if (test(run, x.req)) run.flags[x.flag] = (run.flags[x.flag] || 0) + 1;
-  if (fx.gear) chips.push(giveGear(hero(run).state, fx.gear));
+  if (fx.gear) for (const g of [fx.gear].flat()) chips.push(giveGear(hero(run).state, g));
   if (fx.dragonTame) chips.push(...tameDragon(run));
   if (fx.rune) {
     const R_ = (CATALOG.RUNES as any[]).find(x => x.No === fx.rune!.no), master = R_?.["종류"] === "마스터";
@@ -1119,7 +1140,7 @@ export function finishFight(run: Run, r: FightResult): Outcome {
     const lostMain = f.mainEvent ? EV_BY.get(f.mainEvent) : undefined;
     const again = applyFx(run, f.lose?.fx, f.eventKind, chips);   // its own follow-up (a rescue, ...) comes before the next step
     if (again) run.pending = { kind: "fight", fight: again };
-    if (lostMain?.advanceOnLoss) completeMain(run, lostMain);
+    if (lostMain?.advanceOnLoss) { completeMain(run, lostMain); run.restTurn = run.turn + 1; run.nextMain = Math.max(run.nextMain ?? 0, run.turn + 2); }
     else if (f.mainEvent) { run.nextMain = run.turn + 1 + config.main.gapMax; chips.push("이 일은 아직 끝나지 않았다"); }
     log(run, `${f.label} 패배 (전멸)`, "fight");
   }

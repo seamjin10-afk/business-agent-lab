@@ -59,8 +59,8 @@ OVERLAY = {
     "E23": {"vary": (0, [{"req": "flag:e22-setback", "add": ["human-swarm"]}, {"req": "flag:e-side-gate", "add": ["human"]}]),
             "doom_lose": (0, 8), "doom_choice": (1, 8)},
 }
-# same night / same siege: the next step follows at once (document: 대형 이벤트 — 시간 정지)
-BUNDLE = {"U21", "U22", "K21"} | {f"E{i:02d}" for i in range(1, 16)}
+# steps whose text continues straight into the next (2026-12-09 user rule: split everything else so time can pass between steps)
+BUNDLE = {"U21", "U22", "K21", "E09", "E12", "E13", "E14", "E15"}   # only the links the text runs straight on (same night); every other step is its own small event
 
 
 def esc_text(t):

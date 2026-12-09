@@ -49,7 +49,7 @@ const ui = {
   outcome: null as G.Outcome | null,   // shown after a choice or a battle
   before: null as ReturnType<typeof G.snapshot> | null,  // resources before that choice/battle
   fightAuto: false,
-  tab: "party" as "party" | "journal" | "log",
+  tab: "journal" as "party" | "journal" | "log",
   growthMember: "",
   shopMember: "",
   draft: [] as (any | null)[],         // company being created: [hero, companions...]
@@ -59,6 +59,10 @@ const ui = {
   forge: null as Forge | null,         // a character being made step by step (workshop rules)
   photoEdit: null as (Forge & { memberId: string }) | null,   // a member's portrait being reframed during play
   cutin: null as G.FightRequest | null,  // the boss fight whose entrance was already shown
+  preFight: null as { save: string; fight: G.FightRequest } | null,  // the run just before a fight (one retry per fight)
+  retryOK: false,                      // the last fight was lost and may be fought once more
+  startRegion: "",                     // chosen starting region ("" = random)
+  careerPick: "",                      // the member whose career-change list is open
   // flowing clock (city-year / Cityborn style): turns pass on their own, big choices stop it
   clock: { speed: 1, paused: false, auto: false, acc: 0, wait: 0, read: 0 },
   feed: [] as { date: string; text: string; tone?: string }[],
@@ -91,7 +95,6 @@ export function boot() {
     const t = (e.target as HTMLElement)?.tagName;
     if (ui.view !== "play" || !ui.run || t === "INPUT" || t === "SELECT" || t === "TEXTAREA") return;
     if (e.code === "Space") { e.preventDefault(); act("pause", document.body); }
-    else if (e.key === "a" || e.key === "A") act("auto", document.body);
     else if (/^[1-5]$/.test(e.key)) act("speed-" + SPEEDS[Number(e.key) - 1], document.body);
   });
 }
@@ -190,6 +193,7 @@ function createView() {
     <p class="muted"><b>직접 만들기</b>를 누르면 워해머 공방과 같은 순서(종족 → 커리어 → 능력치 → 기술 → 재능 → 장비 → 이름)로 한 단계씩 만듭니다.
       종족·커리어만 정하고 <b>무작위로 굴리기</b>를 해도 되고, 공방에서 만든 캐릭터를 저장 파일(.json)로 불러와도 됩니다. 직접 만든 동료는 지금만 넣을 수 있습니다. 이후 동료는 이야기 속에서 만나는 인물들입니다.</p>
     <div class="grid2">${ui.draft.map((_, i) => slotView(i)).join("")}</div>
+    <div class="row" style="margin-top:10px"><span>시작 지역</span><select data-f="start-region"><option value="">무작위</option>${Object.keys(G.regions).map(r => `<option value="${r}" ${ui.startRegion === r ? "selected" : ""}>${esc(G.regionName(r))}</option>`).join("")}</select></div>
     <div class="row" style="margin-top:12px">
       ${ui.draft.length < G.config.partyMax ? `<button data-act="add-slot">동료 추가</button>` : ""}
       <button class="primary" data-act="begin" ${ui.draft[0] ? "" : "disabled"}>모험 시작</button>
@@ -262,13 +266,14 @@ function tick(dt: number) {
   if (ui.view !== "play" || !run || c.paused || document.hidden || ui.photoEdit || document.getElementById("cutin")) return;
   if (!$("#battle-layer")?.hidden) return;
   if (ui.outcome) {
+    if (ui.retryOK) return;
     c.read -= dt;
     if (c.read <= 0 && !run.ended) { ui.outcome = null; settle(); render(); } else bars();
     return;
   }
   const step = ui.step;
-  // with auto decision on, a fight that came out of a minor event is fought automatically and logged
-  if (step?.kind === "fight" && c.auto && step.fight.eventKind === "common") { startFight(false, true); return; }
+  // a fight that came out of a minor event is fought automatically and logged
+  if (step?.kind === "fight" && step.fight.eventKind === "common") { startFight(false, true); return; }
   if (!step) {
     c.acc += dt * c.speed;
     if (c.acc >= TURN_MS) { advanceOne(); render(); } else bars();
@@ -281,12 +286,11 @@ function tick(dt: number) {
     feed(`${step.view.title}${o.text ? " — " + o.text : ""}`, "quiet");
     settle(); render(); return;
   }
-  if (c.auto) { const i = G.autoPick(run, step.view); if (i >= 0) { minorChoice(i, true); return; } }
-  c.wait -= dt;
-  if (c.wait <= 0) {
-    G.pass(run); feed(`${step.view.title} — 흘려보냈다`, "quiet");
-    settle(); render();
-  } else bars();
+  // small things need no decision: the choice that fits the hero's leaning is taken at once
+  const i = G.autoPick(run, step.view);
+  if (i >= 0) { minorChoice(i, true); return; }
+  G.pass(run); feed(`${step.view.title} — 흘려보냈다`, "quiet");
+  settle(); render();
 }
 
 /** A minor choice resolves into the feed (no result card); its dice and changes become one line. */
@@ -317,7 +321,7 @@ function photoLayer() {
 }
 
 function playView() {
-  return `${photoLayer()}<div class="main"><div class="stage">${ui.error ? `<div class="card err">${esc(ui.error)}</div>` : ""}${guideView()}${clockBar()}${feedView()}${stageView()}</div><div>${sideView()}</div></div>`;
+  return `${photoLayer()}<div class="main three"><aside class="partycol">${ui.run!.members.map(memberSlot).join("")}</aside><div class="stage">${ui.error ? `<div class="card err">${esc(ui.error)}</div>` : ""}${guideView()}${clockBar()}${feedView()}${stageView()}</div><div>${sideView()}</div></div>`;
 }
 
 function clockBar() {
@@ -326,7 +330,6 @@ function clockBar() {
   return `<div class="clock">
     <button class="quiet ${c.paused ? "on" : ""}" data-act="pause" title="스페이스">${c.paused ? "▶ 계속" : "❚❚ 일시정지"}</button>
     ${SPEEDS.map((x, k) => `<button class="quiet spd ${c.speed === x ? "on" : ""}" data-act="speed-${x}" title="${k + 1}">x${x}</button>`).join("")}
-    <button class="quiet ${c.auto ? "on" : ""}" data-act="auto" title="A · 작은 선택만 성향대로 고른다">자동 결정 ${c.auto ? "켜짐" : "꺼짐"}</button>
     <button class="quiet ${FX.soundOn() ? "on" : ""}" data-act="fxsound" title="보스 연출의 소리">연출 소리 ${FX.soundOn() ? "켜짐" : "꺼짐"}</button>
     <span class="muted">${c.paused ? "멈춤" : stopped ? "큰 선택 앞에서 시간이 멈췄다" : ""}</span>
   </div>`;
@@ -343,11 +346,12 @@ function guideView() {
   try { seen = localStorage.getItem("owc-guide") === "1"; } catch { /* storage blocked: show it */ }
   if (seen || ui.guideClosed) return "";
   return `<div class="card guide"><h3>처음 하는 분께</h3><ul>
-    <li><b>시간은 저절로 흐릅니다</b> (x1이면 1년에 1분). 메인 이야기·대형 퀘스트·전투 같은 <b>큰 선택</b>에서는 멈추고, <b>작은 일</b>은 10초 안에 고르지 않으면 흘려보냅니다. 스페이스로 일시정지, 1~5로 배속, A로 자동 결정(작은 선택만 성향대로).</li>
+    <li><b>시간은 저절로 흐릅니다</b> (x1이면 1년에 1분). 메인 이야기·대형 퀘스트·전투 같은 <b>큰 선택</b>에서는 멈추고, <b>작은 일</b>은 주인공의 성향대로 저절로 처리되어 기록에 남습니다. 스페이스로 일시정지, 1~5로 배속.</li>
     <li><b>이야기</b>: 지역마다 큰 줄기의 메인 이야기가 있고, 그 사이에 작은 사건이 끼어듭니다. 진행 상황은 오른쪽 <b>일지</b>와 위쪽 <b>지도</b>에서 볼 수 있습니다.</li>
     <li><b>선택지</b> 아래 작은 꼬리표는 무엇이 달라질지 알려 주는 암시입니다 (평판 ▲▼, 전투 등).</li>
-    <li><b>성장</b>: 단원마다 "자동"이면 XP가 직업의 주요 능력치에 저절로 쓰이고, "직접 고르기"면 XP가 쌓였을 때 <b>성장 가능</b> 단추가 뜹니다.</li>
-    <li><b>엔데버</b>: 2개월마다 단원이 능력치 하나를 1씩 단련합니다. 자동이거나 원하는 능력치를 고릅니다. 같은 칸에서 <b>직업 변경</b>을 고르면 그 턴에 XP를 내고 다른 일반 직업으로 바꿉니다. 아이언브레이커·소드마스터 같은 <b>상위 직업</b>은 이야기 속 전직 사건으로만 될 수 있습니다.</li>
+    <li><b>모험단</b>은 왼쪽에 늘 보입니다. 모은 XP는 직업에 맞게 저절로 쓰입니다 (위쪽 <b>성장</b>에서 직접 살 수도 있습니다).</li>
+    <li><b>엔데버</b>: 2개월마다 단원이 능력치 하나를 1씩 단련합니다. 초상화 아래 능력치 단추를 누르면 그 능력치를 단련합니다. <b>직업 변경</b>은 그 턴의 단련 대신 XP를 내고 다른 일반 직업으로 바꿉니다. 아이언브레이커·소드마스터 같은 <b>상위 직업</b>은 이야기 속 전직 사건으로만 됩니다.</li>
+    <li><b>전투</b>에서 지면 한 번은 그 전투를 다시 치를 수 있습니다.</li>
     <li><b>평판</b>을 쌓으면 그 종족의 지원과 보답, 대형 퀘스트가 열립니다. <b>파멸</b>은 카오스를 막지 못했을 때 오릅니다.</li>
   </ul><button data-act="guide-close">알겠습니다</button></div>`;
 }
@@ -420,7 +424,8 @@ function outcomeView(o: G.Outcome) {
     ${o.text ? `<p style="white-space:pre-wrap">${esc(o.text)}</p>` : ""}
     ${deltaView()}
     ${rest.length ? `<div class="chips">${rest.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : ""}
-    <div class="row"><button class="primary" data-act="next">${o.fight ? "전투 준비" : "계속"}</button>
+    ${ui.retryOK ? `<p class="muted">이 전투는 한 번 다시 치를 수 있다. 다시 싸우면 전투 직전으로 돌아간다.</p>` : ""}
+    <div class="row">${ui.retryOK ? `<button class="primary" data-act="retry">다시 싸운다 (한 번)</button>` : ""}<button class="${ui.retryOK ? "" : "primary"}" data-act="next">${o.fight ? "전투 준비" : ui.retryOK ? "결과를 받아들인다" : "계속"}</button>
       <div class="meter" id="read-bar" style="flex:1" title="잠시 뒤 저절로 넘어간다"><i style="width:${Math.max(0, ui.clock.read / readMs() * 100)}%"></i></div></div></div>`;
 }
 
@@ -458,40 +463,43 @@ function fightView(f: G.FightRequest) {
 
 function sideView() {
   const run = ui.run!;
-  const tabs = `<div class="tabs"><button class="${ui.tab === "party" ? "on" : ""}" data-act="tab-party">모험단</button><button class="${ui.tab === "journal" ? "on" : ""}" data-act="tab-journal">일지</button><button class="${ui.tab === "log" ? "on" : ""}" data-act="tab-log">기록</button></div>`;
-  if (ui.tab === "journal") return `<div class="card">${tabs}${journalView()}</div>`;
+  const tabs = `<div class="tabs"><button class="${ui.tab !== "log" ? "on" : ""}" data-act="tab-journal">일지</button><button class="${ui.tab === "log" ? "on" : ""}" data-act="tab-log">기록</button></div>`;
   if (ui.tab === "log") return `<div class="card">${tabs}<div class="log">${[...run.log].reverse().map(l => `<div>${l.turn}턴 · ${esc(l.text)}</div>`).join("")}</div></div>`;
-  return `<div class="party">${tabs}${run.members.map(memberCard).join("")}</div>`;
+  return `<div class="card">${tabs}${journalView()}</div>`;
 }
 
-function memberCard(m: G.Member) {
-  const s = m.state, run = ui.run!;
-  const stats = E.STATS.map((k: string) => `<option value="${k}" ${m.endeavour === k ? "selected" : ""}>${G.statName(k)} ${G.baseStat(s, k)}</option>`).join("");
-  const job = run.runeJobs?.find(j => j.smith === m.id);
-  const rune = G.isRunesmith(m) ? runePanel(m, job) : "";
-  return `<div class="member ${m.hero ? "hero" : ""}">
-    <div><div class="portrait" style="background-image:url('${portraitOf(m)}')"></div>
-      <button class="quiet" style="font-size:11px;padding:1px 6px" data-act="portrait-${m.id}">초상화</button></div>
-    <div>
-      <div class="name">${esc(G.nameOf(m))} ${m.hero ? `<small>주인공</small>` : ""}</div>
-      <small>${SPECIES_KO[s.species]} · ${esc(careerName(s))}</small>
-      <div class="stats">운명점 ${G.fateOf(s)} · XP ${s.xp} · 운드 ${E.derived(s).wounds}${s.corruption ? ` · <span style="color:#c58bd8">오염 ${s.corruption}</span>` : ""}${m.hero ? "" : ` · ${esc(G.alignLabel(m.align, false))}`}</div>
-      ${m.companion ? companionLine(m) : m.hero ? "" : `<div class="stats">신뢰 ${m.trust}</div><div class="meter"><i style="width:${m.trust}%"></i></div>`}
-      <div class="row" style="margin-top:4px"><span class="muted" style="font-size:12px">성장</span>
-        <select data-f="growth-${m.id}"><option value="auto" ${(m.growth ?? "auto") === "auto" ? "selected" : ""}>자동 (직업 주요 능력치)</option><option value="manual" ${m.growth === "manual" ? "selected" : ""}>직접 고르기</option></select>
-        ${m.growth === "manual" && G.canGrow(m) ? `<button class="grow-badge" data-act="growfor-${m.id}">성장 가능</button>` : ""}</div>
-      ${job ? "" : `<div class="row" style="margin-top:4px"><span class="muted" style="font-size:12px">엔데버</span>
-        <select data-f="endeavour-${m.id}"><option value="auto" ${m.endeavour === "auto" ? "selected" : ""}>자동</option><optgroup label="능력치 단련">${stats}</optgroup>${careerOpts(m)}</select></div>`}
-      ${rune}
-      ${m.hero || m.temp ? "" : `<button class="quiet" style="font-size:12px;padding:2px 6px" data-act="dismiss-${m.id}">${ui.confirmDismiss === m.id ? "정말 내보내기 (한 번 더)" : "내보내기"}</button>`}
-    </div></div>`;
+const STAT_SHORT: Record<string, string> = { WS: "무기", BS: "사격", S: "근력", T: "강인", I: "주도", Ag: "민첩", Dex: "손재", Int: "지능", WP: "의지", Fel: "친화" };
+/** What a member is doing this season, in a few words. */
+function endeavourLabel(m: G.Member) {
+  const job = ui.run!.runeJobs?.find(j => j.smith === m.id);
+  if (job) return `룬 작업 · ${G.runeName(job.rune)} (${job.sl}/${job.need} SL)`;
+  if (m.endeavour.startsWith("career:")) { const c = G.careerOptions(m).find(x => x.id === m.endeavour.slice(7)); return `직업 변경 → ${c?.name ?? "?"} (${G.careerChangeCost(m.state, m.endeavour.slice(7))} XP)`; }
+  if (m.endeavour === "auto") return "알아서 단련 (낮은 능력치부터)";
+  return `${G.statName(m.endeavour)} 단련`;
 }
-
-/** Ordinary careers this member may switch to by endeavour (elite careers come through story events only). */
-function careerOpts(m: G.Member) {
-  const list = G.careerOptions(m);
-  if (!list.length) return "";
-  return `<optgroup label="직업 변경 (이번 턴 단련 대신 · 같은 클래스 100 / 다른 클래스 200 XP)">${list.map(c => `<option value="career:${c.id}" ${m.endeavour === "career:" + c.id ? "selected" : ""}>→ ${esc(c.name)} (${G.careerChangeCost(m.state, c.id)} XP)</option>`).join("")}</optgroup>`;
+/** One member in the party column: portrait, career and stats, the endeavour now, and the buttons to pick it. */
+function memberSlot(m: G.Member) {
+  const s = m.state, run = ui.run!, job = run.runeJobs?.find(j => j.smith === m.id);
+  const sub = m.companion ? (m.support ? "임시 동행 · 뒤에서 지원" : m.temp ? "임시 동행" : `정식 동료 · ${G.bondWord(run.companions?.[m.companion]?.bond ?? 0)}`) : m.hero ? "주인공" : `신뢰 ${m.trust}`;
+  const stats = E.STATS.map((k: string) => `<span class="st"><i>${STAT_SHORT[k] ?? k}</i><b>${G.totalStat(s, k)}</b></span>`).join("");
+  const btns = E.STATS.map((k: string) => `<button class="eb ${m.endeavour === k ? "on" : ""}" data-act="endv-${m.id}-${k}" title="${G.statName(k)} 단련 (지금 ${G.baseStat(s, k)})">${STAT_SHORT[k] ?? k}</button>`).join("");
+  const careers = G.careerOptions(m);
+  return `<div class="slot ${m.hero ? "hero" : ""}">
+    <div class="slot-top">
+      <div class="portrait" style="background-image:url('${portraitOf(m)}')" data-act="portrait-${m.id}" title="초상화 바꾸기"></div>
+      <div class="slot-id"><div class="name">${esc(G.nameOf(m))}</div><small>${esc(sub)}</small>
+        <div class="career">${SPECIES_KO[s.species]} · ${esc(careerName(s))}</div>
+        <div class="vit">운명 ${G.fateOf(s)} · 운드 ${E.derived(s).wounds} · XP ${s.xp}${s.corruption ? ` · <span style="color:#c58bd8">오염 ${s.corruption}</span>` : ""}</div></div>
+    </div>
+    <div class="stgrid">${stats}</div>
+    <div class="endv-now">엔데버 · <b>${esc(endeavourLabel(m))}</b></div>
+    ${job ? `<div class="row"><button class="quiet eb" data-act="rune-cancel-${m.id}">룬 작업 중단</button></div>` : `
+    <div class="ebtns">${btns}<button class="eb ${m.endeavour === "auto" ? "on" : ""}" data-act="endv-${m.id}-auto" title="낮은 능력치부터 알아서 단련">알아서</button>
+      ${careers.length ? `<button class="eb ${m.endeavour.startsWith("career:") ? "on" : ""}" data-act="careerpick-${m.id}">직업 변경</button>` : ""}</div>
+    ${ui.careerPick === m.id ? `<div class="cpick">${careers.map(c => `<button class="eb ${m.endeavour === "career:" + c.id ? "on" : ""}" data-act="endv-${m.id}-career:${c.id}">${esc(c.name)} · ${G.careerChangeCost(s, c.id)} XP</button>`).join("")}</div>` : ""}
+    ${G.isRunesmith(m) ? runePanel(m, job) : ""}`}
+    ${m.hero || m.temp ? "" : `<button class="quiet dismiss" data-act="dismiss-${m.id}">${ui.confirmDismiss === m.id ? "정말 내보내기 (한 번 더)" : "내보내기"}</button>`}
+  </div>`;
 }
 
 /** A quest companion: how far they trust us, and whether they travel for this quest only or fight from the back. */
@@ -550,7 +558,8 @@ function journalView() {
     return `<div class="journal"><h3>${esc(G.regionName(r))} ${run.region === r ? `<small class="muted">· 지금 여기</small>` : ""}</h3>
       <ol>${evs.slice(0, done).map(e => `<li class="done">${esc(e.title)}</li>`).join("")}
       ${next ? `<li class="next">${run.region === r ? "다음 이야기가 곧 찾아온다" : "이 지역에 돌아오면 이어진다"}</li>` : `<li class="done">이 지역의 이야기를 모두 겪었다</li>`}</ol>
-      ${majors.map(e => { const won = run.flags["done-" + e.id.replace(/^major-/, "")]; return `<div class="muted">${won ? "✔" : "·"} ${esc(e.title.replace(/^대형 퀘스트 · /, ""))} ${won ? "완료" : `(대형 퀘스트 · ${G.RACE_NAME[(G.regions[r].race) as G.Race]} 평판이 높아지면 열림)`}</div>`; }).join("")}</div>`;
+      ${majors.map(e => { const won = run.flags["done-" + e.id.replace(/^major-/, "")], ready = !won && G.startableMajors(run).some(x => x.id === e.id);
+        return `<div class="muted">${won ? "✔" : "·"} ${esc(e.title.replace(/^대형 퀘스트 · /, ""))} ${won ? "완료" : ready ? `<button class="primary" style="font-size:12px;padding:2px 10px" data-act="major-${e.id}">원정 시작</button>` : `(대형 퀘스트 · ${G.RACE_NAME[(G.regions[r].race) as G.Race]} 평판이 높아지면 열림)`}</div>`; }).join("")}</div>`;
   }).join("") || `<p class="muted">아직 기록된 이야기가 없습니다.</p>`;
 }
 
@@ -607,8 +616,9 @@ const PLACEHOLDER: Record<string, string> = { Human: "human-swordsman", Dwarf: "
 function startFight(manual: boolean, quietly = false) {
   const run = ui.run!, step = ui.step;
   if (step?.kind !== "fight") return;
-  const seed = (run.seed * 7919 + run.turn * 104729 + run.log.length) >>> 0;
+  const seed = (run.seed * 7919 + run.turn * 104729 + run.log.length + (step.fight.retried ? 7 : 0)) >>> 0;
   ui.before = G.snapshot(run);
+  ui.preFight = { save: G.save(run), fight: step.fight }; ui.retryOK = false;
   if (!manual) {
     const r = autoBattle(run, step.fight, seed);
     const o = G.finishFight(run, r);
@@ -616,7 +626,7 @@ function startFight(manual: boolean, quietly = false) {
       feed(`${step.fight.label} — (자동) 승리${o.text ? ": " + o.text : ""}${o.chips.length ? " [" + o.chips.join(", ") + "]" : ""}`);
       settle(); render(); return;
     }
-    ui.outcome = o; ui.clock.read = readMs();
+    ui.outcome = o; ui.clock.read = readMs(); ui.retryOK = r.winner !== "allies" && !step.fight.retried;
     ui.outcome.chips.unshift(r.winner === "allies" ? "자동 전투 · 승리" : "자동 전투 · 전멸");
     feed(`${step.fight.label} — ${r.winner === "allies" ? "승리" : "전멸"}`, "major");
     ui.step = null; save(); render();
@@ -634,7 +644,7 @@ function startFight(manual: boolean, quietly = false) {
     onFinish: done => {
       $("#battle-layer").hidden = true;
       const res = battleResult(run, done);
-      ui.outcome = G.finishFight(run, res); ui.clock.read = readMs();
+      ui.outcome = G.finishFight(run, res); ui.clock.read = readMs(); ui.retryOK = res.winner !== "allies" && !step.fight.retried;
       ui.step = null; save(); render();
       if (res.winner === "allies") bossVictory(step.fight, ui.outcome?.chips);
     },
@@ -713,11 +723,26 @@ function act(name: string, el: HTMLElement) {
     if (name === "begin") {
       const [hero, ...companions] = ui.draft;
       if (!hero) throw Error("주인공을 먼저 만드세요.");
-      ui.run = G.createRun({ hero, companions: companions.filter(Boolean) });
+      ui.run = G.createRun({ hero, companions: companions.filter(Boolean), region: ui.startRegion || undefined });
       ui.step = null; ui.outcome = null; ui.feed = []; ui.clock.acc = TURN_MS; save();
       return go("play");
     }
     if (!run) return;
+    if (name === "retry" && ui.preFight && ui.retryOK) {
+      const f = { ...ui.preFight.fight, retried: true };
+      ui.run = G.load(ui.preFight.save); ui.run.pending = { kind: "fight", fight: f };
+      ui.step = { kind: "fight", fight: f }; ui.outcome = null; ui.retryOK = false; ui.preFight = null; ui.cutin = f;
+      feed(`${f.label} — 다시 싸운다`, "major"); save(); return render();
+    }
+    if (name.startsWith("endv-")) {
+      const rest = name.slice(5), id = rest.slice(0, rest.indexOf("-")), key = rest.slice(rest.indexOf("-") + 1);
+      G.setEndeavour(run, id, key); if (key.startsWith("career:")) ui.careerPick = ""; save(); return render();
+    }
+    if (name.startsWith("careerpick-")) { const id = name.slice(11); ui.careerPick = ui.careerPick === id ? "" : id; return render(); }
+    if (name.startsWith("major-")) {
+      G.startMajor(run, name.slice(6)); feed("대형 퀘스트를 시작한다", "major");
+      if (!ui.step && !ui.outcome) advanceOne(); save(); return render();
+    }
     if (name.startsWith("choose-")) {
       const i = Number(name.slice(7));
       if (ui.step && G.weightOf(ui.step) !== "major") return minorChoice(i);
@@ -726,7 +751,8 @@ function act(name: string, el: HTMLElement) {
       if (v) feed(`${v.title} — ${v.choices.find(c => c.i === i)?.label ?? ""}`, "major");
       return render();
     }
-    if (name === "next") { ui.outcome = null; settle(); return render(); }
+    if (name === "next") {
+      ui.retryOK = false; ui.outcome = null; settle(); return render(); }
     if (name === "pass" && ui.step?.kind === "event") { const t = ui.step.view.title; G.pass(run); feed(`${t} — 흘려보냈다`, "quiet"); settle(); return render(); }
     if (name === "skip") { if (!ui.step && !ui.outcome) advanceOne(); return render(); }
     if (name === "pause") { ui.clock.paused = !ui.clock.paused; return render(); }
@@ -803,6 +829,7 @@ function bind(root: HTMLElement) {
     sel.onchange = () => fillCareers(root, i);
     fillCareers(root, i);
   });
+  root.querySelectorAll<HTMLSelectElement>("[data-f='start-region']").forEach(sel => { sel.onchange = () => { ui.startRegion = sel.value; }; });
   root.querySelectorAll<HTMLSelectElement>("[data-f^='growth-']").forEach(sel => {
     sel.onchange = () => { if (ui.run) { G.setGrowth(ui.run, sel.dataset.f!.slice(7), sel.value as any); save(); render(); } };
   });

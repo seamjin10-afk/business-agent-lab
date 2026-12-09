@@ -6,7 +6,7 @@
       "race": "human",
       "shopZone": "인간",
       "background": "battle-forest",
-      "intro": "[샘플] 라이크 강을 따라 늘어선 마을들. 순례자와 상인, 사냥꾼이 길을 메운다.",
+      "intro": "라이크 강을 따라 늘어선 마을들. 순례자와 상인, 사냥꾼이 길을 메운다.",
       "scenarios": [
         {
           "id": "e1",
@@ -135,7 +135,7 @@
       "race": "elf",
       "shopZone": "엘프",
       "background": "battle-coast",
-      "intro": "[샘플] 하얀 탑과 푸른 바다의 섬. 이방인을 바라보는 눈길이 차갑다.",
+      "intro": "하얀 탑과 푸른 바다의 섬. 이방인을 바라보는 눈길이 차갑다.",
       "scenarios": [
         {
           "id": "u1",
@@ -235,7 +235,7 @@
       "race": "dwarf",
       "shopZone": "드워프",
       "background": "battle-hall",
-      "intro": "[샘플] 월드엣지 산맥의 깊은 협곡. 무너진 관문 너머로 망치 소리가 울린다.",
+      "intro": "월드엣지 산맥의 깊은 협곡. 무너진 관문 너머로 망치 소리가 울린다.",
       "scenarios": [
         {
           "id": "k1",
