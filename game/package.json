@@ -10,7 +10,8 @@
     "typecheck": "tsc",
     "sim": "node scripts/sim.mjs",
     "demo-party": "node scripts/make-demo-party.mjs",
-    "campaign-check": "tsx scripts/campaign-check.ts"
+    "campaign-check": "tsx scripts/campaign-check.ts",
+    "build:single": "vite build -c vite.single.config.ts && node scripts/inline-single.mjs"
   },
   "keywords": [],
   "author": "",
