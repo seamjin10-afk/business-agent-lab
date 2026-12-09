@@ -501,7 +501,7 @@
     "orderDelay": 1
   },
   "sell": {
-    "_note": "장비 팔기(상점 화면, 언제든). 가치 = 카탈로그 시세 × runeValue[룬 수] × magicValue^마법 효과 수. 받는 값 = 가치 × 비율: 모험단에서 흥정(Haggle)이 가장 좋은 사람 기준으로 흥정 from 이하 base(50%), to 이상 max(100%), 그 사이 비례. 거래의 달인(Dealmaker) 재능 +dealmaker",
+    "_note": "장비 팔기(상점 화면, 언제든). 가치 = 카탈로그 시세 × 룬 배수 × magicValue^마법 효과 수. 룬 배수: 일반 장비 runeValue(1개 32 · 2개 128 · 3개 256), 그롬릴·이실마르 장비(material)는 이미 일반 장비의 약 2^7배 값이라 materialRuneValue(2 · 4 · 8 → 일반 기준 2^8 · 2^9 · 2^10). 룬 4개 걸작은 팔 수 없다(주인이 아닌 자가 쥐면 죽는다). 받는 값 = 가치 × 비율: 모험단에서 흥정(Haggle)이 가장 좋은 사람 기준으로 흥정 from 이하 base(50%), to 이상 max(100%), 그 사이 비례. 거래의 달인(Dealmaker) 재능 +dealmaker",
     "runeValue": [
       1,
       32,
@@ -514,6 +514,13 @@
     "max": 1,
     "from": 20,
     "to": 80,
-    "dealmaker": 0.1
+    "dealmaker": 0.1,
+    "materialRuneValue": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "material": "그롬릴|이실마르|Gromril|Ithilmar"
   }
 }

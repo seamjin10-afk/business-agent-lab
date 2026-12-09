@@ -661,10 +661,11 @@ function shopView() {
 function sellList(run: G.Run, who: G.Member) {
   const rows = G.sellOffers(run, who.id), r = G.sellRate(run), S = G.config.sell;
   return `<p class="muted" style="margin:8px 0">흥정은 ${esc(G.nameOf(r.who))}이(가) 맡는다 (흥정 ${r.haggle}${r.dealmaker ? ", 거래의 달인" : ""}) · 가치의 ${Math.round(r.rate * 100)}%를 받는다.
-    가치는 시세에 룬 1개 ${S.runeValue[1]}배 · 2개 ${S.runeValue[2]}배 · 3개 ${S.runeValue[3]}배 · 4개 ${S.runeValue[4]}배, 마법 효과 하나마다 ${S.magicValue}배.</p>
+    가치는 시세에 룬 1개 ${S.runeValue[1]}배 · 2개 ${S.runeValue[2]}배 · 3개 ${S.runeValue[3]}배(그롬릴·이실마르 장비는 ${S.materialRuneValue[1]}배 · ${S.materialRuneValue[2]}배 · ${S.materialRuneValue[3]}배), 마법 효과 하나마다 ${S.magicValue}배.</p>
     ${rows.length ? `<table class="list"><tr><th>물건</th><th>룬·마법</th><th>가치</th><th>받는 값</th><th></th></tr>
     ${rows.map(x => `<tr><td>${esc(x.name)}${x.equipped ? ` <small class="muted">(장착)</small>` : ""}</td><td class="muted">${esc(x.detail || "-")}</td><td class="muted">${x.value.toLocaleString()}</td><td>${x.price.toLocaleString()}</td>
-      <td><button style="padding:2px 10px" data-act="sellitem-${encodeURIComponent(x.key)}">팔기</button></td></tr>`).join("")}</table>` : `<p class="muted">팔 만한 물건이 없다.</p>`}`;
+      <td>${x.locked ? `<small class="muted" title="${esc(x.locked)}">팔 수 없음</small>` : `<button style="padding:2px 10px" data-act="sellitem-${encodeURIComponent(x.key)}">팔기</button>`}</td></tr>`).join("")}</table>
+    ${rows.some(x => x.locked) ? `<p class="muted">룬 네 개가 새겨진 걸작은 팔 수 없다. 강력한 룬 무기는 정당한 주인이 아닌 자가 쥐면 죽는다(하이킹 스노리의 망치처럼).</p>` : ""}` : `<p class="muted">팔 만한 물건이 없다.</p>`}`;
 }
 
 // ------------------------------------------------------------------ battle

@@ -1585,10 +1585,19 @@ function plainValue(it: any): number {
   return gcOf(it);
 }
 
+/** Gromril and ithilmar pieces already cost about 2^7 times ordinary gear, so their runes multiply less. */
+const isPrecious = (it: any) => new RegExp(config.sell.material).test(`${it?.name ?? ""} ${it?.english ?? ""}`);
+
 export function itemValue(row: any): number {
   const S = config.sell, runes = Math.min(4, row.runes?.length ?? 0);
   const magic = (row.item?.magicalArtifact?.abilities || []).filter((k: string) => k !== "pending-28").length;
-  return Math.round(plainValue(row.item) * S.runeValue[runes] * Math.pow(S.magicValue, magic));
+  const runeMul = (isPrecious(row.item) ? S.materialRuneValue : S.runeValue)[runes];
+  return Math.round(plainValue(row.item) * runeMul * Math.pow(S.magicValue, magic));
+}
+
+/** Why a piece cannot be sold: a four-rune masterwork kills anyone but its rightful bearer (like Snorri's hammer). */
+export function unsellable(row: any): string | null {
+  return (row.runes?.length ?? 0) >= 4 ? "팔 수 없다 · 주인이 아닌 자가 쥐면 죽는 룬 걸작" : null;
 }
 
 /** Who haggles for the company and what share of the value they get. */
@@ -1604,7 +1613,7 @@ export function sellRate(run: Run): { who: Member; haggle: number; dealmaker: bo
   return best!;
 }
 
-export interface SellRow { key: string; name: string; detail: string; equipped: boolean; value: number; price: number }
+export interface SellRow { key: string; name: string; detail: string; equipped: boolean; value: number; price: number; locked?: string }
 
 export function sellOffers(run: Run, memberId: string): SellRow[] {
   const m = run.members.find(x => x.id === memberId);
@@ -1614,7 +1623,8 @@ export function sellOffers(run: Run, memberId: string): SellRow[] {
     const value = itemValue(r);
     const runes = (r.runes || []).map((x: any) => x["한글명"]);
     const magic = (r.item.magicalArtifact?.abilities || []).map((k: string) => names.find(x => x.id === k)?.name ?? k);
-    return { key: r.key, name: r.item.name, detail: [...runes, ...magic].join(", "), equipped: !!r.equipped, value, price: Math.floor(value * rate) };
+    const locked = unsellable(r);
+    return { key: r.key, name: r.item.name, detail: [...runes, ...magic].join(", "), equipped: !!r.equipped, value, price: Math.floor(value * rate), ...(locked ? { locked } : {}) };
   }).filter(r => r.price > 0).sort((a, b) => b.price - a.price);
 }
 
@@ -1622,6 +1632,7 @@ export function sellItem(run: Run, memberId: string, key: string): string {
   const m = run.members.find(x => x.id === memberId);
   const row = m && sellOffers(run, memberId).find(r => r.key === key);
   if (!m || !row) throw Error("팔 수 없는 물건입니다.");
+  if (row.locked) throw Error(row.locked);
   (m.state.sold ||= []).push(key);
   run.gold += row.price;
   autoEquip(m.state);
