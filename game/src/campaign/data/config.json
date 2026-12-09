@@ -301,5 +301,79 @@
         }
       }
     }
+  },
+  "bosses": {
+    "_note": "이름 있는 보스: 전투 직전 등장 컷인 (epithet = 칭호, power = 색조: khorne/slaanesh/nurgle/tzeentch/skaven/greenskin/chaos/dragon) · victory = 쓰러뜨렸을 때 연출(storm: 먹구름·번개가 걷히고 햇빛 / banner: 팔봉산에 드워프 깃발 / dragon: 불티 속 용이 고개를 숙임), caption = 연출 문구 · headline = 제목을 바꿀 때(기본: '<이름> 쓰러지다') · shout = 등장 컷인 위쪽 대사",
+    "bloodthirster": {
+      "epithet": "코른의 대악마",
+      "power": "khorne",
+      "victory": "storm",
+      "caption": "먹구름이 걷히고, 햇빛이 다시 땅에 닿는다",
+      "shout": "피를 위한 피를! 해골을 위한 해골을!"
+    },
+    "keeper-of-secrets": {
+      "epithet": "슬라네쉬의 대악마",
+      "power": "slaanesh",
+      "victory": "storm",
+      "caption": "달콤한 안개가 흩어지고, 햇빛이 드리운다",
+      "shout": "네 가장 깊은 욕망을 보여 다오."
+    },
+    "nkari": {
+      "epithet": "슬라네쉬의 사자 · 완전 현현",
+      "power": "slaanesh",
+      "victory": "storm",
+      "caption": "코티크의 하늘이 다시 맑아진다",
+      "shout": "아에나리온의 피 냄새가 나는구나."
+    },
+    "nkari-bound": {
+      "epithet": "말레리온의 사슬에 묶인 슬라네쉬의 사자",
+      "power": "slaanesh",
+      "victory": "storm",
+      "caption": "사슬이 고요해지고, 코티크의 하늘이 맑아진다",
+      "shout": "이 사슬도 영원하지는 않다."
+    },
+    "great-unclean-one": {
+      "epithet": "너글의 대악마",
+      "power": "nurgle",
+      "victory": "storm",
+      "caption": "썩은 구름이 걷히고, 햇빛이 드리운다",
+      "shout": "할아버지의 선물을 받아라."
+    },
+    "lord-of-change": {
+      "epithet": "젠취의 대악마",
+      "power": "tzeentch",
+      "victory": "storm",
+      "caption": "뒤틀린 하늘이 제 색을 되찾는다",
+      "shout": "모든 것은 이미 계획대로다."
+    },
+    "queek": {
+      "epithet": "머리 사냥꾼 · 클랜 모르스의 군주",
+      "power": "skaven",
+      "victory": "banner",
+      "caption": "스케이븐의 길이 무너지고, 왕의 깃발이 전진한다",
+      "shout": "네 머리도 내 전리품 기둥에 걸릴 것이다!"
+    },
+    "skarsnik": {
+      "epithet": "팔봉산의 군주",
+      "power": "greenskin",
+      "victory": "banner",
+      "caption": "팔봉산에 드워프의 깃발이 오른다",
+      "shout": "어둠 속에서 길을 잃어 봐라, 수염쟁이들!"
+    },
+    "chaos-lord": {
+      "epithet": "카오스 로드",
+      "power": "chaos",
+      "victory": "storm",
+      "caption": "북방의 먹구름이 걷히고, 바다가 잠잠해진다",
+      "shout": "북방의 신들이 이 해안을 원한다."
+    },
+    "dragon": {
+      "epithet": "칼레도르의 용",
+      "power": "dragon",
+      "victory": "dragon",
+      "caption": "칼레도르의 용이 고개를 숙인다",
+      "headline": "칼레도르의 용을 길들였다",
+      "shout": "(용의 포효가 산을 울린다)"
+    }
   }
 }

@@ -57,6 +57,7 @@ const ui = {
   guideClosed: false,
   forge: null as Forge | null,         // a character being made step by step (workshop rules)
   photoEdit: null as (Forge & { memberId: string }) | null,   // a member's portrait being reframed during play
+  cutin: null as G.FightRequest | null,  // the boss fight whose entrance was already shown
   // flowing clock (city-year / Cityborn style): turns pass on their own, big choices stop it
   clock: { speed: 1, paused: false, auto: false, acc: 0, wait: 0, read: 0 },
   feed: [] as { date: string; text: string; tone?: string }[],
@@ -106,7 +107,80 @@ function render() {
   else root.innerHTML = bar() + playView();
   paintPhoto(ui.view === "forge" ? ui.forge : ui.photoEdit);   // the portrait preview is drawn on its canvas after the page
   bind(root);
+  // the whole screen darkens with the world: 0 고요 · 1 불안 · 2 암흑 · 3 종말 직전 (title and creation stay clean)
+  document.body.dataset.doom = ui.run && !ui.run.ended && ["play", "growth", "shop"].includes(ui.view) ? String(G.doomTier(ui.run.doom)) : "0";
+  if (ui.view === "play" && ui.step?.kind === "fight" && ui.cutin !== ui.step.fight) { ui.cutin = ui.step.fight; bossCutin(ui.step.fight); }
 }
+
+// ------------------------------------------------------------------ boss victory
+
+const RAYS = Array.from({ length: 9 }, (_, i) => `<i style="--a:${-40 + i * 10}deg;--d:${(i % 3) * 0.25}s"></i>`).join("");
+const BOLT = `<svg class="vs-bolt" viewBox="0 0 100 300" preserveAspectRatio="none"><polyline points="55,0 40,110 62,120 35,300" /></svg>`;
+const PEAKS = `<svg class="vs-peaks" viewBox="0 0 1200 400" preserveAspectRatio="none">
+  <polygon class="far" points="0,400 0,250 90,170 170,240 260,130 350,220 430,150 520,230 600,90 680,220 770,140 850,230 940,120 1030,220 1110,160 1200,230 1200,400"/>
+  <polygon class="near" points="0,400 0,320 140,250 260,320 400,230 520,300 600,180 680,300 800,240 940,320 1060,260 1200,330 1200,400"/></svg>`;
+const BANNER = `<div class="vs-pole"><div class="vs-flag"><svg viewBox="0 0 60 90"><path d="M0 0H60V70L30 90L0 70Z" fill="#8e1d24"/><path d="M4 4H56V67L30 84L4 67Z" fill="none" stroke="#d5b878" stroke-width="3"/>
+  <path d="M30 18L42 34L30 50L18 34Z M30 50V70 M22 60H38" fill="none" stroke="#d5b878" stroke-width="4"/></svg></div></div>`;
+const EMBERS = Array.from({ length: 44 }, (_, i) => `<i style="--x:${(i * 53 + 17) % 100}%;--d:${((i * 0.37) % 3).toFixed(2)}s;--t:${(2.4 + (i % 5) * 0.4).toFixed(1)}s;--s:${3 + (i % 4) * 2}px"></i>`).join("");
+
+/** A named boss fell: the sky clears, a banner rises, or the dragon bows (config.bosses[id].victory). Click skips. */
+function bossVictory(f: G.FightRequest) {
+  const B = G.config.bosses ?? {};
+  const id = f.enemies.find(e => B[e]?.victory);
+  if (!id) return;
+  const b = B[id], kind = b.victory;
+  const scene = kind === "banner" ? `<div class="vs-sky"></div><div class="vs-sun"></div>${PEAKS}${BANNER}`
+    : kind === "dragon" ? `<div class="vs-sky"></div><div class="vs-sun"></div><div class="vs-embers">${EMBERS}</div>`
+    : `<div class="vs-sky"></div><div class="vs-sun"></div><div class="vs-rays">${RAYS}</div><div class="vs-clouds"><b></b><b></b><b></b><b></b><b></b></div>${BOLT}<div class="vs-flash"></div>`;
+  const el = document.createElement("div");
+  el.id = "cutin"; el.className = `victory vs-${kind}`;
+  el.innerHTML = `${scene}<div class="vs-sp">${SPARKS(18)}</div><div class="vs-text"><div class="vs-eye">승리</div><div class="vs-name">${esc(b.headline ?? `${bossTitle(id)} 쓰러지다`)}</div>
+    <div class="vs-caption">${esc(b.caption ?? "")}</div></div><div class="cf-skip">클릭하면 넘어갑니다</div>`;
+  const close = () => { if (!el.isConnected) return; el.classList.add("out"); setTimeout(() => el.remove(), 600); };
+  el.addEventListener("click", close);
+  setTimeout(close, 6000);
+  document.getElementById("cutin")?.remove();
+  document.body.appendChild(el);
+}
+
+// ------------------------------------------------------------------ boss entrance
+
+/**
+ * A named boss (config.bosses) in the fight: a confrontation band (Holy Grail War sim style) — our hero slides in from the
+ * left, the boss from the right, their blades cross with a flash, the boss's line on top and the fight's name below.
+ */
+const CLASH = `<svg class="cf-clash" viewBox="0 0 200 200"><defs><filter id="cfBlur"><feGaussianBlur stdDeviation="3"/></filter></defs>
+  <g class="cf-bl l"><line class="glow" x1="20" y1="180" x2="150" y2="50"/><line class="core" x1="20" y1="180" x2="150" y2="50"/></g>
+  <g class="cf-bl r"><line class="glow" x1="180" y1="180" x2="50" y2="50"/><line class="core" x1="180" y1="180" x2="50" y2="50"/></g>
+  <circle class="cf-fl" cx="100" cy="100" r="34"/></svg>`;
+const SPARKS = (n: number) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, r = 60 + (i % 3) * 26;
+  return `<i style="--dx:${Math.round(Math.cos(a) * r)}px;--dy:${Math.round(Math.sin(a) * r)}px;--s:${3 + (i % 3)}px"></i>`; }).join("");
+const bossTitle = (id: string) => G.enemyName(id).replace(/\s*·\s*\d+판 환산$/, "");
+
+function bossCutin(f: G.FightRequest) {
+  const B = G.config.bosses ?? {};
+  const id = f.enemies.find(e => B[e]);
+  if (!id || !ui.run) return;
+  const b = B[id], art = SPRITES[`../assets/sprites/${id.startsWith("nkari") ? "keeper-of-secrets" : id}/idle.webp`];
+  const me = G.hero(ui.run), mine = portraitOf(me), n = ui.run.members.length;
+  const el = document.createElement("div");
+  el.id = "cutin"; el.className = `cfx power-${b.power}`; el.style.setProperty("--d", "3.6s");
+  el.innerHTML = `<div class="cf-band">
+    <div class="cf-shout">${b.shout ? `<span>${esc(b.shout)}</span>` : ""}</div>
+    <div class="cf-stage">
+      <div class="cf-side me">${mine ? `<img src="${mine}" alt="">` : ""}<div class="cf-lab"><div class="cf-nm">${esc(G.nameOf(me))}</div><div class="cf-k">모험단 · ${n}명</div></div></div>
+      ${CLASH}<div class="cf-sp">${SPARKS(14)}</div>
+      <div class="cf-side en">${art ? `<img src="${art}" alt="">` : ""}<div class="cf-lab"><div class="cf-nm">${esc(bossTitle(id))}</div><div class="cf-k">${esc(b.epithet)}</div></div></div>
+    </div>
+    <div class="cf-res"><b>${esc(f.label)}</b><small>피할 수 없는 싸움이 시작된다</small></div>
+  </div><div class="cf-skip">클릭하면 넘어갑니다</div>`;
+  const close = () => { if (!el.isConnected) return; el.classList.add("out"); setTimeout(() => el.remove(), 400); };
+  el.addEventListener("click", close);
+  setTimeout(close, 3900);
+  document.getElementById("cutin")?.remove();
+  document.body.appendChild(el);
+}
+
 
 // ------------------------------------------------------------------ title
 
@@ -234,7 +308,7 @@ function settle() {
 /** The clock: called ~10 times a second. Big choices, fights, results and other screens stop it. */
 function tick(dt: number) {
   const run = ui.run, c = ui.clock;
-  if (ui.view !== "play" || !run || c.paused || document.hidden || ui.photoEdit) return;
+  if (ui.view !== "play" || !run || c.paused || document.hidden || ui.photoEdit || document.getElementById("cutin")) return;
   if (!$("#battle-layer")?.hidden) return;
   if (ui.outcome) {
     c.read -= dt;
@@ -594,6 +668,7 @@ function startFight(manual: boolean, quietly = false) {
     ui.outcome.chips.unshift(r.winner === "allies" ? "자동 전투 · 승리" : "자동 전투 · 전멸");
     feed(`${step.fight.label} — ${r.winner === "allies" ? "승리" : "전멸"}`, "major");
     ui.step = null; save(); render();
+    if (r.winner === "allies") bossVictory(step.fight);
     return;
   }
   const b = createBattle(run, step.fight, seed, "manual");
@@ -606,8 +681,10 @@ function startFight(manual: boolean, quietly = false) {
     battle: b, sprites, background: step.fight.background + (G.doomTier(run.doom) === 0 ? "-bright" : ""),
     onFinish: done => {
       $("#battle-layer").hidden = true;
-      ui.outcome = G.finishFight(run, battleResult(run, done)); ui.clock.read = readMs();
+      const res = battleResult(run, done);
+      ui.outcome = G.finishFight(run, res); ui.clock.read = readMs();
       ui.step = null; save(); render();
+      if (res.winner === "allies") bossVictory(step.fight);
     },
   });
   if (!game) game = new Phaser.Game({
@@ -781,3 +858,6 @@ function bind(root: HTMLElement) {
   });
   animateDice(root);
 }
+
+// dev server only: play the boss scenes without a fight (window.__boss.victory({enemies:["skarsnik"]}))
+if (import.meta.env.DEV) (window as any).__boss = { victory: bossVictory, entrance: bossCutin };
