@@ -30,11 +30,11 @@ derive("elf", "cult-noble", { name: "쾌락 컬트 귀족", faction: "chaos", st
 derive("human", "bandit", { name: "산적", faction: "humans", stats: { WS: 30, BS: 25 }, maxWounds: 11, weapons: [weapon("몽둥이", 5)] });
 derive("human", "norse-raider", { name: "노스카 약탈자", faction: "chaos", stats: { WS: 40, S: 40, T: 40 }, maxWounds: 15, weapons: [weapon("도끼", 8)] });
 
-// [임시 수치] 울쑤안 시나리오 4~5의 드루키(다크엘프). 원서 스탯을 찾으면 교체.
+// [임시 수치] 울수안 시나리오 4~5의 드루키(다크엘프). 원서 스탯을 찾으면 교체.
 derive("elf", "druchii-corsair", { name: "드루키 해적", faction: "druchii", stats: { WS: 45, BS: 40, WP: 35 }, maxWounds: 14, armour: { head: 0, body: 2, leftArm: 2, rightArm: 2, leftLeg: 0, rightLeg: 0 }, weapons: [weapon("굽은 검", 7)] });
 derive("elf", "druchii-assassin", { name: "드루키 암살자", faction: "druchii", stats: { WS: 60, I: 65, Ag: 60, Dex: 50 }, maxWounds: 14, weapons: [weapon("독 단검", 6, { reach: "Very Short", qualities: { Fast: 1 } })] });
 
-// 느카리: 울쑤안 히든 보스. 일반 파멸 조우의 키퍼 오브 시크릿과 id를 분리한다(이름만 다름, 수치는 원서 키퍼 오브 시크릿 그대로).
+// 느카리: 울수안 히든 보스. 일반 파멸 조우의 키퍼 오브 시크릿과 id를 분리한다(이름만 다름, 수치는 원서 키퍼 오브 시크릿 그대로).
 derive("keeper-of-secrets", "nkari", { name: "느카리", noDoomBonus: true });
 // 반쯤 구속된 느카리 (파멸 60~84): 모든 능력치 -15, 운드 절반 (사용자 규칙 2026-12-08)
 {
@@ -45,10 +45,10 @@ derive("keeper-of-secrets", "nkari", { name: "느카리", noDoomBonus: true });
   if (p) p.source = { book: "campaign", note: "키퍼 오브 시크릿 - 모든 능력치 15, 운드 절반 (말레리온의 사슬)" };
 }
 
-// 블랙오크 = 오크 + 엘리트 특성 (4판 코어 339쪽: WS +20, BS +20, WP +20). 무기·갑옷은 오크 그대로.
-elite("orc", "black-orc", "블랙오크");
+// 블랙 오크 = 오크 + 엘리트 특성 (4판 코어 339쪽: WS +20, BS +20, WP +20). 무기·갑옷은 오크 그대로.
+elite("orc", "black-orc", "블랙 오크");
 
-// [임시 수치] 위 derive()는 원서 스탯이 없는 적만 쓴다. (블랙오크는 원서 엘리트 규칙)
+// [임시 수치] 위 derive()는 원서 스탯이 없는 적만 쓴다. (블랙 오크는 원서 엘리트 규칙)
 export const CAMPAIGN_ENEMIES = ["cult-acolyte", "cult-noble", "bandit", "norse-raider", "black-orc", "druchii-corsair", "druchii-assassin"];
 
 // ---------------------------------------------------------------- 원서 스탯 (번역 자료)
@@ -96,7 +96,7 @@ book("thug", "폭력배", "humans", 94, [4, 42, 28, 56, 41, 35, 36, 29, 33, 25, 
 book("pit-fighter", "투기장 투사", "humans", 110, [4, 51, 36, 53, 47, 58, 38, 33, 21, 28, 28, 19], {
   weapons: [weapon("군용 도리깨", 11, { group: "Flail", qualities: { Distract: 1, Wrap: 1 } })], armour: AP(4, 2),
 });
-book("minotaur", "미노타우르", "chaos", 67, [6, 65, 25, 51, 50, 25, 35, 25, 20, 30, 15, 36], {
+book("minotaur", "미노타우르스", "chaos", 67, [6, 65, 25, 51, 50, 25, 35, 25, 20, 30, 15, 36], {
   weapons: [weapon("몽둥이", 9), weapon("뿔", 9, { group: "Brawling" })], size: "Large",
   traits: { Belligerent: 1, Fury: 1, Horns: 9, NightVision: 1 },
 });

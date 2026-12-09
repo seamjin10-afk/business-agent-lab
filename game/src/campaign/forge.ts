@@ -25,7 +25,7 @@ export interface Forge {
   photoOpen: boolean;
 }
 
-const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const esc = (s: unknown) => String(I18N.koAbbr(s)).replace(/[&<>"']/g, (c: string) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const attr = esc;
 const SP_KO: Record<string, string> = I18N.speciesNames;
 const SP_DESC: Record<string, string> = {
@@ -318,13 +318,13 @@ function speciesExtras(S: any) {
 
 function speciesStep(f: Forge, art: (sp: string) => string) {
   const S = f.S, sp = S.species ? E.speciesProfile(S) : null;
-  const diff = E.DIFFICULTIES.map((d: any) => `<button class="fg-chip ${S.difficulty === d.id ? "on" : ""}" data-act="fg-difficulty" data-k="${d.id}">${esc(d.name)} · 시작 XP ${d.xp.toLocaleString()}</button>`).join("");
+  const diff = E.DIFFICULTIES.map((d: any) => `<button class="fg-chip ${S.difficulty === d.id ? "on" : ""}" data-act="fg-difficulty" data-k="${d.id}">${esc(d.name)} · 시작 경험치 ${d.xp.toLocaleString()}</button>`).join("");
   const cards = Object.entries(E.SPECIES).map(([key, x]: any) => `<button class="fg-species ${S.species === key ? "on" : ""}" data-act="fg-species" data-k="${attr(key)}">
       <span class="fg-art" style="background-image:url('${art(key)}')"></span>
       <b>${esc(SP_KO[key])}</b><small>${esc(SP_DESC[key])}</small>
       <span class="fg-facts"><span>이동 ${x.m}</span><span>운명 ${x.fate}</span><span>행운 ${x.fortune}</span></span></button>`).join("");
   const rolls = S.speciesRolls.length ? `<span class="muted">${S.speciesRolls.map((x: any, i: number) => `${i + 1}회: ${x.roll} · ${SP_KO[x.name]}`).join(" / ")}</span>` : "";
-  return `<div class="fg-block"><h3>시작 난이도</h3><div class="row">${diff}</div><p class="muted">캐릭터를 완성하면 시작 XP를 한 번 받습니다.</p></div>
+  return `<div class="fg-block"><h3>시작 난이도</h3><div class="row">${diff}</div><p class="muted">캐릭터를 완성하면 시작 경험치를 한 번 받습니다.</p></div>
     <div class="fg-block"><h3>종족</h3><div class="row">${btn("roll-species", S.speciesRolls.length ? "종족 다시 굴리기" : "종족 무작위 · D100", { cls: "primary" })}${rolls}</div>
       <div class="fg-species-grid">${cards}</div></div>
     ${S.species ? speciesExtras(S) : ""}
@@ -370,7 +370,7 @@ function statsStep(f: Forge) {
     <div class="row">${btn("roll-stats", S.rolls.length ? "능력치 재굴림 · 보너스 없음" : "첫 능력치 굴림 · 2d10 × 10", { cls: "primary" })}${btn("point-stats", "100점 직접 배분")}${S.rolls.length && S.statsRollCount === 1 ? btn("reorder", "첫 결과 재배치") : ""}</div>
     ${S.statsMode ? `<p class="fg-note">${mode}${S.statsMode === "point" ? ` · 배분 합계 <b>${S.points.reduce((a: number, x: number) => a + x, 0)} / 100</b> · 각 4~16점` : S.statsMode === "first" ? " · 순서 고정" : " · 항목을 바꾸면 서로 자리를 바꿉니다"}${b ? `<br>커리어 보너스 <b>${used} / ${b}</b> · ${eligible.map(k => STAT_KO[k]).join(", ")}` : ""}</p>` : ""}
     <div class="fg-stats">${E.STATS.map((k: string, i: number) => `<div class="fg-stat ${eligible.includes(k) ? "on" : ""}">
-      <small>${k}</small><span>${esc(STAT_KO[k])}</span><b>${S.statsMode ? v[i] : "—"}</b><small class="muted">종족 ${sp.mod[i]}</small>
+      <span>${esc(STAT_KO[k])}</span><b>${S.statsMode ? v[i] : "—"}</b><small class="muted">종족 ${sp.mod[i]}</small>
       ${S.statsMode === "point" ? `<input type="number" min="4" max="16" value="${S.points[i]}" data-fg="point" data-i="${i}">`
         : S.statsMode && S.statsMode !== "first" ? `<select data-fg="order" data-i="${i}">${S.rolls.map((n: number, j: number) => `<option value="${j}" ${S.order[i] === j ? "selected" : ""}>${j + 1}번 · ${n}</option>`).join("")}</select>`
         : S.statsMode ? `<small class="muted">주사위 ${S.rolls[i]}</small>` : ""}
@@ -448,9 +448,9 @@ function summary(S: any) {
   const c = career(S), v = S.statsMode ? totals(S) : null, d = E.derived(S), sp = S.species ? E.speciesProfile(S) : null;
   return `<div class="card fg-summary"><small class="muted">만드는 중</small><h3>${esc(S.profile.name || "이름 없는 모험가")}</h3>
     <p class="muted">${S.species ? esc(SP_KO[S.species]) : "종족 미선택"}${c ? ` · ${esc(careerName(c.id))}` : ""}</p>
-    <div class="fg-mini">${E.STATS.map((k: string, i: number) => `<span><small>${k}</small>${v ? v[i] : "—"}</span>`).join("")}</div>
+    <div class="fg-mini">${E.STATS.map((k: string, i: number) => `<span><small>${esc(STAT_KO[k])}</small>${v ? v[i] : "—"}</span>`).join("")}</div>
     <p class="muted" style="font-size:12px">운드 ${v ? d.wounds : "—"} · 운명 ${sp ? d.fate : "—"} · 행운 ${sp ? d.fortune : "—"} · 이동 ${sp ? d.movement : "—"}</p>
-    <p class="muted" style="font-size:12px">${E.difficulty(S).name} · 시작 XP ${E.difficulty(S).xp.toLocaleString()}</p>
+    <p class="muted" style="font-size:12px">${E.difficulty(S).name} · 시작 경험치 ${E.difficulty(S).xp.toLocaleString()}</p>
     <div class="fg-progress">종족 기술 ${S.speciesSkills.length}/5 · 커리어 기술 ${Object.values(S.careerSkills).reduce((a: any, b: any) => a + b, 0)}/8 · 시작 재능 ${S.startingTalent ? "✔" : "—"}</div></div>`;
 }
 

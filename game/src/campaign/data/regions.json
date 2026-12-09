@@ -131,11 +131,11 @@
       ]
     },
     "ulthuan": {
-      "name": "울쑤안",
+      "name": "울수안",
       "race": "elf",
       "shopZone": "엘프",
       "background": "battle-coast",
-      "intro": "하얀 탑과 푸른 바다의 섬. 이방인을 바라보는 눈길이 차갑다.",
+      "intro": "백색탑과 푸른 바다의 섬. 이방인을 바라보는 눈길이 차갑다.",
       "scenarios": [
         {
           "id": "u1",

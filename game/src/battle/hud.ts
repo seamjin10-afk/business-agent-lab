@@ -1,4 +1,4 @@
-import { C, D } from "../rules/engine.js";
+import { C, D, I18N } from "../rules/engine.js";
 import { BattleSetup, ControlMode, DEFAULT_SETUP } from "./setup";
 import type { RankAction } from "./ranks";
 
@@ -18,13 +18,13 @@ export interface PartyEntry { name: string; options: { key: string; label: strin
 export interface Resources { fortune: number; fate: number; conditions: string[]; deathsDoor: boolean; useFortune: boolean }
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const esc = (s: unknown) => String(I18N.koAbbr(s)).replace(/[&<>"']/g, (c: string) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 const ENEMY_SETS: Record<string, string[]> = {
   "오크 · 고블린 무리 · 고블린": ["orc", "goblin-swarm", "goblin"],
   "오크 1 · 고블린 2": ["orc", "goblin", "goblin"],
   "고블린 4": ["goblin", "goblin", "goblin", "goblin"],
-  "카오스 전사 · 컬티스트 무리": ["chaos-warrior", "cultist-swarm"],
+  "카오스 워리어 · 컬티스트 무리": ["chaos-warrior", "cultist-swarm"],
   "마그마 드래곤(2열) · 고블린 2": ["magma-dragon", "goblin", "goblin"],
 };
 const MODES: [ControlMode, string][] = [
@@ -141,7 +141,7 @@ export class Hud {
     this.log(scene.text || `${scene.name} · ${scene.label}`, scene.phase === "terminal" ? "death" : scene.team);
     for (const d of scene.dice || []) {
       if (!Number.isInteger(d.roll)) continue;
-      this.log(`  🎲 ${d.name} ${d.key}: ${d.roll} / ${d.target} → ${d.success ? "성공" : "실패"} (SL ${d.sl >= 0 ? "+" : ""}${d.sl})`, "dice");
+      this.log(`  🎲 ${d.name} ${d.key}: ${d.roll} / ${d.target} → ${d.success ? "성공" : "실패"} (성공 등급 ${d.sl >= 0 ? "+" : ""}${d.sl})`, "dice");
     }
   }
 

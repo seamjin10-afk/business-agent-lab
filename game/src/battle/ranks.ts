@@ -142,15 +142,15 @@ export function actionsFor(b: any, f: Formation, a: any): RankAction[] {
   }
   for (const sp of a.spells || []) {
     if (isPushSpell(sp)) { // AoE around the caster: reaches the enemy front from ranks 1-2
-      out.push({ kind: "cast", label: `주문 · ${sp.name} (밀쳐내기)`, spellId: sp.id, from: [1, 2], to: [] });
+      out.push({ kind: "cast", label: `주문 · ${sp.koName ?? sp.name} (밀쳐내기)`, spellId: sp.id, from: [1, 2], to: [] });
       continue;
     }
     if (!/\d|yard|Willpower|Touch/i.test(sp.range || "") || /^You$/i.test(sp.range || "")) continue; // skip self/utility
     const touch = /touch/i.test(sp.range);
     // Casting is not limited by rank: being hit in the front line only matters if it breaks
     // concentration, which the engine resolves. Touch spells still need the foe in reach.
-    out.push({ kind: "cast", label: `주문 · ${sp.name}`, spellId: sp.id, from: touch ? [1, 2] : ALL, to: touch ? MELEE_TARGETS : ALL });
-    if (canChannel(a) && Number(sp.cn) > 0) out.push({ kind: "channel", label: `집중 · ${sp.name}`, spellId: sp.id, from: ALL, to: [] });
+    out.push({ kind: "cast", label: `주문 · ${sp.koName ?? sp.name}`, spellId: sp.id, from: touch ? [1, 2] : ALL, to: touch ? MELEE_TARGETS : ALL });
+    if (canChannel(a) && Number(sp.cn) > 0) out.push({ kind: "channel", label: `집중 · ${sp.koName ?? sp.name}`, spellId: sp.id, from: ALL, to: [] });
   }
   out.push(...activeSkills(a));
   // Darkest Dungeon style loadout: only the equipped special skills / spells are offered.

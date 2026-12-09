@@ -12,7 +12,11 @@ build-ulthuan.py / build-karaz.py content. Run: python3 scripts/build-integrated
 """
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ko_terms import normalize  # noqa: E402  Total War Korean proper nouns
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT.parent / "docs/story/WFRP_THREE_REGIONS_INTEGRATED.ko.md"
@@ -60,6 +64,31 @@ OVERLAY = {
             "doom_lose": (0, 8), "doom_choice": (1, 8)},
 }
 # steps whose text continues straight into the next (2026-12-09 user rule: split everything else so time can pass between steps)
+# Result lines in the document that are rules for the builder, not prose (2026-12-09): the player reads these instead.
+TEXT_FIX = {
+    "k02#0.fail": "손재주로는 풀지 못해, 현장을 우회하고 공식 지원을 요청하는 길을 택한다.",
+    "k13#0.fail": "손재주로는 풀지 못해, 현장을 우회하고 공식 지원을 요청하는 길을 택한다.",
+    "k13#2.ok": "전당 일부를 잃지만 일꾼을 위험한 장치에 밀어 넣지 않는다. 나중에 되찾을 수 있는 유품이 그만큼 줄어든다.",
+    "e22#2.ok": "군수품 손실은 적지만, 모험단이 위험한 측면을 맡느라 다음 싸움에 적이 하나 더 붙는다.",
+    "major-ep#0.ok": "원정이 곧바로 시작된다. 바깥 초소와 관문을 모두 지켜 냈다면 수비대가 후방을 맡아 주고, 그렇지 않다면 좁은 우회로로 들어가야 한다.",
+    "major-ep#1.ok": "원정은 잠시 미뤄 둔다. 준비가 되면 다시 나설 수 있다.",
+    "major-ph#0.ok": "합동 수사가 곧바로 시작된다. 도시가 이미 함락되었다면 남은 제국군과 현지 저항 세력이 도시를 되찾는 작전도 함께 벌인다.",
+    "major-ph#1.ok": "지금은 손을 대지 않는다. 보라색 손은 아직 소환 의식을 서두르지 않는다.",
+    "major-ph-2#1.ok": "의심 가는 세포 조직에 경고만 흘리고 물러난다. 사교도들은 더 깊이 숨어든다.",
+    "major-norsca#0.ok": "북방 방어전이 곧바로 이어진다. 봉화를 올리고 민병을 모아 두었다면 지원군이 제때 닿을 것이다.",
+    "major-norsca#1.ok": "지금은 북쪽으로 가지 않는다. 노스카의 배들은 아직 수평선 너머에 있다.",
+    "major-norsca-2#2.ok": "구조는 끝내 반쪽에 그쳤다. 모험단은 물러나 다시 때를 기다린다.",
+}
+
+
+def apply_text_fix(events):
+    by = {e["id"]: e for e in events}
+    for key, text in TEXT_FIX.items():
+        eid, rest = key.split("#")
+        idx, part = rest.split(".")
+        by[eid]["choices"][int(idx)][part]["text"] = text
+
+
 BUNDLE = {"U21", "U22", "K21", "E09", "E12", "E13", "E14", "E15"}   # only the links the text runs straight on (same night); every other step is its own small event
 
 
@@ -410,13 +439,13 @@ def majors(raw):
     out += [ug1, ug2]
 
     # KG (Eight Peaks)
-    kg1 = ev("KG1", region="karaz", repeat=2, req=["main:karaz>=24", "rep:dwarf>=60", "!flag:done-ep"], title="대형 퀘스트 · 팔봉산에 돌아오는 깃발")
+    kg1 = ev("KG1", region="karaz", repeat=2, req=["main:karaz>=24", "rep:dwarf>=60", "!flag:done-ep"], title="대형 퀘스트 · 카라크 여덟 봉우리에 돌아오는 깃발")
     f = kg1["choices"][0]["ok"]["fx"]; f.pop("next", None)
     f["flagIf"] = [{"req": ["flag:k-outpost-held", "flag:k-gate-held"], "flag": "kg-rear-secure"}, {"req": {"any": ["!flag:k-outpost-held", "!flag:k-gate-held"]}, "flag": "kg-rear-fragile"}]
     f["nextBy"] = [{"req": ["flag:kg-skaven-link-cut", "flag:kg-rear-secure"], "id": "major-ep-3"}, {"req": "doom>=0", "id": "major-ep-2"}]
-    kg2 = ev("KG2", region="any", chain=True, title="팔봉산 탈환 · " + raw["KG2"]["title"])
+    kg2 = ev("KG2", region="any", chain=True, title="카라크 여덟 봉우리 탈환 · " + raw["KG2"]["title"])
     kg2["choices"][0]["ok"]["fx"]["fight"]["ally"] = "dwarf"
-    kg3 = ev("KG3", region="any", chain=True, title="팔봉산 탈환 · " + raw["KG3"]["title"])
+    kg3 = ev("KG3", region="any", chain=True, title="카라크 여덟 봉우리 탈환 · " + raw["KG3"]["title"])
     w = kg3["choices"][0]["ok"]["fx"]["fight"]; w["ally"] = "dwarf"
     w["vary"] = [{"req": "flag:kg-rear-fragile", "add": ["clanrat-swarm"]}]
     w["win"]["fx"]["flag"] = ["kg-complete", "done-ep", "kz-eight-peaks-won"]
@@ -434,7 +463,7 @@ def majors(raw):
 
     # EN (Norsca)
     en1 = ev("EN1", region="empire", repeat=2, req=["main:empire>=24", "rep:human>=60", "!flag:done-norsca"], title="대형 퀘스트 · 북방의 문을 닫다")
-    en1["text"] += " 노르트란트의 선제후는 이미 아스바르 검은돛의 손에 쓰러졌다. 북방 해안을 지킬 사람이 비어 있다."   # user concept 2026-12-09
+    en1["text"] = en1["text"].rstrip() + " 노르틀란드의 선제후는 이미 아스바르 검은돛의 손에 쓰러졌다. 북방 해안을 지킬 사람이 비어 있다."   # user concept 2026-12-09
     en1["choices"][0]["ok"]["fx"]["flagIf"] = [{"req": ["flag:e-beacons-lit", "flag:e-civilian-muster"], "flag": "en-support"},
                                                 {"req": {"any": ["!flag:e-beacons-lit", "!flag:e-civilian-muster"]}, "flag": "en-delayed-support"}]
     en2 = ev("EN2", region="any", chain=True, title="북방 · " + raw["EN2"]["title"])
@@ -442,7 +471,7 @@ def majors(raw):
     w = en3["choices"][0]["ok"]["fx"]["fight"]
     w["vary"] = [{"req": "flag:en-prisoners-free", "add": ["chaos-warrior"]}, {"req": "flag:en-delayed-support", "add": ["norse-raider"]}]
     w["win"]["fx"]["flag"] = ["en-complete", "done-norsca"]
-    w["win"]["text"] += " 선제후를 죽인 자가 쓰러졌다. 빈 자리를 누가 채울지, 제국이 지켜본다."
+    w["win"]["text"] = w["win"]["text"].rstrip(". ") + ". 선제후를 죽인 자가 쓰러졌다. 빈 자리를 누가 채울지, 제국이 지켜본다."
     out += [en1, en2, en3]
     return out
 
@@ -476,11 +505,12 @@ def main():
         if e["id"] == "major-nkari-massacre":
             e["choices"][0]["ok"]["fx"]["flag"] = ["nkari-gone", "ug-massacre", "ug-left-ulthuan"]
     data["events"] = keep + events + extra + offers + big + personal + deps + payoffs
-    EVP.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    apply_text_fix(data["events"])
+    EVP.write_text(normalize(json.dumps(data, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
 
     rd = json.loads(REGP.read_text(encoding="utf-8"))
     for reg, names in scen_names.items(): rd["regions"][reg]["scenarios"] = names
-    REGP.write_text(json.dumps(rd, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    REGP.write_text(normalize(json.dumps(rd, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
     print(len(events), "main,", len(big), "major,", len(personal), "personal,", len(deps), "departure/reunion,", len(payoffs), "reward/cost,", len(offers), "offers")
 
 

@@ -14,7 +14,7 @@ import { newForge, forgeView, forgeAct, forgeInput, loadPhoto, paintPhoto, photo
 
 const SAVE_KEY = "owc-run";
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
-const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const esc = (s: unknown) => String(I18N.koAbbr(s)).replace(/[&<>"']/g, (c: string) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 // ------------------------------------------------------------------ art
 
@@ -165,7 +165,7 @@ function sheet(s: any) {
   const weapons = ownedItems(s).filter((r: any) => r.equipped && r.item).map((r: any) => r.item.name).join(", ");
   const sk = Object.entries(E.skillRanks(s)).filter(([, n]) => (n as number) > 0).map(([k]) => G.skillName(k)).slice(0, 10).join(", ");
   return `<div class="statgrid">${st}</div>
-    <p class="muted" style="font-size:13px;margin:6px 0">운드 ${d.wounds} · 운명점 ${d.fate} · 행운점 ${d.fortune} · XP ${s.xp}<br>
+    <p class="muted" style="font-size:13px;margin:6px 0">운드 ${d.wounds} · 운명점 ${d.fate} · 행운점 ${d.fortune} · 경험치 ${s.xp}<br>
     장비: ${esc(weapons || "없음")}<br>기술: ${esc(sk || "-")}<br>재능: ${esc(E.selectedTalents(s).slice(0, 8).map(G.talentName).join(", ") || "-")}</p>`;
 }
 
@@ -209,7 +209,7 @@ function fillCareers(root: HTMLElement, i: number) {
   const by: Record<string, any[]> = {};
   for (const c of list) (by[c.class] ||= []).push(c);
   sel.innerHTML = `<option value="">커리어 무작위</option>` + Object.entries(by).map(([k, cs]) =>
-    `<optgroup label="${CLASS_KO[k] || k}">${cs.map(c => `<option value="${c.id}">${esc(I18N.careerNames[c.id]?.name || c.levels[0]?.name || c.name)}</option>`).join("")}</optgroup>`).join("");
+    `<optgroup label="${CLASS_KO[k] || k}">${cs.map(c => `<option value="${c.id}">${esc(G.careerTitle(c.id))}</option>`).join("")}</optgroup>`).join("");
 }
 
 // ------------------------------------------------------------------ top bar
@@ -222,7 +222,7 @@ function bar() {
     <span class="res">${esc(G.regionName(run.region))}</span>
     <span class="res" title="골드">${ICON.gold}<b>${run.gold}</b></span>
     ${rep("human", ICON.human)}${rep("dwarf", ICON.dwarf)}${rep("elf", ICON.elf)}
-    <span class="res doom" title="파멸(Doom) · ${esc(G.doomName(run.doom))}">${ICON.doom}<b>${run.doom}</b> <span class="muted">${esc(G.doomName(run.doom))}</span></span>
+    <span class="res doom" title="파멸 · ${esc(G.doomName(run.doom))}">${ICON.doom}<b>${run.doom}</b> <span class="muted">${esc(G.doomName(run.doom))}</span></span>
     <span class="res" title="명성">${ICON.fame}<b>${esc(G.fameName(run.fame))}</b></span>
     <span class="res muted">성향 ${esc(G.alignLabel(run.align))}</span>
     <span class="spacer"></span>
@@ -350,8 +350,8 @@ function guideView() {
     <li><b>시간은 저절로 흐릅니다</b> (x1이면 1년에 1분). 메인 이야기·대형 퀘스트·전투 같은 <b>큰 선택</b>에서는 멈추고, <b>작은 일</b>은 주인공의 성향대로 저절로 처리되어 기록에 남습니다. 스페이스로 일시정지, 1~5로 배속.</li>
     <li><b>이야기</b>: 지역마다 큰 줄기의 메인 이야기가 있고, 그 사이에 작은 사건이 끼어듭니다. 진행 상황은 오른쪽 <b>일지</b>와 위쪽 <b>지도</b>에서 볼 수 있습니다.</li>
     <li><b>선택지</b> 아래 작은 꼬리표는 무엇이 달라질지 알려 주는 암시입니다 (평판 ▲▼, 전투 등).</li>
-    <li><b>모험단</b>은 왼쪽에 늘 보입니다. 모은 XP는 직업에 맞게 저절로 쓰입니다 (위쪽 <b>성장</b>에서 직접 살 수도 있습니다).</li>
-    <li><b>엔데버</b>: 2개월마다 단원이 능력치 하나를 1씩 단련합니다. 초상화 아래 능력치 단추를 누르면 그 능력치를 단련합니다. <b>직업 변경</b>은 그 턴의 단련 대신 XP를 내고 다른 일반 직업으로 바꿉니다. 아이언브레이커·소드마스터 같은 <b>상위 직업</b>은 이야기 속 전직 사건으로만 됩니다.</li>
+    <li><b>모험단</b>은 왼쪽에 늘 보입니다. 모은 경험치는 직업에 맞게 저절로 쓰입니다 (위쪽 <b>성장</b>에서 직접 살 수도 있습니다).</li>
+    <li><b>엔데버</b>: 2개월마다 단원이 능력치 하나를 1씩 단련합니다. 초상화 아래 능력치 단추를 누르면 그 능력치를 단련합니다. <b>직업 변경</b>은 그 턴의 단련 대신 경험치를 내고 다른 일반 직업으로 바꿉니다. 아이언 브레이커·소드마스터 같은 <b>상위 직업</b>은 이야기 속 전직 사건으로만 됩니다.</li>
     <li><b>전투</b>에서 지면 한 번은 그 전투를 다시 치를 수 있습니다.</li>
     <li><b>평판</b>을 쌓으면 그 종족의 지원과 보답, 대형 퀘스트가 열립니다. <b>파멸</b>은 카오스를 막지 못했을 때 오릅니다.</li>
   </ul><button data-act="guide-close">알겠습니다</button></div>`;
@@ -409,14 +409,14 @@ function deltaView() {
   row(ICON.human, "인간 평판", b.rep.human, run.rep.human);
   row(ICON.dwarf, "드워프 평판", b.rep.dwarf, run.rep.dwarf);
   row(ICON.elf, "엘프 평판", b.rep.elf, run.rep.elf);
-  row(ICON.doom, "파멸(Doom)", b.doom, run.doom);
+  row(ICON.doom, "파멸", b.doom, run.doom);
   row(ICON.fame, "명성", b.fame, run.fame);
   const xpGain = run.members.map(m => m.state.xp - (b.xp[m.id] ?? m.state.xp)).filter(n => n > 0);
-  if (xpGain.length) rows.push(`<div class="delta up"><span class="ico">✦</span><span>경험</span><b>전원 +${Math.max(...xpGain)} XP</b></div>`);
+  if (xpGain.length) rows.push(`<div class="delta up"><span class="ico">✦</span><span>경험</span><b>전원 경험치 +${Math.max(...xpGain)}</b></div>`);
   return rows.length ? `<div class="deltas">${rows.join("")}</div>` : "";
 }
 /** Chips that the before/after table already shows are left out. */
-const SHOWN = /^(골드|인간 평판|드워프 평판|엘프 평판|Doom|명성|XP) /;
+const SHOWN = /^(골드|인간 평판|드워프 평판|엘프 평판|파멸|명성|경험치) /;
 
 function outcomeView(o: G.Outcome) {
   const rest = o.chips.filter(c => !SHOWN.test(c));
@@ -436,7 +436,7 @@ function diceView(r: G.Roll) {
   return `<div class="dice rolling" data-roll="${r.roll}" data-ok="${r.ok ? 1 : 0}">
     <div><div class="who">${esc(r.who)} · ${esc(r.label)}</div><div class="who">목표 ${r.target} 이하</div></div>
     <div class="faces"><div class="face" data-final="${tens}">?</div><div class="face" data-final="${units}">?</div></div>
-    <div class="verdict ${r.ok ? "ok" : "no"}" style="visibility:hidden">${r.roll} · ${r.ok ? "성공" : "실패"} (SL ${r.sl >= 0 ? "+" : ""}${r.sl})</div></div>`;
+    <div class="verdict ${r.ok ? "ok" : "no"}" style="visibility:hidden">${r.roll} · ${r.ok ? "성공" : "실패"} (성공 등급 ${r.sl >= 0 ? "+" : ""}${r.sl})</div></div>`;
 }
 function animateDice(root: HTMLElement) {
   root.querySelectorAll<HTMLElement>(".dice.rolling").forEach(d => {
@@ -476,7 +476,7 @@ function fightView(f: G.FightRequest) {
   const names = f.enemies.map(id => G.enemyName(id)).join(", ");
   return `<div class="card">
     <div class="kind muted">전투</div><h2>${esc(f.label)}</h2>
-    <p>적: ${esc(names)}${f.doomTier ? ` <span class="muted">(Doom ${f.doomTier}단계 · 적 강화)</span>` : ""}</p>
+    <p>적: ${esc(names)}${f.doomTier ? ` <span class="muted">(파멸 ${f.doomTier}단계 · 적 강화)</span>` : ""}</p>
     ${f.support ? `<p class="muted">${esc(f.support)}</p>` : ""}
     <div class="row"><button class="primary" data-act="fight-manual">직접 지휘</button><button data-act="fight-auto">자동 전투</button></div></div>`;
 }
@@ -494,8 +494,8 @@ const STAT_SHORT: Record<string, string> = { WS: "무기", BS: "사격", S: "근
 /** What a member is doing this season, in a few words. */
 function endeavourLabel(m: G.Member) {
   const job = ui.run!.runeJobs?.find(j => j.smith === m.id);
-  if (job) return `룬 작업 · ${G.runeName(job.rune)} (${job.sl}/${job.need} SL)`;
-  if (m.endeavour.startsWith("career:")) { const c = G.careerOptions(m).find(x => x.id === m.endeavour.slice(7)); return `직업 변경 → ${c?.name ?? "?"} (${G.careerChangeCost(m.state, m.endeavour.slice(7))} XP)`; }
+  if (job) return `룬 작업 · ${G.runeName(job.rune)} (성공 등급 ${job.sl}/${job.need})`;
+  if (m.endeavour.startsWith("career:")) { const c = G.careerOptions(m).find(x => x.id === m.endeavour.slice(7)); return `직업 변경 → ${c?.name ?? "?"} (경험치 ${G.careerChangeCost(m.state, m.endeavour.slice(7))})`; }
   if (m.endeavour === "auto") return "알아서 단련 (낮은 능력치부터)";
   return `${G.statName(m.endeavour)} 단련`;
 }
@@ -511,14 +511,14 @@ function memberSlot(m: G.Member) {
       <div class="portrait" style="background-image:url('${portraitOf(m)}')" data-act="portrait-${m.id}" title="초상화 바꾸기"></div>
       <div class="slot-id"><div class="name">${esc(G.nameOf(m))}</div><small>${esc(sub)}</small>
         <div class="career">${SPECIES_KO[s.species]} · ${esc(careerName(s))}</div>
-        <div class="vit">운명 ${G.fateOf(s)} · 운드 ${E.derived(s).wounds} · XP ${s.xp}${s.corruption ? ` · <span style="color:#c58bd8">오염 ${s.corruption}</span>` : ""}</div></div>
+        <div class="vit">운명 ${G.fateOf(s)} · 운드 ${E.derived(s).wounds} · 경험치 ${s.xp}${s.corruption ? ` · <span style="color:#c58bd8">오염 ${s.corruption}</span>` : ""}</div></div>
     </div>
     <div class="stgrid">${stats}</div>
     <div class="endv-now">엔데버 · <b>${esc(endeavourLabel(m))}</b></div>
     ${job ? `<div class="row"><button class="quiet eb" data-act="rune-cancel-${m.id}">룬 작업 중단</button></div>` : `
     <div class="ebtns">${btns}<button class="eb ${m.endeavour === "auto" ? "on" : ""}" data-act="endv-${m.id}-auto" title="낮은 능력치부터 알아서 단련">알아서</button>
       ${careers.length ? `<button class="eb ${m.endeavour.startsWith("career:") ? "on" : ""}" data-act="careerpick-${m.id}">직업 변경</button>` : ""}</div>
-    ${ui.careerPick === m.id ? `<div class="cpick">${careers.map(c => `<button class="eb ${m.endeavour === "career:" + c.id ? "on" : ""}" data-act="endv-${m.id}-career:${c.id}">${esc(c.name)} · ${G.careerChangeCost(s, c.id)} XP</button>`).join("")}</div>` : ""}
+    ${ui.careerPick === m.id ? `<div class="cpick">${careers.map(c => `<button class="eb ${m.endeavour === "career:" + c.id ? "on" : ""}" data-act="endv-${m.id}-career:${c.id}">${esc(c.name)} · 경험치 ${G.careerChangeCost(s, c.id)}</button>`).join("")}</div>` : ""}
     ${G.isRunesmith(m) ? runePanel(m, job) : ""}`}
     ${m.hero || m.temp ? "" : `<button class="quiet dismiss" data-act="dismiss-${m.id}">${ui.confirmDismiss === m.id ? "정말 내보내기 (한 번 더)" : "내보내기"}</button>`}
   </div>`;
@@ -535,12 +535,12 @@ function runePanel(m: G.Member, job?: G.RuneJob) {
   const run = ui.run!;
   if (job) {
     const t = run.members.find(x => x.id === job.target);
-    return `<div class="stats">룬 작업: ${esc(G.runeName(job.rune))} → ${esc(t ? G.nameOf(t) : "?")} (${job.sl}/${job.need} SL) <button class="quiet" style="font-size:12px;padding:1px 6px" data-act="rune-cancel-${m.id}">중단</button></div>`;
+    return `<div class="stats">룬 작업: ${esc(G.runeName(job.rune))} → ${esc(t ? G.nameOf(t) : "?")} (성공 등급 ${job.sl}/${job.need}) <button class="quiet" style="font-size:12px;padding:1px 6px" data-act="rune-cancel-${m.id}">중단</button></div>`;
   }
   const runes = E.learnedRunes(m.state).filter((no: number) => Number(G.runeInfo(no)?.["필요 SL"]) > 0);
   const targets = run.members.flatMap(t => ownedItems(t.state).filter((r: any) => r.equipped && r.item && !/맨손/.test(r.name)).map((r: any) => ({ v: `${t.id}|${r.key}`, l: `${G.nameOf(t)} · ${r.item.name}` })));
   return `<div class="row" style="margin-top:4px;font-size:12px"><span class="muted">룬 작업 (엔데버 대신)</span>
-    <select data-f="rune-no-${m.id}">${runes.map((no: number) => `<option value="${no}">${esc(G.runeName(no))} (SL ${G.runeInfo(no)["필요 SL"]})</option>`).join("")}</select>
+    <select data-f="rune-no-${m.id}">${runes.map((no: number) => `<option value="${no}">${esc(G.runeName(no))} (성공 등급 ${G.runeInfo(no)["필요 SL"]})</option>`).join("")}</select>
     <select data-f="rune-target-${m.id}">${targets.map(t => `<option value="${t.v}">${esc(t.l)}</option>`).join("")}</select>
     <button style="font-size:12px;padding:2px 8px" data-act="rune-start-${m.id}">시작</button></div>`;
 }
@@ -605,12 +605,12 @@ function growthView() {
     <div class="row">${run.members.map(x => `<button class="${x.id === m.id ? "primary" : ""}" data-act="grow-${x.id}">${esc(G.nameOf(x))}</button>`).join("")}</div>
     <div class="grid2" style="margin-top:12px">
       <div class="card"><h2>${esc(G.nameOf(m))} <small class="muted">${esc(careerName(s))}</small></h2>${sheet(s)}
-        <p>XP <b>${s.xp}</b> · 성장 추적 ${s.tracker}/${need || "-"}
-        <button data-act="promote" ${need && s.tracker >= need && s.xp >= 100 ? "" : "disabled"}>다음 커리어 단계로 승급 (100 XP)</button></p>
+        <p>경험치 <b>${s.xp}</b> · 성장 추적 ${s.tracker}/${need || "-"}
+        <button data-act="promote" ${need && s.tracker >= need && s.xp >= 100 ? "" : "disabled"}>다음 커리어 단계로 승급 (경험치 100)</button></p>
         ${ui.error ? `<p class="err">${esc(ui.error)}</p>` : ""}</div>
-      <div class="card"><h3>능력치</h3><table class="list"><tr><th>항목</th><th>현재</th><th>XP</th><th></th></tr>${stats}</table>
-        <h3>기술</h3><table class="list"><tr><th>항목</th><th>현재</th><th>XP</th><th></th></tr>${skills}</table>
-        <h3>재능</h3><table class="list"><tr><th>항목</th><th></th><th>XP</th><th></th></tr>${talents}</table></div>
+      <div class="card"><h3>능력치</h3><table class="list"><tr><th>항목</th><th>현재</th><th>경험치</th><th></th></tr>${stats}</table>
+        <h3>기술</h3><table class="list"><tr><th>항목</th><th>현재</th><th>경험치</th><th></th></tr>${skills}</table>
+        <h3>재능</h3><table class="list"><tr><th>항목</th><th></th><th>경험치</th><th></th></tr>${talents}</table></div>
     </div></div>`;
 }
 

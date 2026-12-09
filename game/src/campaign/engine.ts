@@ -580,7 +580,7 @@ function restEvent(_run: Run): EventDef {
 function recruitEvent(run: Run): EventDef {
   const o = run.offer!;
   const s = o.state, career = E.career(R, s);
-  const who = `${RACE_NAME[o.race]} ${career?.levels[s.level - 1]?.name ?? career?.name ?? ""} ${s.profile.name}`;
+  const who = `${RACE_NAME[o.race]} ${career ? careerLevelName(s) : ""} ${s.profile.name}`;
   const choices: ChoiceDef[] = [];
   if (run.members.length < config.partyMax) choices.push({ label: `고용한다 (골드 ${o.price})`, req: `gold>=${o.price}`, act: { kind: "hire" } });
   else for (const m of run.members.filter(x => !x.hero)) choices.push({ label: `${nameOf(m)}을(를) 내보내고 고용한다 (골드 ${o.price})`, req: `gold>=${o.price}`, act: { kind: "hire", replace: m.id } });
@@ -748,7 +748,7 @@ export function choose(run: Run, i: number): Outcome {
   if (c.check) {
     roll = rollCheck(run, c.check);
     res = roll.ok ? c.ok : c.fail;
-    chips.push(`${roll.who} · ${roll.label} ${roll.roll}/${roll.target} ${roll.ok ? "성공" : "실패"} (SL ${roll.sl >= 0 ? "+" : ""}${roll.sl})`);
+    chips.push(`${roll.who} · ${roll.label} ${roll.roll}/${roll.target} ${roll.ok ? "성공" : "실패"} (성공 등급 ${roll.sl >= 0 ? "+" : ""}${roll.sl})`);
   }
   text = res?.text ?? "";
   if (ev.kind === "main") countSlip(run, ev.region!, res?.fx);
@@ -834,13 +834,13 @@ export const talentName = (k: string) => I18N.tr(k) || k;
 /** Korean names for the supplement careers (the rules' translation table covers the core ones only). */
 const SUPP_KO: Record<string, string> = {
   "dwarf-brewer": "양조장인", "dwarf-doom-priest": "둠 프리스트", "dwarf-forge-priest": "대장간 사제", "dwarf-hearth-priest": "화로 사제",
-  "dwarf-hammerer": "해머러", "dwarf-ironbreaker": "아이언브레이커", "dwarf-karak-ranger": "카라크 레인저", "dwarf-runescribe": "룬 필경사",
-  "dwarf-runesmith": "룬스미스", "dwarf-thane": "데인", "elf-sea-guard": "바다 수비대", "elf-swordmaster": "소드마스터",
-  "elf-shadow-warrior": "섀도 워리어", "elf-merchant-adventurer": "모험 상인", "elf-aestheticist": "탐미가", "elf-mage": "백색탑 마법사",
+  "dwarf-hammerer": "해머러", "dwarf-ironbreaker": "아이언 브레이커", "dwarf-karak-ranger": "카라크 레인저", "dwarf-runescribe": "룬 필경사",
+  "dwarf-runesmith": "룬스미스", "dwarf-thane": "테인", "elf-sea-guard": "시 가드", "elf-swordmaster": "소드마스터",
+  "elf-shadow-warrior": "쉐도우 워리어", "elf-merchant-adventurer": "모험 상인", "elf-aestheticist": "탐미가", "elf-mage": "백색탑 마법사",
   "elf-smith-priest-of-vaul": "바울의 대장장이 사제", "elf-storm-weaver": "폭풍을 엮는 자", "elf-loremaster-of-hoeth": "호에스의 로어마스터",
   "dwarf-dwarf-engineer-sky-pilot": "드워프 기술자(비행사)", "dwarf-dwarf-engineer-outcast": "드워프 기술자(추방자)", "dwarf-dwarf-lawyer": "드워프 법률가",
   "dwarf-dwarf-artisan": "드워프 장인", "dwarf-dwarf-miner": "드워프 광부", "dwarf-dwarf-messenger": "드워프 전령", "dwarf-dwarf-slayer": "드워프 슬레이어",
-  "dwarf-dwarf-soldier-axefighter": "드워프 병사(도끼병)", "dwarf-dwarf-soldier-quarreller": "드워프 병사(쇠뇌병)", "dwarf-dwarf-soldier-thunderer": "드워프 병사(썬더러)",
+  "dwarf-dwarf-soldier-axefighter": "드워프 병사(도끼병)", "dwarf-dwarf-soldier-quarreller": "드워프 병사(쿼렐러)", "dwarf-dwarf-soldier-thunderer": "드워프 병사(썬더러)",
   "wood-ghost-strider": "고스트 스트라이더", "halfling-fieldwarden": "들판 감시자", "halfling-badger-rider": "오소리 기수",
   "elf-silver-helm": "실버 헬름", "elf-dragon-prince": "드래곤 프린스",
 };
@@ -848,13 +848,24 @@ const SUPP_KO: Record<string, string> = {
 /** Level names for supplement careers the user named (Dragon Prince, 2026-12-08). */
 const SUPP_PATH: Record<string, string[]> = { "elf-dragon-prince": ["드래곤 프린스", "드레이크마스터", "용기수", "용의 주인"] };
 
+/** Korean for the generic level names supplement careers share with core careers (rules.json leaves their "ko" empty). */
+const LEVEL_KO: Record<string, string> = {
+  "Student Engineer": "공학도", "Chartered Engineer": "공인 엔지니어", "Student Lawyer": "법학생", "Judge": "판사",
+  "Apprentice Artisan": "견습 장인", "Master Artisan": "숙련 장인", "Guildmaster": "길드장", "Prospector": "탐광꾼",
+  "Mine Foreman": "광산 감독관", "Runner": "달리기 전령", "Courier": "급사", "Courier-captain": "급사대장",
+  "Troll Slayer": "트롤 슬레이어", "Recruit": "신병", "Sergeant": "하사관", "Officer": "장교",
+  "Squire": "종자", "Knight": "기사", "First Knight": "선임 기사", "Knight of the Inner Circle": "이너 서클 기사",
+  "Thane": "테인", "Shadow-walker": "쉐도우 워커",
+};
+
 export function careerLevelName(s: any): string {
   const ko = I18N.careerNames[s.career]?.path?.[s.level - 1];
   if (ko) return ko;
   if (SUPP_PATH[s.career]?.[s.level - 1]) return SUPP_PATH[s.career][s.level - 1];
-  if (SUPP_KO[s.career]) return `${SUPP_KO[s.career]} ${s.level}단계`;
   const c = R.careers.find((x: any) => x.id === s.career);
-  return c?.levels[s.level - 1]?.name ?? c?.name ?? s.career;
+  const lv = c?.levels[s.level - 1];
+  if (lv) return LEVEL_KO[lv.name] ?? lv.ko ?? (SUPP_KO[s.career] ? `${SUPP_KO[s.career]} ${s.level}단계` : lv.name);
+  return SUPP_KO[s.career] ?? c?.name ?? s.career;
 }
 
 function skillValue(s: any, skill: string): number {
@@ -1045,7 +1056,7 @@ export function canRecruit(run: Run, id: string): boolean {
 
 function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): FightRequest | null {
   if (!fx) return null;
-  if (fx.xp) { for (const m of run.members) { m.state.xp += fx.xp; m.state.xpEarned += fx.xp; } chips.push(`XP ${sign(fx.xp)} (전원)`); }
+  if (fx.xp) { for (const m of run.members) { m.state.xp += fx.xp; m.state.xpEarned += fx.xp; } chips.push(`경험치 ${sign(fx.xp)} (전원)`); }
   if (fx.gold) { run.gold = Math.max(0, run.gold + fx.gold); chips.push(`골드 ${sign(fx.gold)}`); }
   if (fx.rep) for (const [r, n] of Object.entries(fx.rep)) {
     if (!n) continue;
@@ -1056,13 +1067,13 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   }
   if (fx.doom) {
     if (fx.doom < 0 && kind !== "major") {
-      run.warnings.push(`Doom 감소는 대형 퀘스트에서만 가능 (${kind} 사건에서 ${fx.doom} 무시)`);
+      run.warnings.push(`파멸 감소는 대형 퀘스트에서만 가능 (${kind} 사건에서 ${fx.doom} 무시)`);
     } else if (fx.doom > 0 && !DOOM_KINDS.includes(kind)) {
-      run.warnings.push(`Doom 상승은 메인·대형 퀘스트·파멸 사건(카오스 저지 실패, 사회 붕괴)에서만 (${kind} 사건에서 +${fx.doom} 무시)`);
+      run.warnings.push(`파멸 상승은 메인·대형 퀘스트·파멸 사건(카오스 저지 실패, 사회 붕괴)에서만 (${kind} 사건에서 +${fx.doom} 무시)`);
     } else {
       const t0 = doomTier(run.doom);
       run.doom = clamp(run.doom + fx.doom, 0, config.doom.max);
-      chips.push(`Doom ${sign(fx.doom)}`);
+      chips.push(`파멸 ${sign(fx.doom)}`);
       if (doomTier(run.doom) !== t0) chips.push(`세상이 ${doomName(run.doom)}에 접어들었다`);
     }
   }
@@ -1230,9 +1241,9 @@ function endeavours(run: Run): string[] {
     if (job) { notes.push(runeWork(run, m, job)); continue; }   // rune work instead of the endeavour
     if (m.endeavour.startsWith("career:")) {   // career change instead of training this turn
       const id = m.endeavour.slice(7), cost = careerChangeCost(s, id);
-      if (s.xp < cost) { notes.push(`${nameOf(m)} · 직업 변경 대기 (XP ${cost} 필요)`); continue; }
+      if (s.xp < cost) { notes.push(`${nameOf(m)} · 직업 변경 대기 (경험치 ${cost} 필요)`); continue; }
       s.xp -= cost;
-      notes.push(...applyCareer(run, m, id, cost).map(x => `${x} (XP -${cost})`));
+      notes.push(...applyCareer(run, m, id, cost).map(x => `${x} (경험치 -${cost})`));
       m.endeavour = "auto";
       continue;
     }
@@ -1302,6 +1313,21 @@ const gcOf = (it: any): number => {
 };
 
 /** What the current region sells (v54 catalogue: weapons, armour, consumables), with fame and grudge applied. */
+/** The catalog's key-stat line ("Reach Short, Damage +SB+2", "Body, AP 1, Penalty —") in Korean. */
+const STAT_WORDS: [RegExp, string][] = [
+  [/\bPenalty\s*([−-]\d+)\s*SL\s+Perception\b/g, "불이익 지각 $1 SL"], [/\bPenalty\s*([−-]\d+)\s*SL\s+Stealth\b/g, "불이익 은신 $1 SL"],
+  [/\bReach\b/g, "길이"], [/\bRange\b/g, "사거리"], [/\bDamage\b/g, "피해"], [/\bPenalty\s*[—–-]\s*$/g, "불이익 없음"],
+  [/\bPenalty\s*[—–-](?=,|$)/g, "불이익 없음"], [/\bPenalty\b/g, "불이익"], [/\bVery Short\b/g, "아주 짧음"], [/\bVery Long\b/g, "아주 긺"],
+  [/\bPersonal\b/g, "개인"], [/\bShort\b/g, "짧음"], [/\bAverage\b/g, "보통"], [/\bLong\b/g, "긺"], [/\bMassive\b/g, "거대"],
+  [/\bBody\b/g, "몸통"], [/\bArms\b/g, "팔"], [/\bLegs\b/g, "다리"], [/\bHead\b/g, "머리"], [/\bShield\b/g, "방패"],
+  [/\bPerception\b/g, "지각"], [/\bStealth\b/g, "은신"],
+];
+export function statsKo(line: string): string {
+  let t = String(line || "");
+  for (const [re, ko] of STAT_WORDS) t = t.replace(re, ko);
+  return I18N.koAbbr(t);
+}
+
 export function shopItems(run: Run): ShopItem[] {
   const zone = REGIONS[run.region].shopZone, race = REGIONS[run.region].race as Race;
   const lv = config.fame.levels[fameLevel(run.fame)];
@@ -1315,7 +1341,7 @@ export function shopItems(run: Run): ShopItem[] {
     const base = gcOf(it);
     if (!base || seen.has(it.name)) continue;
     seen.add(it.name);
-    out.push({ id: it.id, name: it.name, category: it.category, stats: it.fields?.["핵심 수치"] || "", price: Math.max(1, Math.ceil(base * mul)) });
+    out.push({ id: it.id, name: it.name, category: it.category, stats: statsKo(it.fields?.["핵심 수치"] || ""), price: Math.max(1, Math.ceil(base * mul)) });
   }
   return out.sort((a, b) => a.category.localeCompare(b.category) || a.price - b.price);
 }
