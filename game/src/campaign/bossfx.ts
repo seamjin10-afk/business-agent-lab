@@ -388,45 +388,49 @@ const mist = (chained: boolean): Scene => ({
       c.globalCompositeOperation = "source-over";
     };
     drawMist(false);
-    // a hand rises out of the mist and faces you, the one looking at the screen: palm toward you, fingers up — and they
-    // fold toward you and open again, the index first, over and over. Come to me.
-    const p = oc(seg(t, 0.9, 2.3)), u = H / 800 * 1.3;
+    // an arm comes out of the mist on the right and reaches toward you, the one looking at the screen: the hand grows as it
+    // nears, fingers spread toward you — the index reaching, the others slowly closing and opening again. Come to me.
+    const reach = seg(t, 0.9, 2.4), p = oc(reach), u = H / 800;
     if (p > 0) {
-      const tw = chained ? Math.sin(idle * 23) * 6 * u * strain * 6 : 0;
-      const hx = W * 0.5 + Math.sin(idle * 0.7) * 10 * u + tw, hy = lerp(H + 220 * u, H * 0.36, p) + Math.sin(idle * 0.9) * 6 * u;
-      c.save(); c.lineCap = "round"; c.lineJoin = "round";
-      // the forearm, coming up out of the mist toward us
-      const ag = c.createLinearGradient(0, H, 0, hy); ag.addColorStop(0, "#4a2056"); ag.addColorStop(1, "#d2b4dc"); c.fillStyle = ag;
-      c.beginPath(); c.moveTo(hx - 70 * u, H + 40 * u); c.quadraticCurveTo(hx - 52 * u, (H + hy) / 2, hx - 44 * u, hy + 30 * u); c.lineTo(hx + 44 * u, hy + 30 * u); c.quadraticCurveTo(hx + 52 * u, (H + hy) / 2, hx + 70 * u, H + 40 * u); c.closePath(); c.fill();
-      // the palm, facing out of the screen
-      c.shadowColor = "rgba(255,120,200,.85)"; c.shadowBlur = 26 * u;
-      const pg = c.createRadialGradient(hx, hy - 20 * u, 10 * u, hx, hy - 10 * u, 80 * u); pg.addColorStop(0, "#f6eaf8"); pg.addColorStop(1, "#cfaedb"); c.fillStyle = pg;
-      c.beginPath(); c.moveTo(hx - 48 * u, hy + 34 * u); c.quadraticCurveTo(hx - 62 * u, hy - 20 * u, hx - 54 * u, hy - 70 * u); c.lineTo(hx + 54 * u, hy - 74 * u); c.quadraticCurveTo(hx + 62 * u, hy - 20 * u, hx + 48 * u, hy + 34 * u); c.closePath(); c.fill(); c.shadowBlur = 0;
-      c.strokeStyle = "rgba(150,100,170,.45)"; c.lineWidth = 2 * u; c.beginPath(); c.moveTo(hx - 40 * u, hy - 30 * u); c.quadraticCurveTo(hx, hy - 18 * u, hx + 44 * u, hy - 40 * u); c.moveTo(hx - 30 * u, hy + 10 * u); c.quadraticCurveTo(hx - 4 * u, hy - 6 * u, hx + 10 * u, hy - 50 * u); c.stroke();
-      // four fingers: each joint bends toward the viewer, so a segment's height on screen is its length times cos(bend);
-      // past a right angle it folds down over the palm and the nail comes into view
-      const base = [[-40, -70, 0.06], [-14, -76, 0.02], [12, -76, -0.02], [37, -70, -0.07]], lens = [[40, 28, 22], [48, 34, 26], [46, 32, 25], [38, 27, 21]];
-      base.forEach(([bx2, by2, lean], i) => {
-        const cyc = ((idle * 1.5 - (i === 1 ? 0 : 0.1 + i * 0.06)) % 1 + 1) % 1, fold = Math.sin(Math.PI * Math.min(1, cyc * 1.6)) ** 1.4, k = (i === 1 ? 1 : 0.85) * fold;
-        let x = hx + (bx2 as number) * u, y = hy + (by2 as number) * u, th = 0; const pts = [[x, y, 0]];
-        lens[i].forEach((l, j) => { th += [0.5, 1.0, 0.9][j] * k * 1.25; x += Math.sin(lean as number) * l * u * Math.cos(th); y -= l * u * Math.cos(th); pts.push([x, y, th]); });
-        const w = [26, 22, 18].map(q => q * u * (i === 3 ? 0.85 : 1));
-        for (let j = 0; j < 3; j++) { const shade = 90 - Math.min(30, Math.abs(Math.sin(pts[j + 1][2])) * 26); c.strokeStyle = `hsl(290,40%,${shade}%)`; c.lineWidth = w[j]; c.beginPath(); c.moveTo(pts[j][0], pts[j][1]); c.lineTo(pts[j + 1][0], pts[j + 1][1]); c.stroke(); }
-        const [nx, ny, nth] = pts[3];
-        if (nth > Math.PI / 2) { c.fillStyle = "#4a0f52"; c.beginPath(); c.ellipse(nx, ny + 6 * u, w[2] * 0.32, 12 * u, 0, 0, TAU); c.fill(); poly(c, [[nx - w[2] * 0.3, ny + 10 * u], [nx, ny + 40 * u], [nx + w[2] * 0.3, ny + 10 * u]]); c.fill(); }
-        else { c.fillStyle = "#4a0f52"; poly(c, [[nx - w[2] * 0.25, ny + 2 * u], [nx, ny - 26 * u * Math.cos(nth)], [nx + w[2] * 0.25, ny + 2 * u]]); c.fill(); }
+      const tw = chained ? Math.sin(idle * 23) * 0.01 * strain * 6 : 0;
+      const breathe = 1 + Math.sin(idle * 1.3) * 0.025, sc = lerp(0.35, 1, p) * (1 + 0.06 * Math.sin(Math.PI * reach)) * breathe;
+      const wx = lerp(W * 0.95, W * 0.66, p) + Math.sin(idle * 0.7) * 6 * u, wy = lerp(H * 0.58, H * 0.43, p) + Math.sin(idle * 0.9) * 5 * u;
+      // the arm: thin far back at the edge of the mist, broad at the wrist close to us
+      c.save(); c.lineJoin = "round"; c.lineCap = "round";
+      const ag = c.createLinearGradient(W + 40 * u, 0, wx, 0); ag.addColorStop(0, "#4a2056"); ag.addColorStop(1, "#d6bae0"); c.fillStyle = ag;
+      c.beginPath(); c.moveTo(W + 40 * u, H * 0.62 - 26 * u); c.quadraticCurveTo((W + wx) / 2, wy + 10 * u, wx + 10 * u, wy - 46 * u * sc); c.lineTo(wx + 10 * u, wy + 46 * u * sc); c.quadraticCurveTo((W + wx) / 2, wy + 60 * u, W + 40 * u, H * 0.62 + 30 * u); c.closePath(); c.fill();
+      c.translate(wx, wy); c.rotate(0.42 + tw); c.scale(sc, sc);
+      const U = 2.0 * u;
+      // back of the hand, turned a little toward us
+      c.shadowColor = "rgba(255,120,200,.8)"; c.shadowBlur = 30 * u;
+      const hg = c.createLinearGradient(0, -45 * U, 0, 45 * U); hg.addColorStop(0, "#f6eaf8"); hg.addColorStop(0.6, "#e0c8e8"); hg.addColorStop(1, "#b48cc2"); c.fillStyle = hg;
+      c.beginPath(); c.moveTo(4 * U, -40 * U); c.quadraticCurveTo(-60 * U, -50 * U, -108 * U, -40 * U); c.quadraticCurveTo(-118 * U, 0, -104 * U, 40 * U); c.quadraticCurveTo(-56 * U, 50 * U, 4 * U, 40 * U); c.closePath(); c.fill(); c.shadowBlur = 0;
+      c.strokeStyle = "rgba(140,90,160,.35)"; c.lineWidth = 2 * U; for (const y of [-26, -8, 10, 28]) { c.beginPath(); c.moveTo(-20 * U, y * 0.4 * U); c.quadraticCurveTo(-60 * U, y * 0.8 * U, -100 * U, y * U); c.stroke(); }
+      // the fingers: spread toward you; a bent joint shortens on screen and turns a little toward the palm
+      const F = [[-36, 3.14 + 0.6, [40, 27, 20], 0.12, 1.0], [-12, 3.14 + 0.22, [44, 30, 22], 0.75, 0.97], [12, 3.14 - 0.16, [41, 28, 20], 0.6, 0.93], [34, 3.14 - 0.55, [32, 22, 17], 0.35, 0.85]];
+      F.forEach(([ky, a0, lens, curlAmt, wk], i) => {
+        const beck = 0.25 + 0.75 * ((1 - Math.cos(idle * 2.0 - i * 0.45)) / 2), k = (curlAmt as number) * beck;
+        let x = -104 * U, y = (ky as number) * U, a = a0 as number; const pts = [[x, y]], th: number[] = [];
+        (lens as number[]).forEach((l, j) => { const bend = k * [0.5, 1.1, 0.9][j]; a += bend * 0.35 * (i < 2 ? 1 : -1); x += Math.cos(a) * l * U * Math.cos(bend); y += Math.sin(a) * l * U * Math.cos(bend); pts.push([x, y]); th.push(bend); });
+        for (let j = 0; j < 3; j++) { c.strokeStyle = `hsl(292,40%,${91 - th[j] * 12 - j * 2}%)`; c.lineWidth = [21, 22, 23][j] * U * (wk as number); c.beginPath(); c.moveTo(pts[j][0], pts[j][1]); c.lineTo(pts[j + 1][0], pts[j + 1][1]); c.stroke(); }
+        c.fillStyle = "rgba(170,120,185,.5)"; for (let j = 1; j < 3; j++) { c.beginPath(); c.arc(pts[j][0], pts[j][1], 4 * U * (wk as number), 0, TAU); c.fill(); }
+        const [nx, ny] = pts[3], na = a, nl = 26 * U * Math.cos(th[2] * 0.8);
+        c.fillStyle = "#4a0f52"; poly(c, [[nx + Math.cos(na + 1.57) * 7 * U, ny + Math.sin(na + 1.57) * 7 * U], [nx + Math.cos(na) * nl, ny + Math.sin(na) * nl], [nx + Math.cos(na - 1.57) * 7 * U, ny + Math.sin(na - 1.57) * 7 * U]]); c.fill();
       });
-      // the thumb, out to the side
-      c.strokeStyle = "#e6d2ec"; c.lineWidth = 24 * u; c.beginPath(); c.moveTo(hx - 50 * u, hy + 10 * u); c.quadraticCurveTo(hx - 84 * u, hy - 10 * u, hx - 92 * u, hy - 44 * u); c.stroke();
-      c.fillStyle = "#4a0f52"; poly(c, [[hx - 98 * u, hy - 46 * u], [hx - 96 * u, hy - 76 * u], [hx - 86 * u, hy - 48 * u]]); c.fill();
+      // the thumb, tucked along the top of the hand
+      c.strokeStyle = "#e9d6ee"; c.lineWidth = 22 * U; c.beginPath(); c.moveTo(-30 * U, -40 * U); c.quadraticCurveTo(-60 * U, -66 * U, -86 * U, -62 * U); c.stroke();
+      c.fillStyle = "#4a0f52"; poly(c, [[-84 * U, -68 * U], [-110 * U, -62 * U], [-86 * U, -56 * U]]); c.fill();
+      // a cuff on the wrist: gold for N'Kari, iron for the bound one
+      c.fillStyle = chained ? "#7a86a8" : "#e2b24a"; c.strokeStyle = chained ? "rgba(200,220,255,.9)" : "#fff0b0"; c.lineWidth = 2 * U;
+      c.beginPath(); c.moveTo(6 * U, -48 * U); c.lineTo(34 * U, -52 * U); c.lineTo(34 * U, 52 * U); c.lineTo(6 * U, 48 * U); c.closePath(); c.fill(); c.stroke();
+      if (!chained) { blob(c, 20 * U, 0, 14 * U, "255,120,200", 0.9); c.fillStyle = "#ff8ad0"; c.beginPath(); c.arc(20 * U, 0, 6 * U, 0, TAU); c.fill(); }
       c.restore();
-      if (chained && p > 0.8) { // the Chains of Malerion: a manacle on the wrist, chains taut out to both edges
-        const mx = hx, my = hy + 60 * u;
-        for (const side of [-1, 1]) { const tx = side < 0 ? -20 * u : W + 20 * u, ty = H * 0.62, dx = tx - mx, dy = ty - my, L = Math.hypot(dx, dy), n = Math.floor(L / (22 * u));
+      if (chained && p > 0.8) { // the Chains of Malerion pull the cuff back toward the edges
+        const cr = Math.cos(0.42), sr = Math.sin(0.42), mx = wx + (20 * U * cr) * sc, my = wy + (20 * U * sr) * sc;
+        for (const ty of [-20 * u, H + 20 * u]) { const tx = W * 0.92, dx = tx - mx, dy = ty - my, L = Math.hypot(dx, dy), n = Math.floor(L / (22 * u));
           c.save(); c.strokeStyle = "rgba(190,210,255,.9)"; c.lineWidth = 3 * u; c.shadowColor = "rgba(150,180,255,.9)"; c.shadowBlur = 10 * u * (0.5 + strain);
           for (let k = 0; k < n; k++) { const uu = k / n, x = mx + dx * uu + Math.sin(idle * 30 + k) * strain * 3 * u, y = my + dy * uu; c.beginPath(); c.ellipse(x, y, 11 * u, 6 * u, Math.atan2(dy, dx) + (k % 2 ? Math.PI / 2 : 0), 0, TAU); c.stroke(); }
           c.restore(); }
-        c.save(); c.fillStyle = "#8a96b8"; c.strokeStyle = "rgba(200,220,255,.9)"; c.lineWidth = 2 * u; c.fillRect(mx - 56 * u, my - 16 * u, 112 * u, 32 * u); c.strokeRect(mx - 56 * u, my - 16 * u, 112 * u, 32 * u); c.restore();
       }
     }
     drawMist(true);
