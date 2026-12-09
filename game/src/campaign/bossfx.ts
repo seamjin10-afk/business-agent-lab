@@ -1,0 +1,817 @@
+// Boss entrance and defeat scenes, drawn on a canvas frame by frame (after the Holy Grail War sim's xfx scenes).
+// Each boss is shown by its symbol (a rat tide, a greenskin wave, axe wounds, pink mist and long claws, black sails...)
+// in beats: warning → impact → stillness → release → aftermath. Particles fall with gravity, the game screen behind
+// greys, darkens and shakes, the text is staged letter by letter, a "속보" line gives the outcome, and the sound is
+// synthesized on the spot (no audio files). Click: skip to the last tableau; click again (or at the end): close.
+
+type Ctx = CanvasRenderingContext2D;
+export interface V { c: Ctx; W: number; H: number; D: number; t: number; dt: number; idle: number; G: HTMLElement | null; o: HTMLElement; S: any; q: (s: string) => HTMLElement | null }
+export interface Scene { T: number; hold?: boolean; card: number; html: (d: any) => string; init?: (v: V, d: any) => void; frame: (v: V, d: any) => void; sound?: (s: Snd, d: any) => void }
+
+// ---------------------------------------------------------------- timing helpers
+const cl = (x: number, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+const seg = (t: number, a: number, b: number) => cl((t - a) / (b - a));
+const io = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+const oc = (t: number) => 1 - Math.pow(1 - t, 3);
+const pulse = (t: number, at: number, w: number) => Math.exp(-Math.pow((t - at) / w, 2));
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+const rng = (sd: number) => { let s = sd % 2147483647 || 1; return () => ((s = (s * 16807) % 2147483647) / 2147483647); };
+const TAU = Math.PI * 2;
+const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const chars = (s: string) => [...s].map(ch => `<span class="ch">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
+
+// ---------------------------------------------------------------- sound (WebAudio, synthesized)
+const SOUND_KEY = "owc-fx-sound";
+export const soundOn = () => { try { return localStorage.getItem(SOUND_KEY) !== "off"; } catch { return true; } };
+export const setSound = (on: boolean) => { try { localStorage.setItem(SOUND_KEY, on ? "on" : "off"); } catch { /* private mode */ } };
+let AC: AudioContext | null = null, NOISE: AudioBuffer | null = null;
+function audio(): AudioContext | null {
+  if (!soundOn()) return null;
+  try {
+    AC ||= new (window.AudioContext || (window as any).webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    if (!NOISE) { NOISE = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    return AC;
+  } catch { return null; }
+}
+export class Snd {
+  a: AudioContext | null; out: GainNode | null = null; t0 = 0;
+  constructor() { this.a = audio(); if (this.a) { this.out = this.a.createGain(); this.out.gain.value = 0.4; this.out.connect(this.a.destination); this.t0 = this.a.currentTime + 0.03; } }
+  stop(fade = 0.3) { if (!this.a || !this.out) return; const n = this.a.currentTime, o = this.out; o.gain.cancelScheduledValues(n); o.gain.setValueAtTime(o.gain.value, n); o.gain.linearRampToValueAtTime(0, n + fade); setTimeout(() => o.disconnect(), fade * 1000 + 200); this.a = null; }
+  private env(g: GainNode, T: number, vol: number, atk: number, dur: number) { g.gain.setValueAtTime(0.0001, T); g.gain.linearRampToValueAtTime(vol, T + atk); g.gain.exponentialRampToValueAtTime(0.0005, T + Math.max(dur, atk + 0.02)); }
+  tone(at: number, f0: number, f1: number, dur: number, type: OscillatorType = "sine", vol = 0.4, atk = 0.005) {
+    if (!this.a) return; const a = this.a, T = this.t0 + at, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, T); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), T + dur);
+    this.env(g, T, vol, atk, dur); o.connect(g).connect(this.out!); o.start(T); o.stop(T + dur + 0.05);
+  }
+  noise(at: number, dur: number, kind: BiquadFilterType, f0: number, f1: number, vol = 0.4, atk = 0.005, q = 1) {
+    if (!this.a || !NOISE) return; const a = this.a, T = this.t0 + at, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    s.buffer = NOISE; s.loop = true; f.type = kind; f.Q.value = q; f.frequency.setValueAtTime(f0, T); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), T + dur);
+    this.env(g, T, vol, atk, dur); s.connect(f).connect(g).connect(this.out!); s.start(T, Math.random() * 1.5); s.stop(T + dur + 0.05);
+  }
+  voice(at: number, dur: number, type: OscillatorType, freq: number, k0: number, k1: number, vol: number, atk: number) {
+    if (!this.a) return; const a = this.a, T = this.t0 + at, o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
+    o.type = type; o.frequency.value = freq; f.type = "lowpass"; f.frequency.setValueAtTime(k0, T); f.frequency.linearRampToValueAtTime(k1, T + dur * 0.6);
+    this.env(g, T, vol, atk, dur); o.connect(f).connect(g).connect(this.out!); o.start(T); o.stop(T + dur + 0.05);
+  }
+  thud(at: number, vol = 0.8) { this.tone(at, 95, 32, 0.6, "sine", vol, 0.004); this.noise(at, 0.25, "lowpass", 400, 80, vol * 0.5); }
+  slash(at: number) { this.noise(at, 0.22, "bandpass", 5200, 450, 0.7, 0.01, 1.2); this.thud(at + 0.06, 0.85); }
+  crack(at: number) { this.noise(at, 0.08, "highpass", 3200, 2000, 0.5); this.tone(at, 1500 + Math.random() * 900, 800, 0.06, "square", 0.05); }
+  boom(at: number) { this.tone(at, 80, 22, 1.6, "sine", 1, 0.005); this.noise(at, 1.8, "lowpass", 1400, 90, 0.8, 0.01); }
+  skitter(at: number, dur: number, n = 90, vol = 0.14) { for (let i = 0; i < n; i++) this.noise(at + Math.random() * dur, 0.02, "bandpass", 2500 + Math.random() * 4500, 2500, vol * (0.4 + Math.random())); }
+  rumble(at: number, dur: number, vol = 0.45) { this.noise(at, dur, "lowpass", 150, 90, vol, dur * 0.3); }
+  roar(at: number, dur: number, vol = 0.32) { this.voice(at, dur, "sawtooth", 64, 180, 1400, vol, dur * 0.35); this.voice(at, dur, "sawtooth", 97, 180, 1100, vol * 0.7, dur * 0.35); this.noise(at, dur, "bandpass", 450, 900, vol * 0.7, dur * 0.35, 0.8); }
+  shimmer(at: number, dur: number) { [880, 1109, 1319, 1760].forEach((f, i) => this.tone(at + i * 0.07, f, f * 1.003, dur, "sine", 0.045, dur * 0.4)); }
+  buzz(at: number, dur: number) { this.voice(at, dur, "sawtooth", 182, 600, 900, 0.1, 0.4); this.voice(at, dur, "sawtooth", 189, 600, 900, 0.08, 0.4); }
+  horn(at: number, dur: number, f = 73) { this.voice(at, dur, "sawtooth", f, 260, 900, 0.24, 0.25); this.voice(at, dur, "sawtooth", f * 1.5, 260, 800, 0.13, 0.3); }
+  wind(at: number, dur: number, vol = 0.3) { this.noise(at, dur, "bandpass", 320, 900, vol, dur * 0.4, 0.7); }
+  chime(at: number, f = 1320) { this.tone(at, f, f, 1.4, "sine", 0.1, 0.003); this.tone(at, f * 2.01, f * 2.01, 0.7, "sine", 0.03, 0.003); }
+  dawn(at: number) { [261.6, 329.6, 392, 523.3].forEach((f, i) => this.tone(at + i * 0.12, f, f, 3.8, "sine", 0.08, 1.2)); }
+  clank(at: number) { this.tone(at, 620, 600, 0.25, "square", 0.06, 0.002); this.tone(at, 935, 900, 0.2, "square", 0.045, 0.002); this.noise(at, 0.1, "highpass", 4000, 4000, 0.22); }
+  whoosh(at: number, dur = 0.6, vol = 0.45) { this.noise(at, dur, "lowpass", 260, 1700, vol, dur * 0.6); }
+  fire(at: number, dur: number) { this.noise(at, dur, "bandpass", 900, 500, 0.25, 0.25, 0.6); for (let i = 0; i < dur * 22; i++) this.noise(at + Math.random() * dur, 0.02, "highpass", 3000, 3000, 0.12); }
+  sting(at: number, f = 110) { [f, f * 1.189, f * 1.498].forEach(x => this.voice(at, 1.8, "sawtooth", x, 500, 1500, 0.07, 0.01)); this.thud(at, 0.6); }
+  drone(at: number, dur: number, f = 55) { this.voice(at, dur, "sawtooth", f, 120, 300, 0.12, dur * 0.4); }
+  whine(at: number, dur: number) { this.tone(at, 300, 1800, dur, "sine", 0.06, dur * 0.8); }
+}
+
+// ---------------------------------------------------------------- drawing helpers
+function dim(v: V, a: number, rgb = "6,3,10") { if (a <= 0) return; v.c.fillStyle = `rgba(${rgb},${a})`; v.c.fillRect(-50, -50, v.W + 100, v.H + 100); }
+function blob(c: Ctx, x: number, y: number, r: number, rgb: string, a: number) {
+  if (a <= 0 || r <= 0) return; const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function poly(c: Ctx, p: number[][]) { c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); }
+/** The game screen behind: grey, dark, shaking (a real reaction, not a picture of it). */
+function react(v: V, gray: number, dark: number, shake: number, extra = "") {
+  if (!v.G) return;
+  v.G.style.filter = `grayscale(${gray.toFixed(2)}) brightness(${(1 - dark).toFixed(2)})${extra}`;
+  v.G.style.transform = shake > 0.02 ? `translate(${(Math.sin(v.t * 97) * 7 * shake).toFixed(1)}px,${(Math.cos(v.t * 71) * 4 * shake).toFixed(1)}px)` : "";
+}
+function shakeCanvas(v: V, amt: number) { v.c.setTransform(1, 0, 0, 1, Math.sin(v.t * 91) * amt * 9 * v.D, Math.cos(v.t * 67) * amt * 6 * v.D); }
+/** A dark band behind the text card, like the Holy Grail sim's boss card. */
+function cardBand(v: V, a: number) {
+  const el = v.q(".bf-card"); if (!el || a <= 0) return; const r = el.getBoundingClientRect(), D = v.D, y = (r.top + r.height / 2) * D, h = (r.height / 2 + 34) * D;
+  const g = v.c.createLinearGradient(0, y - h, 0, y + h); g.addColorStop(0, "rgba(4,2,7,0)"); g.addColorStop(0.28, `rgba(4,2,7,${0.82 * a})`); g.addColorStop(0.72, `rgba(4,2,7,${0.82 * a})`); g.addColorStop(1, "rgba(4,2,7,0)");
+  v.c.fillStyle = g; v.c.fillRect(0, y - h, v.W, h * 2);
+}
+interface P { x: number; y: number; vx: number; vy: number; r: number; life: number; max: number; col: string; g: number; rot?: number; vr?: number; kind?: number; drag?: number }
+function stepP(v: V, ps: P[], draw: (c: Ctx, p: P, k: number) => void) {
+  const dt = v.dt;
+  for (let i = ps.length - 1; i >= 0; i--) {
+    const p = ps[i]; p.life -= dt; if (p.life <= 0) { ps.splice(i, 1); continue; }
+    p.vy += p.g * v.D * dt; if (p.drag) { p.vx *= 1 - p.drag * dt; p.vy *= 1 - p.drag * dt; }
+    p.x += p.vx * dt; p.y += p.vy * dt; if (p.vr) p.rot = (p.rot ?? 0) + p.vr * dt;
+    draw(v.c, p, p.life / p.max);
+  }
+}
+
+// ---------------------------------------------------------------- staged text
+function revealChars(el: HTMLElement | null, t: number, a: number, step = 0.06, dur = 0.38, out = 1) {
+  if (!el) return; el.querySelectorAll<HTMLElement>(".ch").forEach((s, i) => {
+    const k = oc(seg(t, a + i * step, a + i * step + dur)); s.style.opacity = String(k * out);
+    s.style.filter = `blur(${((1 - k) * 7).toFixed(1)}px)`; s.style.transform = `translateY(${((1 - k) * 10).toFixed(1)}px) scale(${(1 + (1 - k) * 0.5).toFixed(2)})`;
+  });
+}
+function fade(el: HTMLElement | null, t: number, a: number, dur = 0.45, out = 1, dy = 8) {
+  if (!el) return; const k = oc(seg(t, a, a + dur)); el.style.opacity = String(k * out); el.style.transform = `translateY(${((1 - k) * dy).toFixed(1)}px)`;
+}
+function wipe(el: HTMLElement | null, t: number, a: number, dur = 0.5, out = 1) {
+  if (!el) return; const k = oc(seg(t, a, a + dur)); el.style.clipPath = `inset(0 ${(100 - k * 100).toFixed(1)}% 0 0)`; el.style.opacity = String(out);
+}
+/** Entrance card: epithet wipes in, the name letter by letter, the rule, the boss's line, the company one by one. */
+function entranceText(v: V, a: number, T: number) {
+  const t = v.t, out = 1 - io(seg(t, T - 0.45, T));
+  wipe(v.q(".bf-ep"), t, a, 0.5, out); revealChars(v.q(".bf-nm"), t, a + 0.15, 0.06, 0.38, out);
+  const rule = v.q(".bf-rule"); if (rule) { rule.style.transform = `scaleX(${oc(seg(t, a + 0.35, a + 0.9)).toFixed(3)})`; rule.style.opacity = String(out); }
+  fade(v.q(".bf-q"), t, a + 0.6, 0.5, out);
+  const cp = v.q(".bf-cp"); if (cp) { fade(cp.querySelector("small"), t, a + 0.95, 0.3, out, 4); cp.querySelectorAll<HTMLElement>("span").forEach((s, i) => fade(s, t, a + 1.0 + i * 0.12, 0.3, out, 14)); }
+  fade(v.q(".bf-lb"), t, a + 1.1, 0.4, out);
+}
+function victoryText(v: V, a: number) {
+  const t = v.t;
+  fade(v.q(".bf-ep"), t, a - 0.2, 0.4); revealChars(v.q(".bf-nm"), t, a, 0.07, 0.42);
+  const rule = v.q(".bf-rule"); if (rule) rule.style.transform = `scaleX(${oc(seg(t, a + 0.4, a + 1.0)).toFixed(3)})`;
+  fade(v.q(".bf-q"), t, a + 0.7, 0.6);
+  const tk = v.q(".bf-tick"); if (tk) { const k = oc(seg(t, a + 1.25, a + 1.7)); tk.style.opacity = String(k); tk.style.transform = `translateY(${((1 - k) * 20).toFixed(1)}px)`; }
+}
+
+const entranceHtml = (d: any) => `<div class="bf-card"><div class="bf-ep">${esc(d.epithet)}</div><div class="bf-nm">${chars(d.name)}</div><div class="bf-rule"></div>
+  ${d.shout ? `<div class="bf-q">“${esc(d.shout)}”</div>` : ""}
+  <div class="bf-cp"><small>함께 맞서는 이</small>${(d.party as string[]).map(n => `<span>${esc(n)}</span>`).join("")}</div><div class="bf-lb">${esc(d.label)}</div></div>`;
+const victoryHtml = (d: any) => `<div class="bf-card v"><div class="bf-ep">격파</div><div class="bf-nm">${chars(d.headline)}</div><div class="bf-rule"></div><div class="bf-q">${esc(d.caption)}</div></div>
+  <div class="bf-tick"><b>속보</b><span>${esc([d.where, ...(d.chips as string[])].filter(Boolean).join(" · "))}</span></div>`;
+
+// ================================================================ ENTRANCES
+
+/** Queek: green eyes in the dark, then a tide of rats sweeps the whole screen. */
+function drawRat(c: Ctx, s: number, ph: number) {
+  c.beginPath(); c.moveTo(s * 0.9, 0); c.quadraticCurveTo(s * 1.8, Math.sin(ph * 1.3) * s * 0.6, s * 2.8, Math.sin(ph * 1.3 + 1) * s * 0.45); c.stroke();
+  c.beginPath(); c.ellipse(0, 0, s, s * 0.42, 0, 0, TAU); c.fill();
+  c.beginPath(); c.moveTo(-s * 0.7, -s * 0.3); c.quadraticCurveTo(-s * 1.45, -s * 0.18, -s * 1.78, s * 0.05); c.quadraticCurveTo(-s * 1.3, s * 0.32, -s * 0.6, s * 0.3); c.fill();
+  c.beginPath(); c.arc(-s * 0.75, -s * 0.36, s * 0.17, 0, TAU); c.fill();
+  const l = Math.sin(ph * 2) * s * 0.28; c.beginPath(); c.moveTo(-s * 0.4, s * 0.3); c.lineTo(-s * 0.4 - l, s * 0.64); c.moveTo(s * 0.45, s * 0.3); c.lineTo(s * 0.45 + l, s * 0.64); c.stroke();
+}
+const rats: Scene = {
+  T: 5.6, card: 3.0, html: entranceHtml,
+  init(v) {
+    const r = rng(7), { W, H, D } = v;
+    v.S.rats = [...Array(680)].map(() => ({ x0: W * (1.02 + r() * 1.7), y: r() * H * 1.05, s: (10 + r() * 24) * D, v: (0.85 + r() * 0.55) * W, ph: r() * 9 })).sort((a, b) => a.s - b.s);
+    v.S.eyes = [...Array(22)].map(() => ({ x: W * (0.45 + r() * 0.55), y: H * (0.1 + r() * 0.8), a: r() * 0.8, s: (2 + r() * 2.5) * D }));
+    v.S.near = [...Array(14)].map(() => ({ x0: W * (1.1 + r() * 1.4), y: H * (0.1 + r() * 0.9), s: (70 + r() * 60) * D, v: (1.7 + r() * 0.8) * W, ph: r() * 9 }));
+  },
+  frame(v) {
+    const { c, W, H, D, t } = v, S = v.S, peak = pulse(t, 2.0, 0.75);
+    react(v, 0.85 * seg(t, 0, 0.4), 0.45 * seg(t, 0, 0.4), 0.35 * peak);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.25 * peak);
+    dim(v, 0.6 * seg(t, 0, 0.4) + 0.08 * peak, "4,6,3");
+    // eyes in the dark before the tide
+    for (const e of S.eyes) { const k = seg(t, 0.1 + e.a * 0.5, 0.35 + e.a * 0.5) * (1 - seg(t, 1.0, 1.5)) * (Math.sin(t * 9 + e.a * 20) > -0.85 ? 1 : 0); if (k <= 0) continue;
+      blob(c, e.x, e.y, e.s * 6, "120,255,80", 0.25 * k); c.fillStyle = `rgba(170,255,120,${k})`; c.beginPath(); c.arc(e.x, e.y, e.s, 0, TAU); c.arc(e.x + e.s * 3.2, e.y + e.s * 0.3, e.s, 0, TAU); c.fill(); }
+    // the tide
+    c.lineCap = "round";
+    for (const r of S.rats) {
+      const x = r.x0 - r.v * Math.max(0, t - 0.45); if (x < -r.s * 4 || x > W + r.s * 3) continue;
+      const depth = r.s / (26 * D), ph = t * 16 * (r.v / W) + r.ph;
+      c.save(); c.translate(x, r.y + Math.sin(ph) * r.s * 0.08);
+      c.fillStyle = `rgb(${8 + depth * 6},${7 + depth * 5},${8 + depth * 5})`; c.strokeStyle = c.fillStyle; c.lineWidth = Math.max(1, r.s * 0.09);
+      drawRat(c, r.s, ph);
+      c.strokeStyle = `rgba(165,150,130,${0.1 + depth * 0.18})`; c.lineWidth = Math.max(1, r.s * 0.07); c.beginPath(); c.ellipse(0, 0, r.s * 0.95, r.s * 0.4, 0, Math.PI * 1.12, Math.PI * 1.88); c.stroke();
+      c.fillStyle = "#a8ff70"; c.beginPath(); c.arc(-r.s * 1.22, -r.s * 0.08, Math.max(1, r.s * 0.075), 0, TAU); c.fill();
+      c.restore();
+    }
+    // a few rats right in front of the eye, huge and blurred
+    c.filter = `blur(${(4 * D).toFixed(0)}px)`;
+    for (const r of S.near) { const x = r.x0 - r.v * Math.max(0, t - 0.9); if (x < -r.s * 4 || x > W + r.s * 3) continue; c.save(); c.translate(x, r.y); c.fillStyle = "#060506"; c.strokeStyle = "#060506"; c.lineWidth = r.s * 0.09; drawRat(c, r.s, t * 20 + r.ph); c.restore(); }
+    c.filter = "none";
+    // warpstone glow behind the name
+    const a = seg(t, 2.85, 3.3) * (1 - seg(t, 5.15, 5.6)); c.setTransform(1, 0, 0, 1, 0, 0);
+    cardBand(v, a); blob(c, W / 2, H * 0.5, Math.min(W, H) * 0.45, "90,220,60", 0.16 * a * (0.8 + 0.2 * Math.sin(t * 5)));
+    entranceText(v, 3.0, 5.6);
+  },
+  sound(s) { s.skitter(0.05, 0.6, 18, 0.06); s.rumble(0.45, 3.2, 0.4); s.skitter(0.5, 3.0, 260, 0.11); [0.7, 1.4, 2.1].forEach(x => s.tone(x, 2600, 3300, 0.09, "square", 0.025)); s.sting(3.0, 98); },
+};
+
+/** A greenskin face, packed so tight in the horde that nothing else shows: ears, brow, red eyes, a jutting jaw and tusks. */
+function face(c: Ctx, x: number, y: number, s: number, h: number, l: number, ph: number, detail: boolean) {
+  const skin = `hsl(${h},45%,${l}%)`, dark = `hsl(${h},50%,${Math.max(5, l - 10)}%)`;
+  c.fillStyle = dark;
+  poly(c, [[x - s * 0.7, y - s * 0.25], [x - s * 1.55, y - s * 0.75 + Math.sin(ph) * s * 0.06], [x - s * 0.8, y + s * 0.15]]); c.fill();
+  poly(c, [[x + s * 0.7, y - s * 0.25], [x + s * 1.55, y - s * 0.75 - Math.sin(ph) * s * 0.06], [x + s * 0.8, y + s * 0.15]]); c.fill();
+  c.fillStyle = skin; c.beginPath(); c.ellipse(x, y - s * 0.15, s * 0.8, s * 0.75, 0, 0, TAU); c.fill();
+  c.beginPath(); c.ellipse(x, y + s * 0.38, s * 0.95, s * 0.55, 0, 0, TAU); c.fill();
+  if (!detail) { c.fillStyle = "rgba(255,60,30,.9)"; c.fillRect(x - s * 0.36, y - s * 0.2, s * 0.2, s * 0.1); c.fillRect(x + s * 0.16, y - s * 0.2, s * 0.2, s * 0.1); return; }
+  c.fillStyle = dark; c.beginPath(); c.moveTo(x - s * 0.75, y - s * 0.3); c.quadraticCurveTo(x, y - s * 0.6, x + s * 0.75, y - s * 0.3); c.lineTo(x + s * 0.7, y - s * 0.14); c.quadraticCurveTo(x, y - s * 0.4, x - s * 0.7, y - s * 0.14); c.closePath(); c.fill();
+  c.fillStyle = "#ff3b1e"; c.beginPath(); c.ellipse(x - s * 0.3, y - s * 0.12, s * 0.13, s * 0.06, 0.2, 0, TAU); c.ellipse(x + s * 0.3, y - s * 0.12, s * 0.13, s * 0.06, -0.2, 0, TAU); c.fill();
+  c.fillStyle = dark; poly(c, [[x, y - s * 0.05], [x - s * 0.15, y + s * 0.18], [x + s * 0.15, y + s * 0.18]]); c.fill();
+  c.fillStyle = dark; c.beginPath(); c.moveTo(x - s * 0.62, y + s * 0.36); c.quadraticCurveTo(x, y + s * 0.5, x + s * 0.62, y + s * 0.36); c.quadraticCurveTo(x, y + s * 0.62, x - s * 0.62, y + s * 0.36); c.fill();
+  c.strokeStyle = "#140404"; c.lineWidth = Math.max(1, s * 0.06); c.beginPath(); c.moveTo(x - s * 0.55, y + s * 0.38); c.quadraticCurveTo(x, y + s * 0.47, x + s * 0.55, y + s * 0.38); c.stroke();
+  c.fillStyle = "#e8dcb8"; poly(c, [[x - s * 0.48, y + s * 0.44], [x - s * 0.4, y + s * 0.12], [x - s * 0.3, y + s * 0.46]]); c.fill(); poly(c, [[x + s * 0.3, y + s * 0.46], [x + s * 0.4, y + s * 0.12], [x + s * 0.48, y + s * 0.44]]); c.fill();
+}
+/** The horde in perspective: faces from the horizon toward the eye (z falls); only heads, packed shoulder to shoulder. */
+function horde(v: V, list: any[], hz: number, at: (h: any) => number, _rim: string) {
+  const { c, W, H, D } = v, near = (H - hz);
+  const live = list.map(h => ({ h, z: at(h) })).filter(o => o.z > 0.5 && o.z < 40).sort((a, b) => b.z - a.z);
+  for (const { h, z } of live) {
+    const s = (near * 0.2) / z, y = hz + near / z - s * 0.6 + Math.sin(v.t * 14 + h.ph) * s * 0.06, x = W / 2 + h.x * W * 0.55 / z;
+    if (x < -s * 2 || x > W + s * 2) continue;
+    const fog = cl((z - 1) / 16), l = lerp(h.l, 30, fog);
+    // shoulders and a hunched body under every head, packed so close that the crowd is one green mass
+    c.fillStyle = `hsl(${h.hue},40%,${Math.max(6, l - 14)}%)`;
+    c.beginPath(); c.moveTo(x - s * 0.7, y + s * 0.55); c.quadraticCurveTo(x - s * 1.6, y + s * 0.7, x - s * 1.75, y + s * 1.6); c.lineTo(x - s * 1.9, y + s * 4); c.lineTo(x + s * 1.9, y + s * 4); c.lineTo(x + s * 1.75, y + s * 1.6); c.quadraticCurveTo(x + s * 1.6, y + s * 0.7, x + s * 0.7, y + s * 0.55); c.closePath(); c.fill();
+    if (s > 7 * D) { c.fillStyle = `hsl(30,25%,${Math.max(5, l - 18)}%)`; c.fillRect(x - s * 1.5, y + s * 1.35, s * 3, s * 0.35); }
+    face(c, x, y, s, h.hue, l, v.t * 10 + h.ph, s > 7 * D);
+  }
+}
+function plain(v: V, hz: number, glow: number) {
+  const { c, W, H } = v;
+  const g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, "#07090a"); g.addColorStop(1, `rgb(${Math.round(40 + 90 * glow)},${Math.round(24 + 30 * glow)},12)`); c.fillStyle = g; c.fillRect(0, 0, W, hz);
+  const f = c.createLinearGradient(0, hz, 0, H); f.addColorStop(0, "#1c1a10"); f.addColorStop(1, "#080806"); c.fillStyle = f; c.fillRect(0, hz, W, H - hz);
+}
+
+/** Skarsnik: drums quicken, and from the horizon a numberless greenskin horde surges at you until it fills the screen;
+ *  then darkness, and far in the rear one green light that never comes closer — the prodder. */
+const waagh: Scene = {
+  T: 5.8, card: 3.5, html: entranceHtml,
+  init(v) {
+    const r = rng(11);
+    v.S.horde = [...Array(2600)].map(() => ({ x: (r() * 2 - 1) * (0.1 + r() * 1.05), ts: 0.35 + Math.pow(r(), 0.35) * 2.65, v: 8 + r() * 6, ph: r() * 9, hue: 85 + r() * 40, l: 22 + r() * 18 }));
+    v.S.dust = [] as P[]; v.S.arcs = { at: -1, lines: [] as number[][][] }; v.S.r = r;
+  },
+  frame(v) {
+    const { c, W, H, D, t } = v, S = v.S, hz = H * 0.44, drums = [0.15, 0.5, 0.78, 0.98, 1.12, 1.24, 1.34];
+    const beat = Math.max(...drums.map(d => pulse(t, d + 0.03, 0.07))), surge = seg(t, 1.2, 3.0), stop = io(seg(t, 3.0, 3.35));
+    react(v, 0.85 * seg(t, 0, 0.4), 0.45 * seg(t, 0, 0.4), (0.4 * beat + 0.6 * surge) * (1 - stop));
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, (0.3 * beat + 0.45 * surge) * (1 - stop));
+    c.globalAlpha = seg(t, 0, 0.4); plain(v, hz, 0.4 + 0.4 * beat); c.globalAlpha = 1;
+    // the dust of their coming, rising on the horizon
+    if (t > 0.3 && t < 3.0) for (let i = 0; i < 3; i++) S.dust.push({ x: S.r() * W, y: hz + S.r() * 10 * D, vx: (S.r() - 0.5) * 40 * D, vy: -(10 + S.r() * 40) * D, r: (40 + S.r() * 80) * D, life: 2.5, max: 2.5, col: "90,80,50", g: 0 });
+    stepP(v, S.dust, (c2, p, k) => blob(c2, p.x, p.y, p.r * (1.4 - k * 0.4), p.col, 0.22 * k * (1 - stop)));
+    horde(v, S.horde, hz, h => 26 - h.v * Math.max(0, t - h.ts), "rgba(255,140,60,.55)");
+    // they stop and the dark closes in; only the prodder's light remains, far behind them
+    dim(v, 0.94 * stop, "3,4,2");
+    const pa = seg(t, 3.25, 3.5) * (1 - seg(t, 5.3, 5.8));
+    if (pa > 0) {
+      const px = W * 0.5, py = H * 0.2, fl = 0.75 + 0.25 * Math.sin(t * 31) * Math.sin(t * 13);
+      blob(c, px, py, 90 * D, "110,255,90", 0.35 * pa * fl); blob(c, px, py, 16 * D, "220,255,200", pa);
+      if (t - S.arcs.at > 0.09) { S.arcs.at = t; S.arcs.lines = [...Array(3)].map(() => { let x = px, y = py; const a = S.r() * TAU, pts = [[x, y]]; for (let i = 0; i < 6; i++) { x += Math.cos(a + (S.r() - 0.5) * 1.6) * 14 * D; y += Math.sin(a + (S.r() - 0.5) * 1.6) * 14 * D; pts.push([x, y]); } return pts; }); }
+      c.save(); c.strokeStyle = `rgba(190,255,160,${0.8 * pa})`; c.lineWidth = 1.5 * D; c.shadowColor = "rgba(110,255,90,.9)"; c.shadowBlur = 8 * D;
+      for (const l of S.arcs.lines) { c.beginPath(); l.forEach(([x, y]: number[], i: number) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); } c.restore();
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 3.35, 3.7) * (1 - seg(t, 5.35, 5.8)));
+    entranceText(v, 3.5, 5.8);
+  },
+  sound(s) { [0.15, 0.5, 0.78, 0.98, 1.12, 1.24, 1.34].forEach(x => s.thud(x, 0.75)); s.roar(1.2, 2.0, 0.34); s.rumble(1.0, 2.2, 0.55); for (let i = 0; i < 40; i++) s.thud(1.3 + Math.random() * 1.7, 0.18); s.noise(3.25, 2.2, "highpass", 2500, 4000, 0.04, 0.05); s.sting(3.5, 92); },
+};
+
+/** The Bloodthirster's axe (after the Games Workshop miniature): double-headed — two steel crescents either side of a brass
+ *  column with a spear spike on top, a skull and the rune of Khorne at the head, a long brass haft studded with spikes. */
+const AXE_EDGE = [-0.47, -0.12];   // the outer edge of the left blade: the point that bites into the screen
+function khorneAxe(c: Ctx, L: number, glow: number) {
+  const brass = (y0: number, y1: number) => { const g = c.createLinearGradient(-L * 0.04, 0, L * 0.04, 0); g.addColorStop(0, "#5a3c14"); g.addColorStop(0.45, "#e0b45a"); g.addColorStop(1, "#6a4818"); return g; };
+  // haft: brass, spiked studs, a dark grip and a spiked pommel
+  c.fillStyle = brass(0, L); c.fillRect(-L * 0.028, -L * 0.3, L * 0.056, L * 1.28);
+  c.fillStyle = "#c89a44"; for (let i = 0; i < 7; i++) { const y = L * (0.2 + i * 0.09), side = i % 2 ? 1 : -1; poly(c, [[side * L * 0.026, y - L * 0.012], [side * L * 0.07, y], [side * L * 0.026, y + L * 0.012]]); c.fill(); }
+  c.fillStyle = "#2a1610"; c.fillRect(-L * 0.032, L * 0.82, L * 0.064, L * 0.14); c.fillStyle = "#7a5420"; for (let i = 0; i < 4; i++) c.fillRect(-L * 0.034, L * (0.83 + i * 0.035), L * 0.068, L * 0.008);
+  c.fillStyle = brass(0, L); poly(c, [[-L * 0.04, L * 0.98], [L * 0.04, L * 0.98], [0, L * 1.08]]); c.fill();
+  // the two crescent blades
+  for (const side of [-1, 1]) {
+    c.beginPath(); c.moveTo(side * L * 0.04, -L * 0.27);
+    c.quadraticCurveTo(side * L * 0.2, -L * 0.3, side * L * 0.37, -L * 0.45);
+    c.quadraticCurveTo(side * L * 0.55, -L * 0.14, side * L * 0.37, L * 0.2);
+    c.quadraticCurveTo(side * L * 0.2, L * 0.07, side * L * 0.04, L * 0.05);
+    c.lineTo(side * L * 0.04, -L * 0.27); c.closePath();
+    const g = c.createLinearGradient(side * L * 0.04, 0, side * L * 0.5, 0); g.addColorStop(0, "#4c4a4e"); g.addColorStop(0.6, "#9a989c"); g.addColorStop(0.9, "#d8d6da"); g.addColorStop(1, "#f6f4f8");
+    c.fillStyle = g; c.fill(); c.strokeStyle = "#1a1416"; c.lineWidth = L * 0.006; c.stroke();
+    c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = L * 0.005; c.beginPath(); c.moveTo(side * L * 0.39, -L * 0.4); c.quadraticCurveTo(side * L * 0.52, -L * 0.14, side * L * 0.38, L * 0.15); c.stroke();
+    c.strokeStyle = "#2a2426"; c.lineWidth = L * 0.006; c.beginPath(); c.moveTo(side * L * 0.44, -L * 0.25); c.lineTo(side * L * 0.36, -L * 0.22); c.lineTo(side * L * 0.33, -L * 0.25); c.moveTo(side * L * 0.46, L * 0.0); c.lineTo(side * L * 0.38, L * 0.03); c.stroke();
+  }
+  // the column between the blades: brass collar, spear spike on top, skull below, the rune of Khorne glowing
+  c.fillStyle = brass(0, L); c.fillRect(-L * 0.06, -L * 0.3, L * 0.12, L * 0.36); c.strokeStyle = "#3a2408"; c.lineWidth = L * 0.005; c.strokeRect(-L * 0.06, -L * 0.3, L * 0.12, L * 0.36);
+  poly(c, [[-L * 0.045, -L * 0.3], [0, -L * 0.5], [L * 0.045, -L * 0.3]]); c.fill(); c.stroke();
+  c.fillStyle = "#e8dcc0"; c.beginPath(); c.arc(0, L * 0.12, L * 0.045, 0, TAU); c.fill(); c.fillRect(-L * 0.028, L * 0.14, L * 0.056, L * 0.035);
+  c.fillStyle = "#2a1a10"; c.beginPath(); c.arc(-L * 0.017, L * 0.115, L * 0.012, 0, TAU); c.arc(L * 0.017, L * 0.115, L * 0.012, 0, TAU); c.fill();
+  c.save(); c.strokeStyle = `rgba(255,${Math.round(60 + 60 * glow)},40,${0.6 + 0.4 * glow})`; c.lineWidth = L * 0.013; c.lineCap = "round"; c.shadowColor = "rgba(255,30,20,.95)"; c.shadowBlur = L * 0.03 * (0.4 + glow);
+  c.beginPath(); c.moveTo(-L * 0.035, -L * 0.2); c.lineTo(L * 0.035, -L * 0.06); c.moveTo(L * 0.035, -L * 0.2); c.lineTo(-L * 0.035, -L * 0.06); c.moveTo(-L * 0.035, -L * 0.06); c.lineTo(L * 0.035, -L * 0.06); c.stroke(); c.restore();
+}
+/** Where to put the axe's origin so that its biting edge sits exactly on the point of impact. */
+function axeAt(px: number, py: number, L: number, rot: number, sc = 1) {
+  const ex = AXE_EDGE[0] * L * sc, ey = AXE_EDGE[1] * L * sc, cr = Math.cos(rot), sr = Math.sin(rot);
+  return [px - (ex * cr - ey * sr), py - (ex * sr + ey * cr)];
+}
+/** Bloodthirster: a heartbeat in the dark — then a great axe comes spinning out of the distance and bites into the screen
+ *  itself, which cracks like glass around the blade; red light seeps through the cracks with every heartbeat. */
+const axe: Scene = {
+  T: 5.0, card: 2.3, html: entranceHtml,
+  init(v) {
+    const r = rng(23), { W, H, D } = v, px = W * 0.56, py = H * 0.4, R = Math.hypot(W, H);
+    v.S.P = [px, py]; v.S.r = r; v.S.glass = [] as P[]; v.S.hit = false;
+    v.S.rays = [...Array(16)].map((_, i) => { const a = (i / 16) * TAU + (r() - 0.5) * 0.3, pts = [[0, 0]]; let x = 0, y = 0, ang = a; const L = R * (0.35 + r() * 0.5);
+      for (let d = 0; d < L;) { const st = (20 + r() * 50) * D; ang += (r() - 0.5) * 0.35; x += Math.cos(ang) * st; y += Math.sin(ang) * st; d += st; pts.push([x, y]); } return { pts, L }; });
+    v.S.rings = [0.07, 0.15, 0.26, 0.4].map(f => f * Math.min(W, H));
+  },
+  frame(v) {
+    const { c, W, H, D, t } = v, S = v.S, [px, py] = S.P, hitT = 1.38, hit = pulse(t, hitT + 0.03, 0.12);
+    const beat = Math.max(pulse(t, 0.36, 0.06), pulse(t, 0.74, 0.06)), after = t - hitT, heart = after > 0 ? Math.max(0, Math.sin(after * 5.5)) ** 6 : 0;
+    react(v, 0.9 * seg(t, 0, 0.5), 0.5 * seg(t, 0, 0.5), 0.25 * beat + 1.2 * hit);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.15 * beat + 1.1 * hit);
+    dim(v, 0.78 * seg(t, 0, 0.5), "8,2,4"); if (beat > 0.02) dim(v, 0.3 * beat, "170,20,30");
+    const L = H * 0.55;
+    if (t < hitT) {
+      // the throw: from a speck in the dark to the size of the screen, spinning, with a smear of its own afterimages
+      const k = seg(t, 0.92, hitT);
+      if (k > 0) for (let g = 4; g >= 0; g--) { const kk = Math.max(0, k - g * 0.035), sc = 0.03 + 0.97 * Math.pow(kk, 2.2), rot = -0.65 + (1 - kk) * 7 * TAU;
+        c.save(); c.globalAlpha = g ? 0.18 * (1 - g / 5) : 1; const [ox, oy] = axeAt(lerp(W * 0.5, px, kk), lerp(H * 0.45, py, kk), L, rot, sc); c.translate(ox, oy); c.rotate(rot); c.scale(sc, sc); khorneAxe(c, L, 0); c.restore(); }
+    } else {
+      if (!S.hit) { S.hit = true; for (let i = 0; i < 70; i++) { const a = S.r() * TAU, sp = (100 + S.r() * 600) * D; S.glass.push({ x: px + Math.cos(a) * 30 * D, y: py + Math.sin(a) * 30 * D, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 150 * D, r: (3 + S.r() * 10) * D, life: 2.2, max: 2.2, col: "220,225,235", g: 1700, rot: S.r() * TAU, vr: (S.r() - 0.5) * 16 }); } }
+      // the cracks race outward from the blade, then glow red with the heartbeat
+      const grow = oc(seg(t, hitT, hitT + 0.35));
+      c.save(); c.translate(px, py); c.lineJoin = "round";
+      for (const pass of [0, 1]) {
+        c.strokeStyle = pass ? `rgba(240,245,255,${0.85})` : `rgba(255,40,30,${0.25 + 0.55 * heart})`; c.lineWidth = (pass ? 1.4 : 6) * D; c.shadowColor = pass ? "rgba(255,255,255,.6)" : "rgba(255,20,20,.9)"; c.shadowBlur = (pass ? 4 : 18) * D;
+        for (const ray of S.rays) { const lim = ray.L * grow; let d = 0; c.beginPath(); c.moveTo(0, 0);
+          for (let i = 1; i < ray.pts.length && d < lim; i++) { const [x0, y0] = ray.pts[i - 1], [x1, y1] = ray.pts[i]; d += Math.hypot(x1 - x0, y1 - y0); c.lineTo(x1, y1); } c.stroke(); }
+        S.rings.forEach((rr: number, ri: number) => { if (grow < 0.2 + ri * 0.2) return; c.beginPath();
+          S.rays.forEach((ray: any, i: number) => { const p = ray.pts[Math.min(ray.pts.length - 1, Math.round((rr / ray.L) * ray.pts.length) + 1)], j = (i * 7 + ri * 3) % 5 === 0;
+            if (j) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); }); c.stroke(); });
+      }
+      c.restore();
+      dim(v, 0.8 * pulse(t, hitT + 0.02, 0.05), "255,245,240");
+      stepP(v, S.glass, (c2, p, k) => { c2.save(); c2.translate(p.x, p.y); c2.rotate(p.rot!); c2.fillStyle = `rgba(${p.col},${0.7 * Math.min(1, k * 2)})`; poly(c2, [[-p.r, -p.r * 0.4], [p.r, -p.r * 0.1], [-p.r * 0.1, p.r * 0.7]]); c2.fill(); c2.restore(); });
+      // the axe stays where it bit, still shuddering
+      const quiver = 0.07 * Math.exp(-after * 5) * Math.sin(after * 42);
+      const [ox, oy] = axeAt(px, py, L, -0.65 + quiver); c.save(); c.translate(ox, oy); c.rotate(-0.65 + quiver);
+      c.shadowColor = "rgba(0,0,0,.8)"; c.shadowBlur = 30 * D; c.shadowOffsetX = 18 * D; c.shadowOffsetY = 22 * D; khorneAxe(c, L, heart); c.restore();
+      c.save(); c.translate(px, py); c.rotate(-0.65 + Math.PI / 2); c.fillStyle = "rgba(8,0,0,.9)"; c.beginPath(); c.ellipse(0, 0, L * 0.2, 5 * D, 0, 0, TAU); c.fill(); c.restore();
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 2.15, 2.55) * (1 - seg(t, 4.55, 5.0)));
+    entranceText(v, 2.3, 5.0);
+  },
+  sound(s) { s.thud(0.36, 0.55); s.thud(0.74, 0.6); s.whoosh(0.92, 0.46, 0.6); for (let i = 0; i < 5; i++) s.noise(0.95 + i * 0.085, 0.06, "bandpass", 700 + i * 180, 700 + i * 180, 0.25, 0.01, 2);
+    s.thud(1.38, 1); s.boom(1.38); s.noise(1.38, 0.5, "highpass", 3500, 6000, 0.5); for (let i = 0; i < 14; i++) s.tone(1.4 + Math.random() * 0.5, 2500 + Math.random() * 3000, 2000, 0.08, "sine", 0.04);
+    [2.0, 2.57, 3.14, 3.71].forEach(x => s.thud(x, 0.35)); s.sting(2.3, 82); },
+};
+
+/** Keeper of Secrets / N'Kari: pink mist rolls in from both sides; long sharp arms rise through it (bound: chained). */
+function limb(c: Ctx, pts: number[][], w0: number, w1: number) {
+  const L: number[][] = [], R: number[][] = [];
+  for (let i = 0; i < pts.length; i++) {
+    const [x, y] = pts[i], [x2, y2] = pts[Math.min(i + 1, pts.length - 1)], [x0, y0] = pts[Math.max(i - 1, 0)];
+    const dx = x2 - x0, dy = y2 - y0, l = Math.hypot(dx, dy) || 1, w = lerp(w0, w1, i / (pts.length - 1));
+    L.push([x - (dy / l) * w, y + (dx / l) * w]); R.unshift([x + (dy / l) * w, y - (dx / l) * w]);
+  }
+  poly(c, [...L, ...R]);
+}
+function armPoints(bx: number, by: number, lens: number[], angs: number[]) {
+  // the angle eases from one segment to the next, so the limb bends in a curve instead of breaking at the joints
+  const out = [[bx, by]]; let x = bx, y = by;
+  lens.forEach((l, i) => { const a0 = angs[Math.max(0, i - 1)], a1 = angs[i], n = 8; for (let k = 1; k <= n; k++) { const a = lerp(a0, a1, Math.min(1, (k / n) * 1.6)); x += Math.cos(a) * l / n; y += Math.sin(a) * l / n; out.push([x, y]); } });
+  return out;
+}
+const mist = (chained: boolean): Scene => ({
+  T: 5.7, card: 2.95, html: entranceHtml,
+  init(v) {
+    const r = rng(chained ? 41 : 37), { W, H, D } = v, cols = ["255,130,200", "200,90,225", "255,205,235", "235,110,180"];
+    v.S.blobs = [...Array(80)].map((_, i) => ({ side: i % 2 ? 1 : -1, y: r() * H, r: (120 + r() * 260) * D, d: r() * 0.7, ph: r() * 9, col: cols[i % 4], a: 0.12 + r() * 0.18, front: r() < 0.35, reach: 0.25 + r() * 0.3 }));
+  },
+  frame(v) {
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle;
+    const strain = chained ? Math.max(pulse(t, 2.3, 0.08), pulse(t, 2.65, 0.08), pulse(t, 3.6, 0.1)) : 0;
+    react(v, 0.4 * seg(t, 0, 0.6), 0.35 * seg(t, 0, 0.6), 0.6 * strain, ` blur(${(2 * seg(t, 0.3, 1.5)).toFixed(1)}px)`);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.5 * strain);
+    dim(v, 0.7 * seg(t, 0, 0.6), "22,6,26");
+    const drawMist = (front: boolean) => {
+      c.globalCompositeOperation = "screen";
+      for (const b of S.blobs) { if (b.front !== front) continue;
+        const k = oc(seg(t, 0.05 + b.d, 2.1 + b.d)), x = b.side < 0 ? lerp(-b.r, W * b.reach, k) : lerp(W + b.r, W * (1 - b.reach), k);
+        blob(c, x + Math.sin(idle * 0.7 + b.ph) * 30 * D, b.y + Math.cos(idle * 0.5 + b.ph) * 20 * D, b.r, b.col, b.a * k); }
+      c.globalCompositeOperation = "source-over";
+    };
+    drawMist(false);
+    // a hand rises out of the mist and faces you, the one looking at the screen: palm toward you, fingers up — and they
+    // fold toward you and open again, the index first, over and over. Come to me.
+    const p = oc(seg(t, 0.9, 2.3)), u = H / 800 * 1.3;
+    if (p > 0) {
+      const tw = chained ? Math.sin(idle * 23) * 6 * u * strain * 6 : 0;
+      const hx = W * 0.5 + Math.sin(idle * 0.7) * 10 * u + tw, hy = lerp(H + 220 * u, H * 0.36, p) + Math.sin(idle * 0.9) * 6 * u;
+      c.save(); c.lineCap = "round"; c.lineJoin = "round";
+      // the forearm, coming up out of the mist toward us
+      const ag = c.createLinearGradient(0, H, 0, hy); ag.addColorStop(0, "#4a2056"); ag.addColorStop(1, "#d2b4dc"); c.fillStyle = ag;
+      c.beginPath(); c.moveTo(hx - 70 * u, H + 40 * u); c.quadraticCurveTo(hx - 52 * u, (H + hy) / 2, hx - 44 * u, hy + 30 * u); c.lineTo(hx + 44 * u, hy + 30 * u); c.quadraticCurveTo(hx + 52 * u, (H + hy) / 2, hx + 70 * u, H + 40 * u); c.closePath(); c.fill();
+      // the palm, facing out of the screen
+      c.shadowColor = "rgba(255,120,200,.85)"; c.shadowBlur = 26 * u;
+      const pg = c.createRadialGradient(hx, hy - 20 * u, 10 * u, hx, hy - 10 * u, 80 * u); pg.addColorStop(0, "#f6eaf8"); pg.addColorStop(1, "#cfaedb"); c.fillStyle = pg;
+      c.beginPath(); c.moveTo(hx - 48 * u, hy + 34 * u); c.quadraticCurveTo(hx - 62 * u, hy - 20 * u, hx - 54 * u, hy - 70 * u); c.lineTo(hx + 54 * u, hy - 74 * u); c.quadraticCurveTo(hx + 62 * u, hy - 20 * u, hx + 48 * u, hy + 34 * u); c.closePath(); c.fill(); c.shadowBlur = 0;
+      c.strokeStyle = "rgba(150,100,170,.45)"; c.lineWidth = 2 * u; c.beginPath(); c.moveTo(hx - 40 * u, hy - 30 * u); c.quadraticCurveTo(hx, hy - 18 * u, hx + 44 * u, hy - 40 * u); c.moveTo(hx - 30 * u, hy + 10 * u); c.quadraticCurveTo(hx - 4 * u, hy - 6 * u, hx + 10 * u, hy - 50 * u); c.stroke();
+      // four fingers: each joint bends toward the viewer, so a segment's height on screen is its length times cos(bend);
+      // past a right angle it folds down over the palm and the nail comes into view
+      const base = [[-40, -70, 0.06], [-14, -76, 0.02], [12, -76, -0.02], [37, -70, -0.07]], lens = [[40, 28, 22], [48, 34, 26], [46, 32, 25], [38, 27, 21]];
+      base.forEach(([bx2, by2, lean], i) => {
+        const cyc = ((idle * 1.5 - (i === 1 ? 0 : 0.1 + i * 0.06)) % 1 + 1) % 1, fold = Math.sin(Math.PI * Math.min(1, cyc * 1.6)) ** 1.4, k = (i === 1 ? 1 : 0.85) * fold;
+        let x = hx + (bx2 as number) * u, y = hy + (by2 as number) * u, th = 0; const pts = [[x, y, 0]];
+        lens[i].forEach((l, j) => { th += [0.5, 1.0, 0.9][j] * k * 1.25; x += Math.sin(lean as number) * l * u * Math.cos(th); y -= l * u * Math.cos(th); pts.push([x, y, th]); });
+        const w = [26, 22, 18].map(q => q * u * (i === 3 ? 0.85 : 1));
+        for (let j = 0; j < 3; j++) { const shade = 90 - Math.min(30, Math.abs(Math.sin(pts[j + 1][2])) * 26); c.strokeStyle = `hsl(290,40%,${shade}%)`; c.lineWidth = w[j]; c.beginPath(); c.moveTo(pts[j][0], pts[j][1]); c.lineTo(pts[j + 1][0], pts[j + 1][1]); c.stroke(); }
+        const [nx, ny, nth] = pts[3];
+        if (nth > Math.PI / 2) { c.fillStyle = "#4a0f52"; c.beginPath(); c.ellipse(nx, ny + 6 * u, w[2] * 0.32, 12 * u, 0, 0, TAU); c.fill(); poly(c, [[nx - w[2] * 0.3, ny + 10 * u], [nx, ny + 40 * u], [nx + w[2] * 0.3, ny + 10 * u]]); c.fill(); }
+        else { c.fillStyle = "#4a0f52"; poly(c, [[nx - w[2] * 0.25, ny + 2 * u], [nx, ny - 26 * u * Math.cos(nth)], [nx + w[2] * 0.25, ny + 2 * u]]); c.fill(); }
+      });
+      // the thumb, out to the side
+      c.strokeStyle = "#e6d2ec"; c.lineWidth = 24 * u; c.beginPath(); c.moveTo(hx - 50 * u, hy + 10 * u); c.quadraticCurveTo(hx - 84 * u, hy - 10 * u, hx - 92 * u, hy - 44 * u); c.stroke();
+      c.fillStyle = "#4a0f52"; poly(c, [[hx - 98 * u, hy - 46 * u], [hx - 96 * u, hy - 76 * u], [hx - 86 * u, hy - 48 * u]]); c.fill();
+      c.restore();
+      if (chained && p > 0.8) { // the Chains of Malerion: a manacle on the wrist, chains taut out to both edges
+        const mx = hx, my = hy + 60 * u;
+        for (const side of [-1, 1]) { const tx = side < 0 ? -20 * u : W + 20 * u, ty = H * 0.62, dx = tx - mx, dy = ty - my, L = Math.hypot(dx, dy), n = Math.floor(L / (22 * u));
+          c.save(); c.strokeStyle = "rgba(190,210,255,.9)"; c.lineWidth = 3 * u; c.shadowColor = "rgba(150,180,255,.9)"; c.shadowBlur = 10 * u * (0.5 + strain);
+          for (let k = 0; k < n; k++) { const uu = k / n, x = mx + dx * uu + Math.sin(idle * 30 + k) * strain * 3 * u, y = my + dy * uu; c.beginPath(); c.ellipse(x, y, 11 * u, 6 * u, Math.atan2(dy, dx) + (k % 2 ? Math.PI / 2 : 0), 0, TAU); c.stroke(); }
+          c.restore(); }
+        c.save(); c.fillStyle = "#8a96b8"; c.strokeStyle = "rgba(200,220,255,.9)"; c.lineWidth = 2 * u; c.fillRect(mx - 56 * u, my - 16 * u, 112 * u, 32 * u); c.strokeRect(mx - 56 * u, my - 16 * u, 112 * u, 32 * u); c.restore();
+      }
+    }
+    drawMist(true);
+    cardBand(v, seg(t, 2.8, 3.2) * (1 - seg(t, 5.25, 5.7)));
+    entranceText(v, 2.95, 5.7);
+  },
+  sound(s) { s.shimmer(0.1, 4.6); s.whoosh(0.15, 2.2, 0.28); s.drone(0.3, 4.8, 55); if (chained) { s.clank(2.3); s.clank(2.65); s.clank(3.6); } s.sting(2.95, 104); },
+});
+
+/** Great Unclean One: a cloud of flies, green fog and slime that drips from the top. */
+const plague: Scene = {
+  T: 5.2, card: 2.6, html: entranceHtml,
+  init(v) { const r = rng(53), { W, H, D } = v; v.S.flies = [...Array(280)].map(() => ({ x: r() * W, y: H * (0.3 + r() * 0.8), a: r() * TAU, sp: (60 + r() * 160) * D })); v.S.drips = [...Array(16)].map(() => ({ x: r() * W, at: 0.3 + r() * 2, len: (40 + r() * 120) * D, w: (6 + r() * 10) * D })); v.S.fall = [] as P[]; v.S.r = r; },
+  frame(v) {
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle;
+    react(v, 0.7 * seg(t, 0, 0.5), 0.4 * seg(t, 0, 0.5), 0.1);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); dim(v, 0.72 * seg(t, 0, 0.5), "10,14,4");
+    for (let i = 0; i < 14; i++) blob(c, (i / 13) * W, H - Math.sin(i * 1.7 + idle * 0.6) * 40 * D, (180 + (i % 3) * 60) * D, "90,120,30", 0.22 * seg(t, 0.1, 1.4));
+    for (const d of S.drips) { const k = seg(t, d.at, d.at + 0.8); if (k <= 0) continue; const l = d.len * oc(k); c.fillStyle = "rgba(120,150,40,.9)"; c.beginPath(); c.moveTo(d.x - d.w, 0); c.quadraticCurveTo(d.x - d.w * 0.4, l * 0.7, d.x, l); c.quadraticCurveTo(d.x + d.w * 0.4, l * 0.7, d.x + d.w, 0); c.fill();
+      if (k >= 1 && !d.dropped) { d.dropped = true; S.fall.push({ x: d.x, y: l, vx: 0, vy: 0, r: d.w * 0.6, life: 1.5, max: 1.5, col: "120,150,40", g: 1600, kind: 1 }); } }
+    stepP(v, S.fall, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${k})`; c2.beginPath(); c2.ellipse(p.x, p.y, p.r, p.r * 1.8, 0, 0, TAU); c2.fill(); });
+    c.fillStyle = "#0b0d06";
+    const shown = seg(t, 0, 1.2) * S.flies.length;
+    S.flies.forEach((f: any, fi: number) => { f.a += (S.r() - 0.5) * 18 * v.dt; const cx = W / 2 + Math.cos(idle * 0.4) * W * 0.2, cy = H * 0.45; f.a += Math.sign(Math.atan2(cy - f.y, cx - f.x) - f.a) * v.dt * 0.6;
+      f.x += Math.cos(f.a) * f.sp * v.dt; f.y += Math.sin(f.a) * f.sp * v.dt; if (fi > shown) return;
+      c.beginPath(); c.arc(f.x, f.y, 2.2 * D, 0, TAU); c.fill(); c.fillStyle = "rgba(200,220,160,.35)"; c.fillRect(f.x - 3 * D, f.y - 3 * D * (Math.sin(idle * 60 + f.a) > 0 ? 1 : 0.4), 6 * D, 1.5 * D); c.fillStyle = "#0b0d06"; });
+    cardBand(v, seg(t, 2.45, 2.85) * (1 - seg(t, 4.75, 5.2))); entranceText(v, 2.6, 5.2);
+  },
+  sound(s) { s.buzz(0.05, 5); s.noise(0.3, 4, "lowpass", 220, 160, 0.2, 1); s.sting(2.6, 87); },
+};
+
+/** Lord of Change: blue and pink warpfire and falling feathers. */
+const warpfire: Scene = {
+  T: 5.2, card: 2.6, html: entranceHtml,
+  init(v) { const r = rng(61), { W, H, D } = v; v.S.fl = [...Array(46)].map(() => ({ x: r(), h: 0.25 + r() * 0.45, w: 0.03 + r() * 0.05, p: r() * 9, v: 2 + r() * 3, blue: r() < 0.55 })); v.S.fe = [...Array(30)].map(() => ({ x: r() * W, y: -r() * H, s: (14 + r() * 18) * D, rot: r() * TAU, vr: (r() - 0.5) * 2, vy: (40 + r() * 70) * D, sw: r() * 9 })); },
+  frame(v) {
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle;
+    react(v, 0.5 * seg(t, 0, 0.5), 0.4 * seg(t, 0, 0.5), 0, ` hue-rotate(${(40 * Math.sin(idle * 1.5)).toFixed(0)}deg)`);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); dim(v, 0.72 * seg(t, 0, 0.5), "6,8,22");
+    c.globalCompositeOperation = "screen";
+    for (const f of S.fl) { const fx = f.x * W, fb = H + 10, fh = H * f.h * (0.8 + 0.2 * Math.sin(idle * f.v + f.p)) * oc(seg(t, 0.2, 1.4)), fw = W * f.w, sw = Math.sin(idle * f.v * 1.3 + f.p) * fw * 0.5;
+      c.beginPath(); c.moveTo(fx - fw, fb); c.bezierCurveTo(fx - fw * 0.8, fb - fh * 0.45, fx + sw - fw * 0.2, fb - fh * 0.7, fx + sw, fb - fh); c.bezierCurveTo(fx + sw + fw * 0.2, fb - fh * 0.7, fx + fw * 0.8, fb - fh * 0.45, fx + fw, fb); c.closePath();
+      const g = c.createLinearGradient(0, fb, 0, fb - fh); g.addColorStop(0, f.blue ? "rgba(60,120,255,.7)" : "rgba(230,80,220,.7)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fill(); }
+    c.globalCompositeOperation = "source-over";
+    for (const f of S.fe) { f.y += f.vy * v.dt; f.rot += f.vr * v.dt; if (f.y > H + 40 * D) f.y = -40 * D; const x = f.x + Math.sin(idle + f.sw) * 40 * D;
+      c.save(); c.translate(x, f.y); c.rotate(f.rot); c.fillStyle = "rgba(120,170,255,.85)"; c.beginPath(); c.ellipse(0, 0, f.s * 0.28, f.s, 0, 0, TAU); c.fill(); c.strokeStyle = "rgba(255,200,250,.8)"; c.lineWidth = 1 * D; c.beginPath(); c.moveTo(0, -f.s); c.lineTo(0, f.s * 1.2); c.stroke(); c.restore(); }
+    cardBand(v, seg(t, 2.45, 2.85) * (1 - seg(t, 4.75, 5.2))); entranceText(v, 2.6, 5.2);
+  },
+  sound(s) { s.shimmer(0.1, 4.6); s.whoosh(0.2, 1.8, 0.3); s.sting(2.6, 117); },
+};
+
+/** Asvar Blacksail: black sails rise over a grey sea, a war horn, ash blowing in the wind. */
+function sail(c: Ctx, x: number, y: number, s: number, tilt = 0) {
+  c.save(); c.translate(x, y); c.rotate(tilt); c.fillStyle = "#050507"; c.strokeStyle = "#050507"; c.lineWidth = Math.max(1, s * 0.04);
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -s * 1.5); c.stroke();
+  poly(c, [[-s * 0.5, -s * 1.35], [s * 0.5, -s * 1.35], [s * 0.62, -s * 0.35], [s * 0.4, -s * 0.42], [s * 0.25, -s * 0.3], [0, -s * 0.4], [-s * 0.25, -s * 0.3], [-s * 0.42, -s * 0.42], [-s * 0.62, -s * 0.35]]); c.fill();
+  poly(c, [[-s * 0.9, 0], [s * 0.9, 0], [s * 0.6, s * 0.18], [-s * 0.6, s * 0.18]]); c.fill(); c.restore();
+}
+function sea(v: V, hz: number, warm: number) {
+  const { c, W, H, D } = v, idle = v.t + v.idle;
+  const g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, `rgb(${lerp(20, 60, warm)},${lerp(24, 90, warm)},${lerp(34, 150, warm)})`); g.addColorStop(1, `rgb(${lerp(48, 250, warm)},${lerp(54, 190, warm)},${lerp(66, 140, warm)})`);
+  c.fillStyle = g; c.fillRect(0, 0, W, hz);
+  const s = c.createLinearGradient(0, hz, 0, H); s.addColorStop(0, `rgb(${lerp(30, 120, warm)},${lerp(36, 100, warm)},${lerp(46, 110, warm)})`); s.addColorStop(1, `rgb(${lerp(8, 20, warm)},${lerp(10, 30, warm)},${lerp(14, 50, warm)})`);
+  c.fillStyle = s; c.fillRect(0, hz, W, H - hz);
+  c.strokeStyle = `rgba(255,255,255,${0.06 + 0.06 * warm})`; c.lineWidth = 1 * D;
+  for (let i = 0; i < 26; i++) { const y = hz + Math.pow(i / 26, 1.6) * (H - hz), x = ((i * 137 + idle * 30 * (1 + i * 0.05)) % (W + 200)) - 100; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (60 + i * 8) * D, y); c.stroke(); }
+}
+const sails: Scene = {
+  T: 5.4, card: 2.7, html: entranceHtml,
+  init(v) { const r = rng(71), { W, H, D } = v; v.S.ships = [...Array(7)].map((_, i) => ({ x: W * (0.08 + i * 0.14 + (r() - 0.5) * 0.05), s: (40 + r() * 70) * D * (i % 2 ? 0.8 : 1.1), d: r() * 0.5 + i * 0.12 })); v.S.ash = [...Array(220)].map(() => ({ x: r() * W, y: r() * H, v: (300 + r() * 500) * D, s: (1 + r() * 2.5) * D })); },
+  frame(v) {
+    const { c, W, H, D, t } = v, S = v.S, hz = H * 0.6, horn = pulse(t, 0.6, 0.3) + pulse(t, 1.7, 0.3);
+    react(v, 0.8 * seg(t, 0, 0.5), 0.5 * seg(t, 0, 0.5), 0.25 * horn);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.2 * horn);
+    c.globalAlpha = seg(t, 0, 0.5); sea(v, hz, 0);
+    for (const sh of S.ships) { const k = oc(seg(t, 0.4 + sh.d, 1.7 + sh.d)); if (k <= 0) continue; sail(c, sh.x, hz + sh.s * 0.2 + (1 - k) * sh.s * 1.7, sh.s, Math.sin(t * 1.2 + sh.x) * 0.03); }
+    c.globalAlpha = 1; c.fillStyle = "rgba(200,200,210,.55)";
+    for (const a of S.ash) { a.x -= a.v * v.dt; if (a.x < -10) a.x = W + 10; c.fillRect(a.x, a.y + Math.sin(a.x * 0.01) * 10 * D, a.s * 3, a.s); }
+    cardBand(v, seg(t, 2.55, 2.95) * (1 - seg(t, 4.95, 5.4))); entranceText(v, 2.7, 5.4);
+  },
+  sound(s) { s.wind(0, 5.2, 0.25); s.horn(0.5, 1.6, 65); s.horn(1.6, 1.8, 58); s.sting(2.7, 73); },
+};
+
+/** The Caledorian dragon: a vast wing shadow passes over, then fire sweeps the ground. */
+function wing(c: Ctx, x: number, y: number, s: number, flap: number) {
+  const P = (u: number, w: number) => [u * s, w * s];
+  const wr = P(0.42, -0.5 - flap * 0.1), tips = [P(1.4, -0.3 - flap * 0.15), P(1.18, 0.06), P(0.88, 0.26), P(0.52, 0.34)], body = P(0.04, 0.24);
+  c.save(); c.translate(x, y); c.fillStyle = "#040202";
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(wr[0], wr[1]); c.lineTo(tips[0][0], tips[0][1]);
+  for (let i = 1; i < tips.length; i++) { const a = tips[i - 1], b = tips[i]; c.quadraticCurveTo((a[0] + b[0]) / 2 - s * 0.06, (a[1] + b[1]) / 2 - s * 0.1, b[0], b[1]); }
+  c.quadraticCurveTo(s * 0.3, s * 0.2, body[0], body[1]); c.closePath(); c.fill();
+  c.strokeStyle = "rgba(255,120,60,.55)"; c.lineWidth = s * 0.006; c.stroke();
+  c.strokeStyle = "#140806"; c.lineWidth = s * 0.012; for (const tp of tips) { c.beginPath(); c.moveTo(wr[0], wr[1]); c.lineTo(tp[0], tp[1]); c.stroke(); }
+  c.restore();
+}
+const wings: Scene = {
+  T: 5.5, card: 2.95, html: entranceHtml,
+  init(v) { const r = rng(83); v.S.flame = [] as P[]; v.S.embers = [] as P[]; v.S.r = r; v.S.streak = [...Array(60)].map(() => ({ x: r() * v.W, y: r() * v.H, v: (900 + r() * 900) * v.D })); },
+  frame(v) {
+    const { c, W, H, D, t } = v, S = v.S, beat = pulse(t, 0.75, 0.15) + pulse(t, 1.25, 0.15), fire = seg(t, 1.95, 2.1) * (1 - seg(t, 2.75, 2.95));
+    react(v, 0.7 * seg(t, 0, 0.5), 0.45 * seg(t, 0, 0.5) + 0.3 * pulse(t, 1.1, 0.35), 0.3 * beat + 0.4 * fire);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.25 * beat + 0.3 * fire);
+    dim(v, 0.62 * seg(t, 0, 0.5), "14,6,4");
+    c.strokeStyle = "rgba(255,230,200,.18)"; c.lineWidth = 1 * D; for (const s of S.streak) { s.x -= s.v * v.dt; if (s.x < -100) s.x = W + 100; c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x + 80 * D, s.y); c.stroke(); }
+    const wk = seg(t, 0.45, 1.85); if (wk > 0 && wk < 1) { const s = W * 0.9, sky = Math.sin(Math.PI * wk);
+      const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(120,20,10,${0.75 * sky})`); g.addColorStop(1, `rgba(255,140,50,${0.75 * sky})`); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      wing(c, lerp(W * 1.25, -W * 1.5, wk), H * 0.62 + Math.sin(wk * 6) * 30 * D, s, Math.sin(wk * 9)); }
+    if (fire > 0) for (let i = 0; i < 26; i++) S.flame.push({ x: W + 20 * D, y: H * 0.72 + (S.r() - 0.5) * 90 * D, vx: -(1300 + S.r() * 900) * D, vy: (S.r() - 0.5) * 260 * D, r: (18 + S.r() * 34) * D, life: 1.1, max: 1.1, col: "", g: -60, drag: 0.4 });
+    c.globalCompositeOperation = "lighter";
+    stepP(v, S.flame, (c2, p, k) => { const col = k > 0.7 ? "255,240,180" : k > 0.4 ? "255,150,40" : "200,50,20"; blob(c2, p.x, p.y, p.r * (1.6 - k * 0.6), col, 0.55 * k);
+      if (S.r() < 0.04) S.embers.push({ x: p.x, y: p.y, vx: (S.r() - 0.5) * 80 * D, vy: -(60 + S.r() * 140) * D, r: (1.5 + S.r() * 2) * D, life: 2.5, max: 2.5, col: "255,170,60", g: -20 }); });
+    stepP(v, S.embers, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${k})`; c2.beginPath(); c2.arc(p.x, p.y, p.r, 0, TAU); c2.fill(); });
+    c.globalCompositeOperation = "source-over";
+    cardBand(v, seg(t, 2.8, 3.2) * (1 - seg(t, 5.05, 5.5))); entranceText(v, 2.95, 5.5);
+  },
+  sound(s) { s.wind(0, 5.3, 0.22); s.whoosh(0.6, 0.6, 0.55); s.whoosh(1.1, 0.6, 0.55); s.roar(1.85, 1.3, 0.38); s.fire(1.95, 1.0); s.sting(2.95, 98); },
+};
+
+// ================================================================ DEFEATS
+
+/** Dawn sky (land or sea), parting clouds and a rising sun with slow rays. */
+function dawnSky(v: V, k: number, seaHz: number | null) {
+  const { c, W, H, D } = v, idle = v.t + v.idle, hz = seaHz ?? H * 0.82;
+  if (seaHz) sea(v, hz, k);
+  else { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgb(${lerp(10, 58, k)},${lerp(6, 92, k)},${lerp(14, 150, k)})`); g.addColorStop(0.6, `rgb(${lerp(14, 205, k)},${lerp(8, 130, k)},${lerp(16, 120, k)})`); g.addColorStop(1, `rgb(${lerp(18, 250, k)},${lerp(10, 200, k)},${lerp(18, 140, k)})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  const sy = lerp(hz + 60 * D, hz - H * 0.12, k), R = Math.min(W, H) * 0.09;
+  c.save(); c.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.27 + Math.sin(idle * 0.25 + i * 1.7) * 0.05, w = 0.02 + ((i * 37) % 5) * 0.012, L = H * 1.2; c.beginPath(); c.moveTo(W / 2, sy); c.lineTo(W / 2 + Math.cos(a - w) * L, sy + Math.sin(a - w) * L); c.lineTo(W / 2 + Math.cos(a + w) * L, sy + Math.sin(a + w) * L); c.closePath(); c.fillStyle = `rgba(255,220,150,${(0.025 + 0.02 * Math.sin(idle * 0.7 + i)) * k})`; c.fill(); }
+  blob(c, W / 2, sy, R * 4, "255,200,120", 0.5 * k); blob(c, W / 2, sy, R, "255,250,225", k);
+  if (seaHz) for (let i = 0; i < 18; i++) { const y = hz + 4 * D + i * i * 1.6 * D, w = (R * 1.6) * (1 - i / 22) * (0.7 + 0.3 * Math.sin(idle * 3 + i)); c.fillStyle = `rgba(255,220,160,${0.35 * k * (1 - i / 18)})`; c.fillRect(W / 2 - w / 2, y, w, 2 * D); }
+  c.restore();
+  if (!seaHz) { c.fillStyle = `rgb(${lerp(4, 30, k)},${lerp(3, 22, k)},${lerp(6, 34, k)})`; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 20 * D) c.lineTo(x, hz + Math.sin(x / (90 * D)) * 18 * D + Math.sin(x / (37 * D)) * 6 * D); c.lineTo(W, H); c.closePath(); c.fill(); }
+}
+const POWER: Record<string, string> = { khorne: "230,40,50", slaanesh: "240,110,210", nurgle: "150,190,60", tzeentch: "80,140,255", chaos: "220,210,190", dragon: "255,150,50", skaven: "120,230,80", greenskin: "200,170,60" };
+
+/** Daemons: cracks engraved one by one with light leaking, a held breath of white heat, the burst, then dawn. */
+const shatter = (seaView: boolean): Scene => ({
+  T: 6.2, hold: true, card: 3.5, html: victoryHtml,
+  init(v, d) {
+    const r = rng(91), { W, H, D } = v, R = Math.min(W, H) * 0.15;
+    v.S.cracks = [0.55, 1.0, 1.35, 1.6, 1.8, 1.95, 2.06].map(at => { const a = r() * TAU, pts = [[0, 0]]; let x = 0, y = 0, ang = a; const n = 7 + Math.floor(r() * 3);
+      for (let i = 0; i < n; i++) { ang += (r() - 0.5) * 0.9; const l = R * (0.22 + r() * 0.22); x += Math.cos(ang) * l; y += Math.sin(ang) * l; pts.push([x, y]); } return { at, a, pts }; });
+    v.S.shards = [] as P[]; v.S.ash = [] as P[]; v.S.burst = false; v.S.r = r; v.S.R = R; v.S.col = POWER[d.power] ?? "230,40,50";
+    v.S.clouds = [...Array(10)].map((_, i) => ({ x: (i / 9) * W, y: H * (0.1 + r() * 0.4), r: (160 + r() * 200) * D, s: i < 5 ? -1 : 1 }));
+  },
+  frame(v) {
+    const { c, W, H, D, t } = v, S = v.S, cx = W / 2, cy = H * 0.42, R = S.R, col = S.col;
+    const crackHit = Math.max(...S.cracks.map((k: any) => pulse(t, k.at + 0.04, 0.06))), boom = pulse(t, 2.5, 0.15);
+    react(v, 0.9 * (1 - seg(t, 3.0, 5.0)), 0.6 * (1 - seg(t, 2.6, 4.5)), 0.35 * crackHit + boom);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.3 * crackHit + 0.9 * boom);
+    const dawn = io(seg(t, 2.55, 4.8));
+    if (dawn > 0) dawnSky(v, dawn, seaView ? H * 0.66 : null);
+    dim(v, 0.94 * (1 - dawn), "5,2,8");
+    // the clouds part
+    if (dawn > 0) for (const cl2 of S.clouds) blob(c, cl2.x + cl2.s * W * 0.6 * io(seg(t, 2.6, 4.6)), cl2.y, cl2.r, "12,8,16", 0.85 * (1 - seg(t, 3.0, 5.0)));
+    if (t < 2.47) {
+      // the daemon's heart: heavier with every crack, white hot before it bursts
+      const held = seg(t, 2.06, 2.42), n = S.cracks.filter((k: any) => t >= k.at).length;
+      const rgb = held > 0 ? `${Math.round(lerp(+col.split(",")[0], 255, held))},${Math.round(lerp(+col.split(",")[1], 250, held))},${Math.round(lerp(+col.split(",")[2], 240, held))}` : col;
+      blob(c, cx, cy, R * (2.4 + held * 1.2), rgb, (0.25 + n * 0.06) * (0.85 + 0.15 * Math.sin(t * (6 + n * 2))) + held * 0.4);
+      c.fillStyle = "#0a0408"; c.beginPath(); c.arc(cx, cy, R * (1 + held * 0.08), 0, TAU); c.fill();
+      c.save(); c.strokeStyle = `rgba(${rgb},.6)`; c.lineWidth = 2 * D; c.shadowColor = `rgba(${rgb},.9)`; c.shadowBlur = 20 * D; c.stroke(); c.restore();
+      for (const k of S.cracks) { if (t < k.at) continue; const p = seg(t, k.at, k.at + 0.12), m = Math.max(1, Math.round(p * (k.pts.length - 1)));
+        c.save(); c.globalCompositeOperation = "lighter"; // light leaking from the crack
+        const lx = Math.cos(k.a), ly = Math.sin(k.a); c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(k.a - 0.08) * W, cy + Math.sin(k.a - 0.08) * W); c.lineTo(cx + Math.cos(k.a + 0.08) * W, cy + Math.sin(k.a + 0.08) * W); c.closePath();
+        c.fillStyle = `rgba(255,230,190,${0.06 + 0.1 * pulse(t, k.at + 0.05, 0.1) + held * 0.1})`; c.fill(); void lx; void ly;
+        c.strokeStyle = "rgba(255,245,220,.95)"; c.lineWidth = 2.2 * D; c.shadowColor = "rgba(255,220,160,1)"; c.shadowBlur = 14 * D; c.beginPath();
+        for (let i = 0; i <= m; i++) { const [x, y] = k.pts[i]; i ? c.lineTo(cx + x, cy + y) : c.moveTo(cx + x, cy + y); } c.stroke(); c.restore(); }
+      if (held > 0) dim(v, 0.25 * held, "255,250,240");
+    }
+    if (t >= 2.47 && !S.burst) { S.burst = true;
+      for (let i = 0; i < 240; i++) { const a = S.r() * TAU, sp = (300 + S.r() * 1100) * D; S.shards.push({ x: cx + Math.cos(a) * R * 0.6, y: cy + Math.sin(a) * R * 0.6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 200 * D, r: (3 + S.r() * 12) * D, life: 1.6 + S.r() * 1.4, max: 3, col: S.r() < 0.4 ? col : "20,8,16", g: 900, rot: S.r() * TAU, vr: (S.r() - 0.5) * 14 }); }
+      for (let i = 0; i < 140; i++) S.ash.push({ x: S.r() * W, y: S.r() * H * 0.8, vx: (S.r() - 0.5) * 30 * D, vy: (20 + S.r() * 40) * D, r: (1 + S.r() * 2.5) * D, life: 3 + S.r() * 3, max: 6, col: "40,30,40", g: 0 }); }
+    if (t >= 2.47) dim(v, pulse(t, 2.5, 0.09), "255,252,245");
+    stepP(v, S.shards, (c2, p, k) => { c2.save(); c2.translate(p.x, p.y); c2.rotate(p.rot!); c2.fillStyle = `rgba(${p.col},${Math.min(1, k * 1.5)})`; poly(c2, [[-p.r, -p.r * 0.3], [p.r, 0], [-p.r * 0.2, p.r * 0.6]]); c2.fill(); c2.restore(); });
+    stepP(v, S.ash, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${0.6 * Math.min(1, k * 2)})`; c2.fillRect(p.x + Math.sin(p.life * 2) * 8 * D, p.y, p.r * 2, p.r); });
+    c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 3.3, 3.8) * 0.75); victoryText(v, 3.5);
+  },
+  sound(s) { s.drone(0, 2.5, 49); [0.55, 1.0, 1.35, 1.6, 1.8, 1.95, 2.06].forEach(x => s.crack(x)); s.whine(2.06, 0.38); s.boom(2.47); s.dawn(2.9); s.chime(3.5, 1568); },
+});
+
+/** Queek: the rats flee into cracks, the tunnel comes down, silence, then dwarf lanterns are lit one by one. */
+const tunnel: Scene = {
+  T: 6.2, hold: true, card: 4.0, html: victoryHtml,
+  init(v) {
+    const r = rng(101), { W, H, D } = v;
+    v.S.rats = [...Array(160)].map(() => ({ x: r() * W, y: r() * H, s: (8 + r() * 14) * D, v: (0.9 + r() * 0.8) * W, ph: r() * 9 }));
+    v.S.rocks = [...Array(90)].map(() => ({ at: 0.9 + r() * 1.1, x: r() * W, s: (10 + r() * 50) * D, pts: [...Array(7)].map((_, i) => { const a = (i / 7) * TAU; return [Math.cos(a) * (0.7 + r() * 0.5), Math.sin(a) * (0.7 + r() * 0.5)]; }), y: 0, vy: 0, rot: r() * TAU, vr: (r() - 0.5) * 6, rest: false, live: false }));
+    v.S.dust = [] as P[]; v.S.r = r;
+  },
+  frame(v) {
+    const { c, W, H, D, t } = v, S = v.S, floor = H * 0.86, quake = seg(t, 0.9, 1.1) * (1 - seg(t, 2.0, 2.3));
+    react(v, 0.85, 0.55 * (1 - seg(t, 3.5, 5)), 0.6 * quake);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.5 * quake);
+    dim(v, 0.9, "8,6,5");
+    // the tide turns and runs, diving into the cracks
+    c.lineCap = "round";
+    for (const r of S.rats) { const k = seg(t, 0, 1.2), x = r.x + r.v * k * 1.3, y = r.y + (floor - r.y) * k * k; if (k >= 1 || x > W + 40 * D) continue;
+      c.save(); c.translate(x, y); c.scale(-1, 1); c.globalAlpha = 1 - k * 0.6; c.fillStyle = "#121014"; c.strokeStyle = "#121014"; c.lineWidth = Math.max(1, r.s * 0.09); drawRat(c, r.s, t * 18 + r.ph); c.restore(); }
+    // the collapse
+    for (const k of S.rocks) { if (t < k.at) continue; if (!k.live) { k.live = true; k.y = -k.s * 2; }
+      if (!k.rest) { k.vy += 2400 * D * v.dt; k.y += k.vy * v.dt; k.rot += k.vr * v.dt; if (k.y > floor - k.s * 0.5) { k.y = floor - k.s * 0.5; if (Math.abs(k.vy) > 300 * D) { k.vy = -k.vy * 0.25; for (let i = 0; i < 4; i++) S.dust.push({ x: k.x, y: floor, vx: (S.r() - 0.5) * 400 * D, vy: -(60 + S.r() * 160) * D, r: (30 + S.r() * 50) * D, life: 2.2, max: 2.2, col: "70,60,50", g: 0, drag: 1.5 }); } else { k.vy = 0; k.rest = true; } } }
+      c.save(); c.translate(k.x, k.y); c.rotate(k.rot); c.fillStyle = "#1d1814"; poly(c, k.pts.map(([x, y]: number[]) => [x * k.s, y * k.s])); c.fill(); c.strokeStyle = "rgba(120,100,80,.35)"; c.lineWidth = 1.5 * D; c.stroke(); c.restore(); }
+    stepP(v, S.dust, (c2, p, k) => blob(c2, p.x, p.y, p.r * (2 - k), p.col, 0.3 * k));
+    // the lanterns come back down the tunnel
+    const vx = W / 2, vy = H * 0.42;
+    for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 7; i++) {
+      const z = i / 7, at = 2.75 + i * 0.17 + (side > 0 ? 0.06 : 0), k = seg(t, at, at + 0.25); if (k <= 0) continue;
+      const x = vx + side * W * 0.44 * (1 - z * 0.88), y = vy + H * 0.2 * (1 - z * 0.88), s = (1 - z * 0.8), fl = 0.85 + 0.15 * Math.sin((t + v.idle) * 13 + i * 3);
+      c.globalCompositeOperation = "lighter"; blob(c, x, y, 160 * D * s, "255,170,80", 0.28 * k * fl); blob(c, x, y + 120 * D * s, 120 * D * s, "255,150,60", 0.12 * k); blob(c, x, y, 10 * D * s, "255,240,200", k); c.globalCompositeOperation = "source-over";
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 3.8, 4.3) * 0.75); victoryText(v, 4.0);
+  },
+  sound(s) { s.skitter(0, 1.2, 120, 0.1); s.rumble(0.9, 1.6, 0.6); for (let i = 0; i < 9; i++) s.noise(0.95 + i * 0.13, 0.25, "lowpass", 700, 120, 0.35); for (let i = 0; i < 7; i++) s.chime(2.75 + i * 0.17, 660 * Math.pow(1.122, i)); s.dawn(3.6); },
+};
+
+/** Skarsnik: the green wave breaks on a dwarf shield wall, the prodder's light dies, dawn over the Eight Peaks and the banner. */
+const PEAKS = [[0, 0.62], [0.08, 0.5], [0.15, 0.58], [0.23, 0.42], [0.31, 0.55], [0.38, 0.47], [0.46, 0.57], [0.5, 0.36], [0.54, 0.57], [0.62, 0.45], [0.7, 0.56], [0.77, 0.4], [0.85, 0.55], [0.92, 0.48], [1, 0.6]];
+const banner: Scene = {
+  T: 6.4, hold: true, card: 4.1, html: victoryHtml,
+  init(v) { const r = rng(113); v.S.spray = [] as P[]; v.S.spark = [] as P[]; v.S.r = r; v.S.burst = false;
+    v.S.horde = [...Array(500)].map(() => ({ x: (r() * 2 - 1) * (0.2 + r() * 1.6), z0: r() * 10, back: 0.6 + r() * 0.8, ph: r() * 9, hue: 85 + r() * 40, l: 22 + r() * 18 })); },
+  frame(v) {
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle, hitT = 0.9, hit = pulse(t, hitT, 0.12);
+    react(v, 0.85 * (1 - seg(t, 3, 5)), 0.55 * (1 - seg(t, 2.5, 4.5)), 0.9 * hit);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.8 * hit);
+    const dawn = io(seg(t, 2.3, 4.6)); dawnSky(v, dawn, null); dim(v, 0.92 * (1 - dawn), "5,4,3");
+    // the Eight Peaks, lit from the top as the sun comes
+    const pk = (u: number) => { for (let i = 1; i < PEAKS.length; i++) if (u <= PEAKS[i][0]) { const [a0, h0] = PEAKS[i - 1], [a1, h1] = PEAKS[i]; return lerp(h0, h1, (u - a0) / (a1 - a0)); } return 0.6; };
+    c.fillStyle = `rgb(${lerp(6, 34, dawn)},${lerp(5, 26, dawn)},${lerp(8, 38, dawn)})`; c.beginPath(); c.moveTo(0, H); PEAKS.forEach(([u, h]) => c.lineTo(u * W, h * H + H * 0.1)); c.lineTo(W, H); c.closePath(); c.fill();
+    if (dawn > 0) { c.save(); c.strokeStyle = `rgba(255,205,120,${0.8 * dawn})`; c.lineWidth = 2.5 * D; c.shadowColor = "rgba(255,190,100,.9)"; c.shadowBlur = 10 * D; c.beginPath(); PEAKS.forEach(([u, h], i) => { const y = h * H + H * 0.1; i ? c.lineTo(u * W, y) : c.moveTo(u * W, y); }); c.stroke(); c.restore(); }
+    // the shield wall holds; the horde breaks against it and runs back to the horizon
+    const wall = oc(seg(t, 0, 0.35)) * (1 - seg(t, 2.0, 2.4)), hz = H * 0.5;
+    if (t < 2.3) {
+      c.globalAlpha = 1 - seg(t, 1.9, 2.3);
+      horde(v, S.horde, hz, h => t < hitT ? lerp(9 + h.z0, 1.6 + h.z0 * 0.3, io(seg(t, 0, hitT))) : 1.6 + h.z0 * 0.3 + h.back * Math.pow(Math.max(0, t - hitT - 0.1), 1.6) * 10, "rgba(255,190,110,.5)");
+      c.globalAlpha = 1;
+    }
+    if (t >= hitT && t - v.dt < hitT) for (let i = 0; i < 90; i++) S.spray.push({ x: W * (0.15 + S.r() * 0.7), y: H * (0.55 + S.r() * 0.2), vx: (S.r() - 0.5) * 500 * D, vy: -(200 + S.r() * 600) * D, r: (2 + S.r() * 5) * D, life: 1.3, max: 1.3, col: S.r() < 0.6 ? "255,220,150" : "200,200,210", g: 1500 });
+    if (wall > 0) for (let i = 0; i < 9; i++) { const x = W * (0.06 + i * 0.11), y = H - H * 0.13 * wall + (i % 2) * 8 * D, r = H * 0.12; c.save(); c.globalAlpha = wall; c.fillStyle = "#2a1c10"; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.strokeStyle = "#c9a14a"; c.lineWidth = 4 * D; c.stroke(); c.fillStyle = "#c9a14a"; c.beginPath(); c.arc(x, y, r * 0.18, 0, TAU); c.fill(); c.strokeStyle = "rgba(201,161,74,.6)"; c.lineWidth = 2 * D; c.beginPath(); c.moveTo(x - r * 0.6, y); c.lineTo(x + r * 0.6, y); c.stroke(); c.restore(); }
+    stepP(v, S.spray, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${k})`; c2.beginPath(); c2.arc(p.x, p.y, p.r, 0, TAU); c2.fill(); });
+    // the prodder sputters out
+    const pa = seg(t, 1.2, 1.3) * (1 - seg(t, 1.95, 2.0)); if (pa > 0 && Math.sin(t * 47) > -0.3) { blob(c, W * 0.2, H * 0.24, 70 * D, "110,255,90", 0.35 * pa); blob(c, W * 0.2, H * 0.24, 10 * D, "220,255,200", pa); }
+    // the hold's great gate at the foot of the peaks: two bearded ancestor faces cut in the rock, light behind the doors
+    const gx = W * 0.5, gb = H * 0.68, gw = Math.min(W * 0.3, H * 0.46), gh = gw * 0.42, stone = `rgb(${Math.round(lerp(14, 70, dawn))},${Math.round(lerp(12, 60, dawn))},${Math.round(lerp(14, 58, dawn))})`;
+    // the rock the gate is cut into: a shoulder of the middle peak, and the ground before it
+    const rock = `rgb(${Math.round(lerp(6, 34, dawn))},${Math.round(lerp(5, 26, dawn))},${Math.round(lerp(8, 38, dawn))})`;
+    c.fillStyle = rock; poly(c, [[gx - gw * 0.9, H], [gx - gw * 0.7, gb - gh * 1.0], [gx - gw * 0.3, gb - gh * 1.25], [gx, gb - gh * 1.18], [gx + gw * 0.3, gb - gh * 1.3], [gx + gw * 0.72, gb - gh * 1.0], [gx + gw * 0.92, H]]); c.fill();
+    if (dawn > 0) { c.save(); c.strokeStyle = `rgba(255,205,120,${0.6 * dawn})`; c.lineWidth = 2 * D; c.beginPath(); c.moveTo(gx - gw * 0.7, gb - gh * 1.0); c.lineTo(gx - gw * 0.3, gb - gh * 1.25); c.lineTo(gx, gb - gh * 1.18); c.lineTo(gx + gw * 0.3, gb - gh * 1.3); c.lineTo(gx + gw * 0.72, gb - gh * 1.0); c.stroke(); c.restore(); }
+    c.fillStyle = stone; c.fillRect(gx - gw / 2, gb - gh, gw, gh); c.fillRect(gx - gw * 0.56, gb - gh * 0.25, gw * 1.12, gh * 0.25);
+    c.fillStyle = rock; for (let k = 0; k < 3; k++) c.fillRect(gx - gw * (0.62 + k * 0.08), gb + k * gh * 0.12, gw * (1.24 + k * 0.16), gh * 0.12);
+    c.fillRect(0, gb + gh * 0.36, W, H);
+    const door = oc(seg(t, 2.6, 3.4));
+    for (const side of [-1, 1]) { // ancestor faces: helm, brow, nose, a long beard
+      const fx = gx + side * gw * 0.3, fy = gb - gh * 0.72, fs = gh * 0.32;
+      c.fillStyle = `rgb(${Math.round(lerp(20, 95, dawn))},${Math.round(lerp(18, 82, dawn))},${Math.round(lerp(18, 70, dawn))})`;
+      c.beginPath(); c.arc(fx, fy, fs * 0.8, Math.PI, 0); c.fill(); c.fillRect(fx - fs * 0.85, fy - fs * 0.05, fs * 1.7, fs * 0.22);
+      poly(c, [[fx - fs * 0.75, fy + fs * 0.25], [fx + fs * 0.75, fy + fs * 0.25], [fx + fs * 0.5, fy + fs * 1.9], [fx, fy + fs * 2.1], [fx - fs * 0.5, fy + fs * 1.9]]); c.fill();
+      c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(fx - fs * 0.5, fy + fs * 0.25, fs * 0.32, fs * 0.12); c.fillRect(fx + fs * 0.18, fy + fs * 0.25, fs * 0.32, fs * 0.12);
+      poly(c, [[fx, fy + fs * 0.3], [fx - fs * 0.12, fy + fs * 0.7], [fx + fs * 0.12, fy + fs * 0.7]]); c.fill();
+      c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 2 * D; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(fx + k * fs * 0.18, fy + fs * 0.9); c.lineTo(fx + k * fs * 0.12, fy + fs * 1.85); c.stroke(); }
+    }
+    // the arched door, opening into warm light
+    const dw = gw * 0.22, dh = gh * 0.78;
+    c.fillStyle = "#050404"; c.beginPath(); c.moveTo(gx - dw / 2, gb); c.lineTo(gx - dw / 2, gb - dh * 0.65); c.arc(gx, gb - dh * 0.65, dw / 2, Math.PI, 0); c.lineTo(gx + dw / 2, gb); c.closePath(); c.fill();
+    if (door > 0) { c.save(); c.clip(); c.globalCompositeOperation = "lighter"; blob(c, gx, gb - dh * 0.3, dh, "255,190,100", 0.9 * door); c.restore(); blob(c, gx, gb, dw * 2.2, "255,170,80", 0.35 * door); }
+    // Belegar's standard rises over the gate: a golden ancestor face between curling horns, a red rune banner below
+    const px = gx, py = gb - gh * 1.2, pole = oc(seg(t, 2.8, 3.4)) * H * 0.12, up = oc(seg(t, 3.2, 3.8));
+    if (pole > 0) { const g = c.createLinearGradient(px - 3 * D, 0, px + 3 * D, 0); g.addColorStop(0, "#7a5418"); g.addColorStop(0.5, "#f0c868"); g.addColorStop(1, "#7a5418"); c.fillStyle = g; c.fillRect(px - 3 * D, py - pole, 6 * D, pole); }
+    if (up > 0) {
+      const top = py - pole, m = H * 0.06; c.save(); c.globalAlpha = up; c.shadowColor = "rgba(255,210,120,.9)"; c.shadowBlur = 22 * D;
+      const gold = c.createLinearGradient(0, top - m * 1.6, 0, top + m * 0.4); gold.addColorStop(0, "#fff0b0"); gold.addColorStop(0.5, "#e2b24a"); gold.addColorStop(1, "#8a5e1a");
+      c.strokeStyle = gold; c.lineWidth = 5 * D; c.lineCap = "round";
+      for (const side of [-1, 1]) { c.beginPath(); c.moveTo(px + side * m * 0.4, top - m * 0.9); c.bezierCurveTo(px + side * m * 1.4, top - m * 1.6, px + side * m * 1.9, top - m * 0.4, px + side * m * 1.2, top - m * 0.1); c.quadraticCurveTo(px + side * m * 0.9, top - m * 0.4, px + side * m * 1.1, top - m * 0.6); c.stroke(); }
+      c.fillStyle = gold; c.beginPath(); c.arc(px, top - m * 1.0, m * 0.5, Math.PI, 0); c.fill(); c.fillRect(px - m * 0.55, top - m * 1.02, m * 1.1, m * 0.16);
+      poly(c, [[px - m * 0.48, top - m * 0.86], [px + m * 0.48, top - m * 0.86], [px + m * 0.34, top + m * 0.2], [px, top + m * 0.42], [px - m * 0.34, top + m * 0.2]]); c.fill();
+      c.shadowBlur = 0; c.fillStyle = "rgba(70,40,10,.8)"; c.fillRect(px - m * 0.3, top - m * 0.72, m * 0.2, m * 0.08); c.fillRect(px + m * 0.1, top - m * 0.72, m * 0.2, m * 0.08);
+      poly(c, [[px, top - m * 0.66], [px - m * 0.07, top - m * 0.45], [px + m * 0.07, top - m * 0.45]]); c.fill();
+      c.strokeStyle = "rgba(90,55,15,.7)"; c.lineWidth = 1.5 * D; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(px + k * m * 0.1, top - m * 0.3); c.lineTo(px + k * m * 0.07, top + m * 0.25); c.stroke(); }
+      // the cloth: red with a gold border and an angular rune, hanging from a crossbar, stirring in the dawn wind
+      const bw = m * 2.0, bh = m * 2.6, by0 = top + m * 0.6, n = 12;
+      c.fillStyle = "#d8a84a"; c.fillRect(px - bw * 0.6, by0 - 3 * D, bw * 1.2, 6 * D);
+      const at = (u2: number, v2: number) => [px - bw / 2 + u2 * bw + Math.sin(v2 * 4 - idle * 3) * 5 * D * v2, by0 + v2 * bh];
+      c.beginPath(); for (let i = 0; i <= n; i++) { const [x, y] = at(i / n, 0); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+      for (let i = 0; i <= n; i++) { const [x, y] = at(1, i / n); c.lineTo(x, y); }
+      const [tx, ty] = at(0.5, 1.15); c.lineTo(tx, ty); for (let i = n; i >= 0; i--) { const [x, y] = at(0, i / n); c.lineTo(x, y); } c.closePath();
+      c.fillStyle = "#8e1d24"; c.fill(); c.strokeStyle = "#d8a84a"; c.lineWidth = 3 * D; c.stroke();
+      const [rx, ry] = at(0.5, 0.45); c.strokeStyle = "#e8c060"; c.lineWidth = 4 * D; c.beginPath();
+      c.moveTo(rx, ry - m * 0.6); c.lineTo(rx, ry + m * 0.6); c.moveTo(rx - m * 0.45, ry - m * 0.25); c.lineTo(rx, ry + m * 0.05); c.lineTo(rx + m * 0.45, ry - m * 0.25); c.moveTo(rx - m * 0.35, ry + m * 0.45); c.lineTo(rx + m * 0.35, ry + m * 0.45); c.stroke();
+      c.restore();
+      if (up >= 1 && !S.burst) { S.burst = true; for (let i = 0; i < 80; i++) { const a = S.r() * TAU, sp = (100 + S.r() * 380) * D; S.spark.push({ x: px, y: top - m, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120 * D, r: (1.5 + S.r() * 2.5) * D, life: 1.6, max: 1.6, col: "255,215,130", g: 300 }); } }
+    }
+    c.globalCompositeOperation = "lighter"; stepP(v, S.spark, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${k})`; c2.beginPath(); c2.arc(p.x, p.y, p.r, 0, TAU); c2.fill(); }); c.globalCompositeOperation = "source-over";
+    c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 3.9, 4.4) * 0.75); victoryText(v, 4.1);
+  },
+  sound(s) { s.roar(0, 1.0, 0.25); for (let i = 0; i < 16; i++) s.thud(Math.random() * 0.85, 0.15); s.clank(0.9); s.clank(0.95); s.clank(1.02); s.thud(0.9, 0.9); s.noise(1.2, 0.8, "highpass", 2500, 4000, 0.05, 0.05); s.tone(1.97, 400, 80, 0.2, "square", 0.05); s.horn(2.9, 2.4, 98); s.dawn(3.2); s.chime(3.7, 1175); },
+};
+
+/** Asvar Blacksail: the black sails burn and go under, smoke, then morning over the sea. */
+const sinking: Scene = {
+  T: 6.0, hold: true, card: 3.6, html: victoryHtml,
+  init(v) { const r = rng(127), { W, D } = v; v.S.ships = [...Array(6)].map((_, i) => ({ x: W * (0.1 + i * 0.16), s: (50 + r() * 60) * D, d: r() * 0.6, tilt: (r() - 0.5) * 0.6 })); v.S.fire = [] as P[]; v.S.r = r; },
+  frame(v) {
+    const { c, W, H, D, t } = v, S = v.S, hz = H * 0.62, dawn = io(seg(t, 2.2, 4.4));
+    react(v, 0.85 * (1 - seg(t, 3, 5)), 0.5 * (1 - seg(t, 2.5, 4.5)), 0);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); sea(v, hz, dawn);
+    if (dawn > 0) dawnSky(v, dawn, hz);
+    for (const sh of S.ships) { const k = io(seg(t, 0.2 + sh.d, 1.8 + sh.d)); if (k >= 1) continue; const y = hz + sh.s * 0.2 + k * sh.s * 1.8;
+      c.save(); c.beginPath(); c.rect(0, 0, W, hz + sh.s * 0.2); c.clip(); sail(c, sh.x, y, sh.s, sh.tilt * k); c.restore();
+      if (S.r() < 0.6) S.fire.push({ x: sh.x + (S.r() - 0.5) * sh.s, y: y - sh.s * (0.4 + S.r()), vx: (S.r() - 0.5) * 30 * D, vy: -(60 + S.r() * 90) * D, r: (8 + S.r() * 14) * D, life: 1.4, max: 1.4, col: "", g: 0 }); }
+    c.globalCompositeOperation = "lighter"; stepP(v, S.fire, (c2, p, k) => blob(c2, p.x, p.y, p.r * (1.8 - k), k > 0.5 ? "255,150,50" : "120,60,40", 0.5 * k)); c.globalCompositeOperation = "source-over";
+    dim(v, 0.55 * (1 - dawn), "4,4,8");
+    c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 3.4, 3.9) * 0.75); victoryText(v, 3.6);
+  },
+  sound(s) { s.fire(0.1, 2.2); s.tone(0.4, 70, 40, 2.4, "sawtooth", 0.05, 0.6); s.wind(1.6, 3, 0.18); s.dawn(2.6); s.chime(3.6, 1318); },
+};
+
+/** The dragon: embers circle and tighten, the great head lowers in a bow, warm light. */
+const bow: Scene = {
+  T: 5.8, hold: true, card: 3.2, html: victoryHtml,
+  init(v) { const r = rng(131); v.S.orb = [...Array(160)].map(() => ({ a: r() * TAU, r: 0.6 + r() * 0.6, s: (1.5 + r() * 2.5), sp: 1 + r() * 1.5 })); },
+  frame(v) {
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle, warm = io(seg(t, 2.2, 4.2));
+    react(v, 0.7 * (1 - seg(t, 3, 5)), 0.5 * (1 - seg(t, 2.4, 4.4)), 0.2 * pulse(t, 0.3, 0.2));
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+    const g = c.createRadialGradient(W / 2, H * 0.55, 0, W / 2, H * 0.55, Math.max(W, H) * 0.8); g.addColorStop(0, `rgba(${lerp(60, 255, warm)},${lerp(20, 180, warm)},${lerp(10, 110, warm)},1)`); g.addColorStop(1, `rgba(${lerp(10, 80, warm)},${lerp(4, 40, warm)},${lerp(4, 30, warm)},1)`); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // embers circling, tightening into a ring
+    const R = Math.min(W, H) * lerp(0.6, 0.28, io(seg(t, 0, 1.6))); c.globalCompositeOperation = "lighter";
+    for (const o of S.orb) { const a = o.a + idle * o.sp * 0.6, rr = R * o.r; c.fillStyle = `rgba(255,${160 + 60 * warm},80,${0.8})`; c.beginPath(); c.arc(W / 2 + Math.cos(a) * rr, H * 0.5 + Math.sin(a) * rr * 0.55, o.s * D, 0, TAU); c.fill(); }
+    c.globalCompositeOperation = "source-over";
+    // the head lowers
+    const k = io(seg(t, 1.1, 2.6)), s = H * 0.42, hx = lerp(W * 0.9, W * 0.62, k), hy = lerp(-s * 0.4, H * 0.4, k), rot = lerp(-0.5, 0.35, k);
+    c.save(); c.translate(hx, hy); c.rotate(rot); c.fillStyle = "#0b0605"; c.strokeStyle = "rgba(255,170,90,.5)"; c.lineWidth = 2 * D;
+    const Q = (pts: number[][]) => poly(c, pts.map(([x, y]) => [x * s, y * s]));
+    Q([[0.75, -2.2], [0.55, -0.9], [0.42, -0.32], [0.15, -0.3], [-0.2, -0.22], [-0.55, -0.14], [-0.82, -0.08], [-0.97, -0.01], [-0.96, 0.05], [-0.78, 0.07], [-0.66, 0.13], [-0.42, 0.2], [-0.12, 0.25], [0.18, 0.32], [0.45, 0.24], [0.78, -0.6], [1.0, -2.2]]); c.fill(); c.stroke();
+    Q([[0.12, -0.27], [0.8, -0.78], [0.3, -0.17]]); c.fill(); Q([[0.26, -0.24], [1.0, -0.5], [0.36, -0.12]]); c.fill();
+    for (let j = 0; j < 6; j++) { const y = -0.45 - j * 0.28, x = 0.56 + j * 0.03; Q([[x, y], [x - 0.16, y - 0.06], [x + 0.02, y - 0.14]]); c.fill(); }
+    c.fillStyle = "#e9dcc0"; for (let j = 0; j < 6; j++) { const x = -0.86 + j * 0.08; Q([[x, 0.06], [x + 0.03, 0.06], [x + 0.015, 0.12]]); c.fill(); }
+    blob(c, -s * 0.24, -s * 0.11, s * 0.08, "255,200,80", 0.9 * (1 - warm * 0.4)); c.fillStyle = "#ffd25a"; c.beginPath(); c.ellipse(-s * 0.24, -s * 0.11, s * 0.045, s * 0.014, -0.15, 0, TAU); c.fill();
+    for (let j = 0; j < 3; j++) { const ph = ((idle * 0.6 + j / 3) % 1); blob(c, -s * (0.95 + ph * 0.25), -s * (0.04 + ph * 0.3), s * (0.04 + ph * 0.1), "200,180,170", 0.25 * (1 - ph)); }
+    c.restore();
+    c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 3.0, 3.5) * 0.75); victoryText(v, 3.2);
+  },
+  sound(s) { s.roar(0, 1.4, 0.3); s.fire(0, 1.2); s.whoosh(1.2, 1.2, 0.35); s.thud(2.55, 0.6); s.dawn(2.6); s.chime(3.2, 1046); },
+};
+
+// ================================================================ engine
+
+export const ENTRANCES: Record<string, Scene> = { rats, waagh, axe, mist: mist(false), "mist-chained": mist(true), plague, warpfire, sails, wings };
+export const DEFEATS: Record<string, Scene> = { shatter: shatter(false), "shatter-sea": shatter(true), tunnel, banner, sinking, bow };
+
+export interface PlayOpts { seek?: number; freeze?: boolean; onEnd?: () => void }
+/** Plays a scene over everything (#cutin, so the campaign clock waits). seek/freeze are for screenshots in development. */
+export function play(scene: Scene, d: any, opts: PlayOpts = {}) {
+  document.getElementById("cutin")?.remove();
+  const o = document.createElement("div"); o.id = "cutin"; o.className = `bfx${scene.hold ? " v" : ""}`;
+  o.innerHTML = `<canvas aria-hidden="true"></canvas>${scene.html(d)}<span class="bf-skip">누르면 넘어갑니다</span>${scene.hold ? `<span class="bf-hint">누르면 닫힙니다</span>` : ""}`;
+  document.body.appendChild(o);
+  const cv = o.querySelector("canvas")!, c = cv.getContext("2d")!, G = document.getElementById("camp");
+  const v: V = { c, W: 0, H: 0, D: 1, t: 0, dt: 1 / 60, idle: 0, G, o, S: {}, q: s => o.querySelector<HTMLElement>(s) };
+  const fit = () => { v.D = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(innerWidth * v.D); cv.height = Math.round(innerHeight * v.D); v.W = cv.width; v.H = cv.height; };
+  fit(); addEventListener("resize", fit);
+  scene.init?.(v, d);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, T = scene.T;
+  const snd = opts.seek || reduce ? null : new Snd(); if (snd) scene.sound?.(snd, d);
+  if (opts.seek) { while (v.t < opts.seek) { v.t = Math.min(opts.seek, v.t + 1 / 60); scene.frame(v, d); } }
+  if (reduce) { v.t = T; }
+  let last = performance.now(), done = false;
+  const end = () => {
+    if (done) return; done = true; removeEventListener("resize", fit); snd?.stop(0.6);
+    if (G) { G.style.filter = ""; G.style.transform = ""; }
+    o.classList.add("out"); setTimeout(() => o.remove(), 600); opts.onEnd?.();
+  };
+  o.addEventListener("click", () => {
+    if (scene.hold && v.t < T - 0.05) { snd?.stop(0.4); v.t = T; v.S.jumped = true; o.querySelectorAll<HTMLElement>(".ch").forEach(s => { s.style.opacity = "1"; s.style.filter = ""; s.style.transform = ""; }); }
+    else end();
+  });
+  const tick = (now: number) => {
+    if (done || !o.isConnected) return;
+    const rd = (now - last) / 1000; last = now; v.dt = opts.freeze ? 0 : rd > 0.2 ? 1 / 30 : rd;
+    if (v.t < T) v.t = Math.min(T, v.t + v.dt);
+    else if (!scene.hold) { end(); return; }
+    else { v.idle += v.dt; o.classList.add("held"); }
+    try { scene.frame(v, d); } catch (e) { console.error("bossfx", e); end(); return; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}

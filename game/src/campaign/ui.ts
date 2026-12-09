@@ -9,6 +9,7 @@ import { autoBattle, battleResult, createBattle } from "./battle";
 import { ICON } from "./icons";
 import { allyArt } from "../battle/sprites";
 
+import * as FX from "./bossfx";
 import { newForge, forgeView, forgeAct, forgeInput, loadPhoto, paintPhoto, photoView, type Forge } from "./forge";
 
 const SAVE_KEY = "owc-run";
@@ -112,78 +113,25 @@ function render() {
   if (ui.view === "play" && ui.step?.kind === "fight" && ui.cutin !== ui.step.fight) { ui.cutin = ui.step.fight; bossCutin(ui.step.fight); }
 }
 
-// ------------------------------------------------------------------ boss victory
+// ------------------------------------------------------------------ boss scenes (src/campaign/bossfx.ts)
 
-const RAYS = Array.from({ length: 9 }, (_, i) => `<i style="--a:${-40 + i * 10}deg;--d:${(i % 3) * 0.25}s"></i>`).join("");
-const BOLT = `<svg class="vs-bolt" viewBox="0 0 200 400" preserveAspectRatio="none">
-  <polyline class="b0" points="112,0 98,46 118,62 90,118 108,132 74,206 92,214 60,300 76,306 48,400"/>
-  <polyline class="b1" points="108,132 140,176 132,190 168,250"/><polyline class="b1" points="92,214 60,236 64,252 30,296"/>
-  <polyline class="b2" points="118,62 146,88"/><polyline class="b2" points="76,306 104,342 98,356 120,392"/></svg>`;
-const PEAKS = `<svg class="vs-peaks" viewBox="0 0 1200 400" preserveAspectRatio="none">
-  <polygon class="far" points="0,400 0,250 90,170 170,240 260,130 350,220 430,150 520,230 600,90 680,220 770,140 850,230 940,120 1030,220 1110,160 1200,230 1200,400"/>
-  <polygon class="near" points="0,400 0,320 140,250 260,320 400,230 520,300 600,180 680,300 800,240 940,320 1060,260 1200,330 1200,400"/></svg>`;
-const BANNER = `<div class="vs-pole"><div class="vs-flag"><svg viewBox="0 0 60 90"><path d="M0 0H60V70L30 90L0 70Z" fill="#8e1d24"/><path d="M4 4H56V67L30 84L4 67Z" fill="none" stroke="#d5b878" stroke-width="3"/>
-  <path d="M30 18L42 34L30 50L18 34Z M30 50V70 M22 60H38" fill="none" stroke="#d5b878" stroke-width="4"/></svg></div></div>`;
-const EMBERS = Array.from({ length: 44 }, (_, i) => `<i style="--x:${(i * 53 + 17) % 100}%;--d:${((i * 0.37) % 3).toFixed(2)}s;--t:${(2.4 + (i % 5) * 0.4).toFixed(1)}s;--s:${3 + (i % 4) * 2}px"></i>`).join("");
-
-/** A named boss fell: the sky clears, a banner rises, or the dragon bows (config.bosses[id].victory). Click skips. */
-function bossVictory(f: G.FightRequest) {
-  const B = G.config.bosses ?? {};
-  const id = f.enemies.find(e => B[e]?.victory);
-  if (!id) return;
-  const b = B[id], kind = b.victory;
-  const scene = kind === "banner" ? `<div class="vs-sky"></div><div class="vs-sun"></div>${PEAKS}${BANNER}`
-    : kind === "dragon" ? `<div class="vs-sky"></div><div class="vs-sun"></div><div class="vs-embers">${EMBERS}</div>`
-    : `<div class="vs-sky"></div><div class="vs-sun"></div><div class="vs-rays">${RAYS}</div><div class="vs-clouds"><b></b><b></b><b></b><b></b><b></b></div>${BOLT}<div class="vs-flash"></div>`;
-  const el = document.createElement("div");
-  el.id = "cutin"; el.className = `victory vs-${kind}`;
-  el.innerHTML = `${scene}<div class="vs-sp">${SPARKS(18)}</div><div class="vs-text"><div class="vs-eye">승리</div><div class="vs-name">${esc(b.headline ?? `${bossTitle(id)} 쓰러지다`)}</div>
-    <div class="vs-caption">${esc(b.caption ?? "")}</div></div><div class="cf-skip">클릭하면 넘어갑니다</div>`;
-  const close = () => { if (!el.isConnected) return; el.classList.add("out"); setTimeout(() => el.remove(), 600); };
-  el.addEventListener("click", close);
-  setTimeout(close, 6000);
-  document.getElementById("cutin")?.remove();
-  document.body.appendChild(el);
-}
-
-// ------------------------------------------------------------------ boss entrance
-
-/**
- * A named boss (config.bosses) in the fight: a confrontation band (Holy Grail War sim style) — our hero slides in from the
- * left, the boss from the right, their blades cross with a flash, the boss's line on top and the fight's name below.
- */
-const CLASH = `<svg class="cf-clash" viewBox="0 0 200 200"><defs><filter id="cfBlur"><feGaussianBlur stdDeviation="3"/></filter></defs>
-  <g class="cf-bl l"><line class="glow" x1="20" y1="180" x2="150" y2="50"/><line class="core" x1="20" y1="180" x2="150" y2="50"/></g>
-  <g class="cf-bl r"><line class="glow" x1="180" y1="180" x2="50" y2="50"/><line class="core" x1="180" y1="180" x2="50" y2="50"/></g>
-  <circle class="cf-fl" cx="100" cy="100" r="34"/></svg>`;
-const SPARKS = (n: number) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, r = 60 + (i % 3) * 26;
-  return `<i style="--dx:${Math.round(Math.cos(a) * r)}px;--dy:${Math.round(Math.sin(a) * r)}px;--s:${3 + (i % 3)}px"></i>`; }).join("");
 const bossTitle = (id: string) => G.enemyName(id).replace(/\s*·\s*\d+판 환산$/, "");
+const bossOf = (f: G.FightRequest) => { const B = G.config.bosses ?? {}; const id = f.enemies.find(e => B[e]); return id ? { id, b: B[id] } : null; };
 
+/** A named boss's entrance before the fight: its symbol fills the screen, then its name, its line and who stands against it. */
 function bossCutin(f: G.FightRequest) {
-  const B = G.config.bosses ?? {};
-  const id = f.enemies.find(e => B[e]);
-  if (!id || !ui.run) return;
-  const b = B[id], art = SPRITES[`../assets/sprites/${id.startsWith("nkari") ? "keeper-of-secrets" : id}/idle.webp`];
-  const me = G.hero(ui.run), mine = portraitOf(me), n = ui.run.members.length;
-  const el = document.createElement("div");
-  el.id = "cutin"; el.className = `cfx power-${b.power}`; el.style.setProperty("--d", "3.6s");
-  el.innerHTML = `<div class="cf-band">
-    <div class="cf-shout">${b.shout ? `<span>${esc(b.shout)}</span>` : ""}</div>
-    <div class="cf-stage">
-      <div class="cf-side me">${mine ? `<img src="${mine}" alt="">` : ""}<div class="cf-lab"><div class="cf-nm">${esc(G.nameOf(me))}</div><div class="cf-k">모험단 · ${n}명</div></div></div>
-      ${CLASH}<div class="cf-sp">${SPARKS(14)}</div>
-      <div class="cf-side en">${art ? `<img src="${art}" alt="">` : ""}<div class="cf-lab"><div class="cf-nm">${esc(bossTitle(id))}</div><div class="cf-k">${esc(b.epithet)}</div></div></div>
-    </div>
-    <div class="cf-res"><b>${esc(f.label)}</b><small>피할 수 없는 싸움이 시작된다</small></div>
-  </div><div class="cf-skip">클릭하면 넘어갑니다</div>`;
-  const close = () => { if (!el.isConnected) return; el.classList.add("out"); setTimeout(() => el.remove(), 400); };
-  el.addEventListener("click", close);
-  setTimeout(close, 3900);
-  document.getElementById("cutin")?.remove();
-  document.body.appendChild(el);
+  const x = bossOf(f), scene = x && FX.ENTRANCES[x.b.scene];
+  if (!x || !scene || !ui.run) return;
+  FX.play(scene, { name: bossTitle(x.id), epithet: x.b.epithet, shout: x.b.shout, power: x.b.power, label: f.label, party: ui.run.members.map(m => G.nameOf(m)) });
 }
 
+/** A named boss fell: its symbol breaks, then the world's answer and the outcome as a news line. */
+function bossVictory(f: G.FightRequest, chips: string[] = []) {
+  const x = bossOf(f), scene = x && FX.DEFEATS[x.b.victory];
+  if (!x || !scene) return;
+  FX.play(scene, { headline: x.b.headline ?? `${bossTitle(x.id)} 쓰러지다`, caption: x.b.caption ?? "", power: x.b.power, where: x.b.where ?? "",
+    chips: chips.filter(c => !/자동 전투/.test(c)).slice(0, 5) });
+}
 
 // ------------------------------------------------------------------ title
 
@@ -379,6 +327,7 @@ function clockBar() {
     <button class="quiet ${c.paused ? "on" : ""}" data-act="pause" title="스페이스">${c.paused ? "▶ 계속" : "❚❚ 일시정지"}</button>
     ${SPEEDS.map((x, k) => `<button class="quiet spd ${c.speed === x ? "on" : ""}" data-act="speed-${x}" title="${k + 1}">x${x}</button>`).join("")}
     <button class="quiet ${c.auto ? "on" : ""}" data-act="auto" title="A · 작은 선택만 성향대로 고른다">자동 결정 ${c.auto ? "켜짐" : "꺼짐"}</button>
+    <button class="quiet ${FX.soundOn() ? "on" : ""}" data-act="fxsound" title="보스 연출의 소리">연출 소리 ${FX.soundOn() ? "켜짐" : "꺼짐"}</button>
     <span class="muted">${c.paused ? "멈춤" : stopped ? "큰 선택 앞에서 시간이 멈췄다" : ""}</span>
   </div>`;
 }
@@ -671,7 +620,7 @@ function startFight(manual: boolean, quietly = false) {
     ui.outcome.chips.unshift(r.winner === "allies" ? "자동 전투 · 승리" : "자동 전투 · 전멸");
     feed(`${step.fight.label} — ${r.winner === "allies" ? "승리" : "전멸"}`, "major");
     ui.step = null; save(); render();
-    if (r.winner === "allies") bossVictory(step.fight);
+    if (r.winner === "allies") bossVictory(step.fight, ui.outcome?.chips);
     return;
   }
   const b = createBattle(run, step.fight, seed, "manual");
@@ -687,7 +636,7 @@ function startFight(manual: boolean, quietly = false) {
       const res = battleResult(run, done);
       ui.outcome = G.finishFight(run, res); ui.clock.read = readMs();
       ui.step = null; save(); render();
-      if (res.winner === "allies") bossVictory(step.fight);
+      if (res.winner === "allies") bossVictory(step.fight, ui.outcome?.chips);
     },
   });
   if (!game) game = new Phaser.Game({
@@ -782,6 +731,7 @@ function act(name: string, el: HTMLElement) {
     if (name === "skip") { if (!ui.step && !ui.outcome) advanceOne(); return render(); }
     if (name === "pause") { ui.clock.paused = !ui.clock.paused; return render(); }
     if (name === "auto") { ui.clock.auto = !ui.clock.auto; saveClock(); return render(); }
+    if (name === "fxsound") { FX.setSound(!FX.soundOn()); return render(); }
     if (name.startsWith("speed-")) { ui.clock.speed = Number(name.slice(6)); saveClock(); return render(); }
     if (name === "guide-close") { ui.guideClosed = true; try { localStorage.setItem("owc-guide", "1"); } catch { /* fine */ } return render(); }
     if (name === "fight-manual") return startFight(true);
@@ -862,5 +812,8 @@ function bind(root: HTMLElement) {
   animateDice(root);
 }
 
-// dev server only: play the boss scenes without a fight (window.__boss.victory({enemies:["skarsnik"]}))
-if (import.meta.env.DEV) (window as any).__boss = { victory: bossVictory, entrance: bossCutin };
+// dev server only: play the boss scenes without a fight, optionally frozen at a time for screenshots
+if (import.meta.env.DEV) (window as any).__boss = {
+  victory: bossVictory, entrance: bossCutin,
+  scene: (kind: "in" | "out", key: string, d: any, seek?: number) => FX.play((kind === "in" ? FX.ENTRANCES : FX.DEFEATS)[key], d, { seek, freeze: seek != null }),
+};

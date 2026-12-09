@@ -221,113 +221,32 @@ body[data-doom="2"] .bar,body[data-doom="3"] .bar{border-bottom-color:var(--bloo
 @keyframes doom-heart{0%,40%,100%{opacity:.85}15%{opacity:1}25%{opacity:.9}30%{opacity:1}}
 @keyframes doom-rain{to{background-position:-60px 200px}}
 
-/* ---------------------------------------------------------------- boss entrance (confrontation band, one timeline --d) */
-.cfx{--c:#e0606b;--c2:#ffd7da;--serif:"Nanum Myeongjo","Noto Serif KR","Batang",serif;position:fixed;inset:0;z-index:40;cursor:pointer;display:flex;align-items:center;
-  background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.45),rgba(0,0,0,.85));animation:cutin-in .3s ease-out both}
-.cfx.out{animation:cutin-out .4s ease-in forwards}
-.cfx.power-khorne{--c:#e0505a;--c2:#ffd2d4}.cfx.power-slaanesh{--c:#e070c8;--c2:#ffd8f4}.cfx.power-nurgle{--c:#a8c24e;--c2:#eaf5c8}
-.cfx.power-tzeentch{--c:#5a9cff;--c2:#d6e6ff}.cfx.power-skaven{--c:#7fd45e;--c2:#dff7d0}.cfx.power-greenskin{--c:#d8b048;--c2:#f6e7b8}
-.cfx.power-chaos{--c:#c9bfae;--c2:#f1e6bd}.cfx.power-dragon{--c:#ff9a3a;--c2:#ffe2c0}
-.cf-band{position:relative;width:100%;padding:30px 0 34px;background:linear-gradient(180deg,transparent,rgba(12,10,18,.96) 14%,rgba(12,10,18,.96) 86%,transparent);animation:cfWrap var(--d) linear both}
-.cf-shout{text-align:center;font:500 16px/1.5 var(--serif);color:var(--c2);text-shadow:0 0 12px var(--c);padding:0 16px;min-height:1.5em;animation:cfShout var(--d) ease-out both}
-.cf-shout span::before{content:"“"}.cf-shout span::after{content:"”"}
-.cf-stage{position:relative;width:min(760px,calc(100vw - 24px));height:min(36vh,260px);margin:10px auto 0}
-.cf-side{position:absolute;bottom:0;width:46%;height:100%;display:flex;align-items:flex-end;gap:12px}
-.cf-side img{height:100%;max-width:48%;object-fit:contain;image-rendering:pixelated}
-.cf-side.me{left:0;animation:cfInL var(--d) cubic-bezier(.3,.1,.3,1) both}
-.cf-side.me img{border:1px solid #6b5a38;border-radius:6px;height:82%;object-fit:cover;filter:drop-shadow(0 0 10px rgba(213,184,120,.4))}
-.cf-side.en{right:0;flex-direction:row-reverse;text-align:right;animation:cfInR var(--d) cubic-bezier(.3,.1,.3,1) both}
-.cf-side.en img{filter:drop-shadow(0 0 16px var(--c))}
-.cf-lab{display:flex;flex-direction:column;padding-bottom:6px;min-width:0}
-.cf-nm{font:700 clamp(16px,2.2vw,24px)/1.25 var(--serif);word-break:keep-all;color:#f1e6bd;text-shadow:0 0 10px rgba(255,226,140,.45),0 2px 0 #000}
-.cf-side.en .cf-nm{color:var(--c2);text-shadow:0 0 14px var(--c),0 2px 0 #000}
-.cf-k{font-size:12px;color:var(--gold);letter-spacing:.06em}
-.cf-side.en .cf-k{color:var(--c)}
-.cf-clash{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;overflow:visible}
-.cf-clash line{stroke-linecap:round}
-.cf-clash .core{stroke:#fff6f0;stroke-width:3}
-.cf-clash .glow{stroke:var(--c);stroke-width:9;filter:url(#cfBlur)}
-.cf-bl{stroke-dasharray:190;stroke-dashoffset:190}
-.cf-bl.l{animation:cfDraw var(--d) ease-out both}
-.cf-bl.r{animation:cfDraw2 var(--d) ease-out both}
-.cf-fl{fill:var(--c2);filter:url(#cfBlur);transform-box:fill-box;transform-origin:center;animation:cfFl var(--d) ease-out both}
-.cf-sp{position:absolute;left:50%;top:50%}
-.cf-sp i,.vs-sp i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:var(--c2,#ffe7b0);box-shadow:0 0 6px var(--c,#ffb04a);opacity:0}
-.cf-sp i{animation:cfSpark var(--d) ease-out both}
-.cf-res{text-align:center;margin-top:12px;animation:cfRes var(--d) ease-out both}
-.cf-res b{display:block;font:700 22px/1.3 var(--serif);color:#f1e6bd;text-shadow:0 0 14px rgba(255,226,140,.55)}
-.cf-res small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
-.cf-skip{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:11px;color:var(--muted);opacity:.7}
-@keyframes cutin-in{from{opacity:0}}
-@keyframes cutin-out{to{opacity:0}}
-@keyframes cfWrap{0%{transform:scaleY(.2);opacity:0}6%{transform:none;opacity:1}100%{opacity:1}}
-@keyframes cfShout{0%,58%{opacity:0;filter:blur(6px);transform:translateY(6px)}70%,100%{opacity:1;filter:none;transform:none}}
-@keyframes cfInL{0%,4%{opacity:0;transform:translateX(-40%)}24%{opacity:1;transform:translateX(4%)}32%,100%{opacity:1;transform:none}}
-@keyframes cfInR{0%,8%{opacity:0;transform:translateX(40%)}28%{opacity:1;transform:translateX(-4%)}36%,100%{opacity:1;transform:none}}
-@keyframes cfDraw{0%,34%{stroke-dashoffset:190}44%,100%{stroke-dashoffset:0}}
-@keyframes cfDraw2{0%,38%{stroke-dashoffset:190}46%,100%{stroke-dashoffset:0}}
-@keyframes cfFl{0%,45%{opacity:0;transform:scale(.2)}49%{opacity:1;transform:scale(1.5)}64%,100%{opacity:0;transform:scale(2.2)}}
-@keyframes cfSpark{0%,46%{opacity:0;transform:none}50%{opacity:1}72%,100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
-@keyframes cfRes{0%,66%{opacity:0;transform:translateY(6px)}78%,100%{opacity:1;transform:none}}
-@media (max-width:640px){.cf-side img{max-width:48%}.cf-nm{font-size:16px}.cf-clash{width:90px;height:90px;margin:-45px 0 0 -45px}}
-
-/* ---------------------------------------------------------------- boss victory scenes */
-.victory{position:fixed;inset:0;z-index:40;overflow:hidden;cursor:pointer;animation:cutin-in .5s ease-out}
-.victory.out{animation:vs-out .6s ease-in forwards}
-.victory>*{position:absolute}
-.vs-sky{inset:0;background:linear-gradient(180deg,#141019,#241c28 60%,#2a2026);animation:vs-sky 4.5s ease-in-out .6s forwards}
-.vs-sun{left:50%;top:18%;width:220px;height:220px;margin-left:-110px;border-radius:50%;background:radial-gradient(circle,#fff6d8 0 22%,rgba(255,222,140,.75) 38%,rgba(255,200,110,0) 70%);opacity:0;transform:translateY(60px) scale(.7);animation:vs-sun 3.2s ease-out 2s forwards}
-.vs-rays{left:50%;top:calc(18% + 110px);width:0;height:0;opacity:0;animation:vs-fade 2.5s ease-out 2.4s forwards}
-.vs-rays i{position:absolute;left:-40px;top:0;width:80px;height:140vh;transform-origin:50% 0;transform:rotate(var(--a));background:linear-gradient(180deg,rgba(255,236,170,.4),rgba(255,236,170,0) 80%);filter:blur(6px);animation:vs-ray 3s ease-in-out var(--d) infinite alternate}
-.vs-clouds{inset:0}
-.vs-clouds b{position:absolute;width:70vw;height:30vh;border-radius:50%;background:radial-gradient(ellipse,#0c0a10 30%,rgba(18,14,22,.85) 55%,rgba(18,14,22,0) 72%);filter:blur(8px)}
-.vs-clouds b:nth-child(1){left:-20vw;top:-8vh;animation:vs-cloud-l 4.5s ease-in 1.4s forwards}
-.vs-clouds b:nth-child(2){left:40vw;top:-12vh;animation:vs-cloud-r 4.5s ease-in 1.6s forwards}
-.vs-clouds b:nth-child(3){left:10vw;top:10vh;animation:vs-cloud-l 4.2s ease-in 1.8s forwards}
-.vs-clouds b:nth-child(4){left:55vw;top:14vh;animation:vs-cloud-r 4.2s ease-in 1.5s forwards}
-.vs-clouds b:nth-child(5){left:25vw;top:-20vh;animation:vs-cloud-up 4s ease-in 1.7s forwards}
-.vs-bolt{left:52%;top:0;width:220px;height:74vh;opacity:0;animation:vs-bolt 1.6s steps(1) .2s}
-.vs-bolt polyline{fill:none;stroke:#f4f7ff;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px #b8d0ff) drop-shadow(0 0 18px #6f9cff)}
-.vs-bolt .b0{stroke-width:4}.vs-bolt .b1{stroke-width:2.4;opacity:.85}.vs-bolt .b2{stroke-width:1.4;opacity:.7}
-.vs-flash{inset:0;background:#dfe8ff;opacity:0;animation:vs-flash 1.6s steps(1) .2s}
-/* the Eight Peaks: dawn behind the mountains, the king's banner rises on the middle peak */
-.vs-banner .vs-sky{background:linear-gradient(180deg,#120e18,#2a1a20 55%,#3a2020);animation:vs-dawn 4s ease-in-out .3s forwards}
-.vs-banner .vs-sun{top:34%}
-.vs-peaks{left:0;right:0;bottom:0;width:100%;height:55vh}
-.vs-peaks .far{fill:#2a2230}.vs-peaks .near{fill:#141018}
-.vs-pole{left:50%;bottom:calc(55vh * .55);width:5px;height:0;margin-left:-2px;background:linear-gradient(#d5b878,#7a6338);animation:vs-pole 1.2s ease-out .8s forwards}
-.vs-flag{position:absolute;left:5px;top:0;width:64px;height:96px;transform-origin:0 0;opacity:0;animation:vs-flag-up .9s ease-out 1.9s forwards,vs-wave 1.6s ease-in-out 2.8s infinite alternate;filter:drop-shadow(0 0 14px rgba(213,184,120,.6))}
-.vs-flag svg{width:100%;height:100%}
-/* the dragon: a furnace dawn and rising embers */
-.vs-dragon .vs-sky{background:linear-gradient(180deg,#1a0c08,#3a160a 60%,#521c08);animation:vs-ember-sky 4s ease-in-out .3s forwards}
-.vs-dragon .vs-sun{background:radial-gradient(circle,#fff0c0 0 20%,rgba(255,150,60,.8) 40%,rgba(255,120,40,0) 70%)}
-.vs-embers{inset:0}
-.vs-embers i{position:absolute;left:var(--x);bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#ffb04a;box-shadow:0 0 10px 2px #ff7a1a;animation:vs-ember var(--t) ease-out var(--d) infinite}
-.vs-text{left:0;right:0;bottom:8%;text-align:center;padding:28px 16px;background:radial-gradient(ellipse at center,rgba(10,6,10,.45),rgba(10,6,10,0) 70%);opacity:0;animation:vs-text 1.2s ease-out 2.6s forwards}
-.vs-eye{font-size:11px;letter-spacing:.3em;color:#c9a85a;margin-bottom:6px}
-.vs-name{font:700 clamp(26px,4.6vw,50px)/1.25 "Nanum Myeongjo","Noto Serif KR","Batang",serif;color:#f1e6bd;text-shadow:0 0 18px rgba(255,226,140,.75),0 2px 0 #000}
-.vs-caption{margin-top:8px;font:500 clamp(15px,2vw,20px)/1.5 "Nanum Myeongjo","Noto Serif KR","Batang",serif;color:#f3e6c4;text-shadow:0 0 10px rgba(255,226,140,.5),0 1px 0 #000}
-.vs-sp{left:50%;top:calc(18% + 110px)}
-.vs-banner .vs-sp{top:calc(45vh - 22vh * .1)}
-.vs-sp i{animation:vs-spark 1.4s ease-out 2.3s both}
-.vs-storm .vs-clouds{animation:vs-shake .35s ease-in-out .2s 3}
-@keyframes vs-shake{0%,100%{translate:0 0}25%{translate:-6px 3px}50%{translate:6px -3px}75%{translate:-4px 2px}}
-@keyframes vs-spark{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
-@keyframes vs-out{to{opacity:0}}
-@keyframes vs-text{from{opacity:0;filter:blur(7px);transform:translateY(10px)}to{opacity:1;filter:none;transform:none}}
-@keyframes vs-fade{to{opacity:1}}
-@keyframes vs-sky{to{background:linear-gradient(180deg,#5d8fc4,#a9c8dd 55%,#f0d9a8)}}
-@keyframes vs-dawn{to{background:linear-gradient(180deg,#3e5d86,#c98a62 55%,#f2c480)}}
-@keyframes vs-ember-sky{to{background:linear-gradient(180deg,#5a2a18,#c5602a 55%,#f5b860)}}
-@keyframes vs-sun{to{opacity:1;transform:none}}
-@keyframes vs-ray{to{opacity:.55}}
-@keyframes vs-cloud-l{to{transform:translateX(-70vw);opacity:0}}
-@keyframes vs-cloud-r{to{transform:translateX(70vw);opacity:0}}
-@keyframes vs-cloud-up{to{transform:translateY(-50vh);opacity:0}}
-@keyframes vs-bolt{0%{opacity:1}8%{opacity:0}30%{opacity:1}36%{opacity:0}62%{opacity:.8}66%{opacity:0}}
-@keyframes vs-flash{0%{opacity:.7}6%{opacity:0}30%{opacity:.45}34%{opacity:0}62%{opacity:.3}65%{opacity:0}}
-@keyframes vs-pole{to{height:22vh}}
-@keyframes vs-flag-up{from{opacity:0;transform:translateY(16vh) scaleY(.2)}to{opacity:1;transform:none}}
-@keyframes vs-wave{from{transform:skewY(-4deg) scaleX(1)}to{transform:skewY(5deg) scaleX(.93)}}
-@keyframes vs-ember{from{transform:translateY(0);opacity:1}to{transform:translate(30px,-100vh);opacity:0}}
-@media (prefers-reduced-motion:reduce){.victory,.victory *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+/* ---------------------------------------------------------------- boss scenes (canvas + staged text, src/campaign/bossfx.ts) */
+.bfx{--serif:"Nanum Myeongjo","Noto Serif KR","Batang",serif;position:fixed;inset:0;z-index:40;cursor:pointer;overflow:hidden;animation:bf-in .25s ease-out both}
+.bfx.out{animation:bf-out .6s ease-in forwards}
+.bfx canvas{position:absolute;inset:0;width:100%;height:100%}
+.bf-card{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 16px;pointer-events:none}
+.bfx.v .bf-card{top:auto;bottom:16%;transform:none}
+.bf-ep{font-size:12px;letter-spacing:.4em;color:#e9a0a8;clip-path:inset(0 100% 0 0)}
+.bfx.v .bf-ep{clip-path:none;opacity:0;color:#c9a85a}
+.bf-nm{font:700 clamp(30px,6.2vw,58px)/1.2 var(--serif);color:#f6ece4;letter-spacing:.08em;text-shadow:0 0 24px rgba(255,120,120,.45),0 3px 0 #000;margin-top:6px;word-break:keep-all}
+.bfx.v .bf-nm{color:#f1e6bd;text-shadow:0 0 22px rgba(255,226,140,.7),0 3px 0 #000}
+.bf-nm .ch{display:inline-block;opacity:0}
+.bf-rule{width:min(420px,70vw);height:1px;margin:12px auto 0;background:linear-gradient(90deg,transparent,rgba(240,200,170,.85),transparent);transform:scaleX(0)}
+.bf-q{font:500 clamp(14px,2.2vw,18px)/1.6 var(--serif);color:#efd9d6;margin:12px auto 0;max-width:28em;opacity:0;text-shadow:0 0 6px #000,0 0 14px #000;word-break:keep-all}
+.bfx.v .bf-q{color:#f3e6c4}
+.bf-cp{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;align-items:center}
+.bf-cp small{width:100%;font-size:11px;letter-spacing:.3em;color:#a49c90;opacity:0}
+.bf-cp span{font:600 14px/1.4 var(--serif);color:#f1e6bd;padding:2px 10px;border:1px solid rgba(213,184,120,.45);background:rgba(10,8,12,.6);opacity:0}
+.bf-lb{margin-top:10px;font-size:12px;color:#a49c90;opacity:0}
+.bf-tick{position:absolute;left:50%;bottom:7%;transform:translateY(20px);margin-left:calc(min(640px,92vw)/-2);width:min(640px,92vw);display:flex;gap:12px;align-items:center;padding:8px 14px;box-sizing:border-box;
+  background:rgba(8,6,10,.82);border-top:1px solid rgba(213,184,120,.5);border-bottom:1px solid rgba(213,184,120,.5);opacity:0;pointer-events:none}
+.bf-tick b{flex:none;font-size:12px;letter-spacing:.2em;color:#0d0a08;background:#d5b878;padding:2px 8px}
+.bf-tick span{font-size:13px;color:#f1e6bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bf-skip,.bf-hint{position:absolute;right:16px;bottom:12px;font-size:11px;color:rgba(240,230,210,.6);pointer-events:none}
+.bf-hint{display:none}
+.bfx.held .bf-skip{display:none}.bfx.held .bf-hint{display:block;animation:bf-blink 1.6s ease-in-out infinite}
+@keyframes bf-in{from{opacity:0}}
+@keyframes bf-out{to{opacity:0}}
+@keyframes bf-blink{50%{opacity:.35}}
+@media (max-width:640px){.bfx.v .bf-card{bottom:20%}.bf-tick{bottom:9%}}
