@@ -284,3 +284,13 @@ body[data-doom="2"] .bar,body[data-doom="3"] .bar{border-bottom-color:var(--bloo
 .life table{width:100%;border-collapse:collapse;font-size:13px}
 .life th{text-align:left;color:var(--muted);font-weight:400;padding:3px 10px 3px 0;white-space:nowrap;vertical-align:top;width:6.5em}
 .life td{padding:3px 0;color:var(--text)}
+
+/* black marketeer panel (event black-market) */
+.market { background: rgba(12, 9, 6, .78); border: 1px solid #5a4a32; border-radius: 6px; padding: 8px 10px; margin: 10px 0; overflow-x: auto; }
+.market h3 { margin: 10px 0 4px; font-size: 14px; }
+.market .row { flex-wrap: wrap; gap: 6px; }
+.market select { flex: 1 1 220px; min-width: 0; max-width: 100%; }
+.market table.list td, .market table.list th { font-size: 13px; }
+.main.three > * { min-width: 0; }
+.market select { width: 100%; flex-basis: 100%; }
+.market .tbl { overflow-x: auto; max-width: 100%; }

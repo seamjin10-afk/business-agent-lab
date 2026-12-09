@@ -491,5 +491,18 @@
       95
     ],
     "_note": "인간 평판 작위(영지 없는 작위귀족). rep: 남작·백작·공작을 받는 인간 평판. 선제후는 공작이 노스카 침공(대형 퀘스트)을 막아 낸 뒤 제안. discount: 제국 상점 할인(명성 할인에 더함, 최대 50%)"
+  },
+  "blackMarket": {
+    "_note": "암상인(사건 black-market, 보통 등급). offers: 싸게 나온 물건 수, bargain: 시세 대비 가격 범위, minBase: 싼 물건 후보의 최소 시세(골드), stolenChance: 그중 장물일 확률, stolenRep: 장물을 사면 그 지역 종족 평판 감소, orderMul: 지정 주문 가격 배수, orderDelay: 지정 주문이 도착하는 턴 수. 갈 마라즈처럼 주인이 정해진 무기와 값이 없는 유물·차량·포병은 팔지 않는다",
+    "offers": 3,
+    "bargain": [
+      0.5,
+      0.8
+    ],
+    "minBase": 5,
+    "stolenChance": 0.35,
+    "stolenRep": 3,
+    "orderMul": 2,
+    "orderDelay": 1
   }
 }

@@ -159,6 +159,8 @@ export interface CompanionState {
 }
 
 /** A company runesmith's engraving work (v54 extended Runesmithing test, SL piles up each turn). */
+export interface MarketOffer { id: string; base: number; price: number; stolen: boolean; bought?: boolean }
+export interface MarketOrder { id: string; member: string; due: number; price: number }
 export interface RuneJob { smith: string; target: string; itemKey: string; rune: number; sl: number; need: number }
 
 export interface LogEntry { turn: number; text: string; kind: string }
@@ -168,6 +170,8 @@ export interface Ending { id: string; title: string; text: string; bg?: string }
 export interface Run {
   title?: number;                  // the hero's noble rank (0 none)
   anvilSupport?: number;           // uses left of the clan's Anvil of Doom support (relic event A3)
+  market?: { turn: number; offers: MarketOffer[] };   // the black marketeer's cheap goods this visit
+  orders?: MarketOrder[];          // designated black-market orders on their way
   v: 1;
   seed: number;
   rng: number;
@@ -423,6 +427,7 @@ export function advance(run: Run): Step {
   if (!ev) {
     if (run.turn >= maxTurns()) return finish(run, pickEnding(run));
     run.turn++;
+    notes.push(...deliverOrders(run));
     notes.push(...endeavours(run));
     notes.push(...autoGrowth(run));
     ev = run.restTurn === run.turn && !EVENTS.some(e => e.urgent && eligible(run, e)) ? restEvent(run) : pickEvent(run);
@@ -646,6 +651,7 @@ const fill = (run: Run, t: string) => t.replace(/\{who:([\w-]+)\}/g, (_, id) => 
   .replace(/\{tamer\}/g, () => { const m = dragonTamer(run); return m ? nameOf(m) : "드레이크마스터"; });
 
 export function view(run: Run, ev: EventDef): EventView {
+  if (ev.id === "black-market" && run.market?.turn !== run.turn) stockMarket(run);
   return {
     id: ev.id, kind: ev.kind, title: ev.title, text: fill(run, ev.text), bg: ev.bg,
     choices: ev.choices.map((c, i) => {
@@ -1309,6 +1315,7 @@ const RELIC: Record<string, { items: string[]; magic?: "weapon" | "armour"; rune
   "anvil-of-doom": { items: ["49"], anvil: true },
 };
 const RUNE_COUNT_NAME = ["", "옛 룬 장비", "숙련 장인의 유산", "고대 걸작", "셋의 법칙을 넘어선 걸작"];
+const ELF_COUNT_NAME = ["", "옛 아수르 장비", "명장의 유산", "고대 걸작", "전설의 걸작"];
 
 /** Who carries the relic: a dwarf (runic gear), a high elf (asur gear) or a runesmith (the anvil), else the hero. */
 function relicBearer(run: Run, r: (typeof RELIC)[string]): Member {
@@ -1327,9 +1334,19 @@ export function giveRelic(run: Run, id: string): string {
     const base = A.archiveBases(r.magic).find((b: any) => b.english === it?.english);
     if (!base) return `유물 기본형을 찾지 못했다 (${it?.name ?? r.items[0]})`;
     const draw = (n = 100) => 1 + Math.floor(next(run) * n);
-    for (let i = 0; i < 50; i++) {
-      const design = A.createArchiveDesign(R, { type: r.magic, base, found: false, draw });
-      if (design.pending?.length || !design.abilities?.length) continue;
+    // like the dwarf runes: 1 ability 60%, 2 30%, 3 9%, 4 exactly 1% (user 2026-12-09), each from the v54 table
+    const roll = 1 + Math.floor(next(run) * 100), want = roll === 100 ? 4 : roll >= 91 ? 3 : roll >= 61 ? 2 : 1;
+    const got: string[] = [];
+    let design: any = null;
+    for (let i = 0; i < 200 && got.length < want; i++) {
+      const d = A.createArchiveDesign(R, { type: r.magic, base, found: false, draw });
+      if (d.pending?.length || !d.abilities?.length) continue;
+      design ||= d;
+      for (const k of d.abilities) if (got.length < want && !got.includes(k) && k !== "gromril") got.push(k);   // no dwarf gromril on asur gear
+    }
+    if (design) {
+      design.abilities = got;
+      design.legendary = got.length >= 3;
       design.found = true;   // an old enchanted weapon found as it is: the base stays the one the event names
       try {
         const item = A.acquireArchiveItem(R, s, { name: it.name, design, verified: true, identified: true, note: `유물 발견 ${run.turn}턴` });
@@ -1338,7 +1355,7 @@ export function giveRelic(run: Run, id: string): string {
         autoEquip(s);
         const names = Object.values(X.ARCHIVE_TABLES as Record<string, any[]>).flat();
         const abil = (design.abilities || []).map((k: string) => names.find(x => x.id === k)?.name ?? k).join(", ");
-        return `${nameOf(m)} · 유물 획득: ${it.name}${r.items.length > 1 ? " 한 벌" : ""} (${abil})`;
+        return `${nameOf(m)} · ${ELF_COUNT_NAME[got.length]}: ${it.name}${r.items.length > 1 ? " 한 벌" : ""} (${abil})`;
       } catch (e) { return `유물 생성 실패 · ${(e as Error).message}`; }
     }
     return "유물의 마법을 굴리지 못했다";
@@ -1402,6 +1419,10 @@ const gcOf = (it: any): number => {
 /** What the current region sells (v54 catalogue: weapons, armour, consumables), with fame and grudge applied. */
 /** The catalog's key-stat line ("Reach Short, Damage +SB+2", "Body, AP 1, Penalty —") in Korean. */
 const STAT_WORDS: [RegExp, string][] = [
+  [/^\+20 Runesmithing Extended Tests$/, "룬 세공 연장 판정 +20"], [/^Beastmen\/Chaos research portfolio$/, "비스트맨·카오스 연구 자료"],
+  [/^Scholar\/witch hunter interest$/, "학자와 위치 헌터가 관심을 가짐"], [/^Disease cure recipes reduce infection recovery test difficulty$/, "질병 치료법: 감염 회복 판정이 쉬워짐"],
+  [/\bIllumination (\d+) yards\b/g, "조명 $1야드"], [/\b(\d+) yards in directed (\d+)° arc\b/g, "$2° 방향으로 $1야드"],
+  [/\bM(\d+);/g, "이동 $1;"], [/\bWalk\b/g, "걷기"], [/\bTrot\b/g, "속보"], [/\bCanter\b/g, "구보"],
   [/\bPenalty\s*([−-]\d+)\s*SL\s+Perception\b/g, "불이익 지각 $1 SL"], [/\bPenalty\s*([−-]\d+)\s*SL\s+Stealth\b/g, "불이익 은신 $1 SL"],
   [/\bReach\b/g, "길이"], [/\bRange\b/g, "사거리"], [/\bDamage\b/g, "피해"], [/\bPenalty\s*[—–-]\s*$/g, "불이익 없음"],
   [/\bPenalty\s*[—–-](?=,|$)/g, "불이익 없음"], [/\bPenalty\b/g, "불이익"], [/\bVery Short\b/g, "아주 짧음"], [/\bVery Long\b/g, "아주 긺"],
@@ -1442,6 +1463,102 @@ export function buy(run: Run, memberId: string, itemId: string) {
   m.state.extraGear.push({ item: src.english || src.name, specId: src.id, automatic: false });
   autoEquip(m.state);
   log(run, `${nameOf(m)} · ${it.name} 구입 (골드 ${it.price})`, "shop");
+}
+
+// ---------------------------------------------------------------- black market (user design 2026-12-09)
+// Two trades when the marketeer turns up (event "black-market"): goods that came in cheap (50-80% of the going
+// price, some of them stolen), and a designated order of any priced item at double the price, arriving next turn.
+
+/** Not traded: no physical goods, nothing a company can carry, and named weapons whose owner the lore knows. */
+const MARKET_SKIP = /^(능력|질병|보물|차량|무기\/포병|무기\/설치형|폭발물\/설치형|문서)/;
+const LORE_OWNED = new Set(["117"]);   // Ghal Maraz (Karl Franz). Unpriced famous rune weapons stay out anyway.
+const catKey = (it: any) => `${it.category}/${it.fields?.["대분류"] ?? ""}`;
+
+function marketable(it: any): boolean {
+  return gcOf(it) > 0 && !LORE_OWNED.has(it.id) && !MARKET_SKIP.test(catKey(it));
+}
+
+/** The cheap goods of this visit: weapons, armour and magic things, at least a few gold worth. */
+function stockMarket(run: Run) {
+  const B = config.blackMarket, seen = new Set<string>();
+  const pool = ([...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[])
+    .filter(it => marketable(it) && /^(무기|방어구|마법물품)$/.test(it.category) && gcOf(it) >= B.minBase && it.id !== "49")
+    .filter(it => !seen.has(it.name) && seen.add(it.name));
+  const offers: MarketOffer[] = [];
+  for (let i = 0; i < B.offers && pool.length; i++) {
+    const it = pool.splice(Math.floor(next(run) * pool.length), 1)[0];
+    const base = gcOf(it), cut = B.bargain[0] + next(run) * (B.bargain[1] - B.bargain[0]);
+    offers.push({ id: it.id, base: Math.ceil(base), price: Math.max(1, Math.ceil(base * cut)), stolen: next(run) < B.stolenChance });
+  }
+  run.market = { turn: run.turn, offers };
+}
+
+export interface MarketItem { id: string; name: string; category: string; stats: string; base: number; price: number; stolen?: boolean; bought?: boolean }
+
+const itemOf = (id: string) => ([...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[]).find(x => x.id === id);
+
+/** This visit's cheap goods, for the screen. */
+export function marketOffers(run: Run): MarketItem[] {
+  return (run.market?.turn === run.turn ? run.market.offers : []).map(o => {
+    const it = itemOf(o.id);
+    return { id: o.id, name: it?.name ?? o.id, category: it?.category ?? "", stats: statsKo(it?.fields?.["핵심 수치"] || ""), base: o.base, price: o.price, stolen: o.stolen, bought: o.bought };
+  });
+}
+
+/** Everything that can be ordered by name, at the designated price (double the going price). */
+export function marketCatalog(): MarketItem[] {
+  const seen = new Set<string>(), out: MarketItem[] = [];
+  for (const it of [...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[]) {
+    if (!marketable(it) || seen.has(it.name)) continue;
+    seen.add(it.name);
+    const base = gcOf(it);
+    out.push({ id: it.id, name: it.name, category: it.category, stats: statsKo(it.fields?.["핵심 수치"] || ""), base: Math.ceil(base), price: Math.ceil(base * config.blackMarket.orderMul) });
+  }
+  return out.sort((a, b) => a.category.localeCompare(b.category) || a.price - b.price);
+}
+
+export function marketBuy(run: Run, memberId: string, index: number): string {
+  const o = run.market?.turn === run.turn ? run.market.offers[index] : undefined, m = run.members.find(x => x.id === memberId);
+  if (!o || o.bought || !m) throw Error("살 수 없는 물건입니다.");
+  if (run.gold < o.price) throw Error("골드가 부족합니다.");
+  const it = itemOf(o.id);
+  run.gold -= o.price; o.bought = true;
+  m.state.extraGear.push({ item: it.english || it.name, specId: it.id, automatic: false });
+  autoEquip(m.state);
+  let note = "";
+  if (o.stolen) {   // stolen goods: word gets round among the region's folk
+    const race = REGIONS[run.region].race as Race;
+    run.rep[race] = Math.max(-100, run.rep[race] - config.blackMarket.stolenRep);
+    note = ` · 장물이라는 소문 (${RACE_NAME[race]} 평판 -${config.blackMarket.stolenRep})`;
+  }
+  log(run, `${nameOf(m)} · 암시장에서 ${it.name} 구입 (골드 ${o.price})${note}`, "shop");
+  return `${it.name} 구입${note}`;
+}
+
+export function marketOrder(run: Run, memberId: string, itemId: string): string {
+  const it = marketCatalog().find(x => x.id === itemId), m = run.members.find(x => x.id === memberId);
+  if (!it || !m) throw Error("주문할 수 없는 물건입니다.");
+  if (itemId === "49" && ("anvil-owned" in run.flags || run.orders?.some(o => o.id === "49"))) throw Error("파멸의 모루는 이미 모험단에 있거나 오는 중입니다.");
+  if (run.gold < it.price) throw Error("골드가 부족합니다.");
+  run.gold -= it.price;
+  if (itemId === "49") run.flags["anvil-owned"] = run.turn;
+  (run.orders ||= []).push({ id: itemId, member: m.id, due: run.turn + config.blackMarket.orderDelay, price: it.price });
+  log(run, `${nameOf(m)} · 암시장에 ${it.name} 주문 (골드 ${it.price}, ${config.blackMarket.orderDelay * 2}개월 뒤 도착)`, "shop");
+  return `${it.name} 주문`;
+}
+
+/** Orders whose time has come reach their buyer (or the hero, if the buyer is gone). */
+function deliverOrders(run: Run): string[] {
+  const out: string[] = [];
+  for (const o of (run.orders || []).filter(x => x.due <= run.turn)) {
+    const m = run.members.find(x => x.id === o.member) ?? hero(run), it = itemOf(o.id);
+    m.state.extraGear.push({ item: it.english || it.name, specId: it.id, automatic: false });
+    autoEquip(m.state);
+    out.push(`암시장 주문 도착 · ${nameOf(m)} · ${it.name}`);
+    log(run, `암상인이 주문한 ${it.name}을(를) ${nameOf(m)}에게 넘겼다.`, "shop");
+  }
+  run.orders = (run.orders || []).filter(x => x.due > run.turn);
+  return out;
 }
 
 // ---------------------------------------------------------------- company runesmith

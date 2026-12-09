@@ -380,6 +380,7 @@ function stageView() {
   return `<div class="card event ${minor ? "minor" : "major"}"><div class="bg ${bg ? "" : "none"}" style="background-image:url('${bg}')"></div>
     <div class="text"><div class="kind">${minor ? "작은 일" : KIND_KO[v.kind] || "큰 선택"}</div><h2>${esc(v.title)}</h2><p>${esc(v.text)}</p>
     ${minor ? `<div class="meter countdown" id="minor-bar" title="시간이 지나면 흘려보낸다"><i style="width:${Math.max(0, ui.clock.wait / MINOR_MS * 100)}%"></i></div>` : ""}
+    ${v.id === "black-market" ? marketPanel() : ""}
     <div class="choices">${v.choices.map(c => `<button class="choice" data-act="choose-${c.i}" ${c.locked ? "disabled" : ""}>
       <span>${esc(c.label)}${c.locked ? ` <small class="muted">(${esc(c.locked)})</small>` : ""}</span>
       <span class="tags">${alignTags(c.align)}${c.check ? `<span class="tag">${esc(c.check)}</span>` : ""}</span>
@@ -616,6 +617,29 @@ function growthView() {
 
 // ------------------------------------------------------------------ shop
 
+/** The black marketeer: this visit's cheap goods and a designated order (double price, next turn). */
+function marketPanel() {
+  const run = ui.run!;
+  const who = run.members.find(x => x.id === ui.shopMember) ?? run.members[0];
+  ui.shopMember = who.id;
+  const offers = G.marketOffers(run), stock = G.marketCatalog();
+  const groups = [...new Set(stock.map(x => x.category))];
+  const pending = (run.orders || []).map(o => `${esc(G.marketCatalog().find(x => x.id === o.id)?.name ?? o.id)} → ${esc(G.nameOf(run.members.find(m => m.id === o.member) ?? G.hero(run)))}`);
+  return `<div class="market">
+    <div class="row">골드 ${run.gold} · 받을 사람 ${run.members.map(x => `<button class="${x.id === who.id ? "primary" : ""}" data-act="mktfor-${x.id}">${esc(G.nameOf(x))}</button>`).join("")}</div>
+    ${ui.error ? `<p class="err">${esc(ui.error)}</p>` : ""}
+    <h3>싸게 들어온 물건</h3>
+    <div class="tbl"><table class="list"><tr><th>물건</th><th>수치</th><th>시세</th><th>값</th><th></th></tr>
+    ${offers.map((o, i) => `<tr><td>${esc(o.name)}${o.stolen ? ` <span class="tag chaos" title="사면 이 지역 종족의 평판이 깎인다">장물</span>` : ""}</td><td class="muted">${esc(o.stats)}</td><td class="muted">${o.base}</td><td>${o.price}</td>
+      <td>${o.bought ? `<span class="muted">샀음</span>` : `<button style="padding:2px 10px" data-act="mktbuy-${i}" ${o.price > run.gold ? "disabled" : ""}>사기</button>`}</td></tr>`).join("")}
+    </table></div>
+    <h3>지정 주문 <small class="muted">시세의 ${G.config.blackMarket.orderMul}배 · ${G.config.blackMarket.orderDelay * 2}개월 뒤 도착</small></h3>
+    <div class="row"><select data-f="mkt-order" style="max-width:100%">${groups.map(g => `<optgroup label="${esc(g)}">${stock.filter(x => x.category === g).map(x => `<option value="${esc(x.id)}" ${x.price > run.gold ? "disabled" : ""}>${esc(x.name)} · ${x.price}골드${x.stats ? ` · ${esc(x.stats)}` : ""}</option>`).join("")}</optgroup>`).join("")}</select>
+      <button data-act="mktorder">주문</button></div>
+    ${pending.length ? `<p class="muted">오는 중: ${pending.join(", ")}</p>` : ""}
+  </div>`;
+}
+
 function shopView() {
   const run = ui.run!;
   const items = G.shopItems(run);
@@ -806,6 +830,9 @@ function act(name: string, el: HTMLElement) {
     }
     if (name === "promote") { const m = run.members.find(x => x.id === ui.growthMember)!; const why = G.promoteBlock(m.state); if (why) throw Error(why); E.promote(m.state, R); G.ensureMount(m.state); save(); return render(); }
     if (name.startsWith("shopfor-")) { ui.shopMember = name.slice(8); return render(); }
+    if (name.startsWith("mktfor-")) { ui.shopMember = name.slice(7); return render(); }
+    if (name.startsWith("mktbuy-")) { G.marketBuy(run, ui.shopMember, Number(name.slice(7))); save(); return render(); }
+    if (name === "mktorder") { const id = val("mkt-order"); if (!id) throw Error("주문할 물건을 고르세요."); G.marketOrder(run, ui.shopMember, id); save(); return render(); }
     if (name.startsWith("buyitem-")) { G.buy(run, ui.shopMember, decodeURIComponent(name.slice(8))); save(); return render(); }
   } catch (e) {
     ui.error = (e as Error).message;
