@@ -109,7 +109,8 @@ events = [
           "칼레도르의 불꽃 문장이 망토에 새겨졌다. 화염을 막는 드래곤 아머 한 벌이 함께 내려졌다. 잠든 용들이 깨어나는 날, 그는 그 곁에 설 것이다.",
           ["rep:elf>=70", "main:ulthuan>=27", "bond:kaela>=45"], rep={"elf": 5}),
 
-    {"id": "career-dragon-tame", "kind": "scenario", "region": "ulthuan", "bg": "event-ulthuan-coast", "weight": 3, "repeat": 4,
+    # 지거나 사양하면 2년(12턴) 뒤에 다시 용의 산에 오를 기회가 온다 (사용자 2026-12-09)
+    {"id": "career-dragon-tame", "kind": "scenario", "region": "ulthuan", "bg": "event-ulthuan-coast", "weight": 3, "repeat": 12,
      "req": ["dragontamer"],
      "title": "용의 산",
      "text": T + "칼레도르의 화산 봉우리 깊은 곳에 용들이 잠들어 있다. 드레이크마스터 {tamer}이(가) 용의 노래를 부르자 바위 같은 비늘이 움직인다. 잠에서 깬 용은 노래하는 자가 등에 오를 자격이 있는지 힘으로 시험하려 한다. 드래곤 아머가 불길을 막아 줄 것이다.",
@@ -117,8 +118,8 @@ events = [
          c("{tamer}이(가) 용의 시험에 응한다", align="L",
            ok=r(fight={"enemies": ["dragon"], "label": "잠에서 깬 용", "background": "battle-coast", "ally": "elf",
                        "win": r("용이 고개를 숙였다. 노래가 닿았다. 이제 그 등에 오를 수 있다.", dragonTame=True, xp=100, fame=2),
-                       "lose": r("용은 꼬리를 한 번 휘두르고 다시 잠들었다. 노래가 아직 부족했다. 언젠가 다시 오를 수 있을 것이다.")})),
-         c("아직 때가 아니다", ok=r("산을 내려왔다. 용들은 기다린다. 늘 그래 왔다."))]},
+                       "lose": r("용은 꼬리를 한 번 휘두르고 다시 잠들었다. 노래가 아직 부족했다. 몇 해가 지나 노래가 깊어지면 다시 오를 수 있을 것이다.")})),
+         c("아직 때가 아니다 (도전하지 않는다)", ok=r("산을 내려왔다. 용들은 기다린다. 늘 그래 왔다. 몇 해 뒤에 다시 부름이 올 것이다."))]},
 
     # ------------------------------------------------ 우드엘프
     elite("career-ghost-strider", "wood-ghost-strider", "empire", "event-empire-forest", "숲의 유령",
