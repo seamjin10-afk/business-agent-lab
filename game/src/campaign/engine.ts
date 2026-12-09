@@ -830,6 +830,25 @@ function tameDragon(run: Run): string[] {
   return [`${nameOf(m)} · 용을 길들였다 (탈것: ${s.mount.name}) — 이제 용기수로 승급할 수 있다`, ...(song ? [`${nameOf(m)} · 재능 「용의 노래」를 깨쳤다`] : [])];
 }
 
+/**
+ * Cavalry careers ride the mount their career trappings give at this level (config careers.mounts):
+ * a riding horse, then a destrier, barding from level 3. A mount set apart (a tamed dragon, a
+ * companion's own horse) is kept; an existing mount keeps its wounds unless it is replaced.
+ */
+export function ensureMount(s: any) {
+  const M = (config as any).careers.mounts;
+  const rows = (M[s.career] ?? []).filter((x: any) => x.from <= s.level);
+  if (!rows.length) return;
+  if (s.mount && (s.mount.id === "dragon" || s.mount.custom)) return;
+  const want = rows[rows.length - 1], p = MOUNTS.list.find((x: any) => x.id === want.id);
+  if (!p) return;
+  const rank = (id?: string) => ["moot-badger", "riding-horse", "warhorse"].indexOf(id ?? "");
+  if (s.mount && rank(s.mount.id) > rank(want.id)) return;   // never a step down
+  if (!s.mount || s.mount.id !== want.id) s.mount = { id: want.id, name: want.name, mounted: true, wounds: p.maxWounds };
+  const b = M.barding[s.career];
+  if (b && s.level >= b.from && b[s.species]) s.mount.barding = b[s.species];
+}
+
 /** Why a member may not step up a career level now ("" when nothing stands in the way). */
 export function promoteBlock(s: any): string {
   if (s.career === "elf-dragon-prince" && s.level === 2 && !s.dragonTamed) return "용 길들이기 전투에서 이겨야 용기수가 될 수 있습니다.";
@@ -863,6 +882,7 @@ function applyCareer(run: Run, m: Member, careerId: string, cost: number): strin
   const s = m.state, from = careerLevelName(s);
   s.history = [...(s.history || []), { kind: "career", key: careerId, from: s.career, fromLevel: s.level, cost, at: new Date().toISOString() }];
   s.career = careerId; s.level = 1; s.tracker = 0;
+  ensureMount(s);
   const gear: string[] = (config as any).careers.gear?.[careerId] ?? [];
   const got = gear.map(id => giveGear(s, id));
   const to = careerLevelName(s);
@@ -1287,7 +1307,7 @@ function companionCharacter(id: string): any {
   const s = randomCharacter({ species: d.species, careerId: d.careerId, name: d.name });
   s.xp += d.xp || 0; s.xpEarned += d.xp || 0;
   autoSpend(null, s);
-  if (d.mount) s.mount = { ...d.mount };
+  if (d.mount) s.mount = { ...d.mount, custom: true };   // a companion's own mount is theirs to keep
   for (const id of d.gear ?? []) giveGear(s, id);
   autoEquip(s);
   return s;
@@ -1381,7 +1401,7 @@ function autoGrowth(run: Run): string[] {
     for (let guard = 0; guard < 50; guard++) {
       const need = E.promotionNeed(s);
       if (need && s.tracker >= need && s.xp >= 100 && s.level < E.maxLevel(R, s) && !promoteBlock(s)) {
-        try { E.promote(s, R); bought.push(`승급 → ${careerLevelName(s)}`); continue; } catch { /* not allowed yet */ }
+        try { E.promote(s, R); ensureMount(s); bought.push(`승급 → ${careerLevelName(s)}`); continue; } catch { /* not allowed yet */ }
       }
       const opts = E.availableStats(R, s).map((k: string) => ({ k, c: E.advancementCost(R, s, "stat", k) })).filter((o: any) => o.c != null && o.c <= s.xp);
       if (!opts.length) break;

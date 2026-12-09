@@ -56,12 +56,13 @@ export function weaponRanks(w: any): { from: number[]; to: number[]; label: stri
 
 export function makeFormation(b: any): Formation {
   const width: Record<string, number> = {};
-  // A Swarm is one rank however big the crowd; other Large+ creatures take two.
-  for (const a of b.actors) width[a.id] = C.footprint(a) > 1 && !C.trait(a, "Swarm") ? 2 : 1;
+  // A Swarm is one rank however big the crowd; other Large+ creatures take two. A rider stays one
+  // rank on a horse or a dragon; the mount takes no rank of its own and stands with its rider.
+  for (const a of b.actors) width[a.id] = a.isMount ? 0 : C.footprint(a) > 1 && !C.trait(a, "Swarm") && !a.mountId ? 2 : 1;
   const side = (team: Side) => {
     const ids: string[] = [];
     let used = 0;
-    for (const a of b.actors.filter((x: any) => x.team === team)) {
+    for (const a of b.actors.filter((x: any) => x.team === team && !x.isMount)) {
       if (used + width[a.id] > RANKS) continue;
       ids.push(a.id);
       used += width[a.id];
@@ -69,8 +70,25 @@ export function makeFormation(b: any): Formation {
     return ids;
   };
   // a boss that holds the rear (Skarsnik) starts behind its troops
+  const f0 = { allies: side("allies"), enemies: side("enemies") };
   const rearLast = (ids: string[]) => [...ids.filter(id => !b.actors.find((a: any) => a.id === id)?.boss?.holdBack), ...ids.filter(id => b.actors.find((a: any) => a.id === id)?.boss?.holdBack)];
-  return { allies: side("allies"), enemies: rearLast(side("enemies")), width, guard: {} };
+  const f: Formation = { allies: f0.allies, enemies: rearLast(f0.enemies), width, guard: {} };
+  pairMounts(b, f);
+  return f;
+}
+
+/** Each mount goes right in front of its rider with width 0: same rank, never a target of its own. */
+function pairMounts(b: any, f: Formation) {
+  for (const s of ["allies", "enemies"] as Side[]) {
+    const ids = f[s].filter(id => !actor(b, id)?.isMount);
+    const out: string[] = [];
+    for (const id of ids) {
+      const m = actor(b, actor(b, id)?.mountId ?? "");
+      if (m && m.team === actor(b, id).team) out.push(m.id);
+      out.push(id);
+    }
+    f[s] = out;
+  }
 }
 
 export function sideOf(f: Formation, id: string): Side { return f.allies.includes(id) ? "allies" : "enemies"; }
@@ -98,6 +116,7 @@ export function compact(b: any, f: Formation) {
     const rear = (id: string) => { const a = actor(b, id); return !!(a.boss?.holdBack || a.bossRetreat); };
     f[s] = [...up.filter(id => !rear(id)), ...up.filter(rear), ...down];
   }
+  pairMounts(b, f);
 }
 
 /** Living enemies of `a` standing in the given ranks. */

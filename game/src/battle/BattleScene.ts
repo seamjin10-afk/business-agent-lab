@@ -225,6 +225,8 @@ export class BattleScene extends Phaser.Scene {
       this.f[team].forEach((id, i) => {
         const u = this.units.get(id);
         if (!u) return;
+        // a mount stands with its rider (width 0): the rider's mounted picture already shows it
+        if (!this.f.width[id]) { u.box.setVisible(false); return; }
         const rs = K.ranksOf(this.f, id);
         u.rankTag.setText(rs.length > 1 ? `${rs[0]}·${rs[1]}열` : `${rs[0]}열`);
         const x = (this.rankX(team, rs[0]) + this.rankX(team, rs[rs.length - 1])) / 2;

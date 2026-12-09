@@ -3,11 +3,12 @@
 import { C, D } from "../rules/engine.js";
 import { rules as R, ownedItems } from "../rules/builder.js";
 import * as K from "../battle/ranks";
-import { config, companionConfig, type FightRequest, type FightResult, type Member, type Run } from "./engine";
+import { config, companionConfig, ensureMount, type FightRequest, type FightResult, type Member, type Run } from "./engine";
 import "./enemies";
 
 /** Battle participant for a company member ("ally-<memberId>"). */
 export function memberActor(m: Member) {
+  if (!m.companion) ensureMount(m.state);   // cavalry careers ride their career mount (covers older saves too)
   const career = R.careers.find((c: any) => c.id === m.state.career);
   const a = C.fromBuilder(R, m.state, ownedItems(m.state));
   const ranged = a.weapons?.some((w: any) => w.ranged) && !a.weapons?.some((w: any) => !w.ranged && w.name !== "Dagger");

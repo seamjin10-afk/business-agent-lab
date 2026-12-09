@@ -227,6 +227,79 @@
       "name": "칼레도르의 용",
       "wounds": 104,
       "breath": "Fire"
+    },
+    "mounts": {
+      "_note": "기수 직업은 직업 단계에 맞는 탈것을 실제로 탄다 (직업 장비 목록 기준). from = 그 단계부터. barding = 그 단계부터 입는 마갑 (종족별). 길들인 용 등 따로 정한 탈것은 덮어쓰지 않는다.",
+      "54": [
+        {
+          "from": 1,
+          "id": "riding-horse",
+          "name": "경기병마"
+        }
+      ],
+      "70": [
+        {
+          "from": 1,
+          "id": "riding-horse",
+          "name": "승용마"
+        },
+        {
+          "from": 2,
+          "id": "warhorse",
+          "name": "군마"
+        }
+      ],
+      "elf-silver-helm": [
+        {
+          "from": 1,
+          "id": "riding-horse",
+          "name": "승용마"
+        },
+        {
+          "from": 2,
+          "id": "warhorse",
+          "name": "군마"
+        }
+      ],
+      "elf-dragon-prince": [
+        {
+          "from": 1,
+          "id": "riding-horse",
+          "name": "승용마"
+        },
+        {
+          "from": 2,
+          "id": "warhorse",
+          "name": "군마"
+        }
+      ],
+      "halfling-badger-rider": [
+        {
+          "from": 1,
+          "id": "moot-badger",
+          "name": "무트 오소리"
+        }
+      ],
+      "barding": {
+        "70": {
+          "from": 3,
+          "Human": "plate",
+          "High Elf": "ithilmar",
+          "Wood Elf": "ithilmar"
+        },
+        "elf-silver-helm": {
+          "from": 3,
+          "High Elf": "ithilmar"
+        },
+        "elf-dragon-prince": {
+          "from": 3,
+          "High Elf": "ithilmar"
+        },
+        "halfling-badger-rider": {
+          "from": 3,
+          "Halfling": "mail"
+        }
+      }
     }
   }
 }
