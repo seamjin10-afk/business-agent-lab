@@ -28,7 +28,8 @@ export function ownedItems(state) {
     if (item) for (let j = 0; j < p.quantity; j++) rows.push({ key: "purchase-" + i + "-" + j, name: item.english, source: "상점 구매", item });
   });
   (state.customItems || []).forEach(item => rows.push({ key: item.id, name: item.name, source: item.questReward ? "퀘스트 보상" : item.magicalArtifact ? "마법 유물 제작" : "사용자 제작", item }));
-  return rows.map(row => ({
+  const sold = new Set(state.sold || []);   // sold in the campaign: gone, but keys stay put (runes and equipment are keyed by row)
+  return rows.filter(row => !sold.has(row.key)).map(row => ({
     ...row,
     item: row.item?.magicalArtifact ? row.item : (all.find(x => x.id === state.itemSpecs[row.key]) || row.item),
     equipped: state.equipped.includes(row.key),

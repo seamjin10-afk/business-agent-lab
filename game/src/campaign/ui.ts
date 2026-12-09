@@ -52,6 +52,7 @@ const ui = {
   tab: "journal" as "party" | "journal" | "log",
   growthMember: "",
   shopMember: "",
+  shopTab: "buy" as "buy" | "sell",
   draft: [] as (any | null)[],         // company being created: [hero, companions...]
   error: "",
   confirmDismiss: "",
@@ -646,12 +647,24 @@ function shopView() {
   const who = run.members.find(x => x.id === ui.shopMember) ?? run.members[0];
   ui.shopMember = who.id;
   return `<div class="sheet"><h2>${esc(G.regionName(run.region))} 상점 <small class="muted">골드 ${run.gold} · 명성 할인 ${Math.round(G.config.fame.levels[G.fameLevel(run.fame)].discount * 100)}%</small></h2>
-    <div class="row">받을 사람 ${run.members.map(x => `<button class="${x.id === who.id ? "primary" : ""}" data-act="shopfor-${x.id}">${esc(G.nameOf(x))}</button>`).join("")}</div>
+    <div class="row"><button class="${ui.shopTab !== "sell" ? "primary" : ""}" data-act="shoptab-buy">사기</button><button class="${ui.shopTab === "sell" ? "primary" : ""}" data-act="shoptab-sell">팔기</button></div>
+    <div class="row">${ui.shopTab === "sell" ? "파는 사람" : "받을 사람"} ${run.members.map(x => `<button class="${x.id === who.id ? "primary" : ""}" data-act="shopfor-${x.id}">${esc(G.nameOf(x))}</button>`).join("")}</div>
     ${ui.error ? `<p class="err">${esc(ui.error)}</p>` : ""}
+    ${ui.shopTab === "sell" ? sellList(run, who) : `
     <table class="list" style="margin-top:10px"><tr><th>물건</th><th>종류</th><th>수치</th><th>값</th><th></th></tr>
     ${items.map(it => `<tr><td>${esc(it.name)}</td><td class="muted">${esc(it.category)}</td><td class="muted">${esc(it.stats)}</td><td>${it.price}</td>
       <td><button style="padding:2px 10px" data-act="buyitem-${encodeURIComponent(it.id)}" ${it.price > run.gold ? "disabled" : ""}>사기</button></td></tr>`).join("")}
-    </table></div>`;
+    </table>`}</div>`;
+}
+
+/** The selling side of the shop: the member's gear, valued with runes and magic, at the best haggler's rate. */
+function sellList(run: G.Run, who: G.Member) {
+  const rows = G.sellOffers(run, who.id), r = G.sellRate(run), S = G.config.sell;
+  return `<p class="muted" style="margin:8px 0">흥정은 ${esc(G.nameOf(r.who))}이(가) 맡는다 (흥정 ${r.haggle}${r.dealmaker ? ", 거래의 달인" : ""}) · 가치의 ${Math.round(r.rate * 100)}%를 받는다.
+    가치는 시세에 룬 1개 ${S.runeValue[1]}배 · 2개 ${S.runeValue[2]}배 · 3개 ${S.runeValue[3]}배 · 4개 ${S.runeValue[4]}배, 마법 효과 하나마다 ${S.magicValue}배.</p>
+    ${rows.length ? `<table class="list"><tr><th>물건</th><th>룬·마법</th><th>가치</th><th>받는 값</th><th></th></tr>
+    ${rows.map(x => `<tr><td>${esc(x.name)}${x.equipped ? ` <small class="muted">(장착)</small>` : ""}</td><td class="muted">${esc(x.detail || "-")}</td><td class="muted">${x.value.toLocaleString()}</td><td>${x.price.toLocaleString()}</td>
+      <td><button style="padding:2px 10px" data-act="sellitem-${encodeURIComponent(x.key)}">팔기</button></td></tr>`).join("")}</table>` : `<p class="muted">팔 만한 물건이 없다.</p>`}`;
 }
 
 // ------------------------------------------------------------------ battle
@@ -830,6 +843,12 @@ function act(name: string, el: HTMLElement) {
     }
     if (name === "promote") { const m = run.members.find(x => x.id === ui.growthMember)!; const why = G.promoteBlock(m.state); if (why) throw Error(why); E.promote(m.state, R); G.ensureMount(m.state); save(); return render(); }
     if (name.startsWith("shopfor-")) { ui.shopMember = name.slice(8); return render(); }
+    if (name.startsWith("shoptab-")) { ui.shopTab = name.slice(8) as "buy" | "sell"; return render(); }
+    if (name.startsWith("sellitem-")) {
+      const key = decodeURIComponent(name.slice(9)), row = G.sellOffers(run, ui.shopMember).find(x => x.key === key);
+      if (row && !confirm(`${row.name}${row.detail ? ` (${row.detail})` : ""}을(를) 골드 ${row.price.toLocaleString()}에 팝니까?`)) return;
+      G.sellItem(run, ui.shopMember, key); save(); return render();
+    }
     if (name.startsWith("mktfor-")) { ui.shopMember = name.slice(7); return render(); }
     if (name.startsWith("mktbuy-")) { G.marketBuy(run, ui.shopMember, Number(name.slice(7))); save(); return render(); }
     if (name === "mktorder") { const id = val("mkt-order"); if (!id) throw Error("주문할 물건을 고르세요."); G.marketOrder(run, ui.shopMember, id); save(); return render(); }

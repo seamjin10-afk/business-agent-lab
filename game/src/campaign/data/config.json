@@ -499,5 +499,21 @@
     "stolenRep": 3,
     "orderMul": 2,
     "orderDelay": 1
+  },
+  "sell": {
+    "_note": "장비 팔기(상점 화면, 언제든). 가치 = 카탈로그 시세 × runeValue[룬 수] × magicValue^마법 효과 수. 받는 값 = 가치 × 비율: 모험단에서 흥정(Haggle)이 가장 좋은 사람 기준으로 흥정 from 이하 base(50%), to 이상 max(100%), 그 사이 비례. 거래의 달인(Dealmaker) 재능 +dealmaker",
+    "runeValue": [
+      1,
+      32,
+      128,
+      256,
+      1024
+    ],
+    "magicValue": 10,
+    "base": 0.5,
+    "max": 1,
+    "from": 20,
+    "to": 80,
+    "dealmaker": 0.1
   }
 }

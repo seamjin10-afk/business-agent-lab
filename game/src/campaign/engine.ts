@@ -1298,6 +1298,7 @@ function giveMagicItem(run: Run, m: Member, o: { type?: string; name?: string })
     if (design.pending?.length) continue;          // results the GM must pick: roll again
     try {
       const item = A.acquireArchiveItem(R, m.state, { name: o.name || design.base?.name ? `${o.name || "이름 없는 " + (design.base?.name || "유물")}` : "이름 없는 유물", design, verified: true, identified: true, note: `캠페인 ${run.turn}턴` });
+      { const c = m.state.customItems.find((x: any) => x.id === item.id), b = design.base && ([...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[]).find(x => x.english === design.base.english); if (c && b) c.baseItemId = b.id; }
       autoEquip(m.state);
       const names = Object.values(X.ARCHIVE_TABLES as Record<string, any[]>).flat();
       const abil = (design.abilities || []).map((k: string) => names.find(x => x.id === k)?.name ?? k).join(", ");
@@ -1356,7 +1357,7 @@ export function giveRelic(run: Run, id: string): string {
       design.found = true;   // an old enchanted weapon found as it is: the base stays the one the event names
       try {
         const item = A.acquireArchiveItem(R, s, { name: it.name, design, verified: true, identified: true, note: `유물 발견 ${run.turn}턴` });
-        if (/Greatsword of Hoeth/i.test(it.english)) { const c = s.customItems.find((x: any) => x.id === item.id); if (c) c.swordDance = true; }
+        { const c = s.customItems.find((x: any) => x.id === item.id); if (c) { c.baseItemId = it.id; if (/Greatsword of Hoeth/i.test(it.english)) c.swordDance = true; } }
         for (const extra of r.items.slice(1)) giveGear(s, extra);   // the rest of the suit
         autoEquip(s);
         const names = Object.values(X.ARCHIVE_TABLES as Record<string, any[]>).flat();
@@ -1565,6 +1566,68 @@ function deliverOrders(run: Run): string[] {
   }
   run.orders = (run.orders || []).filter(x => x.due > run.turn);
   return out;
+}
+
+// ---------------------------------------------------------------- selling gear (user design 2026-12-09)
+// Any owned piece can be sold from the shop screen at any time. Value = going price × rune multiplier (1 rune 32,
+// 2 128, 3 256, 4 1024) × 10 per magic effect (multiplied). The company's best haggler gets 50% of the value,
+// rising with their Haggle skill to 100%; the Dealmaker talent (Advantage on Haggle) adds a little.
+
+const catalogByName = (name: string) => ([...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[]).find(x => x.name === name);
+
+/** Going price of the plain piece (a found magic item is valued by the base item it was made from). */
+function plainValue(it: any): number {
+  if (!it) return 0;
+  if (it.magicalArtifact) {
+    const base = (it.baseItemId && itemOf(it.baseItemId)) || catalogByName(String(it.name).replace(/^이름 없는 /, ""));
+    return base ? gcOf(base) : gcOf(it);
+  }
+  return gcOf(it);
+}
+
+export function itemValue(row: any): number {
+  const S = config.sell, runes = Math.min(4, row.runes?.length ?? 0);
+  const magic = (row.item?.magicalArtifact?.abilities || []).filter((k: string) => k !== "pending-28").length;
+  return Math.round(plainValue(row.item) * S.runeValue[runes] * Math.pow(S.magicValue, magic));
+}
+
+/** Who haggles for the company and what share of the value they get. */
+export function sellRate(run: Run): { who: Member; haggle: number; dealmaker: boolean; rate: number } {
+  const S = config.sell;
+  let best: { who: Member; haggle: number; dealmaker: boolean; rate: number } | null = null;
+  for (const m of run.members) {
+    const haggle = skillValue(m.state, "Haggle");
+    const dealmaker = (E.selectedTalents(m.state) || []).some((t: string) => /^Dealmaker/.test(t));
+    const rate = Math.min(S.max, S.base + (S.max - S.base) * Math.max(0, Math.min(1, (haggle - S.from) / (S.to - S.from))) + (dealmaker ? S.dealmaker : 0));
+    if (!best || rate > best.rate) best = { who: m, haggle, dealmaker, rate };
+  }
+  return best!;
+}
+
+export interface SellRow { key: string; name: string; detail: string; equipped: boolean; value: number; price: number }
+
+export function sellOffers(run: Run, memberId: string): SellRow[] {
+  const m = run.members.find(x => x.id === memberId);
+  if (!m) return [];
+  const { rate } = sellRate(run), names = Object.values(X.ARCHIVE_TABLES as Record<string, any[]>).flat();
+  return (ownedItems(m.state) as any[]).filter(r => r.item && !/맨손/.test(r.name)).map(r => {
+    const value = itemValue(r);
+    const runes = (r.runes || []).map((x: any) => x["한글명"]);
+    const magic = (r.item.magicalArtifact?.abilities || []).map((k: string) => names.find(x => x.id === k)?.name ?? k);
+    return { key: r.key, name: r.item.name, detail: [...runes, ...magic].join(", "), equipped: !!r.equipped, value, price: Math.floor(value * rate) };
+  }).filter(r => r.price > 0).sort((a, b) => b.price - a.price);
+}
+
+export function sellItem(run: Run, memberId: string, key: string): string {
+  const m = run.members.find(x => x.id === memberId);
+  const row = m && sellOffers(run, memberId).find(r => r.key === key);
+  if (!m || !row) throw Error("팔 수 없는 물건입니다.");
+  (m.state.sold ||= []).push(key);
+  run.gold += row.price;
+  autoEquip(m.state);
+  const { who, rate } = sellRate(run);
+  log(run, `${nameOf(m)}의 ${row.name}${row.detail ? ` (${row.detail})` : ""}을(를) 골드 ${row.price}에 팔았다 (흥정 ${nameOf(who)}, 값의 ${Math.round(rate * 100)}%).`, "shop");
+  return `${row.name} 판매 · 골드 +${row.price}`;
 }
 
 // ---------------------------------------------------------------- company runesmith
