@@ -8,11 +8,14 @@ const { ITEMS, SUPPLEMENTAL_ITEMS, RUNES, resolveItemSpec } = CATALOG;
 E.configureRunes(RUNES);
 
 // Campaign rune forms (user decision 2026-12-09): the engine's rule of forms, with talisman runes only on jewellery
-// (ring, amulet, necklace, pendant, signet ring) and protection runes only on a battle standard.
+// (ring, amulet, necklace, pendant, signet ring), protection runes only on a battle standard and engineering runes
+// on dwarf ranged weapons (the engine's own rule allowed them on artillery only).
 const JEWELLERY = /Amulet|Jewellery|Pendant|Medallion|Signet Ring|Necklace/i;
 export function runeForms(item) {
   if (!item || item.magicalArtifact) return [];
   if (item.category === "장신구") return ["탈리스만 룬"];
+  // engineering runes go on dwarf ranged weapons (handguns, crossbows, pistols, drakeguns, throwing axes)
+  if (item.category === "무기" && /^(원거리|투척)/.test(item.fields?.["하위분류"] || "") && (item.zones || []).includes("드워프")) return ["공학 룬"];
   const en = item.english || "";
   return CATALOG.runeFormsFor(item).filter(f => f === "탈리스만 룬" ? JEWELLERY.test(en) : f === "보호 룬" ? /Battle Standard/i.test(en) : true);
 }
