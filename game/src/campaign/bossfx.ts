@@ -1,12 +1,12 @@
 // Boss entrance and defeat scenes, drawn on a canvas frame by frame (after the Holy Grail War sim's xfx scenes).
-// Each boss is shown by its symbol (a rat tide, a greenskin wave, axe wounds, pink mist and long claws, black sails...)
+// Each boss is shown by its symbol (a rat tide, a greenskin wave, axe wounds, a bursting wine bottle, black sails...)
 // in beats: warning → impact → stillness → release → aftermath. Particles fall with gravity, the game screen behind
 // greys, darkens and shakes, the text is staged letter by letter, a "속보" line gives the outcome, and the sound is
 // synthesized on the spot (no audio files). Click: skip to the last tableau; click again (or at the end): close.
 
 type Ctx = CanvasRenderingContext2D;
 export interface V { c: Ctx; W: number; H: number; D: number; t: number; dt: number; idle: number; G: HTMLElement | null; o: HTMLElement; S: any; q: (s: string) => HTMLElement | null }
-export interface Scene { T: number; hold?: boolean; low?: boolean; card: number; html: (d: any) => string; init?: (v: V, d: any) => void; frame: (v: V, d: any) => void; sound?: (s: Snd, d: any) => void }
+export interface Scene { T: number; hold?: boolean; card: number; html: (d: any) => string; init?: (v: V, d: any) => void; frame: (v: V, d: any) => void; sound?: (s: Snd, d: any) => void }
 
 // ---------------------------------------------------------------- timing helpers
 const cl = (x: number, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
@@ -95,7 +95,7 @@ function cardBand(v: V, a: number) {
   const g = v.c.createLinearGradient(0, y - h, 0, y + h); g.addColorStop(0, "rgba(4,2,7,0)"); g.addColorStop(0.28, `rgba(4,2,7,${0.82 * a})`); g.addColorStop(0.72, `rgba(4,2,7,${0.82 * a})`); g.addColorStop(1, "rgba(4,2,7,0)");
   v.c.fillStyle = g; v.c.fillRect(0, y - h, v.W, h * 2);
 }
-interface P { x: number; y: number; vx: number; vy: number; r: number; life: number; max: number; col: string; g: number; rot?: number; vr?: number; kind?: number; drag?: number }
+interface P { x: number; y: number; vx: number; vy: number; r: number; life: number; max: number; col: string; g: number; rot?: number; vr?: number; kind?: number; drag?: number; land?: number }
 function stepP(v: V, ps: P[], draw: (c: Ctx, p: P, k: number) => void) {
   const dt = v.dt;
   for (let i = ps.length - 1; i >= 0; i--) {
@@ -352,151 +352,200 @@ const axe: Scene = {
     [2.0, 2.57, 3.14, 3.71].forEach(x => s.thud(x, 0.35)); s.sting(2.3, 82); },
 };
 
-/** Keeper of Secrets / N'Kari: pink mist rolls in from both sides; long sharp arms rise through it (bound: chained). */
-function limb(c: Ctx, pts: number[][], w0: number, w1: number) {
-  const L: number[][] = [], R: number[][] = [];
-  for (let i = 0; i < pts.length; i++) {
-    const [x, y] = pts[i], [x2, y2] = pts[Math.min(i + 1, pts.length - 1)], [x0, y0] = pts[Math.max(i - 1, 0)];
-    const dx = x2 - x0, dy = y2 - y0, l = Math.hypot(dx, dy) || 1, w = lerp(w0, w1, i / (pts.length - 1));
-    L.push([x - (dy / l) * w, y + (dx / l) * w]); R.unshift([x + (dy / l) * w, y - (dx / l) * w]);
-  }
-  poly(c, [...L, ...R]);
+/** N'Kari (user's call, 2026-12-09): a wine bottle full of dark red wine hangs in the pink mist over a stone floor, the
+ *  wine rocking in it; cracks race across the glass, it drops and smashes on the floor — shards and the neck skidding
+ *  away, wine splashing up and spreading over the stones in a dark pool, spattered all round, while the name comes up.
+ *  Bound: the chains wrapped round the bottle snap, and that is what lets it fall. */
+const TS = 2.35, FALL = 2.02;   // it smashes on the floor at TS, after falling from FALL
+function bottlePath(c: Ctx) {   // a claret bottle: high shoulders, a long neck, a lip at the top (units; y=-36 is its middle)
+  c.beginPath(); c.moveTo(-18, -244); c.lineTo(18, -244); c.lineTo(18, -233); c.lineTo(15.5, -228); c.lineTo(17, -106);
+  c.bezierCurveTo(19, -86, 56, -84, 56, -44); c.lineTo(56, 160); c.quadraticCurveTo(56, 172, 44, 172); c.lineTo(-44, 172);
+  c.quadraticCurveTo(-56, 172, -56, 160); c.lineTo(-56, -44); c.bezierCurveTo(-56, -84, -19, -86, -17, -106); c.lineTo(-15.5, -228); c.lineTo(-18, -233); c.closePath();
 }
-function armPoints(bx: number, by: number, lens: number[], angs: number[]) {
-  // the angle eases from one segment to the next, so the limb bends in a curve instead of breaking at the joints
-  const out = [[bx, by]]; let x = bx, y = by;
-  lens.forEach((l, i) => { const a0 = angs[Math.max(0, i - 1)], a1 = angs[i], n = 8; for (let k = 1; k <= n; k++) { const a = lerp(a0, a1, Math.min(1, (k / n) * 1.6)); x += Math.cos(a) * l / n; y += Math.sin(a) * l / n; out.push([x, y]); } });
-  return out;
+function capsule(c: Ctx) {   // the foil over the cork: dark wine-purple with a gold band
+  const g = c.createLinearGradient(-19, 0, 19, 0); g.addColorStop(0, "#2a0618"); g.addColorStop(0.35, "#8c2a5c"); g.addColorStop(0.6, "#5a1238"); g.addColorStop(1, "#1e0412");
+  c.fillStyle = g; c.beginPath(); c.moveTo(-19, -246); c.lineTo(19, -246); c.lineTo(18.5, -176); c.lineTo(-18.5, -176); c.closePath(); c.fill();
+  c.fillStyle = "#d9a23c"; c.fillRect(-18.6, -190, 37.2, 5); c.fillStyle = "rgba(255,240,190,.7)"; c.fillRect(-12, -190, 4, 5);
+  c.fillStyle = "#6a1a44"; c.beginPath(); c.ellipse(0, -246, 19, 4, 0, 0, TAU); c.fill();
 }
-/** N'Kari's hand (user composition 2026-12-09): the arm comes down from the upper right, the hand hangs palm-down
- *  in the middle of the screen and beckons the way one calls someone near — long clawed fingers curling in toward the
- *  palm and falling open again, one after another. Bound: an iron shackle, chains pulling up and off the screen. */
-function nkariHand(v: V, chained: boolean, strain: number) {
-  const { c, W, H, t } = v, idle = t + v.idle;
-  const enter = seg(t, 0.85, 2.35), p = oc(enter);
-  if (p <= 0) return;
-  const k = Math.min(H / 560, W / 340);                           // one hand-unit on this screen
-  const tx = W * 0.5 + 70 * k, ty = H * 0.09;                      // where the wrist settles
-  const wx = lerp(W + 260 * k, tx, p) + Math.sin(idle * 0.6) * 4 * k, wy = lerp(-380 * k, ty, p) + Math.sin(idle * 0.8) * 3 * k;
-  const tw = chained ? Math.sin(idle * 26) * 0.012 * strain * 5 : 0;
-  const rot = 0.3 + (1 - p) * 0.7 + Math.sin(idle * 0.7) * 0.02 + tw;   // the hand hangs a little to the left, swinging in
-  const open = seg(t, 2.0, 2.6);                                    // closed while it comes, then it opens and beckons
-  // palm toward you, fingers hanging down; to beckon they fold toward you and up, one after another (index → little)
-  const curlOf = (i: number) => lerp(0.85, 0.04 + 0.72 * (1 - Math.cos(Math.max(0, idle - 2.0) * 2.4 - i * 0.55)) / 2, open);
-  const SK = (l: number, a = 1) => `hsla(292,30%,${l}%,${a})`;
-
-  c.save(); c.lineJoin = "round"; c.lineCap = "round";
-  // the forearm, from beyond the upper-right edge down to the wrist
-  const ax = W + 200 * k, ay = -200 * k, dx = wx - ax, dy = wy - ay, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
-  const armLine = (o: number) => [...Array(18)].map((_, q) => { const u = q / 17, bow = Math.sin(u * Math.PI) * 30 * k; return [lerp(ax, wx, u) + nx * (bow + o), lerp(ay, wy, u) + ny * (bow + o)]; });
-  const ag = c.createLinearGradient(wx + nx * 40 * k, wy + ny * 40 * k, wx - nx * 40 * k, wy - ny * 40 * k);
-  ag.addColorStop(0, SK(50)); ag.addColorStop(0.45, SK(80)); ag.addColorStop(1, SK(40));
-  c.fillStyle = ag; c.shadowColor = "rgba(255,110,200,.6)"; c.shadowBlur = 34 * k; limb(c, armLine(0), 62 * k, 36 * k); c.fill(); c.shadowBlur = 0;
-  const fade = c.createLinearGradient(ax, ay, lerp(ax, wx, 0.55), lerp(ay, wy, 0.55)); fade.addColorStop(0, "rgba(28,6,34,.95)"); fade.addColorStop(1, "rgba(28,6,34,0)");
-  c.fillStyle = fade; limb(c, armLine(0), 66 * k, 40 * k); c.fill();
-
-  c.translate(wx, wy); c.rotate(rot); const K = k;
-  // the palm, turned toward you: narrow at the wrist, broad at the knuckles, the mound of the thumb on the left
-  const palm = () => {
-    c.beginPath(); c.moveTo(-32 * K, 0);
-    c.bezierCurveTo(-48 * K, 26 * K, -66 * K, 54 * K, -60 * K, 92 * K);   // the thumb's mound
-    c.quadraticCurveTo(-58 * K, 116 * K, -50 * K, 122 * K);
-    c.quadraticCurveTo(0, 132 * K, 48 * K, 116 * K);                      // the knuckle line (palm side)
-    c.quadraticCurveTo(56 * K, 70 * K, 40 * K, 14 * K); c.quadraticCurveTo(36 * K, 2 * K, 32 * K, 0); c.closePath();
-  };
-  const nail = (x: number, y: number, a: number, len: number, hw: number) => {
-    const g = c.createLinearGradient(x, y, x + Math.cos(a) * len, y + Math.sin(a) * len); g.addColorStop(0, "#5c1868"); g.addColorStop(1, "#180318");
-    c.fillStyle = g; c.strokeStyle = "rgba(255,170,230,.6)"; c.lineWidth = 1.2 * K;
-    c.beginPath(); c.moveTo(x + Math.cos(a + 1.57) * hw, y + Math.sin(a + 1.57) * hw);
-    c.quadraticCurveTo(x + Math.cos(a + 0.2) * len * 0.6, y + Math.sin(a + 0.2) * len * 0.6, x + Math.cos(a - 0.25) * len, y + Math.sin(a - 0.25) * len);
-    c.quadraticCurveTo(x + Math.cos(a - 0.6) * len * 0.45, y + Math.sin(a - 0.6) * len * 0.45, x + Math.cos(a - 1.57) * hw, y + Math.sin(a - 1.57) * hw);
-    c.closePath(); c.fill(); c.stroke();
-  };  const thumbC = curlOf(0) * 0.35;
-  { let x = -46 * K, y = 66 * K, a = 2.05 - thumbC * 0.4; const pts = [[x, y]];
-    for (const [l, b] of [[58, 0], [42, 0.22]] as number[][]) { a -= b; for (let q = 1; q <= 6; q++) { x += Math.cos(a) * l * K / 6; y += Math.sin(a) * l * K / 6; pts.push([x, y]); } }
-    const g = c.createLinearGradient(pts[0][0] - 14 * K, 0, pts[0][0] + 14 * K, 0); g.addColorStop(0, SK(70)); g.addColorStop(0.5, SK(88)); g.addColorStop(1, SK(74));
-    c.fillStyle = g; c.shadowColor = "rgba(255,120,205,.5)"; c.shadowBlur = 10 * K; limb(c, pts, 19 * K, 11 * K); c.fill(); c.shadowBlur = 0; nail(x, y, a, 34 * K, 8 * K); }
-
-  const pg = c.createRadialGradient(-6 * K, 70 * K, 6 * K, -6 * K, 70 * K, 80 * K); pg.addColorStop(0, SK(80)); pg.addColorStop(0.7, SK(88)); pg.addColorStop(1, SK(66));
-  c.fillStyle = pg; c.shadowColor = "rgba(255,120,205,.85)"; c.shadowBlur = 30 * K; palm(); c.fill(); c.shadowBlur = 0;
-  c.save(); palm(); c.clip();
-  c.strokeStyle = SK(58, 0.28); c.lineWidth = 1.6 * K;                    // two faint palm lines
-  c.beginPath(); c.moveTo(-36 * K, 34 * K); c.bezierCurveTo(-20 * K, 60 * K, -16 * K, 84 * K, -28 * K, 108 * K); c.stroke();
-  c.beginPath(); c.moveTo(-46 * K, 70 * K); c.bezierCurveTo(-14 * K, 82 * K, 18 * K, 70 * K, 42 * K, 80 * K); c.stroke();
-  blob(c, -42 * K, 70 * K, 26 * K, "255,235,250", 0.35);                // the thumb's mound catching the light
-  c.restore();
-
-  // the thumb, from the lower left of the palm, hanging down and out
-
-  { const kg = c.createLinearGradient(0, 96 * K, 0, 140 * K); kg.addColorStop(0, SK(86)); kg.addColorStop(1, SK(78));
-    c.fillStyle = kg; c.beginPath(); c.moveTo(-50 * K, 100 * K); c.quadraticCurveTo(-2 * K, 92 * K, 47 * K, 100 * K); c.quadraticCurveTo(50 * K, 122 * K, 44 * K, 132 * K);
-    c.quadraticCurveTo(-2 * K, 146 * K, -49 * K, 132 * K); c.closePath(); c.fill(); }
-  // the four fingers, side by side along the knuckles: index, middle, ring, little
-  const F = [{ x: -36, y: 120, l: [70, 52, 40], w: 12.5 }, { x: -12, y: 126, l: [78, 58, 44], w: 13 }, { x: 12, y: 124, l: [72, 54, 41], w: 12.5 }, { x: 34, y: 114, l: [58, 43, 34], w: 11 }];
-  const order = [3, 2, 1, 0];
-  for (const i of order) {
-    const f = F[i], curl = curlOf(i), spread = (i - 1.5) * 0.06;
-    let x = f.x * K, y = f.y * K, B = 0; const pts = [[x, y]], widths: number[] = [];
-    f.l.forEach((l, j) => { const b = [0.7, 1.1, 0.9][j] * curl; for (let q = 1; q <= 6; q++) { const bb = B + b * (q / 6); x += Math.sin(spread + bb * 0.12) * l * K / 6; y += Math.cos(bb) * l * K / 6; pts.push([x, y]); } B += b; });
-    const near = Math.min(1, B / 2.4);                                   // folded toward you: a touch larger and darker
-    const g = c.createLinearGradient(f.x * K - f.w * K, 0, f.x * K + f.w * K, 0);
-    g.addColorStop(0, SK(64 - near * 10)); g.addColorStop(0.5, SK(88 - near * 8)); g.addColorStop(1, SK(60 - near * 10));
-    c.fillStyle = g; c.shadowColor = "rgba(255,120,205,.45)"; c.shadowBlur = 8 * K;
-    limb(c, pts, f.w * K * (1 + near * 0.12), f.w * 0.62 * K * (1 + near * 0.3)); c.fill(); c.shadowBlur = 0;
-    c.strokeStyle = SK(52, 0.5); c.lineWidth = 1.5 * K;                 // the creases at the joints (palm side)
-    for (const q of [6, 12]) { const [jx, jy] = pts[q]; c.beginPath(); c.moveTo(jx - f.w * 0.7 * K, jy); c.quadraticCurveTo(jx, jy + 2.5 * K, jx + f.w * 0.7 * K, jy); c.stroke(); }
-    const [ex, ey] = pts[pts.length - 1], [px, py] = pts[pts.length - 2], ea = Math.atan2(ey - py, ex - px);
-    nail(ex, ey, ea, (38 - near * 6) * K, f.w * 0.55 * K * (1 + near * 0.25));
-  }
-
-  // a cuff on the wrist: gold with a pink stone for N'Kari, an iron shackle for the bound one
-  c.save(); c.translate(0, -4 * K);
-  const cg = c.createLinearGradient(0, -14 * K, 0, 14 * K);
-  if (chained) { cg.addColorStop(0, "#9aa6c4"); cg.addColorStop(1, "#4c5470"); } else { cg.addColorStop(0, "#ffe08a"); cg.addColorStop(0.5, "#d9a23c"); cg.addColorStop(1, "#8a5a18"); }
-  c.fillStyle = cg; c.strokeStyle = chained ? "rgba(200,220,255,.9)" : "#fff3c0"; c.lineWidth = 2 * K;
-  c.beginPath(); c.roundRect(-38 * K, -14 * K, 76 * K, 26 * K, 7 * K); c.fill(); c.stroke();
-  if (!chained) { blob(c, 0, 0, 18 * K, "255,120,200", 0.95); c.fillStyle = "#ff8ad0"; c.beginPath(); c.ellipse(0, 0, 7 * K, 8 * K, 0, 0, TAU); c.fill(); c.fillStyle = "rgba(255,255,255,.8)"; c.beginPath(); c.arc(-2 * K, -3 * K, 2.2 * K, 0, TAU); c.fill(); }
-  c.restore();
-  c.restore();
-
-  // the Chains of Malerion: from the shackle up and out of the screen on both sides, drawn taut when it strains
-  if (chained && p > 0.7) {
-    for (const [ex, ey] of [[W * 0.14, -30 * k], [W + 30 * k, H * 0.34]]) {
-      const ddx = ex - wx, ddy = ey - wy, LL = Math.hypot(ddx, ddy), n = Math.floor(LL / (24 * k)), sag = (1 - strain) * 34 * k;
-      c.save(); c.strokeStyle = "rgba(190,210,255,.9)"; c.lineWidth = 3.2 * k; c.shadowColor = "rgba(150,180,255,.9)"; c.shadowBlur = 10 * k * (0.5 + strain);
-      for (let q = 0; q < n; q++) { const uu = q / n, x = wx + ddx * uu + Math.sin(idle * 30 + q) * strain * 3 * k, y = wy + ddy * uu + Math.sin(uu * Math.PI) * sag;
-        c.beginPath(); c.ellipse(x, y, 12 * k, 6.5 * k, Math.atan2(ddy, ddx) + (q % 2 ? Math.PI / 2 : 0), 0, TAU); c.stroke(); }
-      c.restore();
-    }
-  }
+function wineLabel(c: Ctx) {   // a parchment label round the body: a bunch of grapes, a vine leaf and a few lines of writing
+  const top = (x: number) => 14 + 6 * (1 - (x / 56) ** 2), bot = (x: number) => 118 + 6 * (1 - (x / 56) ** 2);
+  c.beginPath(); for (let x = -56; x <= 56; x += 4) c.lineTo(x, top(x)); for (let x = 56; x >= -56; x -= 4) c.lineTo(x, bot(x)); c.closePath();
+  const g = c.createLinearGradient(-56, 0, 56, 0); g.addColorStop(0, "#c9b697"); g.addColorStop(0.3, "#f3e8d4"); g.addColorStop(1, "#85725a"); c.fillStyle = g; c.fill();
+  c.strokeStyle = "rgba(140,30,80,.85)"; c.lineWidth = 1.3;
+  for (const f of [(x: number) => top(x) + 6, (x: number) => bot(x) - 6]) { c.beginPath(); for (let x = -48; x <= 48; x += 4) c.lineTo(x, f(x)); c.stroke(); }
+  c.strokeStyle = "#4a5a2a"; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, 38); c.quadraticCurveTo(2, 31, 7, 28); c.stroke();
+  c.fillStyle = "#5e7a34"; c.beginPath(); c.ellipse(11, 31, 8, 4.5, -0.5, 0, TAU); c.fill();
+  for (const [gx, gy] of [[-10, 42], [-3.3, 42], [3.3, 42], [10, 42], [-6.6, 49], [0, 49], [6.6, 49], [-3.3, 56], [3.3, 56], [0, 63]]) {
+    c.fillStyle = "#6a0f3a"; c.beginPath(); c.arc(gx, gy, 3.8, 0, TAU); c.fill(); c.fillStyle = "rgba(255,190,225,.55)"; c.beginPath(); c.arc(gx - 1.2, gy - 1.2, 1.1, 0, TAU); c.fill(); }
+  c.strokeStyle = "rgba(60,20,30,.75)"; c.lineWidth = 2.2;
+  for (const [y, w] of [[80, 26], [89, 18], [100, 11]]) { c.beginPath(); c.moveTo(-w, y); c.lineTo(w, y); c.stroke(); c.lineWidth = 1.5; }
 }
-
-const mist = (chained: boolean): Scene => ({
-  T: 5.7, card: 2.95, low: true, html: entranceHtml,
+function bottleNeckPath(c: Ctx) {   // the neck as it breaks off, jagged at the shoulder
+  c.beginPath(); c.moveTo(-18, -244); c.lineTo(18, -244); c.lineTo(18, -233); c.lineTo(15.5, -228); c.lineTo(17, -106); c.lineTo(27, -95); c.lineTo(15, -89);
+  c.lineTo(6, -99); c.lineTo(-4, -84); c.lineTo(-12, -97); c.lineTo(-25, -91); c.lineTo(-17, -106); c.lineTo(-15.5, -228); c.lineTo(-18, -233); c.closePath();
+}
+function bottleBasePath(c: Ctx) {   // the base as it breaks off, jagged on top
+  c.beginPath(); c.moveTo(-56, 130); c.lineTo(-46, 112); c.lineTo(-39, 127); c.lineTo(-22, 122); c.lineTo(-9, 137); c.lineTo(3, 119); c.lineTo(12, 129); c.lineTo(29, 104); c.lineTo(37, 125); c.lineTo(56, 118);
+  c.lineTo(56, 160); c.quadraticCurveTo(56, 172, 44, 172); c.lineTo(-44, 172); c.quadraticCurveTo(-56, 172, -56, 160); c.closePath();
+}
+function glassStreaks(c: Ctx, neckOnly = false) {
+  const st = (x: number, w: number, y0: number, y1: number, a: number) => { const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, `rgba(255,245,252,${a})`); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(x, y0, w, y1 - y0); };
+  st(-11, 5, -224, -110, 0.5); if (neckOnly) return;
+  st(-46, 14, -40, 12, 0.42); st(-46, 14, 126, 162, 0.42); st(36, 6, -40, 160, 0.16);
+}
+const WINE = ["70,4,16", "112,8,28", "52,2,10", "138,14,36"];
+const wine = (chained: boolean): Scene => ({
+  T: 5.7, card: 2.95, html: entranceHtml,
   init(v) {
-    const r = rng(chained ? 41 : 37), { W, H, D } = v, cols = ["255,130,200", "200,90,225", "255,205,235", "235,110,180"];
-    v.S.blobs = [...Array(80)].map((_, i) => ({ side: i % 2 ? 1 : -1, y: r() * H, r: (120 + r() * 260) * D, d: r() * 0.7, ph: r() * 9, col: cols[i % 4], a: 0.12 + r() * 0.18, front: r() < 0.35, reach: 0.25 + r() * 0.3 }));
+    const r = rng(chained ? 43 : 39), { W, H } = v, B = Math.min(W / 520, H / 900), cols = ["255,130,200", "200,90,225", "255,205,235", "235,110,180"];
+    const FY = H * 0.62, PY = H * 0.8, RX = Math.min(W * 0.42, 360 * B);   // the floor's far edge, the pool's centre and reach
+    Object.assign(v.S, { r, B, FY, PY, RX, RY: RX * 0.28, glass: [] as P[], drops: [] as P[], links: [] as P[], stains: [] as number[][] });
+    v.S.blobs = [...Array(60)].map((_, i) => ({ side: i % 2 ? 1 : -1, y: r() * FY, r: (120 + r() * 260) * B, d: r() * 0.7, ph: r() * 9, col: cols[i % 4], a: 0.1 + r() * 0.16, front: r() < 0.25, reach: 0.22 + r() * 0.28 }));
+    v.S.rays = [...Array(12)].map((_, i) => { let x = 0, y = 0, aa = (i / 12) * TAU + r() * 0.4; const L = 70 + r() * 160, pts = [[0, 0]];
+      for (let q = 0; q < 8; q++) { aa += (r() - 0.5) * 0.7; x += Math.cos(aa) * L / 8; y += Math.sin(aa) * L / 8; pts.push([x, y]); } return { pts, k: 0.6 + r() * 0.4 }; });
+    // the pool's edge: lobes, and a few runs that creep further along the joints between the stones
+    v.S.pool = [...Array(30)].map((_, j) => ({ r: 0.7 + r() * 0.35, run: j % 7 === 3 ? 0.4 + r() * 0.5 : r() < 0.2 ? 0.15 + r() * 0.2 : 0 }));
   },
   frame(v) {
-    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle;
-    const strain = chained ? Math.max(pulse(t, 2.3, 0.08), pulse(t, 2.65, 0.08), pulse(t, 3.6, 0.1)) : 0;
-    react(v, 0.4 * seg(t, 0, 0.6), 0.35 * seg(t, 0, 0.6), 0.6 * strain, ` blur(${(2 * seg(t, 0.3, 1.5)).toFixed(1)}px)`);
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.5 * strain);
-    dim(v, 0.7 * seg(t, 0, 0.6), "22,6,26");
-    const drawMist = (front: boolean) => {
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle, B = S.B, r = S.r, { FY, PY, RX, RY } = S;
+    const strain = chained ? Math.max(pulse(t, 1.6, 0.07), pulse(t, 1.85, 0.07)) : 0, burst = pulse(t, TS + 0.03, 0.12);
+    const tremble = t > 1.5 && t < TS ? seg(t, 1.5, FALL) : 0;
+    react(v, 0.4 * seg(t, 0, 0.6), 0.35 * seg(t, 0, 0.6), Math.max(0.5 * strain, 0.9 * burst), ` blur(${(2 * seg(t, 0.3, 1.5)).toFixed(1)}px)`);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, Math.max(0.4 * strain, 1.1 * burst, 0.1 * tremble));
+    dim(v, 0.72 * seg(t, 0, 0.6), "22,6,26");
+    // the floor: dark flagstones running away into the mist
+    const fa = seg(t, 0, 0.8), bx = W / 2;
+    const fg = c.createLinearGradient(0, FY - 30 * B, 0, H); fg.addColorStop(0, "rgba(30,10,34,0)"); fg.addColorStop(0.12, `rgba(34,12,38,${0.88 * fa})`); fg.addColorStop(1, `rgba(62,30,66,${0.96 * fa})`);
+    c.fillStyle = fg; c.fillRect(0, FY - 30 * B, W, H - FY + 30 * B);
+    const vy0 = FY - (H - FY) * 0.6, sc = (y: number) => (y - vy0) / (H - vy0), rows = 8;
+    const ys = [...Array(rows + 1)].map((_, i) => FY + (H - FY) * Math.pow(i / rows, 1.6));
+    for (let i = 0; i < rows; i++) {   // flagstones, laid staggered, each a slightly different shade, dark joints between
+      const y0 = ys[i], y1 = ys[i + 1], sw = 230 * B, off = (i % 2) * 0.5;
+      for (let j = -9; j <= 9; j++) {
+        const xa = bx + (j + off) * sw, xb2 = xa + sw, q = [[bx + (xa - bx) * sc(y0), y0], [bx + (xb2 - bx) * sc(y0), y0], [bx + (xb2 - bx) * sc(y1), y1], [bx + (xa - bx) * sc(y1), y1]];
+        if (q[1][0] < 0 && q[2][0] < 0 || q[0][0] > W && q[3][0] > W) continue;
+        const h = ((i * 7 + j * 13 + 40) % 9) / 9; c.fillStyle = `rgba(${h > 0.5 ? "255,215,250" : "10,2,14"},${(0.03 + 0.05 * Math.abs(h - 0.5)) * fa})`; poly(c, q); c.fill();
+        c.strokeStyle = `rgba(8,2,10,${0.6 * fa})`; c.lineWidth = 2.2 * B * sc(y1); c.beginPath(); c.moveTo(q[0][0], q[0][1]); c.lineTo(q[3][0], q[3][1]); c.stroke();
+      }
+      c.strokeStyle = `rgba(8,2,10,${0.6 * fa})`; c.lineWidth = 2.2 * B * sc(y1); c.beginPath(); c.moveTo(0, y1); c.lineTo(W, y1); c.stroke();
+      c.strokeStyle = `rgba(230,180,240,${0.07 * fa})`; c.lineWidth = 1.2 * B; c.beginPath(); c.moveTo(0, y1 + 2 * B * sc(y1)); c.lineTo(W, y1 + 2 * B * sc(y1)); c.stroke();
+    }
+    const lit = t < TS ? oc(seg(t, 0.2, 1.3)) : 1 - seg(t, TS, TS + 1.5);
+    blob(c, bx, PY, 340 * B, "255,100,190", 0.22 * lit);   // the bottle's glow on the stones
+    // wine spattered over the floor, then the pool spreading out from where it broke
+    c.fillStyle = "rgba(64,3,14,.92)";
+    for (const [sx, sy, sr] of S.stains) { c.beginPath(); c.ellipse(sx, sy, sr * 2.3, sr * 0.85, 0, 0, TAU); c.fill(); }
+    if (t >= TS) {
+      const g1 = oc(seg(t, TS, TS + 1.7)), g2 = io(seg(t, TS + 0.5, TS + 3.2)), n = S.pool.length, rx = RX * (0.12 + 0.88 * g1);
+      const pt = (j: number) => { const q = S.pool[j % n], a2 = (j / n) * TAU, rr = rx * q.r * (1 + q.run * g2); return [bx + Math.cos(a2) * rr, PY + Math.sin(a2) * rr * 0.28]; };
+      const pg = c.createRadialGradient(bx - rx * 0.2, PY - RY * 0.3, 0, bx, PY, rx * 1.1); pg.addColorStop(0, "#7a0c22"); pg.addColorStop(0.55, "#4c0513"); pg.addColorStop(1, "#2a020a");
+      c.fillStyle = pg; c.beginPath(); let [x0, y0] = pt(0); c.moveTo((x0 + pt(1)[0]) / 2, (y0 + pt(1)[1]) / 2);
+      for (let j = 1; j <= n; j++) { const [x1, y1] = pt(j), [x2, y2] = pt(j + 1); c.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2); }
+      c.closePath(); c.fill(); c.strokeStyle = "rgba(20,0,4,.55)"; c.lineWidth = 2 * B; c.stroke();
+      // the wet shine: the pink light lying on it
+      c.save(); c.clip(); c.fillStyle = `rgba(255,150,200,${0.22 * g1})`; c.beginPath(); c.ellipse(bx - rx * 0.25, PY - rx * 0.06, rx * 0.45, rx * 0.05, -0.04, 0, TAU); c.fill();
+      blob(c, bx + rx * 0.3, PY + rx * 0.03, rx * 0.25, "255,200,230", 0.12 * g1); c.restore();
+      [x0, y0] = [0, 0];
+    }
+    drawMist(false);
+    function drawMist(front: boolean) {
       c.globalCompositeOperation = "screen";
       for (const b of S.blobs) { if (b.front !== front) continue;
         const k = oc(seg(t, 0.05 + b.d, 2.1 + b.d)), x = b.side < 0 ? lerp(-b.r, W * b.reach, k) : lerp(W + b.r, W * (1 - b.reach), k);
         blob(c, x + Math.sin(idle * 0.7 + b.ph) * 30 * D, b.y + Math.cos(idle * 0.5 + b.ph) * 20 * D, b.r, b.col, b.a * k); }
       c.globalCompositeOperation = "source-over";
-    };
-    drawMist(false);
-    nkariHand(v, chained, strain);
+    }
+    // the bottle hangs over the floor, then drops
+    const app = oc(seg(t, 0.2, 1.3)), f = seg(t, FALL, TS), by0 = H * 0.4 - (1 - app) * 70 * B;
+    const by = by0 + f * f * (PY - 208 * B - by0), rot = -0.16 + Math.sin(idle * 1.2) * 0.04 * (1 - f) + Math.sin(idle * 63) * 0.008 * tremble + f * f * 0.3;
+    const toScreen = (lx: number, ly: number) => { const py = ly + 36; return [bx + (lx * Math.cos(rot) - py * Math.sin(rot)) * B, by + (lx * Math.sin(rot) + py * Math.cos(rot)) * B]; };
+    if (chained && t >= FALL && !S.snapped) { S.snapped = true;   // the chains give, and down it goes
+      for (let i = 0; i < 26; i++) { const [x, y] = toScreen((r() - 0.5) * 150, -24 + r() * 156), a = r() * TAU, sp = (300 + r() * 600) * B;
+        S.links.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 200 * B, r: 8 * B, life: 2.2, max: 2.2, col: "175,190,225", g: 1500, rot: r() * TAU, vr: (r() - 0.5) * 14 }); } }
+    if (t < TS) {
+      c.save(); c.globalAlpha = app; c.translate(bx, by); c.rotate(rot); c.scale(B, B); c.translate(0, 36);
+      blob(c, 0, -20, 320, "255,80,160", 0.3 * (1 - f)); blob(c, 0, 50, 190, "200,20,60", 0.35 * tremble);
+      bottlePath(c); c.fillStyle = "rgba(34,8,22,.62)"; c.fill();   // dark glass
+      // the wine, its surface kept level as the bottle tilts, rocking
+      c.save(); bottlePath(c); c.clip();
+      const wob = Math.sin(idle * 2.1) * 4 + Math.sin(idle * 3.4) * 2, surf = (x: number) => -64 - Math.tan(rot) * x + Math.sin(x * 0.06 + idle * 3) * 2.2 + wob * x / 56;
+      c.beginPath(); c.moveTo(-60, surf(-60)); for (let x = -56; x <= 60; x += 4) c.lineTo(x, surf(x)); c.lineTo(60, 180); c.lineTo(-60, 180); c.closePath();
+      const wg = c.createLinearGradient(-56, 0, 56, 0); wg.addColorStop(0, "#2e030b"); wg.addColorStop(0.3, "#7e0d24"); wg.addColorStop(0.55, "#5a0817"); wg.addColorStop(1, "#1c0106"); c.fillStyle = wg; c.fill();
+      blob(c, -18, 0, 70, "220,40,70", 0.28);
+      c.strokeStyle = "rgba(255,120,150,.6)"; c.lineWidth = 1.6; c.beginPath(); for (let x = -56; x <= 56; x += 4) (x === -56 ? c.moveTo(x, surf(x)) : c.lineTo(x, surf(x))); c.stroke();
+      c.restore();
+      glassStreaks(c); wineLabel(c);
+      bottlePath(c); c.strokeStyle = "rgba(255,222,240,.6)"; c.lineWidth = 1.6; c.stroke();
+      capsule(c);
+      // the cracks: they jump out in four steps, each with its own snap
+      const grow = [1.5, 1.68, 1.86, 1.98].reduce((m, a2, i) => Math.max(m, (0.3 + i * 0.235) * oc(seg(t, a2, a2 + 0.08))), 0);
+      if (grow > 0) { c.save(); bottlePath(c); c.clip(); c.translate(-8, 46); c.lineJoin = "round";
+        for (const pass of [0, 1]) { c.strokeStyle = pass ? "rgba(255,250,255,.95)" : "rgba(255,140,200,.5)"; c.lineWidth = pass ? 1.3 : 4.5; c.shadowColor = "rgba(255,200,240,.9)"; c.shadowBlur = pass ? 3 : 10;
+          for (const ray of S.rays) { const n = Math.max(1, Math.round(ray.pts.length * grow * ray.k)); c.beginPath(); ray.pts.slice(0, n + 1).forEach(([x, y]: number[], q: number) => (q ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); } }
+        c.restore(); }
+      if (chained && !S.snapped) {   // the Chains of Malerion wrapped round it, drawn tight when it strains
+        c.strokeStyle = "rgba(190,210,255,.95)"; c.lineWidth = 3.4; c.shadowColor = "rgba(150,180,255,.9)"; c.shadowBlur = 6 + 10 * strain;
+        for (const [x0, y0, x1, y1] of [[-74, -24, 74, 132], [74, -24, -74, 132]]) { const n = 13;
+          for (let q = 0; q <= n; q++) { const u = q / n, x = lerp(x0, x1, u) + Math.sin(idle * 30 + q) * strain * 2, y = lerp(y0, y1, u);
+            c.beginPath(); c.ellipse(x, y, 9, 5, Math.atan2(y1 - y0, x1 - x0) + (q % 2 ? Math.PI / 2 : 0), 0, TAU); c.stroke(); } }
+        c.shadowBlur = 0;
+      }
+      c.restore();
+    } else if (!S.burst) {   // it smashes: glass and label scraps skid away, wine splashes up, the neck and the base break off
+      S.burst = true; const land = () => PY + (r() - 0.5) * RY * 2.4;
+      for (let i = 0; i < 80; i++) { let lx = 0, ly = 0;
+        do { lx = (r() - 0.5) * 112; ly = -240 + r() * 410; } while (ly < -44 && Math.abs(lx) > 17 + Math.max(0, ly + 106) * 0.6);
+        const [x, y] = toScreen(lx, ly), side = x < bx ? -1 : 1, sp = (120 + r() * 700) * B;
+        S.glass.push({ x, y, vx: side * sp, vy: -(80 + r() * 520) * B, r: (5 + r() * 15) * B, life: 3, max: 3, col: i % 9 === 0 ? "235,222,200" : i % 3 ? "240,228,245" : "150,30,55", g: 1700, rot: r() * TAU, vr: (r() - 0.5) * 18, land: Math.max(FY + 8 * B, land()) }); }
+      for (let i = 0; i < 230; i++) { const [x, y] = toScreen((r() - 0.5) * 100, 40 + r() * 130), a = -Math.PI / 2 + (r() - 0.5) * 2.7, sp = (i % 5 ? 160 + r() * 820 : 60 + r() * 200) * B;
+        S.drops.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: (i % 5 ? 2 + r() * 7 : 7 + r() * 8) * B, life: 4, max: 4, col: WINE[i % 4], g: 1600, drag: 0.4, land: Math.max(FY + 6 * B, land()) }); }
+      const [nx, ny] = toScreen(0, -170), [bx2, by2] = toScreen(0, 150);
+      S.neck = { x: nx, y: ny, vx: -230 * B, vy: -420 * B, rot, vr: -6, land: PY - RY * 0.35, flat: Math.PI / 2 };
+      S.base = { x: bx2, y: by2, vx: 50 * B, vy: -90 * B, rot, vr: 1.5, land: PY - 18 * B, flat: 0 };
+    }
+    if (t >= TS) {
+      const e = oc(seg(t, TS, TS + 1.0));   // pink light and a fine red spray where it struck
+      blob(c, bx, PY - 40 * B, (100 + 300 * e) * B, "255,90,170", 0.42 * (1 - e)); blob(c, bx, PY - 30 * B, (80 + 200 * e) * B, "110,6,26", 0.5 * (1 - e));
+      // the base and the neck: they hit the stones, bounce once and lie there in the wine
+      for (const [pc, isNeck] of [[S.base, false], [S.neck, true]] as [any, boolean][]) {
+        if (!pc.rest) { pc.vy += 1700 * D * v.dt; pc.x += pc.vx * v.dt; pc.y += pc.vy * v.dt; pc.rot += pc.vr * v.dt;
+          if (pc.y >= pc.land && pc.vy > 0) { pc.y = pc.land; if (pc.vy > 300 * B) { pc.vy *= -0.3; pc.vx *= 0.5; pc.vr *= 0.4; } else { pc.rest = true; pc.vy = 0; } } }
+        else { pc.x += pc.vx * v.dt; pc.vx *= Math.max(0, 1 - 5 * v.dt); const tg = pc.flat + Math.round((pc.rot - pc.flat) / Math.PI) * Math.PI; pc.rot = lerp(pc.rot, tg, Math.min(1, 8 * v.dt)); }
+        c.save(); c.translate(pc.x, pc.y); c.rotate(pc.rot); c.scale(B, B); c.translate(0, isNeck ? 170 : -150);
+        if (isNeck) { bottleNeckPath(c); c.fillStyle = "rgba(34,8,22,.88)"; c.fill(); glassStreaks(c, true); bottleNeckPath(c); c.strokeStyle = "rgba(255,222,240,.7)"; c.lineWidth = 1.6; c.stroke(); capsule(c); }
+        else { bottleBasePath(c); c.fillStyle = "rgba(34,8,22,.7)"; c.fill(); c.save(); bottleBasePath(c); c.clip();
+          const wg = c.createLinearGradient(-56, 0, 56, 0); wg.addColorStop(0, "#2e030b"); wg.addColorStop(0.3, "#7e0d24"); wg.addColorStop(1, "#1c0106"); c.fillStyle = wg; c.fillRect(-60, 142, 120, 40); glassStreaks(c); c.restore();
+          bottleBasePath(c); c.strokeStyle = "rgba(255,222,240,.7)"; c.lineWidth = 1.6; c.stroke(); }
+        c.restore();
+      }
+      stepP(v, S.glass, (c2, p, k) => {   // shards skid to a stop on the floor and glint there
+        if (!p.kind && p.vy > 0 && p.y >= p.land!) { p.kind = 1; p.y = p.land!; p.vy = 0; p.g = 0; p.vx *= 0.3; p.drag = 6; p.vr = 0; p.life = p.max = 9; }
+        c2.save(); c2.translate(p.x, p.y); if (p.kind) c2.scale(1, 0.45); c2.rotate(p.rot!); const al = Math.min(1, k * 1.5), tw = p.kind ? 0.6 + 0.4 * Math.sin(idle * 7 + p.rot! * 9) : 1;
+        c2.fillStyle = `rgba(${p.col},${0.55 * al})`; c2.strokeStyle = `rgba(255,250,255,${0.85 * al * tw})`; c2.lineWidth = 1.2 * B;
+        poly(c2, [[-p.r, -p.r * 0.4], [p.r, -p.r * 0.1], [-p.r * 0.1, p.r * 0.7]]); c2.fill(); c2.stroke(); c2.restore(); });
+      stepP(v, S.drops, (c2, p, k) => {   // wine flying, and where each drop comes down it stains the stones
+        if (p.vy > 0 && p.y >= p.land!) { S.stains.push([p.x, p.land!, p.r]); p.life = 0; return; }
+        const sp = Math.hypot(p.vx, p.vy); c2.fillStyle = `rgba(${p.col},${Math.min(1, k * 1.6)})`; c2.beginPath();
+        c2.ellipse(p.x, p.y, p.r * (1 + Math.min(2.5, sp / (500 * B))), p.r, Math.atan2(p.vy, p.vx), 0, TAU); c2.fill(); });
+      dim(v, 0.45 * pulse(t, TS + 0.01, 0.05), "255,232,244");
+    }
+    stepP(v, S.links, (c2, p, k) => { c2.save(); c2.translate(p.x, p.y); c2.rotate(p.rot!); c2.strokeStyle = `rgba(${p.col},${Math.min(1, k * 1.5)})`; c2.lineWidth = 3 * B;
+      c2.beginPath(); c2.ellipse(0, 0, p.r * 1.1, p.r * 0.6, 0, 0, TAU); c2.stroke(); c2.restore(); });
     drawMist(true);
     cardBand(v, seg(t, 2.8, 3.2) * (1 - seg(t, 5.25, 5.7)));
     entranceText(v, 2.95, 5.7);
   },
-  sound(s) { s.shimmer(0.1, 4.6); s.whoosh(0.15, 2.2, 0.28); s.drone(0.3, 4.8, 55); if (chained) { s.clank(2.3); s.clank(2.65); s.clank(3.6); } s.sting(2.95, 104); },
+  sound(s) {
+    s.drone(0.3, 5, 55); s.shimmer(0.25, 2.0); s.noise(0.9, 0.7, "lowpass", 260, 520, 0.12, 0.25);
+    [1.5, 1.68, 1.86, 1.98].forEach(a => s.crack(a));
+    s.whoosh(FALL, TS - FALL + 0.05, 0.25);
+    s.noise(TS, 0.7, "highpass", 3500, 6500, 0.55); s.thud(TS, 0.8); for (let i = 0; i < 20; i++) s.tone(TS + Math.random() * 0.7, 2500 + Math.random() * 3500, 2200, 0.08, "sine", 0.04);
+    s.noise(TS + 0.02, 0.9, "lowpass", 1400, 160, 0.45, 0.01);   // the wine slapping onto the stones
+    s.noise(TS + 0.4, 1.6, "lowpass", 380, 220, 0.12, 0.3);      // and spreading
+    if (chained) { s.clank(1.6); s.clank(1.85); s.clank(FALL); s.clank(FALL + 0.07); }
+    s.sting(2.95, 104);
+  },
 });
 
 /** Great Unclean One: a cloud of flies, green fog and slime that drips from the top. */
@@ -838,14 +887,14 @@ const bow: Scene = {
 
 // ================================================================ engine
 
-export const ENTRANCES: Record<string, Scene> = { rats, waagh, axe, mist: mist(false), "mist-chained": mist(true), plague, warpfire, sails, wings };
+export const ENTRANCES: Record<string, Scene> = { rats, waagh, axe, mist: wine(false), "mist-chained": wine(true), plague, warpfire, sails, wings };
 export const DEFEATS: Record<string, Scene> = { shatter: shatter(false), "shatter-sea": shatter(true), tunnel, banner, sinking, bow };
 
 export interface PlayOpts { seek?: number; freeze?: boolean; onEnd?: () => void }
 /** Plays a scene over everything (#cutin, so the campaign clock waits). seek/freeze are for screenshots in development. */
 export function play(scene: Scene, d: any, opts: PlayOpts = {}) {
   document.getElementById("cutin")?.remove();
-  const o = document.createElement("div"); o.id = "cutin"; o.className = `bfx${scene.hold ? " v" : ""}${scene.low ? " low" : ""}`;
+  const o = document.createElement("div"); o.id = "cutin"; o.className = `bfx${scene.hold ? " v" : ""}`;
   o.innerHTML = `<canvas aria-hidden="true"></canvas>${scene.html(d)}<span class="bf-skip">누르면 넘어갑니다</span>${scene.hold ? `<span class="bf-hint">누르면 닫힙니다</span>` : ""}`;
   document.body.appendChild(o);
   const cv = o.querySelector("canvas")!, c = cv.getContext("2d")!, G = document.getElementById("camp");
