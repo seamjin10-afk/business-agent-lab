@@ -12,6 +12,7 @@ from pathlib import Path
 
 P = Path(__file__).resolve().parents[1] / "src/campaign/data/events.json"
 T = "[초안] "
+DRAGON = json.loads((P.parent / "config.json").read_text(encoding="utf-8"))["careers"]["dragon"]
 
 
 def c(label, ok=None, fail=None, **kw):
@@ -119,6 +120,10 @@ events = [
          c("{tamer}이(가) 용의 시험에 응한다", align="L",
            ok=r(fight={"enemies": ["dragon"], "label": "잠에서 깬 용", "background": "battle-coast", "ally": "elf",
                        "win": r("용이 고개를 숙였다. 노래가 닿았다. 이제 그 등에 오를 수 있다.", dragonTame=True, xp=100, fame=2),
+                       # 가끔은 정예 용이 깨어난다 (사용자 2026-12-09): 더 강하고, 길들이면 그 수치가 탈것에도 남는다
+                       "rare": {"chance": DRAGON["eliteChance"], "enemies": ["dragon-elite"], "label": "잠에서 깬 " + DRAGON["eliteName"].replace("칼레도르의 ", ""),
+                                "note": "비늘에 오래된 흉터가 가득한 늙은 용이 깨어났다. 보통 용보다 훨씬 강한 정예 용이다.",
+                                "win": r("늙은 용이 마침내 고개를 숙였다. 이런 용을 길들인 드래곤 프린스는 칼레도르의 노래에 이름을 남긴다.", dragonTame="elite", xp=150, fame=4)},
                        "lose": r("용은 꼬리를 한 번 휘두르고 다시 잠들었다. 노래가 아직 부족했다. 몇 해가 지나 노래가 깊어지면 다시 오를 수 있을 것이다.")})),
          c("아직 때가 아니다 (도전하지 않는다)", ok=r("산을 내려왔다. 용들은 기다린다. 늘 그래 왔다. 몇 해 뒤에 다시 부름이 올 것이다."))]},
 

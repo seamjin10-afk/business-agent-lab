@@ -152,9 +152,28 @@
   "solo": {
     "xpMult": 4
   },
+  "rewards": {
+    "_note": "사건을 해결하면 해결한 내용에 맞는 보상 (사용자 지시 2026-12-09). 전투 승리: fightBase + 적마다 위협도/threatPerXp 경험치(위협도 = 운드 × (WS+S+T+I)/4, 파멸 단계마다 doomTierBonus 더; 대악마는 최소 greaterDaemonXp — 사용자 지시), 골드는 fightGoldBase + 적 경험치 × goldPerXp. 사건: 성공한 결과(빈 결과·실패 제외)에 등급별 경험치 event[등급 또는 종류]를 더한다. 사건이 전투로 이어지면 이겼을 때 준다. 대형 퀘스트는 단계마다 받는다.",
+    "fightBase": 20,
+    "threatPerXp": 25,
+    "doomTierBonus": 0.15,
+    "fightGoldBase": 5,
+    "goldPerXp": 0.25,
+    "greaterDaemonXp": 1000,
+    "event": {
+      "low": 10,
+      "mid": 25,
+      "high": 60,
+      "common": 15,
+      "scenario": 25,
+      "payoff": 20,
+      "grudge": 25,
+      "doom": 25,
+      "main": 30,
+      "major": 80
+    }
+  },
   "fight": {
-    "winXp": 40,
-    "winGold": 8,
     "recruitChance": 0.6,
     "recruitXpPerRep": 5
   },
@@ -312,7 +331,10 @@
     "dragon": {
       "name": "칼레도르의 용",
       "wounds": 104,
-      "breath": "Fire"
+      "breath": "Fire",
+      "eliteChance": 0.2,
+      "eliteName": "칼레도르의 정예 용",
+      "_note": "용의 산: eliteChance 확률로 정예(Elite, 4판 코어 339쪽: WS·BS·WP +20) 용이 깨어난다. 길들이면 그 수치가 탈것에도 그대로 남는다 (사용자 지시 2026-12-09)."
     },
     "mounts": {
       "_note": "기수 직업은 직업 단계에 맞는 탈것을 실제로 탄다 (직업 장비 목록 기준). from = 그 단계부터. barding = 그 단계부터 입는 마갑 (종족별). 길들인 용 등 따로 정한 탈것은 덮어쓰지 않는다.",

@@ -6429,8 +6429,8 @@
       "region": "karaz",
       "repeat": 2,
       "req": [
-        "main:karaz>=24",
-        "rep:dwarf>=60",
+        "main:karaz>=23",
+        "rep:dwarf>=50",
         "!flag:done-ep"
       ]
     },
@@ -6467,7 +6467,8 @@
                     "flag": "kg-regroup"
                   }
                 },
-                "ally": "dwarf"
+                "ally": "dwarf",
+                "hold": 8
               }
             }
           }
@@ -6536,7 +6537,8 @@
                       "clanrat-swarm"
                     ]
                   }
-                ]
+                ],
+                "hold": 8
               }
             }
           }
@@ -6566,7 +6568,16 @@
           "ok": {
             "text": "합동 수사가 곧바로 시작된다. 도시가 이미 함락되었다면 남은 제국군과 현지 저항 세력이 도시를 되찾는 작전도 함께 벌인다.",
             "fx": {
-              "next": "major-ph-2"
+              "nextBy": [
+                {
+                  "req": "flag:ep-cells-isolated",
+                  "id": "major-ph-3"
+                },
+                {
+                  "req": "doom>=0",
+                  "id": "major-ph-2"
+                }
+              ]
             }
           }
         },
@@ -6705,7 +6716,6 @@
           "ok": {
             "text": "북방 방어전이 곧바로 이어진다. 봉화를 올리고 민병을 모아 두었다면 지원군이 제때 닿을 것이다.",
             "fx": {
-              "next": "major-norsca-2",
               "flagIf": [
                 {
                   "req": [
@@ -6722,6 +6732,21 @@
                     ]
                   },
                   "flag": "en-delayed-support"
+                }
+              ],
+              "nextBy": [
+                {
+                  "req": {
+                    "any": [
+                      "flag:en-prisoners-free",
+                      "flag:en-prisoners-abandoned"
+                    ]
+                  },
+                  "id": "major-norsca-3"
+                },
+                {
+                  "req": "doom>=0",
+                  "id": "major-norsca-2"
                 }
               ]
             }
@@ -10394,6 +10419,22 @@
                     "dragonTame": true,
                     "xp": 100,
                     "fame": 2
+                  }
+                },
+                "rare": {
+                  "chance": 0.2,
+                  "enemies": [
+                    "dragon-elite"
+                  ],
+                  "label": "잠에서 깬 정예 용",
+                  "note": "비늘에 오래된 흉터가 가득한 늙은 용이 깨어났다. 보통 용보다 훨씬 강한 정예 용이다.",
+                  "win": {
+                    "text": "[초안] 늙은 용이 마침내 고개를 숙였다. 이런 용을 길들인 드래곤 프린스는 칼레도르의 노래에 이름을 남긴다.",
+                    "fx": {
+                      "dragonTame": "elite",
+                      "xp": 150,
+                      "fame": 4
+                    }
                   }
                 },
                 "lose": {

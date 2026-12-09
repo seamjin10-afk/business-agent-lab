@@ -79,7 +79,8 @@ export function createBattle(run: Run, f: FightRequest, seed: number, mode: "aut
     for (const a of allies) a.armour = Object.fromEntries(Object.entries(a.armour || {}).map(([k, v]) => [k, (v as number) + config.rune.anvilSupportAP]));
   }
   const enemies = f.enemies.map(id => enemyActor(id, f.doomTier ?? 0));
-  const b = C.createBattle({ allies, enemies, seed, mode, controlled: allies[0]?.id, config: { background: f.background, deathsDoor: config.deathsDoor.on, deathsDoorBonus: config.deathsDoor.bonus } });
+  const b = C.createBattle({ allies, enemies, seed, mode, controlled: allies[0]?.id, config: { background: f.background, deathsDoor: config.deathsDoor.on, deathsDoorBonus: config.deathsDoor.bonus, ...(f.hold ? { holdRounds: f.hold } : {}) } });
+  if (f.hold) C.log(b, `목표: ${f.hold}라운드 버티기 (적을 다 쓰러뜨려도 이긴다)`, "round");
   if (banner?.runes.length) C.log(b, `${nameOf(banner.member)}이(가) ${banner.name}을(를) 든다 · ${banner.runes.map(runeName).join(", ")}`, "rune");
   for (const t of pride.notes) C.log(b, t, "rune");
   // horde bosses (Queek, Skarsnik): reinforcement profiles, already scaled for this Doom tier

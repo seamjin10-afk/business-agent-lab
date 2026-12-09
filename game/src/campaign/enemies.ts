@@ -21,6 +21,9 @@ function elite(baseId: string, id: string, name: string) {
   if (p) p.source = { book: "core4", page: 339, note: `${baseId} + 엘리트(Elite)` };
 }
 
+// 용의 산의 정예 용 (사용자 지시 2026-12-09): 드래곤 + 엘리트 특성
+elite("dragon", "dragon-elite", "칼레도르의 정예 용");
+
 const weapon = (name: string, damage: number, extra: Record<string, any> = {}) =>
   ({ id: name, name, damage, sb: false, qualities: {}, group: "Basic", reach: "Average", ranged: false, runes: [], ...extra });
 
@@ -122,7 +125,8 @@ tag("skarsnik", { horde: { units: ["goblin-swarm", "goblin", "goblin"], perRound
 
 // 영체 보스 (2026-12-09 user rule): greater daemons take only half the wounds from attacks that are not magical
 // (runes, magic items, Sigmar's blessing, spells and daemonic attacks count as magical). Applied in rules/engine.js inflictDamage.
-for (const id of ["nkari", "nkari-bound", "keeper-of-secrets", "bloodthirster", "great-unclean-one", "lord-of-change"]) {
+export const GREATER_DAEMONS = ["nkari", "nkari-bound", "keeper-of-secrets", "bloodthirster", "great-unclean-one", "lord-of-change"];
+for (const id of GREATER_DAEMONS) {
   const p = D.ENEMY_PROFILES.find((x: any) => x.id === id);
   if (p) p.halfMundane = true;
 }

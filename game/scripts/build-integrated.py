@@ -439,20 +439,27 @@ def majors(raw):
     out += [ug1, ug2]
 
     # KG (Eight Peaks)
-    kg1 = ev("KG1", region="karaz", repeat=2, req=["main:karaz>=24", "rep:dwarf>=60", "!flag:done-ep"], title="대형 퀘스트 · 카라크 여덟 봉우리에 돌아오는 깃발")
+    # opens when Belegar's envoy brings his answer (K23), not after the whole Karaz story; dwarf standing 50 (2026-12-09)
+    kg1 = ev("KG1", region="karaz", repeat=2, req=["main:karaz>=23", "rep:dwarf>=50", "!flag:done-ep"], title="대형 퀘스트 · 카라크 여덟 봉우리에 돌아오는 깃발")
     f = kg1["choices"][0]["ok"]["fx"]; f.pop("next", None)
     f["flagIf"] = [{"req": ["flag:k-outpost-held", "flag:k-gate-held"], "flag": "kg-rear-secure"}, {"req": {"any": ["!flag:k-outpost-held", "!flag:k-gate-held"]}, "flag": "kg-rear-fragile"}]
     f["nextBy"] = [{"req": ["flag:kg-skaven-link-cut", "flag:kg-rear-secure"], "id": "major-ep-3"}, {"req": "doom>=0", "id": "major-ep-2"}]
     kg2 = ev("KG2", region="any", chain=True, title="카라크 여덟 봉우리 탈환 · " + raw["KG2"]["title"])
     kg2["choices"][0]["ok"]["fx"]["fight"]["ally"] = "dwarf"
+    # as the text says, the point is holding Queek off until the engineers are done, not killing him
+    kg2["choices"][0]["ok"]["fx"]["fight"]["hold"] = 8
     kg3 = ev("KG3", region="any", chain=True, title="카라크 여덟 봉우리 탈환 · " + raw["KG3"]["title"])
     w = kg3["choices"][0]["ok"]["fx"]["fight"]; w["ally"] = "dwarf"
     w["vary"] = [{"req": "flag:kg-rear-fragile", "add": ["clanrat-swarm"]}]
+    w["hold"] = 8   # keep the road open until the king's army is through
     w["win"]["fx"]["flag"] = ["kg-complete", "done-ep", "kz-eight-peaks-won"]
     out += [kg1, kg2, kg3]
 
     # EP (Purple Hand)
     ep1 = ev("EP1", region="empire", repeat=2, req=["main:empire>=24", "rep:human>=60", "!flag:done-ph"], title="대형 퀘스트 · 보라색 손의 남은 손가락")
+    # started again later, the operation picks up from the stage already won
+    f = ep1["choices"][0]["ok"]["fx"]; f.pop("next", None)
+    f["nextBy"] = [{"req": "flag:ep-cells-isolated", "id": "major-ph-3"}, {"req": "doom>=0", "id": "major-ph-2"}]
     ep2 = ev("EP2", region="any", chain=True, title="보라색 손 · " + raw["EP2"]["title"])
     ep2["choices"][0]["fail"]["fx"]["next"] = "major-ph-3"
     ep3 = ev("EP3", region="any", chain=True, title="보라색 손 · " + raw["EP3"]["title"])
@@ -466,6 +473,8 @@ def majors(raw):
     en1["text"] = en1["text"].rstrip() + " 노르틀란드의 선제후는 이미 아스바르 검은돛의 손에 쓰러졌다. 북방 해안을 지킬 사람이 비어 있다."   # user concept 2026-12-09
     en1["choices"][0]["ok"]["fx"]["flagIf"] = [{"req": ["flag:e-beacons-lit", "flag:e-civilian-muster"], "flag": "en-support"},
                                                 {"req": {"any": ["!flag:e-beacons-lit", "!flag:e-civilian-muster"]}, "flag": "en-delayed-support"}]
+    f = en1["choices"][0]["ok"]["fx"]; f.pop("next", None)
+    f["nextBy"] = [{"req": {"any": ["flag:en-prisoners-free", "flag:en-prisoners-abandoned"]}, "id": "major-norsca-3"}, {"req": "doom>=0", "id": "major-norsca-2"}]
     en2 = ev("EN2", region="any", chain=True, title="북방 · " + raw["EN2"]["title"])
     en3 = ev("EN3", region="any", chain=True, title="북방 · " + raw["EN3"]["title"])
     w = en3["choices"][0]["ok"]["fx"]["fight"]

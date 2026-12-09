@@ -13,7 +13,7 @@ import EVD from "./data/events.json";
 import END from "./data/endings.json";
 import NAMES from "./data/names.json";
 import COMP from "./data/companions.json";
-import "./enemies";
+import { GREATER_DAEMONS } from "./enemies";
 import { BANNER_ID } from "./items";
 
 // ---------------------------------------------------------------- types
@@ -54,7 +54,7 @@ export interface Fx {
   flagIf?: { req: Req; flag: string }[]; // flags set only when their condition holds
   corruption?: Check;      // every member tests; each failure gains 1 Corruption point
   careerChange?: string;   // a member of the right species takes up this career (hero first; see canBecome)
-  dragonTame?: boolean;    // the Drakemaster tamed a dragon (mount; Dragon Rider promotion opens)
+  dragonTame?: boolean | "elite";   // the Drakemaster tamed a dragon (mount; Dragon Rider promotion opens); "elite": the Elite one
   move?: string;           // region id or "random"
   end?: string;            // ending id
   fight?: FightDef;
@@ -84,6 +84,8 @@ export interface FightDef {
   label?: string;
   background?: string;
   duel?: boolean;          // the hero alone against one opponent, to yield, not to the death (tournament)
+  hold?: number;           // won by holding out this many rounds (or by beating them all)
+  rare?: { chance: number; enemies: string[]; label?: string; note?: string; win?: Result };   // sometimes a stronger foe instead
   win?: Result;
   lose?: Result;
 }
@@ -144,6 +146,9 @@ export interface FightRequest {
   support?: string;        // why an enemy was taken off (regional support)
   retried?: boolean;       // already fought again once after a defeat (one retry per fight)
   duel?: boolean;          // hero alone, nobody dies and no Fate is lost (FightDef.duel)
+  hold?: number;           // hold out this many rounds to win (FightDef.hold)
+  note?: string;           // shown before the fight (a rare stronger foe, ...)
+  eventXp?: number;        // the event's own resolution reward, paid on a win (config.rewards.event)
 }
 
 export interface Outcome { text: string; chips: string[]; roll?: Roll; fight?: FightRequest }
@@ -774,7 +779,10 @@ export function choose(run: Run, i: number): Outcome {
   }
   text = res?.text ?? "";
   if (ev.kind === "main") countSlip(run, ev.region!, res?.fx);
-  const fight = applyFx(run, res?.fx, ev.kind, chips);
+  // resolving the event pays by what it was (config.rewards.event); an event that turns into a fight pays when it is won
+  const reward = eventReward(ev, res, !roll || roll.ok), fxs = res?.fx;
+  const fight = applyFx(run, reward && fxs && !fxs.fight ? { ...fxs, xp: (fxs.xp || 0) + reward } : fxs, ev.kind, chips);
+  if (fight && reward) fight.eventXp = reward;
   log(run, `${said}${roll ? (roll.ok ? " (성공)" : " (실패)") : ""}`, ev.kind);
   if (fight) { if (ev.kind === "main") fight.mainEvent = ev.id; run.pending = { kind: "fight", fight }; }
   else if (ev.kind === "main" && !run.ended) completeMain(run, ev);
@@ -916,7 +924,7 @@ export function dragonTamer(run: Run): Member | null {
 }
 
 /** Won the taming fight: the dragon answers the Dragon Song and becomes the rider's mount. */
-function tameDragon(run: Run): string[] {
+function tameDragon(run: Run, elite = false): string[] {
   const m = dragonTamer(run);
   if (!m) return [];
   const s = m.state, D_ = (config as any).careers.dragon;
@@ -924,7 +932,8 @@ function tameDragon(run: Run): string[] {
   // only a Dragon Prince with the Dragon Song may ride a dragon (engine rule): the dragon answered it
   const song = !E.has(s, "Dragon Song");
   if (song) s.boughtTalents = { ...(s.boughtTalents || {}), "Dragon Song": 1 };
-  s.mount = { id: "dragon", name: D_?.name ?? "용", mounted: true, wounds: D_?.wounds ?? 104, breathType: D_?.breath ?? "Fire" };
+  // an Elite dragon keeps its Elite profile (WS, BS, WP +20) as a mount (engine MOUNTS.profile reads mount.elite)
+  s.mount = { id: "dragon", name: (elite ? D_?.eliteName : D_?.name) ?? "용", mounted: true, wounds: D_?.wounds ?? 104, breathType: D_?.breath ?? "Fire", ...(elite ? { elite: true } : {}) };
   log(run, `${nameOf(m)}이(가) 용을 길들였다.`, "party");
   return [`${nameOf(m)} · 용을 길들였다 (탈것: ${s.mount.name}) — 이제 용기수로 승급할 수 있다`, ...(song ? [`${nameOf(m)} · 재능 「용의 노래」를 깨쳤다`] : [])];
 }
@@ -1120,7 +1129,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   if (fx.unflag) for (const k of [fx.unflag].flat()) delete run.flags[k];
   for (const x of fx.flagIf ?? []) if (test(run, x.req)) run.flags[x.flag] = (run.flags[x.flag] || 0) + 1;
   if (fx.gear) for (const g of [fx.gear].flat()) chips.push(giveGear(hero(run).state, g));
-  if (fx.dragonTame) chips.push(...tameDragon(run));
+  if (fx.dragonTame) chips.push(...tameDragon(run, fx.dragonTame === "elite"));
   if (fx.rune) {
     const R_ = (CATALOG.RUNES as any[]).find(x => x.No === fx.rune!.no), master = R_?.["종류"] === "마스터";
     const need = config.rune.externalRep[master ? "master" : "normal"];
@@ -1168,6 +1177,8 @@ function fightRequest(run: Run, f: FightDef, kind: string): FightRequest {
     const r = d100(run);
     enemies = (table.find(x => r <= x.max) ?? table[table.length - 1]).enemies;
   }
+  let label = f.label, win = f.win, note: string | undefined;
+  if (f.rare && next(run) < f.rare.chance) { enemies = f.rare.enemies; label = f.rare.label ?? label; win = f.rare.win ?? win; note = f.rare.note; }
   for (const v of f.vary ?? []) if (test(run, v.req)) {
     enemies = [...enemies!];
     for (const d of v.drop ?? []) { const i = enemies.indexOf(d); if (i >= 0) enemies.splice(i, 1); }
@@ -1182,11 +1193,30 @@ function fightRequest(run: Run, f: FightDef, kind: string): FightRequest {
     support = `${RACE_NAME[race]} 지원군이 적 ${S.removeEnemies}명을 맡았다`;
   }
   return {
-    enemies, doomTier: doomTier(run.doom), support, ...(f.duel ? { duel: true } : {}),
-    label: f.label ?? "전투",
+    enemies, doomTier: doomTier(run.doom), support, ...(f.duel ? { duel: true } : {}), ...(f.hold ? { hold: f.hold } : {}), ...(note ? { note } : {}),
+    label: label ?? "전투",
     background: f.background ?? REGIONS[run.region].background,
-    ally: f.ally, win: f.win, lose: f.lose, eventKind: kind,
+    ally: f.ally, win, lose: f.lose, eventKind: kind,
   };
+}
+
+/** What beating these enemies is worth (config.rewards): XP and gold by each enemy's threat — wounds × (WS+S+T+I)/4. */
+export function fightReward(f: { enemies: string[]; doomTier: number }): { xp: number; gold: number } {
+  const R = config.rewards; let xp = R.fightBase, gold = R.fightGoldBase;
+  for (const id of f.enemies) {
+    const p = D.ENEMY_PROFILES.find((x: any) => x.id === id); if (!p) continue;
+    const s = p.stats, t = p.maxWounds * (s.WS + s.S + s.T + s.I) / 4 / R.threatPerXp * (1 + R.doomTierBonus * (p.noDoomBonus ? 0 : f.doomTier));
+    const e = GREATER_DAEMONS.includes(id) ? Math.max(t, R.greaterDaemonXp) : t;   // a greater daemon is worth at least 1000 (user 2026-12-09)
+    xp += Math.round(e); gold += Math.round(e * R.goldPerXp);
+  }
+  return { xp, gold };
+}
+
+/** XP for resolving an event, by its tier or kind (config.rewards.event); nothing for an empty or failed result. */
+function eventReward(ev: EventDef, res: Result | undefined, ok: boolean): number {
+  if (!ok || !res?.fx || !Object.keys(res.fx).length || ev.kind === "system") return 0;
+  const E_ = config.rewards.event;
+  return (ev.kind === "common" && ev.tier ? E_[ev.tier] : E_[ev.kind]) ?? 0;
 }
 
 /** Applies a finished battle: Fate, deaths, rewards, the win/lose results and recruit offers. */
@@ -1219,9 +1249,8 @@ export function finishFight(run: Run, r: FightResult): Outcome {
 
   let text = "";
   if (!wipe) {
-    const fx: Fx = { xp: config.fight.winXp, gold: config.fight.winGold, ...(f.win?.fx || {}) };
-    if (f.win?.fx?.xp) fx.xp = config.fight.winXp + f.win.fx.xp;
-    if (f.win?.fx?.gold) fx.gold = config.fight.winGold + f.win.fx.gold;
+    const pay = fightReward(f);
+    const fx: Fx = { ...(f.win?.fx || {}), xp: pay.xp + (f.win?.fx?.xp || 0) + (f.eventXp || 0), gold: pay.gold + (f.win?.fx?.gold || 0) };
     text = f.win?.text ?? "";
     const again = applyFx(run, fx, f.eventKind, chips);
     if (again) run.pending = { kind: "fight", fight: again };

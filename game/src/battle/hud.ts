@@ -114,7 +114,7 @@ export class Hud {
   }
 
   order(b: any, view: any, currentId: string | undefined, stress: Record<string, { value: number; resolve: string | null }> = {}) {
-    $("hud-order").innerHTML = `<h3>행동 순서 · ${b.round}라운드</h3>` + (b.order as string[]).map(id => {
+    $("hud-order").innerHTML = `<h3>행동 순서 · ${b.round}라운드${b.config?.holdRounds ? ` · ${b.config.holdRounds}라운드 버티면 승리` : ""}</h3>` + (b.order as string[]).map(id => {
       const a = b.actors.find((x: any) => x.id === id), v = view.actors[id] || a;
       const dead = v.dead || v.banished;
       return `<div class="ord ${a.team} ${id === currentId ? "now" : ""} ${dead ? "dead" : ""}">
