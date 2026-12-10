@@ -6,7 +6,7 @@
 // characteristic), then one event. Chained events (fx.next) and recruit offers are "free":
 // they are shown in the same turn.
 import { A, C, D, E, X, CATALOG, MOUNTS, I18N } from "../rules/engine.js";
-import { rules as R, ownedItems, autoEquip, runeForms, isBanner } from "../rules/builder.js";
+import { rules as R, ownedItems, autoEquip, runeForms, isBanner, setEquipSlot, slotsFor, EQUIP_SLOTS } from "../rules/builder.js";
 import CFG from "./data/config.json";
 import REG from "./data/regions.json";
 import EVD from "./data/events.json";
@@ -2038,6 +2038,7 @@ export function load(json: string): Run {
   const run = JSON.parse(json);
   if (run?.v !== 1) throw Error("알 수 없는 저장 형식입니다.");
   migrate(run);
+  for (const m of run.members || []) if (m.state && !m.state.equipSlots) try { autoEquip(m.state); } catch { /* keep the old gear list */ }   // equipment slots (2026-12-10)
   return run;
 }
 
@@ -2072,4 +2073,38 @@ function migrate(run: Run) {
   if (run.pending?.kind === "event" && !EV_BY.has(run.pending.ev.id) && !run.pending.ev.id.startsWith("@")) run.pending = null as any;
   run.nextMain = Math.min(run.nextMain ?? 0, run.turn + 1);
   log(run, "이야기가 새 통합 시나리오로 이어진다. 지금까지의 동료·성장·소지품·완료 기록은 그대로다.", "main");
+}
+
+// ---------------------------------------------------------------- equipment sheet (user 2026-12-10)
+
+export interface GearRow { key: string; name: string; runes: string[]; group: string; reach: string; damage: string; ap: number; locations: string; qualities: string; enc: string; slots: string[] }
+const gf = (r: any, k: string) => String(r.item?.fields?.[k] ?? "").trim();
+/** An owned item as one line of the sheet. */
+export function gearRow(r: any): GearRow {
+  const core = gf(r, "핵심 수치"), sub = gf(r, "하위분류");
+  const loc = [/Head|머리/i.test(core) && "머리", /Body|몸통/i.test(core) && "몸통", /Arms|팔/i.test(core) && "팔", /Legs|다리/i.test(core) && "다리"].filter(Boolean).join("·");
+  const GROUP: Record<string, string> = { BASIC: "기본", "TWO-HANDED": "양손", "TWO HANDED": "양손", BRAWLING: "격투", POLEARM: "장병기", FENCING: "펜싱", PARRY: "막기", FLAIL: "도리깨", CAVALRY: "기병", BOW: "활", CROSSBOW: "쇠뇌", BLACKPOWDER: "화약", ENGINEERING: "공학", SLING: "투석", THROWING: "투척", ENTANGLING: "얽기", EXPLOSIVES: "폭발물" };
+  const g = sub.split("/")[1]?.trim().toUpperCase() || "";
+  return {
+    key: r.key, name: r.item?.name ?? r.name, runes: (r.runes || []).map((x: any) => x["한글명"] || `룬 ${x.No}`),
+    group: GROUP[g] || (sub.split("/")[1] || sub || "-"),
+    reach: (core.match(/Range\s+([^,]+)/i)?.[1] ? `사거리 ${core.match(/Range\s+([^,]+)/i)![1]}` : core.match(/Reach\s+([^,]+)/i)?.[1] ? ({ "Personal": "몸", "Very Short": "아주 짧음", "Short": "짧음", "Average": "보통", "Long": "긺", "Very Long": "아주 긺", "Massive": "거대" } as any)[core.match(/Reach\s+([^,]+)/i)![1].trim()] ?? core.match(/Reach\s+([^,]+)/i)![1] : "-"),
+    damage: (core.match(/(?:Damage|피해)\s*[:：]?\s*([^,]+)/i)?.[1] || "-").replace(/SB/g, "근력B").trim(),
+    ap: Number(core.match(/AP\s*[:+]?\s*(\d+)/i)?.[1] || 0), locations: loc,
+    qualities: (gf(r, "품질/특성") || "-").replace(/^-$/, "-"), enc: gf(r, "Enc/운반") || "-", slots: slotsFor(r),
+  };
+}
+/** The member's sheet: what is in each slot, whether the player fixed it, and every owned item. */
+export function gearSheet(m: Member) {
+  const s = m.state; autoEquip(s);
+  const rows = (ownedItems(s) as any[]).filter(r => r.item);
+  const slot: Record<string, GearRow | null> = {};
+  for (const k of EQUIP_SLOTS) { const key = s.equipSlots?.[k]; const r = key && rows.find(x => x.key === key); slot[k] = r ? gearRow(r) : null; }
+  const lock = { ...(s.equipLock || {}) } as Record<string, string>;
+  const inSlot = new Set(Object.values(s.equipSlots || {}).filter(Boolean));
+  return { slot, lock, items: rows.map(gearRow), carried: rows.filter(r => !inSlot.has(r.key)).map(gearRow), tb: Math.floor(totalStat(s, "T") / 10) };
+}
+export function setEquip(run: Run, memberId: string, slot: string, value: string) {
+  const m = run.members.find(x => x.id === memberId); if (!m) throw Error("단원을 찾을 수 없습니다.");
+  setEquipSlot(m.state, slot, value);
 }

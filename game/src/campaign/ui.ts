@@ -41,7 +41,7 @@ const REGION_BG: Record<string, string> = { empire: "event-empire-town", ulthuan
 
 // ------------------------------------------------------------------ state
 
-type View = "title" | "create" | "forge" | "play" | "shop";
+type View = "title" | "create" | "forge" | "play" | "shop" | "gear";
 const ui = {
   view: "title" as View,
   run: null as G.Run | null,
@@ -51,6 +51,7 @@ const ui = {
   fightAuto: false,
   tab: "journal" as "party" | "journal" | "log",
   shopMember: "",
+  gearMember: "",
   shopTab: "buy" as "buy" | "sell",
   draft: [] as (any | null)[],         // company being created: [hero, companions...]
   error: "",
@@ -121,11 +122,12 @@ function draw() {
   else if (ui.view === "create") root.innerHTML = createView();
   else if (ui.view === "forge" && ui.forge) root.innerHTML = forgeView(ui.forge, ui.forge.slot === 0 ? "주인공" : `동료 ${ui.forge.slot}`, sp => art(SPECIES_ART[sp]) || "");
   else if (ui.view === "shop") root.innerHTML = bar() + shopView();
+  else if (ui.view === "gear") root.innerHTML = bar() + gearView();
   else root.innerHTML = bar() + playView();
   paintPhoto(ui.view === "forge" ? ui.forge : ui.photoEdit);   // the portrait preview is drawn on its canvas after the page
   bind(root);
   // the whole screen darkens with the world: 0 고요 · 1 불안 · 2 암흑 · 3 종말 직전 (title and creation stay clean)
-  document.body.dataset.doom = ui.run && !ui.run.ended && ["play", "shop"].includes(ui.view) ? String(G.doomTier(ui.run.doom)) : "0";
+  document.body.dataset.doom = ui.run && !ui.run.ended && ["play", "shop", "gear"].includes(ui.view) ? String(G.doomTier(ui.run.doom)) : "0";
   if (ui.view === "play" && ui.step?.kind === "fight" && ui.cutin !== ui.step.fight) { ui.cutin = ui.step.fight; bossCutin(ui.step.fight); }
 }
 
@@ -250,6 +252,7 @@ function bar() {
     <button class="quiet" data-act="map">지도</button>
     <button class="quiet" data-act="play">모험</button>
     <button class="quiet" data-act="shop">상점</button>
+    <button class="quiet" data-act="gear">장비</button>
     <button class="quiet" data-act="export">저장 파일</button>
     <button class="quiet" data-act="title">타이틀</button>
   </div>`;
@@ -611,6 +614,60 @@ function journalView() {
   }).join("") || `<p class="muted">아직 기록된 이야기가 없습니다.</p>`;
 }
 
+// ------------------------------------------------------------------ equipment sheet
+
+/** WFRP hit locations: roll ranges on the sheet's figure (4th edition core, hit location table). */
+const LOCS: { k: string; slot: string; name: string; roll: string; area: string }[] = [
+  { k: "head", slot: "head", name: "머리", roll: "01–09", area: "head" },
+  { k: "rightArm", slot: "arms", name: "오른팔", roll: "25–44", area: "rarm" },
+  { k: "body", slot: "body", name: "몸통", roll: "45–79", area: "body" },
+  { k: "leftArm", slot: "arms", name: "왼팔", roll: "10–24", area: "larm" },
+  { k: "rightLeg", slot: "legs", name: "오른다리", roll: "90–00", area: "rleg" },
+  { k: "leftLeg", slot: "legs", name: "왼다리", roll: "80–89", area: "lleg" },
+];
+const SLOT_NAME: Record<string, string> = { head: "머리", body: "몸통", arms: "팔", legs: "다리", jewel: "장신구", main: "주 무기", off: "보조 손", ranged: "원거리" };
+
+function gearView() {
+  const run = ui.run!;
+  const who = run.members.find(x => x.id === ui.gearMember) ?? run.members[0];
+  ui.gearMember = who.id;
+  const g = G.gearSheet(who);
+  const nm = (r: G.GearRow | null) => r ? `${esc(r.name)}${r.runes.length ? ` <small class="rune">${esc(r.runes.join(" · "))}</small>` : ""}` : `<span class="muted">—</span>`;
+  const pickFor = (slot: string) => {
+    const cur = g.slot[slot], locked = slot in g.lock;
+    const opts = g.items.filter(r => r.slots.includes(slot));
+    return `<select data-f="gear-${slot}" class="${locked ? "locked" : ""}" title="${locked ? "직접 고른 칸: 새 장비를 얻어도 그대로" : "자동: 가장 좋은 것을 저절로 고름"}">
+      <option value="auto" ${!locked ? "selected" : ""}>자동${!locked && cur ? ` · ${esc(cur.name)}` : ""}</option>
+      <option value="none" ${g.lock[slot] === "none" ? "selected" : ""}>비움</option>
+      ${opts.map(r => `<option value="${esc(r.key)}" ${locked && g.lock[slot] === r.key ? "selected" : ""}>${esc(r.name)}${r.runes.length ? ` (룬 ${r.runes.length})` : ""}${r.ap ? ` · AP ${r.ap}` : r.damage !== "-" ? ` · ${esc(r.damage)}` : ""}</option>`).join("")}
+    </select>${locked ? ` <span class="lock" title="직접 고른 칸">고정</span>` : ""}`;
+  };
+  const figure = LOCS.map(l => { const r = g.slot[l.slot]; return `<div class="gs-loc" style="grid-area:${l.area}"><div class="gs-loc-h"><b>${l.name}</b><span>${l.roll}</span></div><div class="gs-ap">${r?.ap ?? 0}</div><div class="gs-loc-i">${r ? esc(r.name) : "맨몸"}</div></div>`; }).join("");
+  const armourRows = ["head", "body", "arms", "legs"].map(k => { const r = g.slot[k]; return `<tr><th>${SLOT_NAME[k]}</th><td>${pickFor(k)}</td><td class="num">${r?.ap ?? 0}</td><td class="muted">${esc(r?.locations || "-")}</td><td class="muted">${esc(r?.qualities || "-")}</td><td class="num">${esc(r?.enc || "-")}</td></tr>`; }).join("");
+  const weaponRows = ["main", "off", "ranged"].map(k => { const r = g.slot[k]; return `<tr><th>${SLOT_NAME[k]}</th><td>${pickFor(k)}${r?.runes.length ? `<div class="rune">${esc(r.runes.join(" · "))}</div>` : ""}</td><td>${esc(r?.group || "-")}</td><td>${esc(r?.reach || "-")}</td><td class="num">${esc(r?.damage || "-")}</td><td class="muted">${esc(r?.qualities || "-")}</td><td class="num">${esc(r?.enc || "-")}</td></tr>`; }).join("");
+  const jewel = g.slot.jewel;
+  return `<div class="sheet gearsheet">
+    <div class="row">${run.members.map(x => `<button class="${x.id === who.id ? "primary" : ""}" data-act="gearfor-${x.id}">${esc(G.nameOf(x))}</button>`).join("")}</div>
+    ${ui.error ? `<p class="err">${esc(ui.error)}</p>` : ""}
+    <div class="gs-grid">
+      <section class="gs-box gs-armour">
+        <h3>방어구 <small class="muted">강인함 보너스 ${g.tb} · 맞은 부위의 AP와 강인함 보너스만큼 피해가 줄어든다</small></h3>
+        <div class="gs-figure">${figure}<div class="gs-silhouette" aria-hidden="true"></div></div>
+        <table class="gs-table"><tr><th>칸</th><th>장비</th><th>AP</th><th>덮는 곳</th><th>품질</th><th>운반</th></tr>${armourRows}</table>
+      </section>
+      <section class="gs-box gs-weapons">
+        <h3>무기 <small class="muted">전투에는 이 세 칸만 들고 간다 · 양손 무기를 주 무기로 들면 보조 손은 빈다 · 보조 손 무기로 함께 공격하려면 쌍수 전투 재능</small></h3>
+        <table class="gs-table"><tr><th>칸</th><th>무기</th><th>그룹</th><th>거리</th><th>피해</th><th>품질</th><th>운반</th></tr>${weaponRows}</table>
+        <h3>장신구 <small class="muted">룬이 새겨진 것 하나만 효과가 있다</small></h3>
+        <table class="gs-table"><tr><th>${SLOT_NAME.jewel}</th><td>${pickFor("jewel")}</td><td class="muted">${jewel?.runes.length ? esc(jewel.runes.join(" · ")) : "-"}</td></tr></table>
+        <h3>짐 <small class="muted">칸에 넣지 않은 물건 (전투에 쓰지 않는다)</small></h3>
+        ${g.carried.length ? `<table class="gs-table"><tr><th>물건</th><th>정보</th><th>들어갈 칸</th></tr>${g.carried.map(r => `<tr><td>${nm(r)}</td><td class="muted">${esc([r.ap ? `AP ${r.ap} · ${r.locations}` : "", r.damage !== "-" ? `피해 ${r.damage}` : "", r.qualities !== "-" ? r.qualities : ""].filter(Boolean).join(" · ") || "-")}</td><td class="muted">${r.slots.map(k => SLOT_NAME[k]).join(", ") || "-"}</td></tr>`).join("")}</table>` : `<p class="muted">없음</p>`}
+      </section>
+    </div>
+    <p class="muted" style="font-size:13px">칸을 「자동」으로 두면 더 좋은 장비를 얻을 때 저절로 바뀝니다. 직접 고른 칸은 「고정」이 붙고, 다시 「자동」을 고르기 전까지 그대로입니다.</p>
+  </div>`;
+}
+
 // ------------------------------------------------------------------ shop
 
 /** The black marketeer: this visit's cheap goods and a designated order (double price, next turn). */
@@ -742,6 +799,8 @@ function act(name: string, el: HTMLElement) {
     if (name === "play") return go("play");
     if (name === "map") { const m = $("#map-layer"); if (m) { m.remove(); return; } document.body.insertAdjacentHTML("beforeend", mapLayer()); (document.querySelector("#map-layer") as HTMLElement).onclick = () => document.querySelector("#map-layer")?.remove(); return; }
     if (name === "shop") return go("shop");
+    if (name === "gear") return go("gear");
+    if (name.startsWith("gearfor-")) { ui.gearMember = name.slice(8); return render(); }
     if (name === "export" && run) return download(`old-world-company-${run.turn}.json`, G.save(run));
     if (name === "add-slot") { ui.draft.push(null); return render(); }
     if (name.startsWith("forge-")) { ui.forge = newForge(Number(name.slice(6))); return go("forge"); }
@@ -885,6 +944,9 @@ function bind(root: HTMLElement) {
     fillCareers(root, i);
   });
   root.querySelectorAll<HTMLSelectElement>("[data-f='start-region']").forEach(sel => { sel.onchange = () => { ui.startRegion = sel.value; }; });
+  root.querySelectorAll<HTMLSelectElement>("[data-f^='gear-']").forEach(sel => {
+    sel.onchange = () => { if (!ui.run) return; try { G.setEquip(ui.run, ui.gearMember, sel.dataset.f!.slice(5), sel.value); ui.error = ""; save(); } catch (e: any) { ui.error = e.message; } render(); };
+  });
   root.querySelectorAll<HTMLSelectElement>("[data-f^='endeavour-']").forEach(sel => {
     sel.onchange = () => { if (ui.run) { G.setEndeavour(ui.run, sel.dataset.f!.slice(10), sel.value); save(); } };
   });

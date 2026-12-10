@@ -63,23 +63,58 @@ const apOf = row => {
   return { ap: Number.isFinite(ap) ? ap : 0, slots };
 };
 
-/** Equip every weapon/shield and, per body location, the single best armour piece. */
+// ---------------------------------------------------------------- equipment slots (user 2026-12-10)
+/** The sheet's slots: armour by body location, one piece of jewellery, and three weapon slots. */
+export const ARMOUR_SLOTS = ["head", "body", "arms", "legs"];
+export const WEAPON_SLOTS = ["main", "off", "ranged"];
+export const EQUIP_SLOTS = [...ARMOUR_SLOTS, "jewel", ...WEAPON_SLOTS];
+const field = (row, k) => String(row.item?.fields?.[k] ?? "");
+export const isShield = row => /Shield|방패/i.test(field(row, "품질/특성")) || /방패|shield/i.test(field(row, "하위분류") + " " + (row.item?.english || ""));
+export const isWeaponRow = row => !!row.item && (String(row.item.category).startsWith("무기") || isShield(row));
+export const isRangedRow = row => isWeaponRow(row) && !isShield(row) && (/원거리|ranged|포병/i.test(field(row, "하위분류")) || /Range /i.test(field(row, "핵심 수치")));
+export const isTwoHanded = row => /TWO.?HANDED|양손/i.test(field(row, "하위분류") + " " + field(row, "사용 조건·제한"));
+/** Rough weapon worth for the automatic choice: the damage bonus, plus a little for runes and magic. */
+export const weaponWorth = row => {
+  const m = field(row, "핵심 수치").match(/(?:Damage|피해)\s*[:：]?\s*\+?\s*(?:SB\s*\+?\s*)?(\d+)/i);
+  return (m ? Number(m[1]) : 0) + 2 * (row.runes?.length || 0) + (row.item?.magicalArtifact ? 2 : 0);
+};
+export const shieldRank = row => Number(field(row, "품질/특성").match(/Shield\s*\(?(\d+)/i)?.[1] || (isShield(row) ? 1 : 0));
+/** Which slots an item can go into. */
+export function slotsFor(row) {
+  if (!row.item) return [];
+  if (row.item.category === "방어구" && !isShield(row)) { const { ap, slots } = apOf(row); return ap > 0 ? ARMOUR_SLOTS.filter((_, i) => slots[i]) : []; }
+  if (isJewellery(row.item)) return ["jewel"];
+  if (isShield(row)) return ["off"];
+  if (isRangedRow(row)) return ["ranged"];
+  if (isWeaponRow(row)) return isTwoHanded(row) ? ["main"] : ["main", "off"];
+  return [];
+}
+/** Fills every slot: a slot the player chose (state.equipLock) keeps that item while it is owned ("none" keeps it empty);
+ *  the others take the best owned item — armour by AP, jewellery by runes, main weapon by damage, off hand a shield,
+ *  ranged the best ranged weapon. A two-handed main weapon leaves the off hand empty. */
 export function autoEquip(state) {
-  const rows = ownedItems(state);
-  const keep = new Set();
-  const best = [null, null, null, null];
-  for (const row of rows) {
-    if (!row.item) continue;
-    if (row.item.category === "방어구") {
-      const { ap, slots } = apOf(row);
-      if (ap <= 0) continue;
-      slots.forEach((on, i) => { if (on && (!best[i] || apOf(best[i]).ap < ap)) best[i] = row; });
-    } else if (String(row.item.category).startsWith("무기")) keep.add(row.key);
-  }
-  best.forEach(row => row && keep.add(row.key));
-  // one piece of jewellery per person: the one with the most runes (a plain trinket does nothing, so none is worn)
-  const jewel = rows.filter(r => isJewellery(r.item) && r.runes.length).sort((a, b) => b.runes.length - a.runes.length)[0];
-  if (jewel) keep.add(jewel.key);
+  const rows = ownedItems(state), lock = state.equipLock || {}, slots = {};
+  const owned = k => rows.some(r => r.key === k);
+  for (const k of EQUIP_SLOTS) if (lock[k] === "none") slots[k] = null; else if (lock[k] && owned(lock[k]) && slotsFor(rows.find(r => r.key === lock[k])).includes(k)) slots[k] = lock[k];
+  const taken = new Set(Object.values(slots).filter(Boolean));
+  const pick = (k, list, worth) => { if (k in slots) return; const best = list.filter(r => !taken.has(r.key) || ARMOUR_SLOTS.includes(k)).sort((a, b) => worth(b) - worth(a))[0]; slots[k] = best ? best.key : null; if (best) taken.add(best.key); };
+  ARMOUR_SLOTS.forEach((k, i) => pick(k, rows.filter(r => slotsFor(r).includes(k)), r => apOf(r).ap + (r.runes?.length || 0) * 0.5));
+  pick("jewel", rows.filter(r => isJewellery(r.item) && r.runes.length), r => r.runes.length);
+  pick("main", rows.filter(r => slotsFor(r).includes("main")), weaponWorth);
+  const main = rows.find(r => r.key === slots.main);
+  if (main && isTwoHanded(main)) slots.off = null;
+  pick("off", rows.filter(r => isShield(r)), shieldRank);
+  pick("ranged", rows.filter(r => slotsFor(r).includes("ranged")), weaponWorth);
+  state.equipSlots = slots;
+  const keep = new Set(Object.values(slots).filter(Boolean));
+  for (const r of rows) if (isBanner(r.item) && (state.equipped || []).includes(r.key)) keep.add(r.key);   // a carried battle standard stays as it was
   state.equipped = rows.filter(r => keep.has(r.key)).map(r => r.key);
   return state;
+}
+/** The player puts an item in a slot ("auto" hands the slot back to the automatic choice, "none" leaves it empty). */
+export function setEquipSlot(state, slot, value) {
+  state.equipLock = state.equipLock || {};
+  if (value === "auto") delete state.equipLock[slot]; else state.equipLock[slot] = value;
+  if (slot === "main" && value !== "auto" && value !== "none") { const row = ownedItems(state).find(r => r.key === value); if (row && isTwoHanded(row)) state.equipLock.off = "none"; }
+  return autoEquip(state);
 }
