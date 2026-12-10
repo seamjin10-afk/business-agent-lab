@@ -4,6 +4,7 @@
 // greys, darkens and shakes, the text is staged letter by letter, a "속보" line gives the outcome, and the sound is
 // synthesized on the spot (no audio files). Click: skip to the last tableau; click again (or at the end): close.
 
+import { glow, blockWall, stoneFloor, FLOOR_SEWER, rat, warpstone, greenskinRank, warBanner, mountains } from "./fxart";
 type Ctx = CanvasRenderingContext2D;
 export interface V { c: Ctx; W: number; H: number; D: number; t: number; dt: number; idle: number; G: HTMLElement | null; o: HTMLElement; S: any; q: (s: string) => HTMLElement | null }
 export interface Scene { T: number; hold?: boolean; card: number; html: (d: any) => string; init?: (v: V, d: any) => void; frame: (v: V, d: any) => void; sound?: (s: Snd, d: any) => void }
@@ -144,121 +145,175 @@ const victoryHtml = (d: any) => `<div class="bf-card v"><div class="bf-ep">격�
 
 // ================================================================ ENTRANCES
 
-/** Queek: green eyes in the dark, then a tide of rats sweeps the whole screen. */
-function drawRat(c: Ctx, s: number, ph: number) {
-  c.beginPath(); c.moveTo(s * 0.9, 0); c.quadraticCurveTo(s * 1.8, Math.sin(ph * 1.3) * s * 0.6, s * 2.8, Math.sin(ph * 1.3 + 1) * s * 0.45); c.stroke();
-  c.beginPath(); c.ellipse(0, 0, s, s * 0.42, 0, 0, TAU); c.fill();
-  c.beginPath(); c.moveTo(-s * 0.7, -s * 0.3); c.quadraticCurveTo(-s * 1.45, -s * 0.18, -s * 1.78, s * 0.05); c.quadraticCurveTo(-s * 1.3, s * 0.32, -s * 0.6, s * 0.3); c.fill();
-  c.beginPath(); c.arc(-s * 0.75, -s * 0.36, s * 0.17, 0, TAU); c.fill();
-  const l = Math.sin(ph * 2) * s * 0.28; c.beginPath(); c.moveTo(-s * 0.4, s * 0.3); c.lineTo(-s * 0.4 - l, s * 0.64); c.moveTo(s * 0.45, s * 0.3); c.lineTo(s * 0.45 + l, s * 0.64); c.stroke();
-}
+/** Queek: a sewer under a hold — a stone wall with two tunnel mouths shut by iron grates. Green eyes blink in the dark
+ *  behind them; the grates burst and a tide of rats pours out across the flagstones toward you, dripping water rippling the
+ *  puddles. When it thins, two red eyes stay in the left tunnel, and a warpstone shard someone dropped glows on the floor. */
 const rats: Scene = {
   T: 5.6, card: 3.0, html: entranceHtml,
   init(v) {
-    const r = rng(7), { W, H, D } = v;
-    v.S.rats = [...Array(680)].map(() => ({ x0: W * (1.02 + r() * 1.7), y: r() * H * 1.05, s: (10 + r() * 24) * D, v: (0.85 + r() * 0.55) * W, ph: r() * 9 })).sort((a, b) => a.s - b.s);
-    v.S.eyes = [...Array(22)].map(() => ({ x: W * (0.45 + r() * 0.55), y: H * (0.1 + r() * 0.8), a: r() * 0.8, s: (2 + r() * 2.5) * D }));
-    v.S.near = [...Array(14)].map(() => ({ x0: W * (1.1 + r() * 1.4), y: H * (0.1 + r() * 0.9), s: (70 + r() * 60) * D, v: (1.7 + r() * 0.8) * W, ph: r() * 9 }));
+    const r = rng(7), { W, H } = v, B = Math.min(W / 1200, H / 750), FY = H * 0.5, aw = Math.min(W * 0.4, Math.max(W * 0.22, 250 * B));
+    const arches = [W * 0.29, W * 0.71].map(x => ({ x, w: aw, h: Math.min(aw * 0.95, FY * 0.75) }));
+    Object.assign(v.S, { r, B, FY, arches, debris: [] as P[], ripples: [] as number[][] });
+    v.S.eyes = [...Array(30)].map((_, i) => ({ a: i % 2, x: (r() - 0.5) * 0.75, y: 0.25 + r() * 0.6, at: 0.15 + r() * 0.6, s: (2 + r() * 2) * B, blink: r() * 9 }));
+    const FUR = [[92, 80, 70], [70, 64, 58], [110, 96, 82], [58, 52, 50], [84, 74, 72]];
+    v.S.rats = [...Array(680)].map(() => { const a = r() < 0.5 ? 0 : 1; return { a, x0: (r() - 0.5) * 0.8, x1: -0.25 + r() * 1.5, ts: 0.95 + Math.pow(r(), 0.9) * 1.4, sp: 0.8 + r() * 0.5, s: 7 + r() * 5, fur: FUR[Math.floor(r() * FUR.length)], ph: r() * 9 }; });
+    v.S.near = [...Array(9)].map(() => ({ x0: r() < 0.5 ? -0.2 : 1.2, y: 0.78 + r() * 0.3, at: 1.4 + r() * 1.2, s: (60 + r() * 50) * B, v: (1.5 + r()) * W, ph: r() * 9 }));
+    v.S.puddles = [[0.18, 0.66, 120], [0.55, 0.84, 170], [0.84, 0.62, 100], [0.38, 0.58, 80]].map(([x, y, rr]) => ({ x: W * x, y: FY + (H - FY) * (y - 0.5) * 2, r: rr * B }));
+    v.S.drips = [...Array(14)].map((_, i) => ({ p: i % 4, at: 0.1 + r() * 5 }));
   },
   frame(v) {
-    const { c, W, H, D, t } = v, S = v.S, peak = pulse(t, 2.0, 0.75);
-    react(v, 0.85 * seg(t, 0, 0.4), 0.45 * seg(t, 0, 0.4), 0.35 * peak);
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.25 * peak);
-    dim(v, 0.6 * seg(t, 0, 0.4) + 0.08 * peak, "4,6,3");
-    // eyes in the dark before the tide
-    for (const e of S.eyes) { const k = seg(t, 0.1 + e.a * 0.5, 0.35 + e.a * 0.5) * (1 - seg(t, 1.0, 1.5)) * (Math.sin(t * 9 + e.a * 20) > -0.85 ? 1 : 0); if (k <= 0) continue;
-      blob(c, e.x, e.y, e.s * 6, "120,255,80", 0.25 * k); c.fillStyle = `rgba(170,255,120,${k})`; c.beginPath(); c.arc(e.x, e.y, e.s, 0, TAU); c.arc(e.x + e.s * 3.2, e.y + e.s * 0.3, e.s, 0, TAU); c.fill(); }
-    // the tide
-    c.lineCap = "round";
-    for (const r of S.rats) {
-      const x = r.x0 - r.v * Math.max(0, t - 0.45); if (x < -r.s * 4 || x > W + r.s * 3) continue;
-      const depth = r.s / (26 * D), ph = t * 16 * (r.v / W) + r.ph;
-      c.save(); c.translate(x, r.y + Math.sin(ph) * r.s * 0.08);
-      c.fillStyle = `rgb(${8 + depth * 6},${7 + depth * 5},${8 + depth * 5})`; c.strokeStyle = c.fillStyle; c.lineWidth = Math.max(1, r.s * 0.09);
-      drawRat(c, r.s, ph);
-      c.strokeStyle = `rgba(165,150,130,${0.1 + depth * 0.18})`; c.lineWidth = Math.max(1, r.s * 0.07); c.beginPath(); c.ellipse(0, 0, r.s * 0.95, r.s * 0.4, 0, Math.PI * 1.12, Math.PI * 1.88); c.stroke();
-      c.fillStyle = "#a8ff70"; c.beginPath(); c.arc(-r.s * 1.22, -r.s * 0.08, Math.max(1, r.s * 0.075), 0, TAU); c.fill();
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle, { B, FY } = S, peak = pulse(t, 2.0, 0.75), burst = pulse(t, 0.98, 0.06);
+    react(v, 0.85 * seg(t, 0, 0.4), 0.45 * seg(t, 0, 0.4), Math.max(0.35 * peak, 0.6 * burst));
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, Math.max(0.25 * peak, 0.5 * burst));
+    dim(v, 0.7 * seg(t, 0, 0.4), "4,6,3");
+    const fa = seg(t, 0, 0.5);
+    blockWall(c, W, FY, B, fa, [70, 76, 62]);
+    // the tunnel mouths: arched, dark, green light deep inside; eyes in the dark until the grates give
+    for (const [ai, ar] of S.arches.entries()) {
+      const { x, w, h } = ar, top = FY - h, rr = w / 2;
+      c.save(); c.beginPath(); c.moveTo(x - rr, FY); c.lineTo(x - rr, top + rr); c.arc(x, top + rr, rr, Math.PI, 0); c.lineTo(x + rr, FY); c.closePath();
+      c.fillStyle = `rgba(2,4,2,${fa})`; c.fill(); c.clip();
+      glow(c, x, FY - h * 0.25, w * 0.7, "70,200,50", (0.25 + 0.12 * Math.sin(idle * 3 + ai)) * fa);
+      for (const e of S.eyes) { if (e.a !== ai) continue;
+        const k = seg(t, e.at, e.at + 0.25) * (1 - seg(t, 1.0, 1.4)) * (Math.sin(idle * 2.3 + e.blink) > -0.9 ? 1 : 0); if (k <= 0) continue;
+        const ex = x + e.x * w, ey = top + h * e.y; glow(c, ex, ey, e.s * 6, "120,255,80", 0.25 * k);
+        c.fillStyle = `rgba(175,255,125,${k})`; c.beginPath(); c.arc(ex, ey, e.s, 0, TAU); c.arc(ex + e.s * 3.2, ey + e.s * 0.3, e.s, 0, TAU); c.fill(); }
       c.restore();
+      // the arch stones round the mouth
+      c.strokeStyle = `rgba(150,160,130,${0.45 * fa})`; c.lineWidth = 9 * B; c.beginPath(); c.moveTo(x - rr - 5 * B, FY); c.lineTo(x - rr - 5 * B, top + rr); c.arc(x, top + rr, rr + 5 * B, Math.PI, 0); c.lineTo(x + rr + 5 * B, FY); c.stroke();
+      c.strokeStyle = `rgba(0,0,0,${0.6 * fa})`; c.lineWidth = 2 * B; for (let q = 0; q <= 8; q++) { const an = Math.PI + (q / 8) * Math.PI; c.beginPath(); c.moveTo(x + Math.cos(an) * (rr - 1 * B), top + rr + Math.sin(an) * (rr - 1 * B)); c.lineTo(x + Math.cos(an) * (rr + 10 * B), top + rr + Math.sin(an) * (rr + 10 * B)); c.stroke(); }
+      // the grate: iron bars until it bursts, then they fly at you and fall clattering onto the floor
+      if (t < 0.98) {
+        c.strokeStyle = `rgba(60,62,58,${fa})`; c.lineWidth = 7 * B; const sh = Math.sin(idle * 40) * 2 * B * seg(t, 0.55, 0.95);
+        for (let q = 1; q < 8; q++) { const bx = x - rr + (q / 8) * w + sh; const yt = top + rr - Math.sqrt(Math.max(0, rr * rr - (bx - x) ** 2)); c.beginPath(); c.moveTo(bx, yt + 2 * B); c.lineTo(bx, FY); c.stroke(); }
+        for (const hy of [0.35, 0.7]) { c.beginPath(); c.moveTo(x - rr, top + h * hy); c.lineTo(x + rr, top + h * hy); c.stroke(); }
+        c.strokeStyle = `rgba(160,150,130,${0.3 * fa})`; c.lineWidth = 2 * B; for (let q = 1; q < 8; q++) { const bx = x - rr + (q / 8) * w + sh - 2 * B; c.beginPath(); c.moveTo(bx, top + h * 0.2); c.lineTo(bx, FY); c.stroke(); }
+      } else if (!S[`burst${ai}`]) { S[`burst${ai}`] = true;
+        for (let q = 0; q < 9; q++) S.debris.push({ x: x + (r2(S) - 0.5) * w, y: FY - h * (0.2 + r2(S) * 0.6), vx: (r2(S) - 0.5) * 700 * B, vy: -(200 + r2(S) * 400) * B, r: (40 + r2(S) * 60) * B, life: 9, max: 9, col: "60,62,58", g: 1400, rot: r2(S) * TAU, vr: (r2(S) - 0.5) * 14, land: FY + (H - FY) * (0.15 + r2(S) * 0.7) });
+      }
     }
-    // a few rats right in front of the eye, huge and blurred
+    const sc = stoneFloor(c, W, H, FY, B, fa, FLOOR_SEWER);
+    // puddles, with the drips from the vault rippling them
+    for (const pd of S.puddles) {
+      const g = c.createRadialGradient(pd.x, pd.y, 0, pd.x, pd.y, pd.r); g.addColorStop(0, `rgba(30,50,30,${0.7 * fa})`); g.addColorStop(1, `rgba(10,18,10,${0.5 * fa})`);
+      c.fillStyle = g; c.beginPath(); c.ellipse(pd.x, pd.y, pd.r, pd.r * 0.26 * sc(pd.y), 0, 0, TAU); c.fill();
+      c.fillStyle = `rgba(140,230,110,${0.12 * fa})`; c.beginPath(); c.ellipse(pd.x - pd.r * 0.2, pd.y - pd.r * 0.05, pd.r * 0.5, pd.r * 0.05, 0, 0, TAU); c.fill();
+    }
+    for (const d of S.drips) { const pd = S.puddles[d.p], k = (idle - d.at) % 2.6; if (idle < d.at) continue;
+      if (k < 0.45) { const y = lerp(0, pd.y, (k / 0.45) ** 2); c.fillStyle = "rgba(180,220,170,.6)"; c.fillRect(pd.x - 1 * B, y, 2 * B, 7 * B); }
+      else if (k < 1.6) { const e = (k - 0.45) / 1.15; c.strokeStyle = `rgba(170,230,150,${0.5 * (1 - e)})`; c.lineWidth = 1.5 * B; for (const m of [1, 0.6]) { c.beginPath(); c.ellipse(pd.x, pd.y, pd.r * e * m, pd.r * e * m * 0.26 * sc(pd.y), 0, 0, TAU); c.stroke(); } } }
+    // the tide: every rat runs from its tunnel mouth across the floor toward you, growing as it comes
+    const live = S.rats.map((rt: any) => ({ rt, u: (t - rt.ts) * rt.sp })).filter((o: any) => o.u > 0 && o.u < 1.25).sort((a: any, b: any) => a.u - b.u);
+    for (const { rt, u } of live) {
+      const ar = S.arches[rt.a], x0 = ar.x + rt.x0 * ar.w, x1 = rt.x1 * W, e = Math.pow(u, 1.2);
+      const y = FY + (H - FY) * Math.pow(u, 1.5) * 1.05, x = lerp(x0, x1, e), s = rt.s * B * lerp(0.4, 5, Math.pow(u, 1.6));
+      if (x < -s * 4 || x > W + s * 4) continue;
+      c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(x, y + s * 0.62, s * 1.3, s * 0.2, 0, 0, TAU); c.fill();   // its shadow
+      c.save(); c.translate(x, y + Math.sin(idle * 22 + rt.ph) * s * 0.06); c.scale(x1 >= x0 ? 1 : -1, 1); rat(c, s, idle * 22 * rt.sp + rt.ph, rt.fur); c.restore();
+    }
+    // the broken grate bars
+    stepP(v, S.debris, (c2, p) => { if (!p.kind && p.vy > 0 && p.y >= p.land!) { p.kind = 1; p.y = p.land!; p.vy = 0; p.g = 0; p.vx *= 0.2; p.drag = 6; p.vr = 0; }
+      c2.save(); c2.translate(p.x, p.y); if (p.kind) c2.scale(1, 0.35); c2.rotate(p.rot!); c2.strokeStyle = "#3c3e3a"; c2.lineWidth = 7 * B; c2.lineCap = "round";
+      c2.beginPath(); c2.moveTo(-p.r / 2, 0); c2.lineTo(p.r / 2, 0); c2.stroke(); c2.strokeStyle = "rgba(170,160,140,.35)"; c2.lineWidth = 2 * B; c2.beginPath(); c2.moveTo(-p.r / 2, -2 * B); c2.lineTo(p.r / 2, -2 * B); c2.stroke(); c2.restore(); });
+    // a few right in front of the eye, huge and blurred
     c.filter = `blur(${(4 * D).toFixed(0)}px)`;
-    for (const r of S.near) { const x = r.x0 - r.v * Math.max(0, t - 0.9); if (x < -r.s * 4 || x > W + r.s * 3) continue; c.save(); c.translate(x, r.y); c.fillStyle = "#060506"; c.strokeStyle = "#060506"; c.lineWidth = r.s * 0.09; drawRat(c, r.s, t * 20 + r.ph); c.restore(); }
+    for (const n of S.near) { const x = n.x0 < 0.5 ? -n.s * 3 + n.v * Math.max(0, t - n.at) : W + n.s * 3 - n.v * Math.max(0, t - n.at); if (t < n.at || x < -n.s * 4 || x > W + n.s * 4) continue;
+      c.save(); c.translate(x, n.y * H); c.scale(n.x0 < 0.5 ? 1 : -1, 1); rat(c, n.s, idle * 20 + n.ph, [30, 27, 26], "#4e8f3a"); c.restore(); }
     c.filter = "none";
-    // warpstone glow behind the name
-    const a = seg(t, 2.85, 3.3) * (1 - seg(t, 5.15, 5.6)); c.setTransform(1, 0, 0, 1, 0, 0);
-    cardBand(v, a); blob(c, W / 2, H * 0.5, Math.min(W, H) * 0.45, "90,220,60", 0.16 * a * (0.8 + 0.2 * Math.sin(t * 5)));
+    // when the tide thins: Queek's red eyes in the left tunnel, and the shard on the floor
+    const q = seg(t, 2.7, 3.1) * (1 - seg(t, 5.15, 5.6)), ar = S.arches[0];
+    if (q > 0) { const ex = ar.x, ey = FY - ar.h * 0.55; glow(c, ex, ey, 60 * B, "255,60,40", 0.35 * q);
+      c.fillStyle = `rgba(255,90,60,${q})`; for (const d of [-1, 1]) { c.beginPath(); c.ellipse(ex + d * 16 * B, ey, 7 * B, 3.5 * B, d * 0.25, 0, TAU); c.fill(); } }
+    if (t > 2.6) warpstone(c, W * 0.5, FY + (H - FY) * 0.62, 26 * B, 0.5 + 0.5 * Math.sin(idle * 4));
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    cardBand(v, seg(t, 2.85, 3.3) * (1 - seg(t, 5.15, 5.6)));
     entranceText(v, 3.0, 5.6);
   },
-  sound(s) { s.skitter(0.05, 0.6, 18, 0.06); s.rumble(0.45, 3.2, 0.4); s.skitter(0.5, 3.0, 260, 0.11); [0.7, 1.4, 2.1].forEach(x => s.tone(x, 2600, 3300, 0.09, "square", 0.025)); s.sting(3.0, 98); },
+  sound(s) { [0.2, 0.55, 0.8].forEach(x => s.tone(x, 2600, 3300, 0.08, "square", 0.02)); s.skitter(0.05, 0.9, 30, 0.06); s.clank(0.98); s.thud(0.98, 0.5); s.rumble(0.95, 3.0, 0.4); s.skitter(1.0, 2.6, 300, 0.11); [1.3, 1.9, 2.4].forEach(x => s.tone(x, 2400, 3400, 0.09, "square", 0.025)); s.sting(3.0, 98); },
 };
+const r2 = (S: any) => S.r();
 
-/** A greenskin face, packed so tight in the horde that nothing else shows: ears, brow, red eyes, a jutting jaw and tusks. */
-function face(c: Ctx, x: number, y: number, s: number, h: number, l: number, ph: number, detail: boolean) {
-  const skin = `hsl(${h},45%,${l}%)`, dark = `hsl(${h},50%,${Math.max(5, l - 10)}%)`;
-  c.fillStyle = dark;
-  poly(c, [[x - s * 0.7, y - s * 0.25], [x - s * 1.55, y - s * 0.75 + Math.sin(ph) * s * 0.06], [x - s * 0.8, y + s * 0.15]]); c.fill();
-  poly(c, [[x + s * 0.7, y - s * 0.25], [x + s * 1.55, y - s * 0.75 - Math.sin(ph) * s * 0.06], [x + s * 0.8, y + s * 0.15]]); c.fill();
-  c.fillStyle = skin; c.beginPath(); c.ellipse(x, y - s * 0.15, s * 0.8, s * 0.75, 0, 0, TAU); c.fill();
-  c.beginPath(); c.ellipse(x, y + s * 0.38, s * 0.95, s * 0.55, 0, 0, TAU); c.fill();
-  if (!detail) { c.fillStyle = "rgba(255,60,30,.9)"; c.fillRect(x - s * 0.36, y - s * 0.2, s * 0.2, s * 0.1); c.fillRect(x + s * 0.16, y - s * 0.2, s * 0.2, s * 0.1); return; }
-  c.fillStyle = dark; c.beginPath(); c.moveTo(x - s * 0.75, y - s * 0.3); c.quadraticCurveTo(x, y - s * 0.6, x + s * 0.75, y - s * 0.3); c.lineTo(x + s * 0.7, y - s * 0.14); c.quadraticCurveTo(x, y - s * 0.4, x - s * 0.7, y - s * 0.14); c.closePath(); c.fill();
-  c.fillStyle = "#ff3b1e"; c.beginPath(); c.ellipse(x - s * 0.3, y - s * 0.12, s * 0.13, s * 0.06, 0.2, 0, TAU); c.ellipse(x + s * 0.3, y - s * 0.12, s * 0.13, s * 0.06, -0.2, 0, TAU); c.fill();
-  c.fillStyle = dark; poly(c, [[x, y - s * 0.05], [x - s * 0.15, y + s * 0.18], [x + s * 0.15, y + s * 0.18]]); c.fill();
-  c.fillStyle = dark; c.beginPath(); c.moveTo(x - s * 0.62, y + s * 0.36); c.quadraticCurveTo(x, y + s * 0.5, x + s * 0.62, y + s * 0.36); c.quadraticCurveTo(x, y + s * 0.62, x - s * 0.62, y + s * 0.36); c.fill();
-  c.strokeStyle = "#140404"; c.lineWidth = Math.max(1, s * 0.06); c.beginPath(); c.moveTo(x - s * 0.55, y + s * 0.38); c.quadraticCurveTo(x, y + s * 0.47, x + s * 0.55, y + s * 0.38); c.stroke();
-  c.fillStyle = "#e8dcb8"; poly(c, [[x - s * 0.48, y + s * 0.44], [x - s * 0.4, y + s * 0.12], [x - s * 0.3, y + s * 0.46]]); c.fill(); poly(c, [[x + s * 0.3, y + s * 0.46], [x + s * 0.4, y + s * 0.12], [x + s * 0.48, y + s * 0.44]]); c.fill();
-}
-/** The horde in perspective: faces from the horizon toward the eye (z falls); only heads, packed shoulder to shoulder. */
-function horde(v: V, list: any[], hz: number, at: (h: any) => number, _rim: string) {
-  const { c, W, H, D } = v, near = (H - hz);
-  const live = list.map(h => ({ h, z: at(h) })).filter(o => o.z > 0.5 && o.z < 40).sort((a, b) => b.z - a.z);
+/** The horde in perspective: greenskins from the horizon toward the eye (z falls), charging, packed shoulder to shoulder.
+ *  Backlit by the sky behind them: dark bodies with a thin burning edge, red eyes; far ranks fade into the dust. Drawn in
+ *  depth bands, each band one silhouette fill (thousands at once). */
+function horde(v: V, list: any[], hz: number, at: (h: any) => number, rim: string) {
+  const { c, W, H, D } = v, near = (H - hz), bands = 8;
+  const live = list.map(h => ({ h, z: at(h) })).filter(o => o.z > 0.35 && o.z < 40).sort((a, b) => b.z - a.z);
+  let cur: any[] = [], band = -1;
+  const flush = () => {
+    if (!cur.length) return; const f = band / (bands - 1);   // 0 far · 1 near
+    if (band === bands - 1) c.filter = `blur(${(1.6 * D).toFixed(1)}px)`;   // the nearest rank a little out of focus
+    greenskinRank(c, cur, `rgb(${Math.round(lerp(64, 9, f))},${Math.round(lerp(40, 11, f))},${Math.round(lerp(28, 7, f))})`, rim, 2.2 * D);
+    c.filter = "none";
+    for (const g of cur) { if (g.s < 3 * D) continue;   // red eyes; tusks and a roaring mouth up close
+      const hx = g.x + (g.kind ? 0 : 0.05) * g.s, hy = g.y - (g.kind ? 3.35 : 3.5) * g.s, e = (g.kind ? 0.17 : 0.24) * g.s;
+      if (g.s > 14 * D) glow(c, hx, hy, g.s * 0.7, "255,40,20", 0.16);
+      c.fillStyle = "#ff3b1c"; c.beginPath(); c.ellipse(hx - e, hy, Math.max(0.8, g.s * 0.11), Math.max(0.5, g.s * 0.05), 0.3, 0, TAU); c.ellipse(hx + e, hy, Math.max(0.8, g.s * 0.11), Math.max(0.5, g.s * 0.05), -0.3, 0, TAU); c.fill();
+      if (g.s > 9 * D && !g.kind) { c.fillStyle = "#1a0503"; c.beginPath(); c.ellipse(hx, hy + g.s * 0.42, g.s * 0.34, g.s * 0.14 + Math.abs(Math.sin(g.ph)) * g.s * 0.08, 0, 0, TAU); c.fill();
+        c.fillStyle = "rgba(225,210,170,.9)"; for (const d of [-1, 1]) { c.beginPath(); c.moveTo(hx + d * g.s * 0.36, hy + g.s * 0.52); c.lineTo(hx + d * g.s * 0.28, hy + g.s * 0.12); c.lineTo(hx + d * g.s * 0.18, hy + g.s * 0.5); c.closePath(); c.fill(); } } }
+    cur = [];
+  };
   for (const { h, z } of live) {
-    const s = (near * 0.2) / z, y = hz + near / z - s * 0.6 + Math.sin(v.t * 14 + h.ph) * s * 0.06, x = W / 2 + h.x * W * 0.55 / z;
-    if (x < -s * 2 || x > W + s * 2) continue;
-    const fog = cl((z - 1) / 16), l = lerp(h.l, 30, fog);
-    // shoulders and a hunched body under every head, packed so close that the crowd is one green mass
-    c.fillStyle = `hsl(${h.hue},40%,${Math.max(6, l - 14)}%)`;
-    c.beginPath(); c.moveTo(x - s * 0.7, y + s * 0.55); c.quadraticCurveTo(x - s * 1.6, y + s * 0.7, x - s * 1.75, y + s * 1.6); c.lineTo(x - s * 1.9, y + s * 4); c.lineTo(x + s * 1.9, y + s * 4); c.lineTo(x + s * 1.75, y + s * 1.6); c.quadraticCurveTo(x + s * 1.6, y + s * 0.7, x + s * 0.7, y + s * 0.55); c.closePath(); c.fill();
-    if (s > 7 * D) { c.fillStyle = `hsl(30,25%,${Math.max(5, l - 18)}%)`; c.fillRect(x - s * 1.5, y + s * 1.35, s * 3, s * 0.35); }
-    face(c, x, y, s, h.hue, l, v.t * 10 + h.ph, s > 7 * D);
+    const s = (near * 0.16) / z, y = hz + near / z - Math.abs(Math.sin(v.t * 9 + h.ph)) * s * 0.25, x = W / 2 + h.x * W * 0.55 / z;
+    if (x < -s * 5 || x > W + s * 5 || y - s * 5 > H) continue;
+    const b = Math.min(bands - 1, Math.floor((1 - cl((z - 0.5) / 10)) * bands));
+    if (b !== band) { flush(); band = b; }
+    const wr = (h.ph * 13.7) % 1;
+    cur.push({ x, y, s, ph: v.t * 11 + h.ph, kind: (h.ph * 7.31) % 1 < 0.4 ? 1 : 0, weapon: s > 16 * D ? (wr < 0.6 ? 0 : 2) : wr < 0.04 ? 3 : wr < 0.45 ? 0 : wr < 0.72 ? 1 : 2 });   // banners and spears only in the ranks behind
   }
-}
-function plain(v: V, hz: number, glow: number) {
-  const { c, W, H } = v;
-  const g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, "#07090a"); g.addColorStop(1, `rgb(${Math.round(40 + 90 * glow)},${Math.round(24 + 30 * glow)},12)`); c.fillStyle = g; c.fillRect(0, 0, W, hz);
-  const f = c.createLinearGradient(0, hz, 0, H); f.addColorStop(0, "#1c1a10"); f.addColorStop(1, "#080806"); c.fillStyle = f; c.fillRect(0, hz, W, H - hz);
+  flush();
 }
 
-/** Skarsnik: drums quicken, and from the horizon a numberless greenskin horde surges at you until it fills the screen;
- *  then darkness, and far in the rear one green light that never comes closer — the prodder. */
+const PEAKS8 = [[0, 0.3], [0.06, 0.55], [0.1, 0.42], [0.16, 0.8], [0.22, 0.5], [0.28, 0.66], [0.34, 0.45], [0.42, 0.95], [0.5, 0.55], [0.57, 0.72], [0.64, 0.48], [0.72, 0.88], [0.8, 0.5], [0.86, 0.7], [0.93, 0.45], [1, 0.62]];
+
+/** Skarsnik: a blood-red dusk under smoke over the Eight Peaks. War drums; with every beat another ragged banner rises black
+ *  against the sky on the ridge. Then the greenskins pour over it and keep coming, rank behind rank without end, backlit
+ *  dark bodies with burning edges and red eyes, dust boiling behind them, until the nearest fill the screen. They stop, the
+ *  dark closes in, and far in the rear one green light that never comes closer — the prodder, crackling over a hood. */
 const waagh: Scene = {
   T: 5.8, card: 3.5, html: entranceHtml,
   init(v) {
-    const r = rng(11);
-    v.S.horde = [...Array(2600)].map(() => ({ x: (r() * 2 - 1) * (0.1 + r() * 1.05), ts: 0.35 + Math.pow(r(), 0.35) * 2.65, v: 8 + r() * 6, ph: r() * 9, hue: 85 + r() * 40, l: 22 + r() * 18 }));
-    v.S.dust = [] as P[]; v.S.arcs = { at: -1, lines: [] as number[][][] }; v.S.r = r;
+    const r = rng(11), { W, H } = v, B = Math.min(W / 1200, H / 750);
+    v.S.horde = [...Array(2600)].map(() => ({ x: (r() * 2 - 1) * (0.05 + Math.pow(r(), 0.7) * 4.8), ts: 1.05 + Math.pow(r(), 0.7) * 1.2, v: 4.5 + r() * 3.5, ph: r() * 9 }));
+    v.S.banners = [0.06, 0.17, 0.28, 0.4, 0.52, 0.63, 0.75, 0.86, 0.95].map((x, i) => ({ x: x + (r() - 0.5) * 0.03, at: [0.15, 0.5, 0.78, 0.98, 1.12, 1.24, 1.34, 1.4, 1.46][i], h: (120 + r() * 80) * B }));
+    v.S.smoke = [...Array(14)].map(() => ({ x: r(), y: 0.05 + r() * 0.3, r: (160 + r() * 220) * B, ph: r() * 9 }));
+    v.S.dust = [] as P[]; v.S.arcs = { at: -1, lines: [] as number[][][] }; v.S.r = r; v.S.B = B;
   },
   frame(v) {
-    const { c, W, H, D, t } = v, S = v.S, hz = H * 0.44, drums = [0.15, 0.5, 0.78, 0.98, 1.12, 1.24, 1.34];
+    const { c, W, H, D, t } = v, S = v.S, B = S.B, idle = t + v.idle, hz = H * 0.46, drums = [0.15, 0.5, 0.78, 0.98, 1.12, 1.24, 1.34];
     const beat = Math.max(...drums.map(d => pulse(t, d + 0.03, 0.07))), surge = seg(t, 1.2, 3.0), stop = io(seg(t, 3.0, 3.35));
     react(v, 0.85 * seg(t, 0, 0.4), 0.45 * seg(t, 0, 0.4), (0.4 * beat + 0.6 * surge) * (1 - stop));
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, (0.3 * beat + 0.45 * surge) * (1 - stop));
-    c.globalAlpha = seg(t, 0, 0.4); plain(v, hz, 0.4 + 0.4 * beat); c.globalAlpha = 1;
-    // the dust of their coming, rising on the horizon
-    if (t > 0.3 && t < 3.0) for (let i = 0; i < 3; i++) S.dust.push({ x: S.r() * W, y: hz + S.r() * 10 * D, vx: (S.r() - 0.5) * 40 * D, vy: -(10 + S.r() * 40) * D, r: (40 + S.r() * 80) * D, life: 2.5, max: 2.5, col: "90,80,50", g: 0 });
-    stepP(v, S.dust, (c2, p, k) => blob(c2, p.x, p.y, p.r * (1.4 - k * 0.4), p.col, 0.22 * k * (1 - stop)));
-    horde(v, S.horde, hz, h => 26 - h.v * Math.max(0, t - h.ts), "rgba(255,140,60,.55)");
+    const fa = seg(t, 0, 0.4);
+    // a sky like a wound: black smoke above, red fire low behind the peaks
+    const sky = c.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, `rgba(8,4,4,${fa})`); sky.addColorStop(0.55, `rgba(70,14,8,${fa})`); sky.addColorStop(1, `rgba(${Math.round(190 + 50 * beat)},60,18,${fa})`);
+    c.fillStyle = sky; c.fillRect(0, 0, W, hz);
+    for (const sm of S.smoke) glow(c, sm.x * W + Math.sin(idle * 0.2 + sm.ph) * 30 * B, sm.y * H, sm.r, "6,3,3", 0.55 * fa);
+    glow(c, W * 0.5, hz, 520 * B, "255,90,30", 0.35 * fa);
+    mountains(c, W, hz - 6 * B, H * 0.3, PEAKS8, "rgb(30,10,9)", "rgba(255,120,80,.28)", fa);
+    mountains(c, W, hz, H * 0.15, PEAKS8.map(([x, y]) => [x, 0.4 + 0.6 * ((x * 7.3 + y * 3.1) % 1)]), "rgb(14,6,5)", "rgba(255,110,70,.12)", fa);
+    // the plain, dark, the light of the sky lying along it
+    const gr = c.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, `rgba(60,26,12,${fa})`); gr.addColorStop(0.25, `rgba(22,12,7,${fa})`); gr.addColorStop(1, `rgba(6,4,3,${fa})`); c.fillStyle = gr; c.fillRect(0, hz, W, H - hz);
+    // the banners on the ridge, one more black against the fire with every drumbeat
+    for (const bn of S.banners) { const k = oc(seg(t, bn.at, bn.at + 0.22)); if (k <= 0) continue; warBanner(c, bn.x * W, hz + bn.h * (1 - k) * 0.95, bn.h, idle * 2 + bn.x * 9, "rgb(12,5,4)", `rgba(255,120,60,${0.8 * fa})`); }
+    // the dust of their coming
+    if (t > 1.0 && t < 3.0) for (let i = 0; i < 3; i++) S.dust.push({ x: S.r() * W, y: hz + S.r() * 30 * B, vx: (S.r() - 0.5) * 40 * D, vy: -(10 + S.r() * 30) * D, r: (60 + S.r() * 90) * B, life: 2.5, max: 2.5, col: "120,60,30", g: 0 });
+    stepP(v, S.dust, (c2, p, k) => blob(c2, p.x, p.y, p.r * (1.4 - k * 0.4), p.col, 0.16 * k * (1 - stop)));
+    // the horde: over the ridge and on toward you, rank behind rank, without end
+    horde(v, S.horde, hz, h => t < h.ts ? 99 : 10.6 - ((t - h.ts) * h.v) % 10.4, `rgba(255,110,50,${0.85 * fa})`);
     // they stop and the dark closes in; only the prodder's light remains, far behind them
-    dim(v, 0.94 * stop, "3,4,2");
+    c.setTransform(1, 0, 0, 1, 0, 0); dim(v, 0.95 * stop, "3,3,2");
     const pa = seg(t, 3.25, 3.5) * (1 - seg(t, 5.3, 5.8));
     if (pa > 0) {
-      const px = W * 0.5, py = H * 0.2, fl = 0.75 + 0.25 * Math.sin(t * 31) * Math.sin(t * 13);
-      blob(c, px, py, 90 * D, "110,255,90", 0.35 * pa * fl); blob(c, px, py, 16 * D, "220,255,200", pa);
-      if (t - S.arcs.at > 0.09) { S.arcs.at = t; S.arcs.lines = [...Array(3)].map(() => { let x = px, y = py; const a = S.r() * TAU, pts = [[x, y]]; for (let i = 0; i < 6; i++) { x += Math.cos(a + (S.r() - 0.5) * 1.6) * 14 * D; y += Math.sin(a + (S.r() - 0.5) * 1.6) * 14 * D; pts.push([x, y]); } return pts; }); }
-      c.save(); c.strokeStyle = `rgba(190,255,160,${0.8 * pa})`; c.lineWidth = 1.5 * D; c.shadowColor = "rgba(110,255,90,.9)"; c.shadowBlur = 8 * D;
+      const px = W * 0.5, py = H * 0.2, fl = 0.75 + 0.25 * Math.sin(t * 31) * Math.sin(t * 13), gs = 30 * B;
+      glow(c, px, py, 160 * B, "110,255,90", 0.3 * pa * fl);
+      c.save(); c.globalAlpha = pa; greenskinRank(c, [{ x: px - gs * 1.4, y: py + gs * 4.4, s: gs, ph: 0, kind: 1, weapon: 1 }], "rgb(6,10,5)", `rgba(140,255,110,${0.7 * fl})`); c.restore();   // the hooded silhouette holding it up
+      glow(c, px, py, 16 * B, "220,255,200", pa);
+      if (t - S.arcs.at > 0.09) { S.arcs.at = t; S.arcs.lines = [...Array(4)].map(() => { let x = px, y = py; const a = S.r() * TAU, pts = [[x, y]]; for (let i = 0; i < 7; i++) { x += Math.cos(a + (S.r() - 0.5) * 1.6) * 16 * B; y += Math.sin(a + (S.r() - 0.5) * 1.6) * 16 * B; pts.push([x, y]); } return pts; }); }
+      c.save(); c.strokeStyle = `rgba(190,255,160,${0.85 * pa})`; c.lineWidth = 1.6 * D; c.shadowColor = "rgba(110,255,90,.9)"; c.shadowBlur = 8 * D;
       for (const l of S.arcs.lines) { c.beginPath(); l.forEach(([x, y]: number[], i: number) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); } c.restore();
     }
-    c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 3.35, 3.7) * (1 - seg(t, 5.35, 5.8)));
+    cardBand(v, seg(t, 3.35, 3.7) * (1 - seg(t, 5.35, 5.8)));
     entranceText(v, 3.5, 5.8);
   },
   sound(s) { [0.15, 0.5, 0.78, 0.98, 1.12, 1.24, 1.34].forEach(x => s.thud(x, 0.75)); s.roar(1.2, 2.0, 0.34); s.rumble(1.0, 2.2, 0.55); for (let i = 0; i < 40; i++) s.thud(1.3 + Math.random() * 1.7, 0.18); s.noise(3.25, 2.2, "highpass", 2500, 4000, 0.04, 0.05); s.sting(3.5, 92); },
@@ -737,7 +792,7 @@ const tunnel: Scene = {
     // the tide turns and runs, diving into the cracks
     c.lineCap = "round";
     for (const r of S.rats) { const k = seg(t, 0, 1.2), x = r.x + r.v * k * 1.3, y = r.y + (floor - r.y) * k * k; if (k >= 1 || x > W + 40 * D) continue;
-      c.save(); c.translate(x, y); c.scale(-1, 1); c.globalAlpha = 1 - k * 0.6; c.fillStyle = "#121014"; c.strokeStyle = "#121014"; c.lineWidth = Math.max(1, r.s * 0.09); drawRat(c, r.s, t * 18 + r.ph); c.restore(); }
+      c.save(); c.translate(x, y); c.scale(-1, 1); c.globalAlpha = 1 - k * 0.6; rat(c, r.s, t * 18 + r.ph, [44, 40, 38]); c.restore(); }
     // the collapse
     for (const k of S.rocks) { if (t < k.at) continue; if (!k.live) { k.live = true; k.y = -k.s * 2; }
       if (!k.rest) { k.vy += 2400 * D * v.dt; k.y += k.vy * v.dt; k.rot += k.vr * v.dt; if (k.y > floor - k.s * 0.5) { k.y = floor - k.s * 0.5; if (Math.abs(k.vy) > 300 * D) { k.vy = -k.vy * 0.25; for (let i = 0; i < 4; i++) S.dust.push({ x: k.x, y: floor, vx: (S.r() - 0.5) * 400 * D, vy: -(60 + S.r() * 160) * D, r: (30 + S.r() * 50) * D, life: 2.2, max: 2.2, col: "70,60,50", g: 0, drag: 1.5 }); } else { k.vy = 0; k.rest = true; } } }
