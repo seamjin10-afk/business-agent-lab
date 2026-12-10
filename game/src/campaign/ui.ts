@@ -34,8 +34,10 @@ const SPRITES = import.meta.glob("../assets/sprites/*/idle.webp", { eager: true,
 /** Portrait: the player's picture, else the career illustration, else the delivered battle picture of that type, else the species art. */
 function portraitOf(m: { state: any; portrait?: string }) {
   const s = m.state, cls = R.careers.find((c: any) => c.id === s.career)?.class;
-  const code = allyArt({ species: s.species, careerClass: cls, mountProfile: s.mount?.mounted ? s.mount : null });
-  return m.portrait || s.portrait || art(`career-${s.career}.webp`) || SPRITES[`../assets/sprites/${code}/idle.webp`] || art(SPECIES_ART[s.species]) || "";
+  const code = allyArt({ species: s.species, careerClass: cls, careerId: s.career, gender: G.genderOf(s), mountProfile: s.mount?.mounted ? s.mount : null });
+  // a woman is shown by her own stand before the career picture (the career pictures are drawn as men) — 2026-12-10
+  const own = SPRITES[`../assets/sprites/${code}/idle.webp`];
+  return m.portrait || s.portrait || (code.endsWith("-f") && own) || art(`career-${s.career}.webp`) || own || art(SPECIES_ART[s.species]) || "";
 }
 /** Item grades in Total War colours (user 2026-12-10): white for plain gear, then green 수작 · blue 명작 · purple 걸작. */
 const GRADE_CLS: Record<string, string> = { "수작": "g1", "명작": "g2", "걸작": "g3" };
@@ -212,7 +214,7 @@ function slotView(i: number) {
       <button data-act="roll-${i}">무작위로 굴리기</button>
       <label class="row"><span class="muted">공방 저장 파일</span><input type="file" accept=".json" data-act="workshop-${i}"></label>
     </div>
-    ${s ? `<h3 style="margin-top:10px">${esc(s.profile.name)} <small class="muted">${SPECIES_KO[s.species]} · ${esc(careerName(s))}</small></h3>${sheet(s)}` : `<p class="muted">아직 만들지 않았습니다.</p>`}
+    ${s ? `<h3 style="margin-top:10px">${esc(s.profile.name)} <small class="muted">${SPECIES_KO[s.species]} ${G.genderOf(s) === "female" ? "여성" : "남성"} · ${esc(careerName(s))}</small></h3>${sheet(s)}` : `<p class="muted">아직 만들지 않았습니다.</p>`}
   </div>`;
 }
 
@@ -556,7 +558,7 @@ function memberSlot(m: G.Member) {
     <div class="slot-top">
       ${m.temp ? `<div class="portrait" style="background-image:url('${portraitOf(m)}')"></div>` : `<div class="portrait edit" style="background-image:url('${portraitOf(m)}')" data-act="portrait-${m.id}" title="초상화 바꾸기"><span>바꾸기</span></div>`}
       <div class="slot-id"><div class="name">${esc(G.nameOf(m))}</div><small>${esc(sub)}</small>
-        <div class="career">${SPECIES_KO[s.species]} · ${esc(careerName(s))}</div>
+        <div class="career">${SPECIES_KO[s.species]} ${G.genderOf(s) === "female" ? "여성" : "남성"} · ${esc(careerName(s))}</div>
         <div class="vit">운명 ${G.fateOf(s)} · 운드 ${E.derived(s).wounds} · 경험치 ${s.xp}${s.corruption ? ` · <span style="color:#c58bd8">오염 ${s.corruption}</span>` : ""}</div>
         ${affinityLine(m)}
         ${(() => { const j = G.wornJewellery(m), bn = G.companyBanner(run); const bits = [j ? `${j.name}${j.runes.length ? ` (${j.runes.join(", ")})` : ""}` : "", bn?.member === m ? `깃발 ${bn.name}${bn.runes.length ? ` (${bn.runes.map(n => G.runeName(n)).join(", ")})` : ""}` : ""].filter(Boolean); return bits.length ? `<div class="vit muted" style="font-size:11px">${esc(bits.join(" · "))}</div>` : ""; })()}</div>
@@ -698,7 +700,7 @@ function gearView() {
   const skills = cs.skills.length ? cs.skills.map(x => `<span class="cs-sk"><i>${esc(x.name)}</i><b>${x.value}</b></span>`).join("") : `<span class="muted">익힌 기술 없음</span>`;
   const talents = cs.talents.length ? cs.talents.map(x => `<tr><td class="cs-tn">${esc(x.name)}</td><td class="cs-rank">${x.rank}${x.max > 1 ? ` / ${x.max}` : ""}</td><td>${esc(x.summary || "-")}${x.battle ? `<div class="cs-battle">전투: ${esc(x.battle)}</div>` : ""}</td></tr>`).join("") : `<tr><td class="muted">익힌 재능 없음</td></tr>`;
   const charSheet = `<section class="gs-box cs-box">
-      <h3>${esc(G.nameOf(who))} <small class="muted">${esc(SPECIES_KO[st.species] ?? st.species)} · ${esc(careerName(st))}${cs.mount ? ` · 탈것 ${esc(cs.mount)}` : ""}</small></h3>
+      <h3>${esc(G.nameOf(who))} <small class="muted">${esc(SPECIES_KO[st.species] ?? st.species)} ${G.genderOf(st) === "female" ? "여성" : "남성"} · ${esc(careerName(st))}${cs.mount ? ` · 탈것 ${esc(cs.mount)}` : ""}</small></h3>
       <div class="cs-top">${statBox}<div class="cs-derived">${derived}</div></div>
       <h3>기술 <small class="muted">익힌 기술과 판정 목표치 (전투에서 쓰는 값)</small></h3><div class="cs-skills">${skills}</div>
       <h3>재능 <small class="muted">등급 / 최대 등급 · 전투 효과가 있는 재능이 먼저</small></h3><table class="gs-table cs-talents">${talents}</table>

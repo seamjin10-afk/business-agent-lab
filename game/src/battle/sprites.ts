@@ -51,8 +51,17 @@ export function allyArt(a: any): string {
   const sp = ({ Human: "H", Dwarf: "D", "High Elf": "E", "Wood Elf": "W", Halfling: "F" } as Record<string, string>)[a.species] || "H";
   // dwarves have no cavalry art (no mounted dwarves): a mounted dwarf is drawn as a warrior
   const type = a.mountProfile && sp !== "D" ? 4 : a.careerClass === "Warrior" || a.mountProfile ? 1 : a.careerClass === "Ranger" ? 2 : 3;
-  return sp + type;
+  const code = sp + type;
+  // the female set (user 2026-12-10): "<code>-f", and the dragon prince's own two — on a dragon (E5) and on a Caledor horse
+  if (a.gender === "female") {
+    if (sp === "E" && a.mountProfile?.id === "dragon" && delivered("E5-f")) return "E5-f";
+    if (sp === "E" && a.mountProfile && a.careerId === "elf-dragon-prince" && delivered("E5-horse-f")) return "E5-horse-f";
+    if (delivered(code + "-f")) return code + "-f";
+  }
+  return code;
 }
+/** A delivered picture set, known before any scene loads (the campaign's portraits use it too). */
+const delivered = (unit: string) => Object.keys(finals).some(p => p.startsWith(`../assets/sprites/${unit}/idle.`));
 
 /** Stand-ins until a unit's own pictures arrive: enemy id -> a delivered unit that looks close. */
 const ART_ALIAS: Record<string, string> = {

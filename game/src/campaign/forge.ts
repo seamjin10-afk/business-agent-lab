@@ -436,7 +436,8 @@ function backgroundStep(f: Forge, art: (sp: string) => string) {
   const issues: string[] = E.validate(R, S);
   if (!String(S.profile.name || "").trim()) issues.unshift("이름을 정해 주세요.");
   const field = (k: string, label: string) => `<label class="fg-field">${label}<input data-fg="profile-${k}" value="${attr(S.profile[k])}" maxlength="200"></label>`;
-  return `${photoView(f, art)}<div class="fg-block"><div class="row">${field("name", "이름")}${field("age", "나이")}${field("height", "키")}${btn("appearance", "종족 기준 나이·키 굴리기")}</div>
+  const gender = `<label class="fg-field">성별<select data-fg="profile-gender"><option value="male" ${S.profile.gender !== "female" ? "selected" : ""}>남성</option><option value="female" ${S.profile.gender === "female" ? "selected" : ""}>여성</option></select></label>`;   // the battle stand follows it (2026-12-10)
+  return `${photoView(f, art)}<div class="fg-block"><div class="row">${field("name", "이름")}${gender}${field("age", "나이")}${field("height", "키")}${btn("appearance", "종족 기준 나이·키 굴리기")}</div>
       <div class="row">${field("eyes", "눈 색")}${field("hair", "머리 색")}${field("faith", "신앙")}</div>
       <label class="fg-field wide">개인 야망<input data-fg="profile-ambition" value="${attr(S.profile.ambition)}" maxlength="200"></label></div>
     <div class="fg-block"><h3>완성</h3>${issues.length ? `<ul class="fg-issues">${issues.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="fg-good">모든 단계를 마쳤습니다.</p>`}

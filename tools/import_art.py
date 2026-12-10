@@ -36,7 +36,8 @@ ENEMY = {
 }
 POSE = {"attack": "melee", "melee": "melee", "idle": "idle", "hit": "hit", "death": "death",
         "cast": "cast", "ranged": "ranged", "move": "move", "dance": "cast",
-        "rune": "cast"}   # D3 runesmith: rune activation plays where other units cast
+        "rune": "cast",   # D3 runesmith: rune activation plays where other units cast
+        "breath": "cast"}  # E5 dragon rider: the dragon's breath plays where other units cast (the battle shows breath as cast)
 BASELINE = 960            # delivered canvases put the feet on this line (CLAUDE_HANDOFF.ko.md)
 
 

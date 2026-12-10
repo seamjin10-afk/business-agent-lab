@@ -264,10 +264,16 @@ export const baseStat = (s: any, key: string) => E.statBreakdown(s, key).ordinar
 export const totalStat = (s: any, key: string) => E.statBreakdown(s, key).total;
 
 /** A finished v54 character, rolled at random (species/career optional). */
-export function randomCharacter(opts: { species?: string; careerId?: string; name?: string } = {}, taken: string[] = []) {
+/** A character's gender (user 2026-12-10: the player chooses; NPCs have their own) — kept in the profile; older saves: male. */
+export type Gender = "male" | "female";
+export const genderOf = (s: any): Gender => s?.profile?.gender === "female" ? "female" : "male";
+export function randomCharacter(opts: { species?: string; careerId?: string; name?: string; gender?: Gender } = {}, taken: string[] = []) {
   const s = E.randomCharacter(R, opts);
+  const gender: Gender = opts.gender ?? (Math.random() < 0.5 ? "female" : "male");
+  s.profile = { ...(s.profile || {}), gender };
   if (!opts.name) {
-    const all: string[] = (NAMES as any)[s.species] || (NAMES as any).Human;
+    const byGender = (NAMES as any)[s.species] || (NAMES as any).Human;
+    const all: string[] = byGender[gender] ?? byGender.male ?? [];
     // quest companions keep their names to themselves (도린, 가름, 레온, …)
     const reserved = Object.values((COMP as any).companions).map((d: any) => String(d.name).split(" ")[0]);
     const free = all.filter(n => !taken.includes(n) && !reserved.includes(n));
@@ -2116,7 +2122,7 @@ function companionState(run: Run, id: string): CompanionState {
 
 function companionCharacter(id: string): any {
   const d = CDEF[id];
-  const s = randomCharacter({ species: d.species, careerId: d.careerId, name: d.name });
+  const s = randomCharacter({ species: d.species, careerId: d.careerId, name: d.name, gender: d.gender });
   s.xp += d.xp || 0; s.xpEarned += d.xp || 0;
   autoSpend(null, s);
   if (d.level) s.level = d.level;   // a companion met mid-career (e.g. Leon, Merchant level 2)
@@ -2324,6 +2330,8 @@ export function load(json: string): Run {
   if (run?.v !== 1) throw Error("알 수 없는 저장 형식입니다.");
   migrate(run);
   for (const m of run.members || []) if (m.state && !m.state.equipSlots) try { autoEquip(m.state); } catch { /* keep the old gear list */ }   // equipment slots (2026-12-10)
+  for (const m of run.members || []) if (m.companion && m.state && CDEF[m.companion]?.gender && !m.state.profile?.gender) m.state.profile = { ...(m.state.profile || {}), gender: CDEF[m.companion].gender };   // genders (2026-12-10)
+  for (const [id, c] of Object.entries<any>(run.companions || {})) if (c.state && CDEF[id]?.gender && !c.state.profile?.gender) c.state.profile = { ...(c.state.profile || {}), gender: CDEF[id].gender };
   if (run.ended && !run.ended.retired && !["death", "doom"].includes(run.ended.id) && run.members.some((m: Member) => m.hero)) run.ended.retired = true;   // a run that hit the 20 years before retirement existed
   return run;
 }

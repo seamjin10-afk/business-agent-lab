@@ -3,7 +3,7 @@
 import { C, D } from "../rules/engine.js";
 import { rules as R, ownedItems } from "../rules/builder.js";
 import * as K from "../battle/ranks";
-import { config, companionConfig, ensureMount, companyBanner, nameOf, runeName, type FightRequest, type FightResult, type Member, type Run } from "./engine";
+import { config, companionConfig, ensureMount, genderOf, companyBanner, nameOf, runeName, type FightRequest, type FightResult, type Member, type Run } from "./engine";
 import "./enemies";
 
 /** Battle participant for a company member ("ally-<memberId>"). */
@@ -28,6 +28,7 @@ export function memberActor(m: Member, opt: { equip?: string[]; strip?: Set<stri
     id: "ally-" + m.id,
     memberId: m.id,          // survives the engine's copy; a mount the engine adds as its own participant has none
     careerId: m.state.career,
+    gender: genderOf(m.state),   // the battle stand follows it (sprites.allyArt)
     careerClass: career?.class,
     tactic: (a.spellIds?.length || ranged) ? "ranged" : "melee",
     loadout: K.loadoutOptions(a).map(K.skillKey).slice(0, K.LOADOUT_SIZE),
