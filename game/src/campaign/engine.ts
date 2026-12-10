@@ -109,6 +109,7 @@ export interface ChoiceDef {
 
 export interface EventDef {
   variants?: { req: Req; text: string }[];
+  addenda?: { req: Req; text: string }[];   // every matching line is added after the (variant) text: earlier choices remembered in one sentence each
   id: string;
   kind: "main" | "scenario" | "common" | "payoff" | "grudge" | "doom" | "major" | "system";
   order?: number;          // main story: position in its region's line (1, 2, ...)
@@ -180,7 +181,7 @@ export interface RuneJob { smith: string; target: string; itemKey: string; rune:
 
 export interface LogEntry { turn: number; text: string; kind: string }
 
-export interface Ending { id: string; title: string; text: string; bg?: string }
+export interface Ending { id: string; title: string; text: string; bg?: string; retired?: boolean }   // retired: the hero laid down the sword alive and may take it up again
 
 export interface Run {
   title?: number;                  // the hero's noble rank (0 none)
@@ -209,6 +210,7 @@ export interface Run {
   offer: { state: any; race: Race; price: number; align: Align } | null;
   lastMove: number;
   ended: Ending | null;
+  endless?: boolean;       // the player chose to keep going past the 20 years; the company then retires only when asked
   warnings: string[];
   nextId: number;
   runeJobs?: RuneJob[];
@@ -510,7 +512,7 @@ export function advance(run: Run): Step {
   let ev = freeEvent(run);
   let free = !!ev;
   if (!ev) {
-    if (run.turn >= maxTurns()) return finish(run, pickEnding(run));
+    if (!run.endless && run.turn >= maxTurns()) return finish(run, retirement(run));
     run.turn++;
     joinOffers(run);   // a bond that already meets the bar (old saves, eased bars) asks at once
     notes.push(...deliverOrders(run));
@@ -665,7 +667,7 @@ export function travelBlock(run: Run): string {
 function roadTurns(run: Run): string[] {
   const notes: string[] = [];
   for (let i = 0; i < (config as any).travel.turns; i++) {
-    if (run.turn >= maxTurns()) break;
+    if (!run.endless && run.turn >= maxTurns()) break;
     run.turn++;
     notes.push(...deliverOrders(run), ...endeavours(run), ...autoGrowth(run));
   }
@@ -773,14 +775,14 @@ const fill = (run: Run, t: string) => t.replace(/\{who:([\w-]+)\}/g, (_, id) => 
 export function view(run: Run, ev: EventDef): EventView {
   if (ev.id === "black-market" && run.market?.turn !== run.turn) stockMarket(run);
   return {
-    id: ev.id, kind: ev.kind, title: ev.title, text: fill(run, ev.variants?.find(v => test(run, v.req))?.text ?? ev.text), bg: ev.bg,
+    id: ev.id, kind: ev.kind, title: ev.title, text: fill(run, [ev.variants?.find(v => test(run, v.req))?.text ?? ev.text, ...(ev.addenda ?? []).filter(a => test(run, a.req)).map(a => a.text)].join(" ")), bg: ev.bg,
     choices: ev.choices.map((c, i) => {
       const v: ChoiceView = { i, label: fill(run, c.label), hints: [] };
-      if (c.req && !test(run, c.req)) v.locked = "조건 부족";
+      if (c.req && !test(run, c.req)) v.locked = lockReason(run, c.req);
       const a = alignVec(c.align);
       if (a) v.align = a;
       if (c.check) v.check = checkLabel(c.check);
-      v.hints = hintsFor(c, ev.kind);
+      v.hints = hintsFor(c, ev.kind, run);
       return v;
     }),
   };
@@ -796,32 +798,61 @@ function reputationApplies(fx: Fx, kind: string, value: number): boolean {
   return value < 0 || fx.publicDeed === true || (kind === "major" && flags.some(f => typeof f === "string" && f.startsWith("done-")));
 }
 
-export function hintsFor(c: ChoiceDef, kind: string): string[] {
+/** Why a shown choice is locked, in words the player can act on (GPT follow-up 2026-12-10): "골드 10 필요 · 보유 7".
+ *  Story conditions that would spoil what is to come stay "조건 부족". */
+export function lockReason(run: Run, req: Req): string {
+  const failing = (r: Req): string[] => {
+    if (Array.isArray(r)) return r.flatMap(failing);
+    if (typeof r === "object") return r.any.some(x => test(run, x)) ? [] : [lockReason(run, r.any[0])];
+    if (test(run, r)) return [];
+    const m = r.trim().match(/^([a-zA-Z]+)(?::([\w-]+))?\s*(>=|>)\s*(-?\d+)$/);
+    const need = (n: string) => Number(n) + (m?.[3] === ">" ? 1 : 0);
+    if (m && m[1] === "gold") return [`골드 ${need(m[4])} 필요 · 보유 ${run.gold}`];
+    if (m && m[1] === "rep") return [`${RACE_NAME[m[2] as Race] ?? m[2]} 평판 ${need(m[4])} 필요 · 지금 ${run.rep[m[2] as Race] ?? 0}`];
+    if (m && m[1] === "bond" && run.companions?.[m[2]]) return [`${(COMP as any).companions[m[2]]?.name ?? m[2]}의 호감도 ${need(m[4])} 필요 · 지금 ${Math.floor(run.companions[m[2]].bond)}`];
+    if (m && m[1] === "fame") return [`명성 ${config.fame.levels[need(m[4])]?.name ?? need(m[4])} 필요`];
+    const w = r.trim().match(/^(with|joined):([\w-]+)$/);
+    if (w && run.companions?.[w[2]]) return [`${(COMP as any).companions[w[2]]?.name ?? w[2]}이(가) ${w[1] === "joined" ? "정식 동료여야" : "함께 있어야"} 한다`];
+    return ["조건 부족"];
+  };
+  const why = [...new Set(failing(req))];
+  return why.filter(x => x !== "조건 부족").join(" · ") || "조건 부족";
+}
+
+/** Hints of what a choice may change, never the numbers (user rule). Effects only on a failed check are marked
+ *  "(실패 시)", only on a won or lost fight "승리 시 …" / "패배 시 …" (GPT follow-up). A companion not met yet is not
+ *  named, and "동료들이 반응한다" only shows when someone in the company would react. */
+export function hintsFor(c: ChoiceDef, kind: string, run?: Run): string[] {
   if (c.act) return [];
-  const seen = new Map<string, boolean>();   // hint -> sure (false = only on failure)
-  const note = (h: string, sure: boolean) => seen.set(h, (seen.get(h) ?? false) || sure);
+  type Mode = "sure" | "win" | "lose" | "fail";
+  const rank: Record<Mode, number> = { sure: 3, win: 2, lose: 1, fail: 0 };
+  const seen = new Map<string, Mode>();
+  const note = (h: string, mode: Mode) => { const was = seen.get(h); if (!was || rank[mode] > rank[was]) seen.set(h, mode); };
+  const known = (id: string) => !run || !!run.companions?.[id];
+  const cname = (id: string) => known(id) ? (COMP as any).companions[id]?.name ?? id : "";
   const followed = new Set<string>();       // chain events already looked into (no loops)
-  const walk = (fx: Fx | undefined, sure: boolean) => {
+  const walk = (fx: Fx | undefined, mode: Mode) => {
     if (!fx) return;
-    for (const [r, n] of Object.entries(fx.rep || {})) if (n && reputationApplies(fx, kind, n)) note(`${RACE_NAME[r as Race]} 평판 ${n > 0 ? "▲" : "▼"}`, sure);
-    if (fx.gold) note(fx.gold > 0 ? "골드 획득" : "골드 지출", sure);
-    if (fx.xp) note("경험", sure);
-    if (fx.fame) note("명성", sure);
-    if (fx.doom && fx.doom > 0 && DOOM_KINDS.includes(kind)) note("세상이 위태로워질 수 있다", sure);
-    if (fx.gear || fx.magicItem || fx.rune) note("보상", sure);
-    for (const b of fx.bond ? [fx.bond].flat() : []) if (b.n) note(`${(COMP as any).companions[b.id]?.name ?? b.id}의 마음 ${b.n > 0 ? "▲" : "▼"}`, sure);
-    for (const x of [fx.companion ?? []].flat()) if (x.do === "join" || x.do === "accept") note(`${(COMP as any).companions[x.id]?.name ?? x.id} 동행`, sure);
-    if (fx.corruption) note("오염될 수 있다", sure);
-    if (fx.careerChange) note("전직", sure);
+    for (const [r, n] of Object.entries(fx.rep || {})) if (n && reputationApplies(fx, kind, n)) note(`${RACE_NAME[r as Race]} 평판 ${n > 0 ? "▲" : "▼"}`, mode);
+    if (fx.gold) note(fx.gold > 0 ? "골드 획득" : "골드 지출", mode);
+    if (fx.xp) note("경험", mode);
+    if (fx.fame) note("명성", mode);
+    if (fx.doom && fx.doom > 0 && DOOM_KINDS.includes(kind)) note("세상이 위태로워질 수 있다", mode);
+    if (fx.gear || fx.magicItem || fx.rune) note("보상", mode);
+    for (const b of fx.bond ? [fx.bond].flat() : []) if (b.n && cname(b.id)) note(`${cname(b.id)}의 마음 ${b.n > 0 ? "▲" : "▼"}`, mode);
+    for (const x of [fx.companion ?? []].flat()) if (x.do === "join" || x.do === "accept") note(cname(x.id) ? `${cname(x.id)} 동행` : "새 동행", mode);
+    if (fx.corruption) note("오염될 수 있다", mode);
+    if (fx.careerChange) note("전직", mode);
     // a chain event with a single choice is where this choice really lands: hint its effects too
     const after = fx.next ? EV_BY.get(fx.next) : undefined;
-    if (after && after.choices.length === 1 && !followed.has(after.id)) followed.add(after.id), walk(after.choices[0].ok?.fx, sure);
-    if (fx.fight) { note("전투", sure); walk(fx.fight.win?.fx, sure); walk(fx.fight.lose?.fx, false); }
+    if (after && after.choices.length === 1 && !followed.has(after.id)) followed.add(after.id), walk(after.choices[0].ok?.fx, mode);
+    if (fx.fight) { note("전투", mode); walk(fx.fight.win?.fx, mode === "sure" ? "win" : mode); walk(fx.fight.lose?.fx, mode === "sure" ? "lose" : mode); }
   };
-  walk(c.ok?.fx, true);
-  walk(c.fail?.fx, !c.check);
-  if (c.align) note("동료들이 반응한다", true);
-  return [...seen].map(([h, sure]) => sure ? h : `${h} (실패 시)`);
+  walk(c.ok?.fx, "sure");
+  walk(c.fail?.fx, c.check ? "fail" : "sure");
+  const a = alignVec(c.align);
+  if (a && (!run || run.members.some(m => !m.hero && (a.law * m.align.law + a.good * m.align.good !== 0 || !!c.stance)))) note("동료들이 반응한다", "sure");
+  return [...seen].map(([h, mode]) => mode === "sure" ? h : mode === "fail" ? `${h} (실패 시)` : mode === "win" ? `승리 시 ${h}` : `패배 시 ${h}`);
 }
 
 function alignVec(a: ChoiceDef["align"]): Align | null {
@@ -859,13 +890,16 @@ export function pass(run: Run): Outcome {
 }
 
 /** Auto decision: the open choice closest to the hero's alignment (first one on a tie). */
+/** The open choice nearest the hero's leaning (GPT follow-up 2026-12-10): the distance between the hero's law/good signs
+ *  and the choice's tags. A choice tagged neutral counts as 0 on both axes; an untagged one (a plain practical act) sits
+ *  half a step away from everyone, so a true-neutral hero takes the explicitly neutral act over it. Ties keep the order. */
 export function autoPick(run: Run, v: EventView): number {
   const me = { law: Math.sign(run.align.law), good: Math.sign(run.align.good) };
-  let best = -1, bestScore = -Infinity;
+  let best = -1, bestDist = Infinity;
   for (const c of v.choices) {
     if (c.locked) continue;
-    const score = c.align ? c.align.law * me.law + c.align.good * me.good : 0;
-    if (score > bestScore) { best = c.i; bestScore = score; }
+    const d = c.align ? Math.abs(Math.sign(c.align.law) - me.law) + Math.abs(Math.sign(c.align.good) - me.good) : 0.5 + (me.law || me.good ? 1 : 0);
+    if (d < bestDist) { best = c.i; bestDist = d; }
   }
   return best;
 }
@@ -2171,6 +2205,30 @@ function pickEnding(run: Run): Ending {
   const e = ENDINGS.find(x => !x.special && test(run, x.req)) ?? ENDINGS.find(x => x.id === "default");
   return { id: e.id, title: e.title, text: e.text, bg: e.bg };
 }
+/** The 20 years are up, or the player asked: the hero retires alive (user 2026-12-10: not a death). The ending still
+ *  reads the company's deeds (savior / legend / grim / default); the length of the road is told in years. */
+function retirement(run: Run): Ending {
+  const e = pickEnding(run), years = Math.floor(run.turn * config.calendar.monthsPerTurn / 12);
+  return { ...e, text: years === 20 ? e.text : e.text.replace("스무 해", `${years}년`), retired: true };
+}
+/** Takes the road again after a retirement (user 2026-12-10: "원한다면 계속 이어서 플레이"): no year limit from now on;
+ *  the company retires when the player says so. Death and the end of the world still end it. */
+export function keepGoing(run: Run) {
+  if (!run.ended?.retired) throw Error("은퇴한 모험만 이어 갈 수 있습니다.");
+  run.ended = null;
+  run.endless = true;
+  log(run, "은퇴를 미루고 다시 길에 오른다", "end");
+}
+/** Why the company cannot retire now ("" when it can): only after the 20 years, between story steps. */
+export function retireBlock(run: Run): string {
+  if (run.ended) return "모험이 끝났습니다.";
+  if (!run.endless) return "스무 해를 채우면 은퇴할 수 있습니다.";
+  return travelBlock(run);
+}
+export function retire(run: Run): Step {
+  const why = retireBlock(run); if (why) throw Error(why);
+  return finish(run, retirement(run));
+}
 function finish(run: Run, e: Ending): Step {
   run.ended = e;
   run.pending = null;
@@ -2191,6 +2249,7 @@ export function load(json: string): Run {
   if (run?.v !== 1) throw Error("알 수 없는 저장 형식입니다.");
   migrate(run);
   for (const m of run.members || []) if (m.state && !m.state.equipSlots) try { autoEquip(m.state); } catch { /* keep the old gear list */ }   // equipment slots (2026-12-10)
+  if (run.ended && !run.ended.retired && !["death", "doom"].includes(run.ended.id) && run.members.some((m: Member) => m.hero)) run.ended.retired = true;   // a run that hit the 20 years before retirement existed
   return run;
 }
 

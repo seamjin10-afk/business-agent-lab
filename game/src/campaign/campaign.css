@@ -257,7 +257,9 @@ body[data-doom="2"] .bar,body[data-doom="3"] .bar{border-bottom-color:var(--bloo
 .slot{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
 .slot.hero{border-color:#6b5a38}
 .slot-top{display:grid;grid-template-columns:64px 1fr;gap:8px}
-.slot .portrait{cursor:pointer}
+.slot .portrait.edit{cursor:pointer;position:relative}
+.slot .portrait.edit span{position:absolute;left:0;right:0;bottom:0;padding:2px 0;font-size:10px;text-align:center;color:#f1e6c8;background:rgba(10,8,12,.72);opacity:0;transition:opacity .15s}
+.slot .portrait.edit:hover span,.slot .portrait.edit:focus span{opacity:1}
 .slot-id .name{font-weight:700;color:var(--gold)}
 .slot-id small{display:block;color:var(--muted);font-size:11px}
 .slot-id .career{font-size:12.5px;margin-top:2px}

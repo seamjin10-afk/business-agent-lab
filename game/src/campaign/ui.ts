@@ -157,7 +157,8 @@ function bossVictory(f: G.FightRequest, chips: string[] = []) {
 function savedLabel(saved: G.Run): string {
   try {
     const hero = G.hero(saved);
-    return hero && !saved.ended ? `이어하기 · ${esc(G.dateLabel(saved))} · ${esc(G.nameOf(hero))}` : `지난 모험의 결말 보기 · ${esc(G.dateLabel(saved))}`;
+    return hero && !saved.ended ? `이어하기 · ${esc(G.dateLabel(saved))} · ${esc(G.nameOf(hero))}`
+      : hero && saved.ended?.retired ? `은퇴한 모험 열기 · ${esc(G.dateLabel(saved))} · ${esc(G.nameOf(hero))}` : `지난 모험의 결말 보기 · ${esc(G.dateLabel(saved))}`;
   } catch { return "지난 저장 열기"; }
 }
 
@@ -268,6 +269,24 @@ function advanceOne() {
   if (ui.step.kind === "event" && ui.step.turnNotes.length) feed(ui.step.turnNotes.join(" · "), "note");
   ui.clock.wait = MINOR_MS;
   save();
+  resolveMinor();
+}
+
+/** Small events need no decision and get no card (GPT follow-up 2026-12-10: the card's countdown and "흘려보낸다"
+ *  vanished before they could be used): the choice that fits the hero's leaning is taken at once and logged as one
+ *  line. Main story, major quests and fights still stop and wait for the player. */
+function resolveMinor(): boolean {
+  const run = ui.run!, step = ui.step;
+  if (step?.kind !== "event" || G.weightOf(step) === "major") return false;
+  if (G.weightOf(step) === "quiet") {
+    const o = G.choose(run, step.view.choices[0].i);
+    feed(`${step.view.title}${o.text ? " — " + o.text : ""}`, "quiet");
+    settle(); return true;
+  }
+  const i = G.autoPick(run, step.view);
+  if (i >= 0) { minorChoice(i, true, false); return true; }
+  G.pass(run); feed(`${step.view.title} — 흘려보냈다`, "quiet");
+  settle(); return true;
 }
 
 function feed(text: string, tone?: string) {
@@ -303,28 +322,17 @@ function tick(dt: number) {
     if (c.acc >= TURN_MS) { advanceOne(); render(); } else bars();
     return;
   }
-  const w = G.weightOf(step);
-  if (w === "major" || step.kind !== "event") return;
-  if (w === "quiet") {
-    const o = G.choose(run, step.view.choices[0].i);
-    feed(`${step.view.title}${o.text ? " — " + o.text : ""}`, "quiet");
-    settle(); render(); return;
-  }
-  // small things need no decision: the choice that fits the hero's leaning is taken at once
-  const i = G.autoPick(run, step.view);
-  if (i >= 0) { minorChoice(i, true); return; }
-  G.pass(run); feed(`${step.view.title} — 흘려보냈다`, "quiet");
-  settle(); render();
+  if (resolveMinor()) render();   // a small event left over (an old save): resolved at once
 }
 
 /** A minor choice resolves into the feed (no result card); its dice and changes become one line. */
-function minorChoice(i: number, auto = false) {
+function minorChoice(i: number, auto = false, draw = true) {
   const run = ui.run!, step = ui.step;
   if (step?.kind !== "event") return;
   const label = step.view.choices.find(c => c.i === i)?.label ?? "";
   const o = G.choose(run, i);
   feed(`${step.view.title} — ${auto ? "(자동) " : ""}${label}${o.text ? ": " + o.text : ""}${o.chips.length ? " [" + o.chips.join(", ") + "]" : ""}`);
-  settle(); render();
+  settle(); if (draw) render();
 }
 
 /** Progress bars move without re-rendering the page. */
@@ -388,9 +396,9 @@ function stageView() {
   if (step.kind === "ended") {
     const e = step.ending;
     return `<div class="card event"><div class="bg ${bgUrl(e.bg) ? "" : "none"}" style="background-image:url('${bgUrl(e.bg)}')"></div>
-      <div class="text"><div class="kind">결말</div><h2>${esc(e.title)}</h2><p>${esc(e.text)}</p>
+      <div class="text"><div class="kind">${e.retired ? "은퇴" : "결말"}</div><h2>${esc(e.title)}</h2><p>${esc(e.text)}</p>
       ${lifeView()}
-      <div class="row"><button class="primary" data-act="new">새 모험단</button></div></div></div>`;
+      <div class="row">${e.retired ? `<button class="primary" data-act="keep-going" title="연한 없이 이어서 플레이합니다. 원할 때 일지에서 다시 은퇴할 수 있습니다.">은퇴를 미루고 계속 모험하기</button>` : ""}<button class="${e.retired ? "" : "primary"}" data-act="new">새 모험단</button></div></div></div>`;
   }
   if (step.kind === "fight") return fightView(step.fight);
   const v = step.view;
@@ -481,6 +489,7 @@ function lifeView() {
   const span = `${L.years}년${L.months ? ` ${L.months}개월` : ""}`;
   const head = L.died
     ? `${esc(L.name)}, ${L.startAge}세에 길을 떠나 ${L.endAge}세에 ${L.cause ? `「${esc(L.cause)}」에서 ` : ""}쓰러졌다.`
+    : run.ended?.retired ? `${esc(L.name)}, ${L.startAge}세에 길을 떠나 ${L.endAge}세에 무기를 내려놓고 은퇴했다.`
     : `${esc(L.name)}, ${L.startAge}세에 길을 떠나 ${L.endAge}세까지 살아남았다.`;
   const comp = (st: string) => L.companions.filter(c => c.stage === st).map(c => esc(c.name)).join(", ");
   const rows = [
@@ -514,7 +523,8 @@ function sideView() {
   const run = ui.run!;
   const tabs = `<div class="tabs"><button class="${ui.tab !== "log" ? "on" : ""}" data-act="tab-journal">일지</button><button class="${ui.tab === "log" ? "on" : ""}" data-act="tab-log">기록</button></div>`;
   if (ui.tab === "log") return `<div class="card">${tabs}<div class="log">${[...run.log].reverse().map(l => `<div>${l.turn}턴 · ${esc(l.text)}</div>`).join("")}</div></div>`;
-  return `<div class="card">${tabs}${journalView()}</div>`;
+  const retire = run.endless && !run.ended ? `<div class="row" style="margin-top:10px"><button class="quiet" data-act="retire" ${G.retireBlock(run) ? `disabled title="${esc(G.retireBlock(run))}"` : `title="모험단이 길을 접습니다. 은퇴한 뒤에도 다시 이어 갈 수 있습니다."`}>은퇴하기</button><small class="muted">스무 해를 넘겨 모험 중</small></div>` : "";
+  return `<div class="card">${tabs}${journalView()}${retire}</div>`;
 }
 
 const STAT_SHORT: Record<string, string> = { WS: "무기", BS: "사격", S: "근력", T: "강인", I: "주도", Ag: "민첩", Dex: "손재", Int: "지능", WP: "의지", Fel: "친화" };
@@ -535,7 +545,7 @@ function memberSlot(m: G.Member) {
   const careers = G.careerOptions(m);
   return `<div class="slot ${m.hero ? "hero" : ""}">
     <div class="slot-top">
-      <div class="portrait" style="background-image:url('${portraitOf(m)}')" data-act="portrait-${m.id}" title="초상화 바꾸기"></div>
+      ${m.temp ? `<div class="portrait" style="background-image:url('${portraitOf(m)}')"></div>` : `<div class="portrait edit" style="background-image:url('${portraitOf(m)}')" data-act="portrait-${m.id}" title="초상화 바꾸기"><span>바꾸기</span></div>`}
       <div class="slot-id"><div class="name">${esc(G.nameOf(m))}</div><small>${esc(sub)}</small>
         <div class="career">${SPECIES_KO[s.species]} · ${esc(careerName(s))}</div>
         <div class="vit">운명 ${G.fateOf(s)} · 운드 ${E.derived(s).wounds} · 경험치 ${s.xp}${s.corruption ? ` · <span style="color:#c58bd8">오염 ${s.corruption}</span>` : ""}</div>
@@ -861,9 +871,11 @@ function act(name: string, el: HTMLElement) {
     if (name === "fg-close") { ui.forge = null; return go("create"); }
     if (name.startsWith("portrait-") && run) {
       const m = run.members.find(x => x.id === name.slice(9));
-      if (m) { const f = newForge(0); f.S = m.state; f.photoOpen = true; ui.photoEdit = { ...f, memberId: m.id }; }
+      if (m && !m.temp) { const f = newForge(0); f.S = m.state; f.photoOpen = true; ui.photoEdit = { ...f, memberId: m.id }; }   // the hero and full members only; a temporary companion keeps the face it came with
       return render();
     }
+    if (name === "keep-going" && run) { G.keepGoing(run); ui.step = null; ui.outcome = null; save(); ui.clock.acc = 0; return render(); }
+    if (name === "retire" && run) { if (!confirm("모험단이 은퇴합니다. 은퇴한 뒤에도 '계속 모험하기'로 이어 갈 수 있습니다.")) return; ui.step = G.retire(run); ui.outcome = null; save(); return render(); }
     if (name === "photo-close") { if (ui.photoEdit?.photo?.url) URL.revokeObjectURL(ui.photoEdit.photo.url); ui.photoEdit = null; return render(); }
     if (name.startsWith("fg-photo") && ui.photoEdit && ui.view !== "forge") {
       const p = ui.photoEdit, m = run?.members.find(x => x.id === p.memberId);
