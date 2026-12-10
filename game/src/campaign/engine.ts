@@ -1,3 +1,5 @@
+import { sceneAside, partyExchange, canTalkAfter } from "./partyDialogue";
+import { storyReply } from "./storyReplies";
 // Warhammer company campaign: the turn loop, events, the four resources, the company and
 // its members. No DOM: the browser UI and the headless checker (scripts/campaign-check.ts)
 // both drive it through advance() → choose() → finishFight().
@@ -8,7 +10,6 @@
 import { A, C, D, E, X, CATALOG, MOUNTS, I18N } from "../rules/engine.js";
 import { rules as R, ownedItems, autoEquip, runeForms, isBanner, setEquipSlot, slotsFor, EQUIP_SLOTS, transferItem } from "../rules/builder.js";
 import CFG from "./data/config.json";
-import { sceneAside, partyExchange, canTalkAfter } from "./partyDialogue";   // GPT banter (2026-12-10)
 import REG from "./data/regions.json";
 import EVD from "./data/events.json";
 import END from "./data/endings.json";
@@ -44,6 +45,7 @@ export interface Member {
 }
 
 export interface Fx {
+  publicDeed?: boolean;
   xp?: number; gold?: number; doom?: number; fame?: number;
   rep?: Partial<Record<Race, number>>;
   flag?: string | string[] | Record<string, number>;
@@ -95,6 +97,7 @@ export interface Result { text?: string; fx?: Fx }
 export interface Check { stat?: string; skill?: string; diff?: string; who?: "best" | "hero"; alt?: { req: Req; diff: string } }
 
 export interface ChoiceDef {
+  stance?: "elf" | "dwarf" | "patron";
   label: string;
   req?: Req;
   align?: string | Partial<Align>;
@@ -135,6 +138,7 @@ export interface EventView { id: string; kind: string; title: string; text: stri
 export interface Roll { who: string; label: string; target: number; roll: number; ok: boolean; sl: number }
 
 export interface FightRequest {
+  dialogueSource?: { id: string; index: number; stance?: string };
   enemies: string[];
   label: string;
   background: string;
@@ -151,7 +155,6 @@ export interface FightRequest {
   note?: string;           // shown before the fight (a rare stronger foe, ...)
   solo?: string;           // alone: only half the enemies came (config.solo.enemyShare)
   eventXp?: number;        // the event's own resolution reward, paid on a win (config.rewards.event)
-  dialogueSource?: { id: string; index: number };   // the event and choice that led here: party talk follows a win
 }
 
 export interface Outcome { text: string; chips: string[]; roll?: Roll; fight?: FightRequest }
@@ -658,18 +661,23 @@ export function travelBlock(run: Run): string {
   if (run.queue.length) return "이어지는 이야기를 마친 뒤 떠날 수 있습니다.";
   return "";
 }
+/** Six months on the road (config.travel.turns turns): no events, while training, growth and orders go on. */
+function roadTurns(run: Run): string[] {
+  const notes: string[] = [];
+  for (let i = 0; i < (config as any).travel.turns; i++) {
+    if (run.turn >= maxTurns()) break;
+    run.turn++;
+    notes.push(...deliverOrders(run), ...endeavours(run), ...autoGrowth(run));
+  }
+  return notes;
+}
 /** Travels to another region from the map (user 2026-12-10): six months on the road (config.travel.turns turns) with no
  *  events — training, growth and orders go on — then the company arrives. A small event left waiting is let go. */
 export function travel(run: Run, to: string): string[] {
   if (!REGIONS[to] || to === run.region) throw Error("갈 수 없는 곳입니다.");
   const why = travelBlock(run); if (why) throw Error(why);
   run.pending = null;
-  const notes: string[] = [`${regionName(run.region)}에서 ${regionName(to)}(으)로 떠난다 (길 위에서 ${(config as any).travel.turns * 2}개월)`];
-  for (let i = 0; i < (config as any).travel.turns; i++) {
-    if (run.turn >= maxTurns()) break;
-    run.turn++;
-    notes.push(...deliverOrders(run), ...endeavours(run), ...autoGrowth(run));
-  }
+  const notes: string[] = [`${regionName(run.region)}에서 ${regionName(to)}(으)로 떠난다 (길 위에서 ${(config as any).travel.turns * 2}개월)`, ...roadTurns(run)];
   run.region = to; run.lastMove = run.turn;
   if (!run.visited.includes(to)) run.visited.push(to);
   notes.push(`${regionName(to)}에 도착했다`, ...regionTemps(run));
@@ -783,6 +791,11 @@ export function view(run: Run, ev: EventDef): EventView {
  * "전투", "세상이 위태로워질 수 있다". Effects that only happen on a failed check or a lost
  * fight are marked "(실패 시)".
  */
+function reputationApplies(fx: Fx, kind: string, value: number): boolean {
+  const flags = Array.isArray(fx.flag) ? fx.flag : [fx.flag];
+  return value < 0 || fx.publicDeed === true || (kind === "major" && flags.some(f => typeof f === "string" && f.startsWith("done-")));
+}
+
 export function hintsFor(c: ChoiceDef, kind: string): string[] {
   if (c.act) return [];
   const seen = new Map<string, boolean>();   // hint -> sure (false = only on failure)
@@ -790,7 +803,7 @@ export function hintsFor(c: ChoiceDef, kind: string): string[] {
   const followed = new Set<string>();       // chain events already looked into (no loops)
   const walk = (fx: Fx | undefined, sure: boolean) => {
     if (!fx) return;
-    for (const [r, n] of Object.entries(fx.rep || {})) if (n) note(`${RACE_NAME[r as Race]} 평판 ${n > 0 ? "▲" : "▼"}`, sure);
+    for (const [r, n] of Object.entries(fx.rep || {})) if (n && reputationApplies(fx, kind, n)) note(`${RACE_NAME[r as Race]} 평판 ${n > 0 ? "▲" : "▼"}`, sure);
     if (fx.gold) note(fx.gold > 0 ? "골드 획득" : "골드 지출", sure);
     if (fx.xp) note("경험", sure);
     if (fx.fame) note("명성", sure);
@@ -870,7 +883,7 @@ export function choose(run: Run, i: number): Outcome {
   if (c.act) return act(run, c, chips);
 
   const a = alignVec(c.align);
-  if (a) chips.push(...shiftAlign(run, a));
+  if (a) chips.push(...shiftAlign(run, a, c.stance, ev.id));
 
   let res = c.ok, roll: Roll | undefined;
   if (c.check) {
@@ -883,13 +896,70 @@ export function choose(run: Run, i: number): Outcome {
   // resolving the event pays by what it was (config.rewards.event); an event that turns into a fight pays when it is won
   const reward = eventReward(ev, res, !roll || roll.ok), fxs = res?.fx;
   const fight = applyFx(run, reward && fxs && !fxs.fight ? { ...fxs, xp: (fxs.xp || 0) + reward } : fxs, ev.kind, chips);
-  if (fight) fight.dialogueSource = { id: ev.id, index: i };
-  else text = withBanter(run, text, ev.id, i, !roll || roll.ok);
+  if (fight) fight.dialogueSource = { id: ev.id, index: i, stance: c.stance };
+  else text = withReply(run, text, ev.id, i, !roll || roll.ok, c.stance);
   if (fight && reward) fight.eventXp = reward;
   log(run, `${said}${roll ? (roll.ok ? " (성공)" : " (실패)") : ""}`, ev.kind);
   if (fight) { if (ev.kind === "main") fight.mainEvent = ev.id; run.pending = { kind: "fight", fight }; }
   else if (ev.kind === "main" && !run.ended) completeMain(run, ev);
   return { text, chips, roll, fight: fight || undefined };
+}
+
+// Recurring witnesses remember decisions they personally observed.
+function withReply(run: Run, text: string, id: string, index: number, success: boolean, stance?: string): string {
+  const species = run.members.find(m => m.hero)?.state.species ?? "";
+  let contact: string | undefined;
+  if (["k01","k02","k03","k22","major-ep-3"].includes(id)) contact = "angrund-veteran";
+  if (["u06","u09","u17","u23"].includes(id)) contact = "cothique-liaison";
+  if (id === "u08" && stance) contact = species === "Human" ? "cothique-liaison" : "dwarf-merchant";
+  if (id === "k23" && stance) contact = "hold-surveyor";
+  const key = "witness-bond-" + contact;
+  const bond = contact ? run.flags[key] ?? 30 : undefined;
+  const speech = storyReply(id, index, species, bond, success, stance);
+  if (contact && success && !run.flags["witness-deed-" + id]) {
+    const backsContact = stance === "elf" || stance === "dwarf"
+      ? stance === (contact === "cothique-liaison" ? "elf" : "dwarf") : index === 0;
+    if (backsContact || index === 1 || stance) {
+      run.flags[key] = clamp((bond ?? 30) + (backsContact ? 15 : -12), 0, 100);
+      run.flags["witness-deed-" + id] = 1;
+    }
+  }
+  const outcome = [text, speech];
+  const asideKey = "camp-aside-" + id;
+  const protagonist = run.members.find(m => m.hero);
+  if (protagonist && success && index === 0 && !run.flags[asideKey]) {
+    for (const peer of run.members.filter(m => !m.hero)) {
+      const trust = peer.companion ? run.companions?.[peer.companion]?.bond ?? peer.trust : peer.trust;
+      const exchange = sceneAside(id, species, peer.state.species, trust);
+      if (!exchange) continue;
+      const [leadFirst, first, reply, last] = exchange;
+      const [elder, target] = leadFirst ? [protagonist, peer] : [peer, protagonist];
+      for (const [speaker, line] of [[elder, first], [target, reply], [elder, last]] as const)
+        outcome.push(nameOf(speaker) + " — “" + line + "”");
+      run.flags[asideKey] = 1;
+      break;
+    }
+  }
+  if (canTalkAfter(id, success) && !run.flags["party-talk-scene-" + id]) {
+    const lead = run.members.find(m => m.hero);
+    const peers = run.members.filter(m => !m.hero);
+    // Prefer the least-heard party member who has a new exchange for this relationship.
+    peers.sort((a, b) => (run.flags["party-talk-count-" + a.id] || 0) - (run.flags["party-talk-count-" + b.id] || 0));
+    for (const peer of peers) {
+      if (!lead) break;
+      const trust = peer.companion ? run.companions?.[peer.companion]?.bond ?? peer.trust : peer.trust;
+      const pair = partyExchange(species, peer.state.species, trust);
+      const heard = "party-talk-heard-" + species + "-" + peer.state.species + "-" + (trust < 45 ? 0 : trust < 70 ? 1 : 2);
+      if (!pair || run.flags[heard]) continue;
+      outcome.push(nameOf(lead) + " — “" + pair[0] + "”", nameOf(peer) + " — “" + pair[1] + "”");
+      run.flags[heard] = 1;
+      run.flags["party-talk-scene-" + id] = 1;
+      const count = "party-talk-count-" + peer.id;
+      run.flags[count] = (run.flags[count] || 0) + 1;
+      break;
+    }
+  }
+  return outcome.filter(Boolean).join("\n\n");
 }
 
 function act(run: Run, c: ChoiceDef, chips: string[]): Outcome {
@@ -927,7 +997,7 @@ function act(run: Run, c: ChoiceDef, chips: string[]): Outcome {
 }
 
 /** The hero's alignment moves; members whose own alignment agrees trust more, others less. */
-function shiftAlign(run: Run, a: Align): string[] {
+function shiftAlign(run: Run, a: Align, stance?: ChoiceDef["stance"], eventId = ""): string[] {
   const A = config.alignment, chips: string[] = [];
   const before = alignLabel(run.align);
   run.align.law = clamp(run.align.law + a.law, -A.axisMax, A.axisMax);
@@ -937,9 +1007,13 @@ function shiftAlign(run: Run, a: Align): string[] {
   for (const m of [...run.members]) {
     if (m.hero) continue;
     const dot = a.law * m.align.law + a.good * m.align.good;
-    if (!dot) continue;
-    m.trust = clamp(m.trust + dot * (dot > 0 ? A.trustGain ?? A.trustStep : A.trustLoss ?? A.trustStep), 0, A.trustMax);   // conservative rise (2026-12-10)
-    chips.push(`${nameOf(m)} 신뢰 ${dot > 0 ? "▲" : "▼"}`);
+    const folk = m.state.species === "Dwarf" ? "dwarf" : ["High Elf", "Wood Elf"].includes(m.state.species) ? "elf" : undefined;
+    const stake = folk && (stance === "elf" || stance === "dwarf") ? (folk === stance ? 6 : -6) : 0;   // GPT: siding with their folk in a dispute
+    const delta = dot * (dot > 0 ? A.trustGain ?? A.trustStep : A.trustLoss ?? A.trustStep) + stake;   // conservative rise (2026-12-10)
+    if (!delta) continue;
+    if (stance && m.companion) chips.push(...bondChange(run, m.companion, delta, "public-choice-" + eventId, stance === "patron" ? "귀족의 전표를 봉함" : "엘프와 드워프의 권리 분쟁"));
+    m.trust = clamp(m.trust + delta, 0, A.trustMax);
+    chips.push(`${nameOf(m)} 신뢰 ${delta > 0 ? "▲" : "▼"}`);
     if (m.trust <= A.leaveAt) {
       run.members = run.members.filter(x => x !== m);
       chips.push(`${nameOf(m)}이(가) 실망해 떠났다`);
@@ -1205,7 +1279,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   }
   if (fx.gold) { run.gold = Math.max(0, run.gold + fx.gold); chips.push(`골드 ${sign(fx.gold)}`); }
   if (fx.rep) for (const [r, n] of Object.entries(fx.rep)) {
-    if (!n) continue;
+    if (!n || !reputationApplies(fx, kind, n)) continue;
     const before = run.rep[r as Race];
     run.rep[r as Race] = clamp(before + n, config.rep.min, config.rep.max);
     chips.push(`${RACE_NAME[r as Race]} 평판 ${sign(n)}`);
@@ -1273,6 +1347,10 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   if (fx.careerChange) chips.push(...changeCareer(run, fx.careerChange));
   if (fx.move) {
     const to = fx.move === "random" ? pick(run, Object.keys(REGIONS).filter(r => r !== run.region)) : fx.move;
+    if (to !== run.region) {   // a story journey takes the same six months as one from the map (2026-12-10)
+      for (const n of roadTurns(run)) log(run, n, "party");
+      chips.push(`길 위에서 ${(config as any).travel.turns * 2}개월`);
+    }
     run.region = to; if (!run.visited.includes(to)) run.visited.push(to);
     chips.push(`이동 → ${regionName(to)}`, ...regionTemps(run));
   }
@@ -1403,43 +1481,8 @@ export function finishFight(run: Run, r: FightResult): Outcome {
     log(run, `${f.label} 패배 (전멸)`, "fight");
   }
   const source = f.dialogueSource;
-  if (source) text = withBanter(run, text, source.id, source.index, !wipe);
+  if (source) text = withReply(run, text, source.id, source.index, !wipe, source.stance);
   return { text, chips };
-}
-
-/**
- * Party banter (GPT, OWC_OldWorld_Banter, 2026-12-10; the banter file wins over older lines). After the first choice of
- * e02/k06/u06/k14/e10/u14 succeeds, a companion of the matching folk whose affinity is under 70 has one argument on the
- * spot; at the chapter pauses (u/k/e 04, 08, … 24 and the Eight Peaks finale) the hero and the least-heard companion
- * trade lines that follow their affinity (under 45 · under 70 · 70 and over). Lines only: the choice's own effects stand.
- */
-function withBanter(run: Run, text: string, id: string, index: number, success: boolean): string {
-  const lead = run.members.find(m => m.hero); if (!lead) return text;
-  const species = lead.state.species, out = [text];
-  const affinity = (m: Member) => m.companion ? run.companions?.[m.companion]?.bond ?? m.trust : m.trust;
-  const asideKey = "camp-aside-" + id;
-  if (success && index === 0 && !run.flags[asideKey]) {
-    for (const peer of run.members.filter(m => !m.hero)) {
-      const ex = sceneAside(id, species, peer.state.species, affinity(peer));
-      if (!ex) continue;
-      const [leadFirst, first, reply, last] = ex, [a, b] = leadFirst ? [lead, peer] : [peer, lead];
-      for (const [who, line] of [[a, first], [b, reply], [a, last]] as const) out.push(`${nameOf(who)} — “${line}”`);
-      run.flags[asideKey] = 1; break;
-    }
-  }
-  if (canTalkAfter(id, success) && !run.flags["party-talk-scene-" + id]) {
-    const peers = run.members.filter(m => !m.hero).sort((a, b) => (run.flags["party-talk-count-" + a.id] || 0) - (run.flags["party-talk-count-" + b.id] || 0));
-    for (const peer of peers) {
-      const t = affinity(peer), pair = partyExchange(species, peer.state.species, t);
-      const heard = `party-talk-heard-${species}-${peer.state.species}-${t < 45 ? 0 : t < 70 ? 1 : 2}`;
-      if (!pair || run.flags[heard]) continue;
-      out.push(`${nameOf(lead)} — “${pair[0]}”`, `${nameOf(peer)} — “${pair[1]}”`);
-      run.flags[heard] = 1; run.flags["party-talk-scene-" + id] = 1;
-      run.flags["party-talk-count-" + peer.id] = (run.flags["party-talk-count-" + peer.id] || 0) + 1;
-      break;
-    }
-  }
-  return out.filter(Boolean).join("\n\n");
 }
 
 function gainFate(run: Run, n: number, why: string): string[] {

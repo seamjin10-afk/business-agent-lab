@@ -523,6 +523,10 @@ def main():
             for key in path[:-1]:
                 target = target[key]
             target[path[-1]] = value
+    from reputation_story import apply as apply_reputation_story
+    apply_reputation_story(data["events"])
+    from angrund_story import apply as apply_angrund_story
+    apply_angrund_story(data["events"])
     EVP.write_text(normalize(json.dumps(data, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
 
     rd = json.loads(REGP.read_text(encoding="utf-8"))
