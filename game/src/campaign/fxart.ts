@@ -517,44 +517,78 @@ export function dwarfShieldman(c: Ctx, r: number, ph: number, lit: number) {
   c.strokeStyle = `rgb(${l(220)},${l(170)},${l(80)})`; c.lineWidth = Math.max(1.5, r * 0.06); c.beginPath(); c.moveTo(-r * 0.6, -r * 0.1); c.lineTo(-r * 0.3, -r * 0.45); c.moveTo(-r * 0.6, r * 0.1); c.lineTo(-r * 0.3, r * 0.45); c.moveTo(r * 0.6, -r * 0.1); c.lineTo(r * 0.3, -r * 0.45); c.moveTo(r * 0.6, r * 0.1); c.lineTo(r * 0.3, r * 0.45); c.stroke();
 }
 
-/** Clan Angrund's banner (built from what could be confirmed: a blue field — the clan's colour in Total War — a silver border,
- *  the eight peaks of their hold as a crest, the Hammer of Angrund beneath; not a copy of any drawing). Hangs from a crossbar
- *  at the origin; w wide, h long; unfurl 0..1 (rolled up to hanging), wave = time for the stirring of the cloth. */
+/** Clan Angrund's banner, after the reference the user gave (2026-12-10): a royal-blue field with a black edge, the top sagging
+ *  in a curve, straight sides ending in a point; a red double-line chain border with knotted crossings down both sides and
+ *  along the point; a great red hammer in the middle — a square face with an S-curl on the left, a flaring wedge on the
+ *  right, a collar, a ringed haft with a twisted grip and a flared foot. Hangs from a gilt crossbar at the origin; w wide,
+ *  h long; unfurl 0..1, wave = time for the stirring of the cloth, lit 0..1. */
 export function angrundBanner(c: Ctx, w: number, h: number, unfurl: number, wave: number, lit: number) {
-  const L = (k: number) => Math.round(k * (0.45 + 0.55 * lit));
-  // the crossbar with gold finials
+  const L = (k: number) => Math.round(Math.min(255, k * (0.45 + 0.55 * lit)));
   const gb = c.createLinearGradient(0, -h * 0.03, 0, h * 0.03); gb.addColorStop(0, `rgb(${L(255)},${L(225)},${L(140)})`); gb.addColorStop(1, `rgb(${L(140)},${L(95)},${L(30)})`);
-  c.fillStyle = gb; c.fillRect(-w * 0.62, -h * 0.025, w * 1.24, h * 0.05);
-  for (const d of [-1, 1]) { c.beginPath(); c.arc(d * w * 0.64, 0, h * 0.035, 0, TAU); c.fill(); }
+  c.fillStyle = gb; c.fillRect(-w * 0.58, -h * 0.025, w * 1.16, h * 0.05);
+  for (const d of [-1, 1]) { c.beginPath(); c.arc(d * w * 0.6, 0, h * 0.035, 0, TAU); c.fill(); }
   if (unfurl <= 0.01) return;
-  const hh = h * unfurl, n = 10;
-  const at = (u: number, v: number) => [-w / 2 + u * w + Math.sin(v * 4 - wave * 3 + u) * w * 0.04 * v, h * 0.03 + v * hh];
-  const path = () => { c.beginPath(); for (let i = 0; i <= n; i++) { const [x, y] = at(i / n, 0); i ? c.lineTo(x, y) : c.moveTo(x, y); }
-    for (let i = 0; i <= n; i++) { const [x, y] = at(1, i / n); c.lineTo(x, y); }
-    const [px, py] = at(0.5, 1.12); const [lx, ly] = at(0.75, 1); c.lineTo(lx, ly); c.lineTo(px, py); const [kx, ky] = at(0.25, 1); c.lineTo(kx, ky);   // the pointed foot
-    for (let i = n; i >= 0; i--) { const [x, y] = at(0, i / n); c.lineTo(x, y); } c.closePath(); };
-  path(); const fg = c.createLinearGradient(-w / 2, 0, w / 2, 0); fg.addColorStop(0, `rgb(${L(18)},${L(38)},${L(96)})`); fg.addColorStop(0.45, `rgb(${L(36)},${L(70)},${L(160)})`); fg.addColorStop(1, `rgb(${L(14)},${L(30)},${L(80)})`);
+  const hh = h * unfurl;
+  // a point on the cloth, by its place across (x from -0.5 to 0.5 of w) and down (y from 0 to 1 of the length), moved by the wind
+  const P = (x: number, y: number) => [x * w + Math.sin(y * 4 - wave * 3 + x * 2) * w * 0.035 * y, h * 0.02 + y * hh];
+  const outline = () => { c.beginPath(); const n = 12;
+    for (let i = 0; i <= n; i++) { const x = -0.5 + i / n, y = 0.11 * (1 - (2 * x) ** 2); const [px, py] = P(x, y); i ? c.lineTo(px, py) : c.moveTo(px, py); }   // the top, sagging
+    for (let i = 1; i <= 6; i++) { const [px, py] = P(0.5, 0.72 * i / 6); c.lineTo(px, py); }
+    for (let i = 1; i <= 6; i++) { const [px, py] = P(0.5 - 0.5 * i / 6, 0.72 + 0.28 * i / 6); c.lineTo(px, py); }   // down to the point
+    for (let i = 1; i <= 6; i++) { const [px, py] = P(-0.5 * i / 6, 1 - 0.28 * i / 6); c.lineTo(px, py); }
+    for (let i = 5; i >= 0; i--) { const [px, py] = P(-0.5, 0.72 * i / 6); c.lineTo(px, py); } c.closePath(); };
+  outline(); const fg = c.createLinearGradient(-w / 2, 0, w / 2, 0); fg.addColorStop(0, `rgb(${L(22)},${L(44)},${L(110)})`); fg.addColorStop(0.45, `rgb(${L(48)},${L(95)},${L(225)})`); fg.addColorStop(1, `rgb(${L(20)},${L(42)},${L(125)})`);
   c.fillStyle = fg; c.fill();
-  c.strokeStyle = `rgb(${L(225)},${L(230)},${L(240)})`; c.lineWidth = Math.max(2, w * 0.045); c.stroke();   // the silver border
-  c.save(); path(); c.clip();
-  if (unfurl > 0.45) {   // the crest: a silver roundel with the eight peaks, and the hammer beneath
-    const k = Math.min(1, (unfurl - 0.45) / 0.4), [cx, cy] = at(0.5, 0.36), r = w * 0.3;
-    c.globalAlpha = k;
-    c.strokeStyle = `rgb(${L(225)},${L(230)},${L(240)})`; c.lineWidth = Math.max(1.5, w * 0.03); c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
-    c.fillStyle = `rgb(${L(225)},${L(232)},${L(245)})`; c.beginPath(); c.moveTo(cx - r * 0.82, cy + r * 0.38);
-    const pk = [0.25, 0.55, 0.3, 0.8, 0.35, 0.95, 0.4, 0.7];   // eight peaks, the tallest in the middle
-    pk.forEach((ph, i) => { const x = cx - r * 0.82 + (i + 0.5) * (r * 1.64 / 8); c.lineTo(x - r * 0.1, cy + r * 0.38 - (ph - 0.18) * r * 0.55); c.lineTo(x, cy + r * 0.38 - ph * r * 0.95); c.lineTo(x + r * 0.1, cy + r * 0.38 - (ph - 0.18) * r * 0.55); });
-    c.lineTo(cx + r * 0.82, cy + r * 0.38); c.closePath(); c.fill();
-    const [hx, hy] = at(0.5, 0.72);   // the Hammer of Angrund
-    c.fillStyle = `rgb(${L(220)},${L(180)},${L(90)})`; c.fillRect(hx - w * 0.025, hy - hh * 0.12, w * 0.05, hh * 0.3);
-    const hg = c.createLinearGradient(hx - w * 0.17, 0, hx + w * 0.17, 0); hg.addColorStop(0, `rgb(${L(150)},${L(155)},${L(165)})`); hg.addColorStop(0.5, `rgb(${L(235)},${L(238)},${L(245)})`); hg.addColorStop(1, `rgb(${L(120)},${L(125)},${L(135)})`);
-    c.fillStyle = hg; c.fillRect(hx - w * 0.17, hy - hh * 0.17, w * 0.34, hh * 0.09);
-    c.fillStyle = `rgb(${L(220)},${L(180)},${L(90)})`; c.fillRect(hx - w * 0.04, hy - hh * 0.16, w * 0.08, hh * 0.07);
+  c.save(); outline(); c.clip();
+  const fold = c.createLinearGradient(-w / 2, 0, w / 2, hh); fold.addColorStop(0, "rgba(255,255,255,0)"); fold.addColorStop(0.35, "rgba(0,0,30,.28)"); fold.addColorStop(0.55, "rgba(255,255,255,.08)"); fold.addColorStop(0.8, "rgba(0,0,30,.22)"); fold.addColorStop(1, "rgba(0,0,30,0)");
+  c.fillStyle = fold; c.fillRect(-w, 0, w * 2, h * 1.2);
+  const red = `rgb(${L(216)},${L(92)},${L(52)})`, pale = `rgba(${L(250)},${L(185)},${L(160)},.9)`;
+  // the chain border: two red lines in long links, knotted where the links meet
+  if (unfurl > 0.3) {
+    const k = Math.min(1, (unfurl - 0.3) / 0.4); c.globalAlpha = k; const m = 0.075, g = 0.022;
+    const run = (pts: number[][]) => {   // a chain of long links along a polyline (banner units), crossing over at every joint
+      const links: number[][][] = [];
+      for (let q = 0; q < pts.length - 1; q++) { const [x0, y0] = pts[q], [x1, y1] = pts[q + 1], [ax, ay] = P(x0, y0), [bx, by] = P(x1, y1), n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / (w * 0.4)));
+        for (let i = 0; i < n; i++) links.push([P(lerp(x0, x1, i / n), lerp(y0, y1, i / n)), P(lerp(x0, x1, (i + 1) / n), lerp(y0, y1, (i + 1) / n))]); }
+      const off = (a: number[], b: number[], d: number) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l * d, dx / l * d]; };
+      for (const [col, lw] of [[red, Math.max(1.4, w * 0.02)], [pale, Math.max(0.6, w * 0.007)]] as [string, number][]) {
+        c.strokeStyle = col; c.lineWidth = lw; c.lineCap = "round"; c.beginPath();
+        links.forEach(([a, b2], i) => {
+          const e = 0.12, s0 = [lerp(a[0], b2[0], e), lerp(a[1], b2[1], e)], s1 = [lerp(a[0], b2[0], 1 - e), lerp(a[1], b2[1], 1 - e)], [ox, oy] = off(a, b2, g * w);
+          for (const sd of [-1, 1]) { c.moveTo(s0[0] + ox * sd, s0[1] + oy * sd); c.lineTo(s1[0] + ox * sd, s1[1] + oy * sd); }
+          if (i < links.length - 1) { const [na, nb] = links[i + 1], t0 = [lerp(na[0], nb[0], e), lerp(na[1], nb[1], e)], [px, py] = off(na, nb, g * w);   // the knot to the next link
+            c.moveTo(s1[0] + ox, s1[1] + oy); c.lineTo(t0[0] - px, t0[1] - py); c.moveTo(s1[0] - ox, s1[1] - oy); c.lineTo(t0[0] + px, t0[1] + py); }
+        });
+        c.stroke(); }
+    };
+    run([[-0.5 + m, 0.03], [-0.5 + m, 0.72 - m * 0.4], [0, 1 - m * 1.2]]); run([[0.5 - m, 0.03], [0.5 - m, 0.72 - m * 0.4], [0, 1 - m * 1.2]]);
     c.globalAlpha = 1;
   }
-  const sh = c.createLinearGradient(-w / 2, 0, w / 2, 0); sh.addColorStop(0, "rgba(0,0,0,.35)"); sh.addColorStop(0.5, "rgba(255,255,255,.06)"); sh.addColorStop(1, "rgba(0,0,0,.4)"); c.fillStyle = sh; c.fillRect(-w, 0, w * 2, h * 1.3);   // folds
+  // the hammer
+  if (unfurl > 0.45) {
+    const k = Math.min(1, (unfurl - 0.45) / 0.4); c.globalAlpha = k;
+    const R = (x0: number, y0: number, x1: number, y1: number) => { const [ax, ay] = P(x0, y0), [bx] = P(x1, y0), [, cy] = P(x0, y1); return [ax, ay, bx - ax, cy - ay]; };
+    const box = (x0: number, y0: number, x1: number, y1: number) => { const [x, y, ww, hh2] = R(x0, y0, x1, y1); c.beginPath(); c.rect(x, y, ww, hh2); };
+    const shape = (pts: number[][]) => { c.beginPath(); pts.forEach(([x, y], i) => { const [px, py] = P(x, y); i ? c.lineTo(px, py) : c.moveTo(px, py); }); c.closePath(); };
+    const paint = () => { c.fillStyle = red; c.fill(); c.strokeStyle = pale; c.lineWidth = Math.max(1, w * 0.012); c.stroke(); };
+    shape([[-0.06, 0.23], [0.05, 0.23], [0.05, 0.37], [-0.06, 0.37]]); paint();   // the neck of the head
+    shape([[0.05, 0.25], [0.21, 0.2], [0.23, 0.42], [0.05, 0.36]]); paint();       // the wedge, flaring to the right
+    box(-0.235, 0.21, -0.095, 0.41); paint();                                       // the square face
+    box(-0.26, 0.185, -0.215, 0.435); paint(); box(-0.115, 0.185, -0.07, 0.435); paint();   // its framing bars, standing proud of it
+    box(0.045, 0.235, 0.075, 0.375); paint();                                       // the bar where the wedge joins
+    c.strokeStyle = pale; c.lineWidth = Math.max(1, w * 0.013); c.lineCap = "round"; c.beginPath();   // the S-curl engraved in the face
+    { const [sx, sy] = P(-0.165, 0.31), r = w * 0.032; c.arc(sx + r * 0.2, sy - r * 1.2, r, Math.PI * 1.05, Math.PI * 2.3); c.arc(sx - r * 0.2, sy + r * 1.2, r, Math.PI * 1.3, Math.PI * 0.05, true); } c.stroke();
+    box(-0.08, 0.37, 0.07, 0.43); paint();                                          // the collar
+    box(-0.04, 0.43, 0.035, 0.6); paint();                                          // the haft
+    box(-0.06, 0.6, 0.055, 0.64); paint();                                          // a ring
+    box(-0.045, 0.64, 0.04, 0.75); paint();                                         // the grip, twisted
+    c.strokeStyle = pale; c.lineWidth = Math.max(0.8, w * 0.007); c.beginPath(); for (let q = 0; q < 5; q++) { const [ax, ay] = P(-0.045, 0.65 + q * 0.02), [bx, by] = P(0.04, 0.665 + q * 0.02); c.moveTo(ax, ay); c.lineTo(bx, by); } c.stroke();
+    shape([[-0.04, 0.75], [0.035, 0.75], [0.09, 0.81], [-0.095, 0.81]]); paint();  // the flared foot
+    box(-0.1, 0.81, 0.095, 0.83); paint();
+    c.globalAlpha = 1;
+  }
   c.restore();
-  c.fillStyle = `rgb(${L(240)},${L(200)},${L(110)})`; for (const u of [0.25, 0.5, 0.75]) { const [x, y] = u === 0.5 ? at(0.5, 1.12) : at(u, 1); c.beginPath(); c.ellipse(x, y + h * 0.04, w * 0.025, h * 0.035, 0, 0, TAU); c.fill(); }   // gold tassels
+  outline(); c.strokeStyle = "rgba(4,6,14,.95)"; c.lineWidth = Math.max(2, w * 0.03); c.stroke();   // the black edge
 }
 
 /** A colossal ancestor statue's pieces (front view): plinth, robe, chest, beard, crowned head, arms, a great hammer held

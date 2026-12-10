@@ -1108,7 +1108,7 @@ const banner: Scene = {
       c.restore(); }
     for (const hp of S.heap) { const a = 1 - gateK; if (a <= 0) continue; c.save(); c.globalAlpha = a; c.translate(cx + hp.x * gw, gb + hp.y * gh * (0.4 + 0.6 * a)); c.rotate(hp.rot); stoneBlock(c, hp.w * gw, hp.h * gh, [Math.round(100 * lk + 10), Math.round(92 * lk + 9), Math.round(88 * lk + 12)], hp.seed); c.restore(); }
     // banners of Clan Angrund hung beside the restored gate
-    for (const d of [-1, 1]) { const k = lit(3.4, 0.6); if (k <= 0) continue; c.save(); c.translate(cx + d * gw * 0.43, gb - gh * 0.86); angrundBanner(c, gw * 0.2, gh * 0.55, k, idle + d, lk); c.restore(); }
+    for (const d of [-1, 1]) { const k = lit(3.4, 0.6); if (k <= 0) continue; c.save(); c.translate(cx + d * gw * 0.43, gb - gh * 0.86); angrundBanner(c, gw * 0.26, gw * 0.33, k, idle + d, lk); c.restore(); }
     // greenskin rags on the ruins, thrown down
     for (const tm of S.totems) { const k = seg(t, tm.at, tm.at + 0.4); if (k >= 1) continue; c.save(); c.globalAlpha = 1 - k; c.translate(cx + tm.x * gw, gb - gh * 0.25); c.rotate(tm.dir * k * k * 1.4); warBanner(c, 0, 0, gh * 0.6, idle * 2 + tm.x * 9, "rgb(14,8,6)", `rgba(255,120,60,${0.5 * (1 - dawn)})`); c.restore(); }
     // the chasm and Death's Crossing: the great bridge from the gate toward you, broken until new stone closes it
@@ -1137,7 +1137,7 @@ const banner: Scene = {
     const plant = oc(seg(t, 0.5, 0.9)), unf = oc(seg(t, 0.85, 1.7)), poleBase = lerp(gb - gh * 0.5, gb - gh * 1.14, gateK), poleH = gw * 0.72 * plant;
     if (plant > 0) {
       const pg = c.createLinearGradient(cx - 3 * B, 0, cx + 3 * B, 0); pg.addColorStop(0, "#5a4220"); pg.addColorStop(0.5, "#c8a060"); pg.addColorStop(1, "#5a4220"); c.fillStyle = pg; c.fillRect(cx - 3 * Math.max(B, 0.6), poleBase - poleH, 6 * Math.max(B, 0.6), poleH);
-      c.save(); c.translate(cx, poleBase - poleH + gw * 0.05); angrundBanner(c, gw * 0.46, gw * 0.66, unf, idle, lk); c.restore();
+      c.save(); c.translate(cx, poleBase - poleH + gw * 0.05); angrundBanner(c, gw * 0.54, gw * 0.64, unf, idle, lk); c.restore();
       if (unf >= 1 && !S.burst) { S.burst = true; for (let i = 0; i < 70; i++) { const a = S.r() * TAU, sp = (100 + S.r() * 320) * B; S.spark.push({ x: cx, y: poleBase - poleH + gw * 0.3, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120 * B, r: (1.5 + S.r() * 2.5) * B, life: 1.6, max: 1.6, col: "255,230,160", g: 120 }); } }
     }
     c.globalCompositeOperation = "lighter"; stepP(v, S.spark, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${k})`; c2.beginPath(); c2.arc(p.x, p.y, p.r, 0, TAU); c2.fill(); }); c.globalCompositeOperation = "source-over";
