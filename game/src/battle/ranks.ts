@@ -81,11 +81,12 @@ export function makeFormation(b: any): Formation {
 /** Each mount goes right in front of its rider with width 0: same rank, never a target of its own. */
 function pairMounts(b: any, f: Formation) {
   for (const s of ["allies", "enemies"] as Side[]) {
-    const ids = f[s].filter(id => !actor(b, id)?.isMount);
+    const loose = (id: string) => !!actor(b, id)?.isMount && !!f.width[id];   // a riderless mount stands on its own
+    const ids = f[s].filter(id => !actor(b, id)?.isMount || loose(id));
     const out: string[] = [];
     for (const id of ids) {
       const m = actor(b, actor(b, id)?.mountId ?? "");
-      if (m && m.team === actor(b, id).team) out.push(m.id);
+      if (m && m.team === actor(b, id).team && !loose(m.id)) out.push(m.id);
       out.push(id);
     }
     f[s] = out;
@@ -103,7 +104,8 @@ export function rankOf(f: Formation, id: string): number {
 /** Every rank the unit covers (two for a large monster). */
 export function ranksOf(f: Formation, id: string): number[] {
   const r = rankOf(f, id);
-  return Array.from({ length: f.width[id] ?? 1 }, (_, i) => r + i);
+  // a mount (width 0, placed right before its rider) acts from its rider's rank (2026-12-10: mounts could do nothing)
+  return Array.from({ length: Math.max(1, f.width[id] ?? 1) }, (_, i) => r + i);
 }
 const overlaps = (a: number[], b: number[]) => a.some(x => b.includes(x));
 const actor = (b: any, id: string) => b.actors.find((a: any) => a.id === id);
@@ -112,6 +114,10 @@ const actor = (b: any, id: string) => b.actors.find((a: any) => a.id === id);
 export function compact(b: any, f: Formation) {
   for (const s of ["allies", "enemies"] as Side[]) {
     const standing = (id: string) => { const a = actor(b, id); return C.conscious(a) && !a.escaped; };
+    // a mount whose rider is down or gone fights on as a unit of its own: it takes ranks and can be attacked
+    for (const id of f[s]) { const m = actor(b, id); if (!m?.isMount || f.width[id] || !standing(id)) continue;
+      const rider = b.actors.find((x: any) => x.mountId === id); if (rider && standing(rider.id)) continue;
+      f.width[id] = C.footprint(m) > 1 && !C.trait(m, "Swarm") ? 2 : 1; }
     const up = f[s].filter(standing);
     const down = f[s].filter(id => !standing(id));
     const rear = (id: string) => { const a = actor(b, id); return !!(a.boss?.holdBack || a.bossRetreat); };
@@ -123,7 +129,7 @@ export function compact(b: any, f: Formation) {
 /** Living enemies of `a` standing in the given ranks. */
 function targetsIn(b: any, f: Formation, a: any, ranks: number[]) {
   const foes = f[a.team === "allies" ? "enemies" : "allies"];
-  return foes.filter(id => overlaps(ranksOf(f, id), ranks) && C.active(actor(b, id)));
+  return foes.filter(id => f.width[id] !== 0 && overlaps(ranksOf(f, id), ranks) && C.active(actor(b, id)));   // a mount is never a target of its own
 }
 
 export function actionsFor(b: any, f: Formation, a: any): RankAction[] {
@@ -190,6 +196,8 @@ export function legalTargets(b: any, f: Formation, a: any, act: RankAction): str
 
 export function usable(b: any, f: Formation, a: any, act: RankAction): boolean {
   if (a.actionUsed || !overlaps(ranksOf(f, a.id), act.from)) return false;
+  // bite and tail are extra attacks: they need momentum and an unused extra attack (engine rule)
+  if (act.kind === "skill" && (act.action === "bite" || act.action === "tail") && (!a.advantage || a.extraAttackUsed)) return false;
   if ((act.kind === "cast" || act.kind === "channel") && !canCastNow(a, act.spellId)) return false;
   if (act.kind === "cast" && !act.to.length) return true; // Push: no single target
   if (act.kind === "defend" || act.kind === "channel" || act.kind === "reload" || (act.kind === "skill" && !act.to.length)) return true;

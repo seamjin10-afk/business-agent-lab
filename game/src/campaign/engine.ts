@@ -6,7 +6,7 @@
 // characteristic), then one event. Chained events (fx.next) and recruit offers are "free":
 // they are shown in the same turn.
 import { A, C, D, E, X, CATALOG, MOUNTS, I18N } from "../rules/engine.js";
-import { rules as R, ownedItems, autoEquip, runeForms, isBanner, setEquipSlot, slotsFor, EQUIP_SLOTS } from "../rules/builder.js";
+import { rules as R, ownedItems, autoEquip, runeForms, isBanner, setEquipSlot, slotsFor, EQUIP_SLOTS, transferItem } from "../rules/builder.js";
 import CFG from "./data/config.json";
 import REG from "./data/regions.json";
 import EVD from "./data/events.json";
@@ -2095,17 +2095,40 @@ export function gearRow(r: any): GearRow {
     qualities: (gf(r, "품질/특성") || "-").replace(/^-$/, "-"), enc: gf(r, "Enc/운반") || "-", slots: slotsFor(r),
   };
 }
-/** The member's sheet: what is in each slot, whether the player fixed it, and every owned item. */
-export function gearSheet(m: Member) {
+/** Formal members (not a quest companion along for one quest) share one inventory (user 2026-12-10). */
+const sharesGear = (m: Member) => !m.temp;
+export interface PoolRow extends GearRow { owner: string; ownerName: string; inSlot: string }
+/** The member's sheet: what is in each slot, whether the player fixed it, the items that can go in a slot (the
+ *  company's shared inventory for a formal member: everyone's items, marked with who carries them) and the carried gear. */
+export function gearSheet(m: Member, run?: Run) {
   const s = m.state; autoEquip(s);
   const rows = (ownedItems(s) as any[]).filter(r => r.item);
   const slot: Record<string, GearRow | null> = {};
   for (const k of EQUIP_SLOTS) { const key = s.equipSlots?.[k]; const r = key && rows.find(x => x.key === key); slot[k] = r ? gearRow(r) : null; }
   const lock = { ...(s.equipLock || {}) } as Record<string, string>;
-  const inSlot = new Set(Object.values(s.equipSlots || {}).filter(Boolean));
-  return { slot, lock, items: rows.map(gearRow), carried: rows.filter(r => !inSlot.has(r.key)).map(gearRow), tb: Math.floor(totalStat(s, "T") / 10) };
+  const holders = run && sharesGear(m) ? run.members.filter(sharesGear) : [m];
+  const pool: PoolRow[] = [];
+  for (const h of holders) {
+    autoEquip(h.state);
+    const slots = Object.entries(h.state.equipSlots || {}) as [string, string | null][];
+    for (const r of (ownedItems(h.state) as any[]).filter(r => r.item)) {
+      const inSlot = slots.find(([, v]) => v === r.key)?.[0] ?? "";
+      pool.push({ ...gearRow(r), owner: h.id, ownerName: nameOf(h), inSlot });
+    }
+  }
+  return { slot, lock, pool, shared: holders.length > 1, carried: pool.filter(r => !r.inSlot), tb: Math.floor(totalStat(s, "T") / 10) };
 }
+/** Puts an item in a slot. `value` is "auto", "none", an own item key, or "owner|key" for an item a formal companion
+ *  carries: it moves into this member's pack first (taken out of the other's slot if it was worn). */
 export function setEquip(run: Run, memberId: string, slot: string, value: string) {
   const m = run.members.find(x => x.id === memberId); if (!m) throw Error("단원을 찾을 수 없습니다.");
-  setEquipSlot(m.state, slot, value);
+  const [owner, key] = value.includes("|") ? value.split("|") : [m.id, value];
+  if (owner !== m.id && key) {
+    const from = run.members.find(x => x.id === owner);
+    if (!from || !sharesGear(from) || !sharesGear(m)) throw Error("정식 동료끼리만 물건을 나눠 씁니다.");
+    const moved = transferItem(from.state, m.state, key);
+    log(run, `${nameOf(from)} → ${nameOf(m)} · 물건 건넴`, "party");
+    setEquipSlot(m.state, slot, moved); return;
+  }
+  setEquipSlot(m.state, slot, key);
 }

@@ -111,6 +111,26 @@ export function autoEquip(state) {
   state.equipped = rows.filter(r => keep.has(r.key)).map(r => r.key);
   return state;
 }
+/** Moves an owned item from one character to another (shared company inventory, user 2026-12-10). Runes and the
+ *  chosen spec go with it; the giver's row is closed like a sold one. Returns the item's key on the receiver. */
+export function transferItem(from, to, key) {
+  const row = ownedItems(from).find(r => r.key === key);
+  if (!row) throw Error("그 물건을 가지고 있지 않습니다.");
+  let newKey;
+  const ci = (from.customItems || []).findIndex(x => x.id === key);
+  if (ci >= 0) { const [item] = from.customItems.splice(ci, 1); (to.customItems ||= []).push(item); newKey = item.id; }
+  else {
+    to.extraGear.push({ item: row.name, specId: row.item?.id, given: true });
+    newKey = "extra-" + (to.extraGear.length - 1);
+    from.sold = [...(from.sold || []), key];
+  }
+  if (from.runeItems?.[key]) { to.runeItems[newKey] = from.runeItems[key]; delete from.runeItems[key]; }
+  if (from.itemSpecs?.[key]) { to.itemSpecs[newKey] = from.itemSpecs[key]; delete from.itemSpecs[key]; }
+  for (const [k, v] of Object.entries(from.equipLock || {})) if (v === key) delete from.equipLock[k];
+  autoEquip(from); autoEquip(to);
+  return newKey;
+}
+
 /** The player puts an item in a slot ("auto" hands the slot back to the automatic choice, "none" leaves it empty). */
 export function setEquipSlot(state, slot, value) {
   state.equipLock = state.equipLock || {};

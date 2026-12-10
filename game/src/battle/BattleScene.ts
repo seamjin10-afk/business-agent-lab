@@ -227,6 +227,7 @@ export class BattleScene extends Phaser.Scene {
         if (!u) return;
         // a mount stands with its rider (width 0): the rider's mounted picture already shows it
         if (!this.f.width[id]) { u.box.setVisible(false); return; }
+        if (this.b.actors.find((x: any) => x.id === id)?.isMount) u.box.setVisible(true);   // a riderless mount stands on its own
         const rs = K.ranksOf(this.f, id);
         u.rankTag.setText(rs.length > 1 ? `${rs[0]}·${rs[1]}열` : `${rs[0]}열`);
         const x = (this.rankX(team, rs[0]) + this.rankX(team, rs[rs.length - 1])) / 2;
@@ -303,6 +304,12 @@ export class BattleScene extends Phaser.Scene {
       if (playerControls(this.setup, this.b, cur)) {
         this.b.controlled = cur.id;
         const acts = K.actionsFor(this.b, this.f, cur).filter(x => K.usable(this.b, this.f, cur, x));
+        // nothing left to do (action spent, or nothing reaches from this rank): the turn ends by itself (user 2026-12-10)
+        if (!acts.length) {
+          this.hud.log(`${cur.name} · 할 수 있는 행동이 없어 차례를 마침`, cur.team);
+          await this.resolve(() => K.skipTurn(this.b, cur));
+          continue;
+        }
         this.choice = acts.find(x => ["attack", "cast", "skill", "charge"].includes(x.kind) && x.to.length) ?? acts.find(x => x.kind !== "defend" && x.kind !== "swap") ?? null;
         this.refreshControls();
         return; // resumes from a click / end turn

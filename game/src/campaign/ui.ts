@@ -631,15 +631,18 @@ function gearView() {
   const run = ui.run!;
   const who = run.members.find(x => x.id === ui.gearMember) ?? run.members[0];
   ui.gearMember = who.id;
-  const g = G.gearSheet(who);
+  const g = G.gearSheet(who, run);
   const nm = (r: G.GearRow | null) => r ? `${esc(r.name)}${r.runes.length ? ` <small class="rune">${esc(r.runes.join(" · "))}</small>` : ""}` : `<span class="muted">—</span>`;
   const pickFor = (slot: string) => {
     const cur = g.slot[slot], locked = slot in g.lock;
-    const opts = g.items.filter(r => r.slots.includes(slot));
+    // own items first, then what the other formal companions carry (choosing one hands it over)
+    const opts = g.pool.filter(r => r.slots.includes(slot) && !(r.owner === who.id && r.inSlot === slot)).sort((a, b) => (a.owner === who.id ? 0 : 1) - (b.owner === who.id ? 0 : 1));
+    const whose = (r: G.PoolRow) => r.owner === who.id ? (r.inSlot ? ` · ${SLOT_NAME[r.inSlot]} 칸` : "") : ` · ${r.ownerName}${r.inSlot ? ` 장착 중` : ` 소지`}`;
     return `<select data-f="gear-${slot}" class="${locked ? "locked" : ""}" title="${locked ? "직접 고른 칸: 새 장비를 얻어도 그대로" : "자동: 가장 좋은 것을 저절로 고름"}">
       <option value="auto" ${!locked ? "selected" : ""}>자동${!locked && cur ? ` · ${esc(cur.name)}` : ""}</option>
       <option value="none" ${g.lock[slot] === "none" ? "selected" : ""}>비움</option>
-      ${opts.map(r => `<option value="${esc(r.key)}" ${locked && g.lock[slot] === r.key ? "selected" : ""}>${esc(r.name)}${r.runes.length ? ` (룬 ${r.runes.length})` : ""}${r.ap ? ` · AP ${r.ap}` : r.damage !== "-" ? ` · ${esc(r.damage)}` : ""}</option>`).join("")}
+      ${cur && locked && g.lock[slot] === cur.key ? `<option value="${esc(cur.key)}" selected>${esc(cur.name)}</option>` : ""}
+      ${opts.map(r => `<option value="${esc(r.owner === who.id ? r.key : r.owner + "|" + r.key)}">${esc(r.name)}${r.runes.length ? ` (룬 ${r.runes.length})` : ""}${r.ap ? ` · AP ${r.ap}` : r.damage !== "-" ? ` · ${esc(r.damage)}` : ""}${esc(whose(r))}</option>`).join("")}
     </select>${locked ? ` <span class="lock" title="직접 고른 칸">고정</span>` : ""}`;
   };
   const figure = LOCS.map(l => { const r = g.slot[l.slot]; return `<div class="gs-loc" style="grid-area:${l.area}"><div class="gs-loc-h"><b>${l.name}</b><span>${l.roll}</span></div><div class="gs-ap">${r?.ap ?? 0}</div><div class="gs-loc-i">${r ? esc(r.name) : "맨몸"}</div></div>`; }).join("");
@@ -660,8 +663,8 @@ function gearView() {
         <table class="gs-table"><tr><th>칸</th><th>무기</th><th>그룹</th><th>거리</th><th>피해</th><th>품질</th><th>운반</th></tr>${weaponRows}</table>
         <h3>장신구 <small class="muted">룬이 새겨진 것 하나만 효과가 있다</small></h3>
         <table class="gs-table"><tr><th>${SLOT_NAME.jewel}</th><td>${pickFor("jewel")}</td><td class="muted">${jewel?.runes.length ? esc(jewel.runes.join(" · ")) : "-"}</td></tr></table>
-        <h3>짐 <small class="muted">칸에 넣지 않은 물건 (전투에 쓰지 않는다)</small></h3>
-        ${g.carried.length ? `<table class="gs-table"><tr><th>물건</th><th>정보</th><th>들어갈 칸</th></tr>${g.carried.map(r => `<tr><td>${nm(r)}</td><td class="muted">${esc([r.ap ? `AP ${r.ap} · ${r.locations}` : "", r.damage !== "-" ? `피해 ${r.damage}` : "", r.qualities !== "-" ? r.qualities : ""].filter(Boolean).join(" · ") || "-")}</td><td class="muted">${r.slots.map(k => SLOT_NAME[k]).join(", ") || "-"}</td></tr>`).join("")}</table>` : `<p class="muted">없음</p>`}
+        <h3>${g.shared ? "공용 짐" : "짐"} <small class="muted">${g.shared ? "정식 동료끼리 나눠 쓰는 물건 중 아무도 칸에 넣지 않은 것 · 위 칸에서 고르면 그 사람에게서 넘겨받는다" : "칸에 넣지 않은 물건 (전투에 쓰지 않는다)"}</small></h3>
+        ${g.carried.length ? `<table class="gs-table"><tr><th>물건</th>${g.shared ? "<th>가진 사람</th>" : ""}<th>정보</th><th>들어갈 칸</th></tr>${g.carried.map(r => `<tr><td>${nm(r)}</td>${g.shared ? `<td class="muted">${esc(r.ownerName)}</td>` : ""}<td class="muted">${esc([r.ap ? `AP ${r.ap} · ${r.locations}` : "", r.damage !== "-" ? `피해 ${r.damage}` : "", r.qualities !== "-" ? r.qualities : ""].filter(Boolean).join(" · ") || "-")}</td><td class="muted">${r.slots.map(k => SLOT_NAME[k]).join(", ") || "-"}</td></tr>`).join("")}</table>` : `<p class="muted">없음</p>`}
       </section>
     </div>
     <p class="muted" style="font-size:13px">칸을 「자동」으로 두면 더 좋은 장비를 얻을 때 저절로 바뀝니다. 직접 고른 칸은 「고정」이 붙고, 다시 「자동」을 고르기 전까지 그대로입니다.</p>
