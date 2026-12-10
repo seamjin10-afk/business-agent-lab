@@ -527,6 +527,9 @@ def main():
     apply_reputation_story(data["events"])
     from angrund_story import apply as apply_angrund_story
     apply_angrund_story(data["events"])
+    from main_dilemma import apply as apply_main_dilemma, apply_replies   # last: the 72 main events' choices replaced whole
+    apply_main_dilemma(data["events"])
+    apply_replies()
     EVP.write_text(normalize(json.dumps(data, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
 
     rd = json.loads(REGP.read_text(encoding="utf-8"))
