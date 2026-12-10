@@ -36,7 +36,6 @@ export interface Member {
   joinedTurn: number;
   race?: Race;
   portrait?: string;       // player's picture (data URL, 300x400); default art otherwise
-  growth?: "auto" | "manual";  // auto: XP goes into the career's characteristics each turn
   companion?: string;      // a quest companion's id (data/companions.json)
   temp?: boolean;          // with the company for the current quest only
   support?: boolean;       // a temporary companion beyond the 4 fighters: backs the others up instead
@@ -270,24 +269,19 @@ export function randomCharacter(opts: { species?: string; careerId?: string; nam
 }
 
 /** Spends XP on the cheapest legal characteristic/skill advances of the current career level. */
-/** Skills a member of that career leans on to fight or cast; they are bought alongside the main characteristics. */
-const MAIN_SKILL = /^(Melee|Ranged|Dodge|Channelling|Language \(Magick\)|Pray|Endurance|Cool)\b/;
-/** Spends a member's XP the way a player building the role would (user 2026-12-10), instead of the cheapest thing first:
- *  the career's characteristics — the main ones, bought at the career's half price — cheapest first, with the fighting /
- *  casting skills as their equals; other career skills only while they cost under half the next main step; the rest is
- *  saved for the next step. Talents are not bought automatically yet (the user wants to settle that after the rest). */
-export function autoSpend(run: Run | null, s: any, keep = 0) {
-  const failed = new Set<string>();
-  for (let guard = 0; guard < 400; guard++) {
-    const xp = s.xp - keep, main: { type: string; key: string; cost: number }[] = [], side: typeof main = [];
-    for (const k of E.availableStats(R, s)) { const c = E.advancementCost(R, s, "stat", k); if (c != null) main.push({ type: "stat", key: k, cost: c }); }
-    for (const k of E.availableSkills(R, s)) { const key = E.resolve(s, k); if (/\bAny\b/.test(key) || failed.has(key)) continue; const c = E.advancementCost(R, s, "skill", key); if (c == null) continue; (MAIN_SKILL.test(key) ? main : side).push({ type: "skill", key, cost: c }); }
-    const nextMain = main.length ? Math.min(...main.map(o => o.cost)) : Infinity;
-    const pool = [...main.filter(o => o.cost === nextMain), ...side.filter(o => o.cost <= nextMain * 0.5)].filter(o => o.cost <= xp);
-    if (!pool.length) return;
-    const min = Math.min(...pool.map(o => o.cost)), cheapest = pool.filter(o => o.cost === min);
-    const o = run ? pick(run, cheapest) : cheapest[0];
-    try { E.buy(R, s, o.type, o.key); } catch { if (o.type === "stat") return; failed.add(o.key); }
+/** The career's main characteristic a member would raise next: the cheapest of those the career buys at half price. */
+function nextMainStat(s: any): { key: string; cost: number } | null {
+  const opts = (E.availableStats(R, s) as string[]).map(k => ({ key: k, cost: E.advancementCost(R, s, "stat", k) as number | null })).filter(o => o.cost != null) as { key: string; cost: number }[];
+  if (!opts.length) return null;
+  const min = Math.min(...opts.map(o => o.cost));
+  return opts.filter(o => o.cost === min).sort((a, b) => baseStat(s, a.key) - baseStat(s, b.key))[0];
+}
+/** Spends a member's XP on the career's main characteristics only (user 2026-12-10): the cheapest step first, the lower
+ *  characteristic on a tie; what does not reach the next step is saved. No skills; talents are still to be settled. */
+export function autoSpend(_run: Run | null, s: any, keep = 0) {
+  for (let guard = 0; guard < 200; guard++) {
+    const o = nextMainStat(s); if (!o || o.cost > s.xp - keep) return;
+    try { E.buy(R, s, "stat", o.key); } catch { return; }
   }
 }
 
@@ -1909,47 +1903,26 @@ function bondChange(run: Run, id: string, n: number, key: string, why?: string):
 // ---------------------------------------------------------------- growth
 
 /**
- * "auto" members spend XP every turn on their career's characteristic advances (cheapest
- * first) and step up a career level when the tracker is full; "manual" members are left for
- * the player (the screen marks them when something is affordable).
+ * Every member spends XP every turn on the career's main characteristics only (cheapest step
+ * first) and steps up a career level when the tracker is full. There is no manual buying
+ * (user 2026-12-10: the growth screen was removed).
  */
 function autoGrowth(run: Run): string[] {
   const notes: string[] = [];
   for (const m of run.members) {
-    if ((m.growth ?? "auto") !== "auto") continue;
     const s = m.state, bought: string[] = [];
     for (let guard = 0; guard < 50; guard++) {
       const need = E.promotionNeed(s);
       if (need && s.tracker >= need && s.xp >= 100 && s.level < E.maxLevel(R, s) && !promoteBlock(s)) {
         try { E.promote(s, R); ensureMount(s); bought.push(`승급 → ${careerLevelName(s)}`); continue; } catch { /* not allowed yet */ }
       }
-      // characteristics and skills of the career, cheapest first: skills are what fill the tracker for a promotion
-      const opts = [
-        ...E.availableStats(R, s).map((k: string) => ({ t: "stat", k, c: E.advancementCost(R, s, "stat", k), n: statName(k) })),
-        ...E.availableSkills(R, s).map((k: string) => { const key = E.resolve(s, k); return { t: "skill", k: key, c: E.advancementCost(R, s, "skill", key), n: skillName(key) }; }),
-      ].filter((o: any) => o.c != null && o.c <= s.xp);
-      if (!opts.length) break;
-      const min = Math.min(...opts.map((o: any) => o.c)), o = opts.filter((x: any) => x.c === min).sort((a: any, b: any) => (a.t === b.t ? 0 : a.t === "skill" ? -1 : 1))[0];
-      try { E.buy(R, s, o.t, o.k); bought.push(o.n); } catch { break; }
+      // the career's main characteristics only, the cheapest step first (user 2026-12-10: no skills; talents to be settled)
+      const o = nextMainStat(s); if (!o || o.cost > s.xp) break;
+      try { E.buy(R, s, "stat", o.key); bought.push(statName(o.key)); } catch { break; }
     }
     if (bought.length) notes.push(`${nameOf(m)} · 자동 성장: ${bought.join(", ")}`);
   }
   return notes;
-}
-
-/** Cheapest advance a member could buy now (for the "성장 가능" mark), or null. */
-export function canGrow(m: Member): boolean {
-  const s = m.state;
-  const costs = [
-    ...E.availableStats(R, s).map((k: string) => E.advancementCost(R, s, "stat", k)),
-    ...E.availableSkills(R, s).map((k: string) => E.advancementCost(R, s, "skill", E.resolve(s, k))),
-  ].filter((c: any) => c != null);
-  return costs.some((c: number) => c <= s.xp);
-}
-
-export function setGrowth(run: Run, memberId: string, mode: "auto" | "manual") {
-  const m = run.members.find(x => x.id === memberId);
-  if (m) m.growth = mode;
 }
 
 /** Resources at a moment, to show what a choice changed ("이전 → 이후"). */

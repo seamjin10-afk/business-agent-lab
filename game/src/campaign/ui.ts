@@ -1,4 +1,4 @@
-// Campaign screens (DOM): title, company creation, the event loop, party, growth, shop,
+// Campaign screens (DOM): title, company creation, the event loop, party, shop,
 // battle hand-off and endings. All rules live in engine.ts; this file only shows them.
 import Phaser from "phaser";
 import { E, I18N } from "../rules/engine.js";
@@ -41,7 +41,7 @@ const REGION_BG: Record<string, string> = { empire: "event-empire-town", ulthuan
 
 // ------------------------------------------------------------------ state
 
-type View = "title" | "create" | "forge" | "play" | "growth" | "shop";
+type View = "title" | "create" | "forge" | "play" | "shop";
 const ui = {
   view: "title" as View,
   run: null as G.Run | null,
@@ -50,7 +50,6 @@ const ui = {
   before: null as ReturnType<typeof G.snapshot> | null,  // resources before that choice/battle
   fightAuto: false,
   tab: "journal" as "party" | "journal" | "log",
-  growthMember: "",
   shopMember: "",
   shopTab: "buy" as "buy" | "sell",
   draft: [] as (any | null)[],         // company being created: [hero, companions...]
@@ -107,13 +106,12 @@ function render() {
   if (ui.view === "title") root.innerHTML = titleView();
   else if (ui.view === "create") root.innerHTML = createView();
   else if (ui.view === "forge" && ui.forge) root.innerHTML = forgeView(ui.forge, ui.forge.slot === 0 ? "주인공" : `동료 ${ui.forge.slot}`, sp => art(SPECIES_ART[sp]) || "");
-  else if (ui.view === "growth") root.innerHTML = bar() + growthView();
   else if (ui.view === "shop") root.innerHTML = bar() + shopView();
   else root.innerHTML = bar() + playView();
   paintPhoto(ui.view === "forge" ? ui.forge : ui.photoEdit);   // the portrait preview is drawn on its canvas after the page
   bind(root);
   // the whole screen darkens with the world: 0 고요 · 1 불안 · 2 암흑 · 3 종말 직전 (title and creation stay clean)
-  document.body.dataset.doom = ui.run && !ui.run.ended && ["play", "growth", "shop"].includes(ui.view) ? String(G.doomTier(ui.run.doom)) : "0";
+  document.body.dataset.doom = ui.run && !ui.run.ended && ["play", "shop"].includes(ui.view) ? String(G.doomTier(ui.run.doom)) : "0";
   if (ui.view === "play" && ui.step?.kind === "fight" && ui.cutin !== ui.step.fight) { ui.cutin = ui.step.fight; bossCutin(ui.step.fight); }
 }
 
@@ -230,7 +228,6 @@ function bar() {
     <button class="quiet" data-act="map">지도</button>
     <button class="quiet" data-act="play">모험</button>
     <button class="quiet" data-act="shop">상점</button>
-    <button class="quiet ${run.members.some(m => m.growth === "manual" && G.canGrow(m)) ? "attn" : ""}" data-act="growth">성장</button>
     <button class="quiet" data-act="export">저장 파일</button>
     <button class="quiet" data-act="title">타이틀</button>
   </div>`;
@@ -351,7 +348,7 @@ function guideView() {
     <li><b>시간은 저절로 흐릅니다</b> (x1이면 1년에 1분). 메인 이야기·대형 퀘스트·전투 같은 <b>큰 선택</b>에서는 멈추고, <b>작은 일</b>은 주인공의 성향대로 저절로 처리되어 기록에 남습니다. 스페이스로 일시정지, 1~5로 배속.</li>
     <li><b>이야기</b>: 지역마다 큰 줄기의 메인 이야기가 있고, 그 사이에 작은 사건이 끼어듭니다. 진행 상황은 오른쪽 <b>일지</b>와 위쪽 <b>지도</b>에서 볼 수 있습니다.</li>
     <li><b>선택지</b> 아래 작은 꼬리표는 무엇이 달라질지 알려 주는 암시입니다 (평판 ▲▼, 전투 등).</li>
-    <li><b>모험단</b>은 왼쪽에 늘 보입니다. 모은 경험치는 직업에 맞게 저절로 쓰입니다 (위쪽 <b>성장</b>에서 직접 살 수도 있습니다).</li>
+    <li><b>모험단</b>은 왼쪽에 늘 보입니다. 모은 경험치는 매 턴 직업의 주력 능력치에 저절로 쓰이고, 승급 칸이 차면 저절로 승급합니다.</li>
     <li><b>엔데버</b>: 2개월마다 단원이 능력치 하나를 1씩 단련합니다. 초상화 아래 능력치 단추를 누르면 그 능력치를 단련합니다. <b>직업 변경</b>은 그 턴의 단련 대신 경험치를 내고 다른 일반 직업으로 바꿉니다. 아이언 브레이커·소드마스터 같은 <b>상위 직업</b>은 이야기 속 전직 사건으로만 됩니다.</li>
     <li><b>전투</b>에서 지면 한 번은 그 전투를 다시 치를 수 있습니다.</li>
     <li><b>평판</b>을 쌓으면 그 종족의 지원과 보답, 대형 퀘스트가 열립니다. <b>파멸</b>은 카오스를 막지 못했을 때 오릅니다.</li>
@@ -592,35 +589,6 @@ function journalView() {
   }).join("") || `<p class="muted">아직 기록된 이야기가 없습니다.</p>`;
 }
 
-// ------------------------------------------------------------------ growth
-
-function growthView() {
-  const run = ui.run!;
-  const m = run.members.find(x => x.id === ui.growthMember) ?? run.members[0];
-  ui.growthMember = m.id;
-  const s = m.state;
-  const row = (type: string, key: string, label: string, cur: string) => {
-    const cost = E.advancementCost(R, s, type, key);
-    return `<tr><td>${esc(label)}</td><td>${cur}</td><td>${cost ?? "-"}</td><td><button style="padding:2px 10px" data-act="buy-${type}-${encodeURIComponent(key)}" ${cost == null || cost > s.xp ? "disabled" : ""}>성장</button></td></tr>`;
-  };
-  const stats = E.availableStats(R, s).map((k: string) => row("stat", k, G.statName(k), String(G.totalStat(s, k)))).join("");
-  const ranks = E.skillRanks(s);
-  const skills = E.availableSkills(R, s).map((k: string) => { const key = E.resolve(s, k); return row("skill", key, G.skillName(key), `+${(ranks[key] || 0) * 5}`); }).join("");
-  const talents = E.availableTalents(R, s).map((k: string) => row("talent", k, G.talentName(k), E.selectedTalents(s).includes(k) ? "보유" : "")).join("");
-  const need = E.promotionNeed(s);
-  return `<div class="sheet">
-    <div class="row">${run.members.map(x => `<button class="${x.id === m.id ? "primary" : ""}" data-act="grow-${x.id}">${esc(G.nameOf(x))}</button>`).join("")}</div>
-    <div class="grid2" style="margin-top:12px">
-      <div class="card"><h2>${esc(G.nameOf(m))} <small class="muted">${esc(careerName(s))}</small></h2>${sheet(s)}
-        <p>경험치 <b>${s.xp}</b> · 성장 추적 ${s.tracker}/${need || "-"}
-        <button data-act="promote" ${need && s.tracker >= need && s.xp >= 100 ? "" : "disabled"}>다음 커리어 단계로 승급 (경험치 100)</button></p>
-        ${ui.error ? `<p class="err">${esc(ui.error)}</p>` : ""}</div>
-      <div class="card"><h3>능력치</h3><table class="list"><tr><th>항목</th><th>현재</th><th>경험치</th><th></th></tr>${stats}</table>
-        <h3>기술</h3><table class="list"><tr><th>항목</th><th>현재</th><th>경험치</th><th></th></tr>${skills}</table>
-        <h3>재능</h3><table class="list"><tr><th>항목</th><th></th><th>경험치</th><th></th></tr>${talents}</table></div>
-    </div></div>`;
-}
-
 // ------------------------------------------------------------------ shop
 
 /** The black marketeer: this visit's cheap goods and a designated order (double price, next turn). */
@@ -752,7 +720,6 @@ function act(name: string, el: HTMLElement) {
     if (name === "play") return go("play");
     if (name === "map") { const m = $("#map-layer"); if (m) { m.remove(); return; } document.body.insertAdjacentHTML("beforeend", mapLayer()); (document.querySelector("#map-layer") as HTMLElement).onclick = () => document.querySelector("#map-layer")?.remove(); return; }
     if (name === "shop") return go("shop");
-    if (name === "growth") return go("growth");
     if (name === "export" && run) return download(`old-world-company-${run.turn}.json`, G.save(run));
     if (name === "add-slot") { ui.draft.push(null); return render(); }
     if (name.startsWith("forge-")) { ui.forge = newForge(Number(name.slice(6))); return go("forge"); }
@@ -840,14 +807,6 @@ function act(name: string, el: HTMLElement) {
       save(); return render();
     }
     if (name.startsWith("rune-cancel-")) { G.cancelRuneJob(run, name.slice(12)); save(); return render(); }
-    if (name.startsWith("grow-")) { ui.growthMember = name.slice(5); return render(); }
-    if (name.startsWith("growfor-")) { ui.growthMember = name.slice(8); return go("growth"); }
-    if (name.startsWith("buy-")) {
-      const [, type, key] = name.match(/^buy-(\w+)-(.*)$/)!;
-      const m = run.members.find(x => x.id === ui.growthMember)!;
-      E.buy(R, m.state, type, decodeURIComponent(key)); save(); return render();
-    }
-    if (name === "promote") { const m = run.members.find(x => x.id === ui.growthMember)!; const why = G.promoteBlock(m.state); if (why) throw Error(why); E.promote(m.state, R); G.ensureMount(m.state); save(); return render(); }
     if (name.startsWith("shopfor-")) { ui.shopMember = name.slice(8); return render(); }
     if (name.startsWith("shoptab-")) { ui.shopTab = name.slice(8) as "buy" | "sell"; return render(); }
     if (name.startsWith("sellitem-")) {
@@ -904,9 +863,6 @@ function bind(root: HTMLElement) {
     fillCareers(root, i);
   });
   root.querySelectorAll<HTMLSelectElement>("[data-f='start-region']").forEach(sel => { sel.onchange = () => { ui.startRegion = sel.value; }; });
-  root.querySelectorAll<HTMLSelectElement>("[data-f^='growth-']").forEach(sel => {
-    sel.onchange = () => { if (ui.run) { G.setGrowth(ui.run, sel.dataset.f!.slice(7), sel.value as any); save(); render(); } };
-  });
   root.querySelectorAll<HTMLSelectElement>("[data-f^='endeavour-']").forEach(sel => {
     sel.onchange = () => { if (ui.run) { G.setEndeavour(ui.run, sel.dataset.f!.slice(10), sel.value); save(); } };
   });
