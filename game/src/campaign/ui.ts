@@ -102,6 +102,20 @@ export function boot() {
 function go(view: View) { ui.view = view; ui.error = ""; render(); window.scrollTo(0, 0); }
 
 function render() {
+  try { draw(); } catch (e: any) {
+    // never leave a black page: say what failed and offer a way out (a save from an older version, a broken state)
+    console.error(e);
+    $("#camp").innerHTML = `<div class="title"><div class="card"><h2>화면을 그리다 문제가 생겼습니다</h2>
+      <p class="muted">${esc(String(e?.message || e))}</p>
+      <div class="row" style="justify-content:center"><button class="primary" data-act="title">타이틀로</button><button data-act="wipe-save">브라우저에 남은 저장 지우기</button></div></div></div>`;
+    $("#camp").querySelectorAll<HTMLElement>("[data-act]").forEach(el => el.onclick = () => {
+      if (el.dataset.act === "wipe-save") { if (!confirm("브라우저에 저장된 모험을 지웁니다. 계속할까요?")) return; try { localStorage.removeItem(SAVE_KEY); } catch { /* fine */ } }
+      ui.run = null; ui.step = null; ui.outcome = null; ui.view = "title"; render();
+    });
+  }
+}
+
+function draw() {
   const root = $("#camp");
   if (ui.view === "title") root.innerHTML = titleView();
   else if (ui.view === "create") root.innerHTML = createView();
@@ -137,6 +151,14 @@ function bossVictory(f: G.FightRequest, chips: string[] = []) {
 
 // ------------------------------------------------------------------ title
 
+/** The title's "continue" label; a save whose hero has died (the story ended) has no hero to name. */
+function savedLabel(saved: G.Run): string {
+  try {
+    const hero = G.hero(saved);
+    return hero && !saved.ended ? `이어하기 · ${esc(G.dateLabel(saved))} · ${esc(G.nameOf(hero))}` : `지난 모험의 결말 보기 · ${esc(G.dateLabel(saved))}`;
+  } catch { return "지난 저장 열기"; }
+}
+
 function titleView() {
   const saved = loadSaved();
   return `<div class="title-bg" style="background-image:url('${uiArt("title")}')"></div><div class="title">
@@ -144,7 +166,7 @@ function titleView() {
     <p class="muted">워해머 판타지 세계에서 모험단을 이끌고 스무 해를 살아남는 이야기</p>
     <div class="card">
       <button class="primary" data-act="new">새 모험단</button>
-      ${saved ? `<button data-act="continue">이어하기 · ${esc(G.dateLabel(saved))} · ${esc(G.nameOf(G.hero(saved)))}</button>` : ""}
+      ${saved ? `<button data-act="continue">${savedLabel(saved)}</button>` : ""}
       <label class="row" style="justify-content:center"><span class="muted">저장 파일 불러오기</span><input type="file" accept=".json" data-act="import"></label>
       <a class="muted" href="battle.html">전투 시험 화면</a>
     </div></div>`;
