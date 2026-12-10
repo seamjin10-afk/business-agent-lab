@@ -8,6 +8,7 @@
 import { A, C, D, E, X, CATALOG, MOUNTS, I18N } from "../rules/engine.js";
 import { rules as R, ownedItems, autoEquip, runeForms, isBanner, setEquipSlot, slotsFor, EQUIP_SLOTS, transferItem } from "../rules/builder.js";
 import CFG from "./data/config.json";
+import { sceneAside, partyExchange, canTalkAfter } from "./partyDialogue";   // GPT banter (2026-12-10)
 import REG from "./data/regions.json";
 import EVD from "./data/events.json";
 import END from "./data/endings.json";
@@ -150,6 +151,7 @@ export interface FightRequest {
   note?: string;           // shown before the fight (a rare stronger foe, ...)
   solo?: string;           // alone: only half the enemies came (config.solo.enemyShare)
   eventXp?: number;        // the event's own resolution reward, paid on a win (config.rewards.event)
+  dialogueSource?: { id: string; index: number };   // the event and choice that led here: party talk follows a win
 }
 
 export interface Outcome { text: string; chips: string[]; roll?: Roll; fight?: FightRequest }
@@ -881,6 +883,8 @@ export function choose(run: Run, i: number): Outcome {
   // resolving the event pays by what it was (config.rewards.event); an event that turns into a fight pays when it is won
   const reward = eventReward(ev, res, !roll || roll.ok), fxs = res?.fx;
   const fight = applyFx(run, reward && fxs && !fxs.fight ? { ...fxs, xp: (fxs.xp || 0) + reward } : fxs, ev.kind, chips);
+  if (fight) fight.dialogueSource = { id: ev.id, index: i };
+  else text = withBanter(run, text, ev.id, i, !roll || roll.ok);
   if (fight && reward) fight.eventXp = reward;
   log(run, `${said}${roll ? (roll.ok ? " (성공)" : " (실패)") : ""}`, ev.kind);
   if (fight) { if (ev.kind === "main") fight.mainEvent = ev.id; run.pending = { kind: "fight", fight }; }
@@ -1398,7 +1402,44 @@ export function finishFight(run: Run, r: FightResult): Outcome {
     else if (f.mainEvent) { run.nextMain = run.turn + 1 + config.main.gapMax; chips.push("이 일은 아직 끝나지 않았다"); }
     log(run, `${f.label} 패배 (전멸)`, "fight");
   }
+  const source = f.dialogueSource;
+  if (source) text = withBanter(run, text, source.id, source.index, !wipe);
   return { text, chips };
+}
+
+/**
+ * Party banter (GPT, OWC_OldWorld_Banter, 2026-12-10; the banter file wins over older lines). After the first choice of
+ * e02/k06/u06/k14/e10/u14 succeeds, a companion of the matching folk whose affinity is under 70 has one argument on the
+ * spot; at the chapter pauses (u/k/e 04, 08, … 24 and the Eight Peaks finale) the hero and the least-heard companion
+ * trade lines that follow their affinity (under 45 · under 70 · 70 and over). Lines only: the choice's own effects stand.
+ */
+function withBanter(run: Run, text: string, id: string, index: number, success: boolean): string {
+  const lead = run.members.find(m => m.hero); if (!lead) return text;
+  const species = lead.state.species, out = [text];
+  const affinity = (m: Member) => m.companion ? run.companions?.[m.companion]?.bond ?? m.trust : m.trust;
+  const asideKey = "camp-aside-" + id;
+  if (success && index === 0 && !run.flags[asideKey]) {
+    for (const peer of run.members.filter(m => !m.hero)) {
+      const ex = sceneAside(id, species, peer.state.species, affinity(peer));
+      if (!ex) continue;
+      const [leadFirst, first, reply, last] = ex, [a, b] = leadFirst ? [lead, peer] : [peer, lead];
+      for (const [who, line] of [[a, first], [b, reply], [a, last]] as const) out.push(`${nameOf(who)} — “${line}”`);
+      run.flags[asideKey] = 1; break;
+    }
+  }
+  if (canTalkAfter(id, success) && !run.flags["party-talk-scene-" + id]) {
+    const peers = run.members.filter(m => !m.hero).sort((a, b) => (run.flags["party-talk-count-" + a.id] || 0) - (run.flags["party-talk-count-" + b.id] || 0));
+    for (const peer of peers) {
+      const t = affinity(peer), pair = partyExchange(species, peer.state.species, t);
+      const heard = `party-talk-heard-${species}-${peer.state.species}-${t < 45 ? 0 : t < 70 ? 1 : 2}`;
+      if (!pair || run.flags[heard]) continue;
+      out.push(`${nameOf(lead)} — “${pair[0]}”`, `${nameOf(peer)} — “${pair[1]}”`);
+      run.flags[heard] = 1; run.flags["party-talk-scene-" + id] = 1;
+      run.flags["party-talk-count-" + peer.id] = (run.flags["party-talk-count-" + peer.id] || 0) + 1;
+      break;
+    }
+  }
+  return out.filter(Boolean).join("\n\n");
 }
 
 function gainFate(run: Run, n: number, why: string): string[] {
