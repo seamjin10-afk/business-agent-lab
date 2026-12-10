@@ -4,7 +4,7 @@
 // greys, darkens and shakes, the text is staged letter by letter, a "속보" line gives the outcome, and the sound is
 // synthesized on the spot (no audio files). Click: skip to the last tableau; click again (or at the end): close.
 
-import { glow, blockWall, stoneFloor, FLOOR_SEWER, rat, warpstone, greenskinRank, warBanner, mountains, skull, bloodRun, FLOOR_ROT, plagueBell, fly, smoothPath, FLOOR_ARCANE, flameTongue, feather, longship, lightning, swell, dragonFlying, dragonHead, crag, stoneBlock, lantern, dwarfRune, dwarfShieldman } from "./fxart";
+import { glow, blockWall, stoneFloor, FLOOR_SEWER, rat, warpstone, greenskinRank, warBanner, mountains, skull, bloodRun, FLOOR_ROT, plagueBell, fly, smoothPath, FLOOR_ARCANE, flameTongue, feather, longship, lightning, swell, dragonFlying, dragonHead, crag, stoneBlock, lantern, dwarfRune, angrundBanner, STATUE_PIECES, polyPath } from "./fxart";
 type Ctx = CanvasRenderingContext2D;
 export interface V { c: Ctx; W: number; H: number; D: number; t: number; dt: number; idle: number; G: HTMLElement | null; o: HTMLElement; S: any; q: (s: string) => HTMLElement | null }
 export interface Scene { T: number; hold?: boolean; card: number; html: (d: any) => string; init?: (v: V, d: any) => void; frame: (v: V, d: any) => void; sound?: (s: Snd, d: any) => void }
@@ -1052,95 +1052,101 @@ const tunnel: Scene = {
   sound(s) { s.skitter(0, 1.2, 120, 0.1); s.rumble(0.9, 1.8, 0.6); for (let i = 0; i < 14; i++) s.noise(1.05 + i * 0.09, 0.25, "lowpass", 700, 120, 0.35); for (let i = 0; i < 5; i++) s.chime(2.75 + i * 0.25, 660 * Math.pow(1.122, i)); s.chime(3.3, 990); s.dawn(3.6); },
 };
 
-/** Skarsnik: the green wave breaks on a dwarf shield wall, the prodder's light dies, dawn over the Eight Peaks and the banner. */
-const PEAKS = [[0, 0.62], [0.08, 0.5], [0.15, 0.58], [0.23, 0.42], [0.31, 0.55], [0.38, 0.47], [0.46, 0.57], [0.5, 0.36], [0.54, 0.57], [0.62, 0.45], [0.7, 0.56], [0.77, 0.4], [0.85, 0.55], [0.92, 0.48], [1, 0.6]];
+/** Skarsnik defeated — Karak Eight Peaks reclaimed (user's call, 2026-12-10). Before dawn in the basin ringed by the eight
+ *  peaks: Death's Crossing broken, the East Gate a heap of stone, the ancestor statues thrown down, greenskin rags on the
+ *  ruins and fires smouldering. The dwarfs plant Clan Angrund's banner on the heap and it unfurls in the first light. Then the
+ *  hold comes back piece by piece: the rags fall, the bridge is closed with new stone, the statues rise and are made whole,
+ *  the gate is raised again and light pours from it, braziers are lit along the bridge one by one and the runes wake. */
+const EIGHT = [[0, 0.35], [0.06, 0.62], [0.12, 0.45], [0.19, 0.82], [0.26, 0.5], [0.33, 0.7], [0.4, 0.48], [0.47, 0.95], [0.53, 0.6], [0.6, 0.78], [0.67, 0.5], [0.74, 0.88], [0.8, 0.52], [0.87, 0.7], [0.93, 0.5], [1, 0.62]];
+const BROKEN = ["chest", "armL", "armR", "hammer", "beard", "head"];
 const banner: Scene = {
   T: 6.4, hold: true, card: 4.1, html: victoryHtml,
-  init(v) { const r = rng(113); v.S.spray = [] as P[]; v.S.spark = [] as P[]; v.S.r = r; v.S.burst = false;
-    v.S.horde = [...Array(500)].map(() => ({ x: (r() * 2 - 1) * (0.2 + r() * 1.6), z0: r() * 10, back: 0.6 + r() * 0.8, ph: r() * 9, hue: 85 + r() * 40, l: 22 + r() * 18 })); },
+  init(v) {
+    const r = rng(113), { W, H } = v, B = Math.min(W / 1200, H / 750), port = W < H;
+    const gb = H * (port ? 0.56 : 0.63), gw = Math.min(W * (port ? 0.36 : 0.22), H * 0.28), gh = gw * 0.95, u = gh * (port ? 0.85 : 1.0), sx = gw * (port ? 0.95 : 1.28);
+    Object.assign(v.S, { r, B, gb, gw, gh, u, sx, dust: [] as P[], spark: [] as P[], smoke: [] as P[] });
+    // the statues: each broken piece lies somewhere on the terrace until it flies back
+    v.S.statues = [-1, 1].map((side, si) => ({ x: W / 2 + side * sx, pieces: STATUE_PIECES.map((pc, i) => ({ pc, broken: BROKEN.includes(pc.id), bx: (r() - 0.5) * 1.6 * u * 0.6 + side * u * 0.15, by: -0.05 * u, brot: (r() - 0.5) * 3, at: 2.0 + si * 0.25 + i * 0.09 + r() * 0.05, landed: false })) }));
+    // the gate's pieces, and the heap of stone that stands for it while it is down
+    v.S.gate = [["pillarL", -0.43, -0.48, 0.14, 0.96], ["pillarR", 0.43, -0.48, 0.14, 0.96], ["lintel", 0, -0.98, 1.0, 0.12], ["pediment", 0, -1.09, 0.7, 0.1]].map(([id, x, y, w, h], i) => ({ id, x, y, w, h, bx: (r() - 0.5) * 1.1, by: -0.06 - r() * 0.1, brot: (r() - 0.5) * 1.4, at: 2.65 + i * 0.12, landed: false }));
+    v.S.heap = [...Array(26)].map((_, i) => ({ x: (r() - 0.5) * 1.0, y: -0.04 - Math.pow(r(), 1.6) * 0.55 * (1 - Math.abs((i % 9) / 8 - 0.5)), w: 0.12 + r() * 0.12, h: 0.06 + r() * 0.05, rot: (r() - 0.5) * 0.8, seed: Math.floor(r() * 9999) }));
+    v.S.gaps = [{ v: 0.3, at: 1.6 }, { v: 0.62, at: 1.85 }];
+    v.S.braziers = [0.92, 0.72, 0.5, 0.3, 0.13].map((vv, i) => ({ v: vv, at: 3.0 + i * 0.17 }));
+    v.S.totems = [-0.3, 0.05, 0.35].map((x, i) => ({ x, at: 1.2 + i * 0.12, dir: i % 2 ? 1 : -1 }));
+    v.S.fires = [...Array(9)].map(() => ({ x: (r() - 0.5) * 1.6, v: r() * 0.9, ph: r() * 9 }));
+  },
   frame(v) {
-    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle, hitT = 0.9, hit = pulse(t, hitT, 0.12);
-    react(v, 0.85 * (1 - seg(t, 3, 5)), 0.55 * (1 - seg(t, 2.5, 4.5)), 0.9 * hit);
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.8 * hit);
-    const dawn = io(seg(t, 2.3, 4.6)); dawnSky(v, dawn, null); dim(v, 0.92 * (1 - dawn), "5,4,3");
-    // the Eight Peaks, lit from the top as the sun comes
-    const pk = (u: number) => { for (let i = 1; i < PEAKS.length; i++) if (u <= PEAKS[i][0]) { const [a0, h0] = PEAKS[i - 1], [a1, h1] = PEAKS[i]; return lerp(h0, h1, (u - a0) / (a1 - a0)); } return 0.6; };
-    mountains(c, W, H * 0.66, H * 0.36, PEAKS.map(([u, h]) => [u, 1 - (h - 0.36) / 0.3]), `rgb(${Math.round(lerp(10, 70, dawn))},${Math.round(lerp(8, 56, dawn))},${Math.round(lerp(14, 74, dawn))})`, `rgba(255,${Math.round(lerp(200, 225, dawn))},${Math.round(lerp(200, 180, dawn))},${0.25 + 0.6 * dawn})`, 1);
-    c.fillStyle = `rgb(${lerp(6, 34, dawn)},${lerp(5, 26, dawn)},${lerp(8, 38, dawn)})`; c.beginPath(); c.moveTo(0, H); PEAKS.forEach(([u, h]) => c.lineTo(u * W, h * H + H * 0.1)); c.lineTo(W, H); c.closePath(); c.fill();
-    if (dawn > 0) { c.save(); c.strokeStyle = `rgba(255,205,120,${0.8 * dawn})`; c.lineWidth = 2.5 * D; c.shadowColor = "rgba(255,190,100,.9)"; c.shadowBlur = 10 * D; c.beginPath(); PEAKS.forEach(([u, h], i) => { const y = h * H + H * 0.1; i ? c.lineTo(u * W, y) : c.moveTo(u * W, y); }); c.stroke(); c.restore(); }
-    // the hold's great gate at the foot of the peaks: two bearded ancestor faces cut in the rock, light behind the doors
-    const gx = W * 0.5, gb = H * 0.68, gw = Math.min(W * 0.3, H * 0.46), gh = gw * 0.42, stone = `rgb(${Math.round(lerp(14, 70, dawn))},${Math.round(lerp(12, 60, dawn))},${Math.round(lerp(14, 58, dawn))})`;
-    // the rock the gate is cut into: a shoulder of the middle peak, and the ground before it
-    const rock = `rgb(${Math.round(lerp(6, 34, dawn))},${Math.round(lerp(5, 26, dawn))},${Math.round(lerp(8, 38, dawn))})`;
-    c.fillStyle = rock; poly(c, [[gx - gw * 0.9, H], [gx - gw * 0.7, gb - gh * 1.0], [gx - gw * 0.3, gb - gh * 1.25], [gx, gb - gh * 1.18], [gx + gw * 0.3, gb - gh * 1.3], [gx + gw * 0.72, gb - gh * 1.0], [gx + gw * 0.92, H]]); c.fill();
-    if (dawn > 0) { c.save(); c.strokeStyle = `rgba(255,205,120,${0.6 * dawn})`; c.lineWidth = 2 * D; c.beginPath(); c.moveTo(gx - gw * 0.7, gb - gh * 1.0); c.lineTo(gx - gw * 0.3, gb - gh * 1.25); c.lineTo(gx, gb - gh * 1.18); c.lineTo(gx + gw * 0.3, gb - gh * 1.3); c.lineTo(gx + gw * 0.72, gb - gh * 1.0); c.stroke(); c.restore(); }
-    c.fillStyle = stone; c.fillRect(gx - gw / 2, gb - gh, gw, gh); c.fillRect(gx - gw * 0.56, gb - gh * 0.25, gw * 1.12, gh * 0.25);
-    c.fillStyle = rock; for (let k = 0; k < 3; k++) c.fillRect(gx - gw * (0.62 + k * 0.08), gb + k * gh * 0.12, gw * (1.24 + k * 0.16), gh * 0.12);
-    c.fillRect(0, gb + gh * 0.36, W, H);
-    const door = oc(seg(t, 2.6, 3.4));
-    for (const side of [-1, 1]) { // ancestor faces: helm, brow, nose, a long beard
-      const fx = gx + side * gw * 0.3, fy = gb - gh * 0.72, fs = gh * 0.32;
-      c.fillStyle = `rgb(${Math.round(lerp(20, 95, dawn))},${Math.round(lerp(18, 82, dawn))},${Math.round(lerp(18, 70, dawn))})`;
-      c.beginPath(); c.arc(fx, fy, fs * 0.8, Math.PI, 0); c.fill(); c.fillRect(fx - fs * 0.85, fy - fs * 0.05, fs * 1.7, fs * 0.22);
-      poly(c, [[fx - fs * 0.75, fy + fs * 0.25], [fx + fs * 0.75, fy + fs * 0.25], [fx + fs * 0.5, fy + fs * 1.9], [fx, fy + fs * 2.1], [fx - fs * 0.5, fy + fs * 1.9]]); c.fill();
-      c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(fx - fs * 0.5, fy + fs * 0.25, fs * 0.32, fs * 0.12); c.fillRect(fx + fs * 0.18, fy + fs * 0.25, fs * 0.32, fs * 0.12);
-      poly(c, [[fx, fy + fs * 0.3], [fx - fs * 0.12, fy + fs * 0.7], [fx + fs * 0.12, fy + fs * 0.7]]); c.fill();
-      c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 2 * D; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(fx + k * fs * 0.18, fy + fs * 0.9); c.lineTo(fx + k * fs * 0.12, fy + fs * 1.85); c.stroke(); }
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle, { B, gb, gw, gh, u } = S, cx = W / 2;
+    react(v, 0.85 * (1 - seg(t, 3, 5)), 0.55 * (1 - seg(t, 2.5, 4.5)), 0.15 * pulse(t, 0.85, 0.1));
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+    const dawn = io(seg(t, 0.6, 4.4)), lk = 0.25 + 0.75 * dawn, stone = (k: number) => `rgb(${Math.round(Math.min(255, 118 * k * lk + 10))},${Math.round(Math.min(255, 108 * k * lk + 9))},${Math.round(Math.min(255, 104 * k * lk + 12))})`;
+    dawnSky(v, Math.max(0.03, dawn), null);
+    // the eight peaks round the basin, snow catching the dawn
+    mountains(c, W, gb + gh * 0.15, H * 0.5, EIGHT, `rgb(${Math.round(lerp(14, 78, dawn))},${Math.round(lerp(12, 62, dawn))},${Math.round(lerp(20, 82, dawn))})`, `rgba(255,${Math.round(lerp(210, 228, dawn))},${Math.round(lerp(220, 185, dawn))},${0.3 + 0.6 * dawn})`, 1);
+    // the mountainside the gate is cut into: dressed faces stepping up round it
+    const rock = (k: number) => `rgb(${Math.round(lerp(10, 56, dawn) * k)},${Math.round(lerp(9, 46, dawn) * k)},${Math.round(lerp(12, 50, dawn) * k)})`;
+    c.fillStyle = rock(1); polyPath(c, [[cx - gw * 2.0, gb + gh * 0.2], [cx - gw * 1.75, gb - gh * 0.75], [cx - gw * 1.05, gb - gh * 1.15], [cx - gw * 0.4, gb - gh * 1.3], [cx + gw * 0.45, gb - gh * 1.27], [cx + gw * 1.1, gb - gh * 1.12], [cx + gw * 1.8, gb - gh * 0.72], [cx + gw * 2.0, gb + gh * 0.2]]); c.fill();
+    c.strokeStyle = `rgba(255,205,140,${0.5 * dawn})`; c.lineWidth = 2 * B; c.beginPath(); c.moveTo(cx - gw * 1.75, gb - gh * 0.75); c.lineTo(cx - gw * 1.05, gb - gh * 1.15); c.lineTo(cx - gw * 0.4, gb - gh * 1.3); c.lineTo(cx + gw * 0.45, gb - gh * 1.27); c.lineTo(cx + gw * 1.1, gb - gh * 1.12); c.lineTo(cx + gw * 1.8, gb - gh * 0.72); c.stroke();
+    c.strokeStyle = "rgba(0,0,0,.25)"; c.lineWidth = 1.5 * B; for (let k = 1; k < 4; k++) { const y = gb - gh * 0.3 * k; c.beginPath(); c.moveTo(cx - gw * (1.85 - k * 0.2), y); c.lineTo(cx + gw * (1.85 - k * 0.2), y); c.stroke(); }
+    c.fillStyle = rock(0.7); c.fillRect(cx - gw * 2.0, gb - gh * 0.04, gw * 4.0, gh * 0.1);   // the terrace before the gate
+    const lit = (at: number, d = 0.55) => oc(seg(t, at, at + d));
+    // the statues, broken pieces flying back into place
+    for (const st of S.statues) for (const p of st.pieces) {
+      const e = p.broken ? lit(p.at) : 1;
+      if (p.broken && e >= 1 && !p.landed) { p.landed = true; for (let q = 0; q < 6; q++) S.dust.push({ x: st.x + p.pc.x * u, y: gb + p.pc.y * u, vx: (S.r() - 0.5) * 160 * B, vy: -(20 + S.r() * 60) * B, r: (10 + S.r() * 18) * B, life: 1.2, max: 1.2, col: "190,180,160", g: -10, drag: 1.5 }); }
+      const x = st.x + lerp(p.bx, p.pc.x * u, e), y = gb + lerp(p.by, p.pc.y * u, e) - Math.sin(Math.PI * e) * 0.3 * u * (p.broken ? 1 : 0), rot = lerp(p.broken ? p.brot : 0, 0, e);
+      c.save(); c.translate(x, y); c.rotate(rot); p.pc.draw(c, u, stone); c.restore();
     }
-    // the arched door, opening into warm light
-    const dw = gw * 0.22, dh = gh * 0.78;
-    c.fillStyle = "#050404"; c.beginPath(); c.moveTo(gx - dw / 2, gb); c.lineTo(gx - dw / 2, gb - dh * 0.65); c.arc(gx, gb - dh * 0.65, dw / 2, Math.PI, 0); c.lineTo(gx + dw / 2, gb); c.closePath(); c.fill();
-    if (door > 0) { c.save(); c.clip(); c.globalCompositeOperation = "lighter"; blob(c, gx, gb - dh * 0.3, dh, "255,190,100", 0.9 * door); c.restore(); blob(c, gx, gb, dw * 2.2, "255,170,80", 0.35 * door); }
-    // the shield wall holds; the horde breaks against it and runs back to the horizon
-    const wall = oc(seg(t, 0, 0.35)) * (1 - seg(t, 2.0, 2.4)), hz = H * 0.5;
-    if (t < 2.3) {
-      c.globalAlpha = 1 - seg(t, 1.9, 2.3);
-      horde(v, S.horde, hz, h => t < hitT ? lerp(9 + h.z0, 1.6 + h.z0 * 0.3, io(seg(t, 0, hitT))) : 1.6 + h.z0 * 0.3 + h.back * Math.pow(Math.max(0, t - hitT - 0.1), 1.6) * 10, "rgba(255,190,110,.5)");
-      c.globalAlpha = 1;
-    }
-    if (t >= hitT && t - v.dt < hitT) for (let i = 0; i < 90; i++) S.spray.push({ x: W * (0.15 + S.r() * 0.7), y: H * (0.55 + S.r() * 0.2), vx: (S.r() - 0.5) * 500 * D, vy: -(200 + S.r() * 600) * D, r: (2 + S.r() * 5) * D, life: 1.3, max: 1.3, col: S.r() < 0.6 ? "255,220,150" : "200,200,210", g: 1500 });
-    // what the horde dropped as it broke: spears, cleavers and shields lying on the ground
-    if (t > hitT) for (const db of S.debris ??= [...Array(26)].map(() => ({ x: S.r() * W, y: H * (0.72 + S.r() * 0.22), a: (S.r() - 0.5) * 2.4, k: Math.floor(S.r() * 3), s: (14 + S.r() * 18) * Math.min(W / 1200, H / 750) }))) {
-      c.save(); c.translate(db.x, db.y); c.rotate(db.a); c.globalAlpha = seg(t, hitT, hitT + 0.4); const lk = 0.3 + 0.7 * dawn;
-      if (db.k === 0) { c.strokeStyle = `rgb(${Math.round(70 * lk)},${Math.round(50 * lk)},${Math.round(30 * lk)})`; c.lineWidth = db.s * 0.12; c.beginPath(); c.moveTo(-db.s * 2.4, 0); c.lineTo(db.s * 2.4, 0); c.stroke(); c.fillStyle = `rgb(${Math.round(150 * lk)},${Math.round(150 * lk)},${Math.round(140 * lk)})`; poly(c, [[db.s * 2.4, -db.s * 0.2], [db.s * 3.1, 0], [db.s * 2.4, db.s * 0.2]]); c.fill(); }
-      else if (db.k === 1) { c.fillStyle = `rgb(${Math.round(90 * lk)},${Math.round(60 * lk)},${Math.round(34 * lk)})`; c.beginPath(); c.ellipse(0, 0, db.s, db.s * 0.45, 0, 0, TAU); c.fill(); c.fillStyle = `rgb(${Math.round(150 * lk)},${Math.round(30 * lk)},${Math.round(20 * lk)})`; poly(c, [[-db.s * 0.5, -db.s * 0.12], [db.s * 0.5, -db.s * 0.12], [0, db.s * 0.25]]); c.fill(); }
-      else { c.fillStyle = `rgb(${Math.round(160 * lk)},${Math.round(160 * lk)},${Math.round(150 * lk)})`; poly(c, [[-db.s * 0.3, -db.s * 0.4], [db.s * 0.8, -db.s * 0.3], [db.s * 0.7, db.s * 0.3], [-db.s * 0.3, db.s * 0.2]]); c.fill(); c.strokeStyle = `rgb(${Math.round(70 * lk)},${Math.round(50 * lk)},${Math.round(30 * lk)})`; c.lineWidth = db.s * 0.15; c.beginPath(); c.moveTo(-db.s * 0.3, 0); c.lineTo(-db.s * 1.4, db.s * 0.1); c.stroke(); }
+    // the gate: a heap of stone, then its pillars, lintel and pediment rise out of it; light from the doorway
+    const gateK = lit(2.65, 0.9), doorK = lit(3.2, 0.6);
+    c.fillStyle = "rgb(4,3,4)"; c.beginPath(); const dw = gw * 0.6, dh = gh * 0.8; c.moveTo(cx - dw / 2, gb); c.lineTo(cx - dw / 2, gb - dh + dw / 2); c.arc(cx, gb - dh + dw / 2, dw / 2, Math.PI, 0); c.lineTo(cx + dw / 2, gb); c.closePath(); c.fill();
+    if (doorK > 0) { c.save(); c.clip(); c.globalCompositeOperation = "lighter"; glow(c, cx, gb - dh * 0.4, dh, "255,190,100", 0.95 * doorK); c.restore(); c.save(); c.globalCompositeOperation = "lighter"; glow(c, cx, gb, dw * 2.4, "255,170,80", 0.35 * doorK); c.restore(); }
+    for (const g of S.gate) { const e = lit(g.at, 0.6); if (e >= 1 && !g.landed) { g.landed = true; for (let q = 0; q < 8; q++) S.dust.push({ x: cx + g.x * gw, y: gb + g.y * gh, vx: (S.r() - 0.5) * 200 * B, vy: -(20 + S.r() * 60) * B, r: (12 + S.r() * 20) * B, life: 1.3, max: 1.3, col: "190,180,160", g: -10, drag: 1.5 }); }
+      const x = cx + lerp(g.bx * gw, g.x * gw, e), y = gb + lerp(g.by * gh, g.y * gh, e) - Math.sin(Math.PI * e) * 0.25 * gh, rot = lerp(g.brot, 0, e), w = g.w * gw, h = g.h * gh;
+      c.save(); c.translate(x, y); c.rotate(rot); stoneBlock(c, w, h, [Math.round(118 * lk + 10), Math.round(108 * lk + 9), Math.round(104 * lk + 12)], 7 + g.at * 100);
+      if (g.id === "lintel" && e >= 1) { const rk = lit(3.5, 0.5); for (let q = 0; q < 5; q++) dwarfRune(c, (q / 4 - 0.5) * w * 0.8, 0, h * 0.7, rk * (0.8 + 0.2 * Math.sin(idle * 3 + q)), q); }
       c.restore(); }
-    // the shield wall of dwarfs along the bottom: it held
-    if (wall > 0) for (let i = 0; i < 9; i++) { const x = W * (0.06 + i * 0.11), y = H - H * 0.11 * wall + (i % 2) * 8 * D, r = Math.min(H * 0.12, W * 0.07); c.save(); c.globalAlpha = wall; c.translate(x, y + Math.sin(idle * 3 + i) * 2 * D - (t > hitT ? pulse(t, hitT, 0.1) * 10 * D : 0)); dwarfShieldman(c, r, idle * 2 + i, 0.5 + 0.5 * dawn); c.restore(); }
-    stepP(v, S.spray, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${k})`; c2.beginPath(); c2.arc(p.x, p.y, p.r, 0, TAU); c2.fill(); });
-    // the prodder sputters out
-    const pa = seg(t, 1.2, 1.3) * (1 - seg(t, 1.95, 2.0)); if (pa > 0 && Math.sin(t * 47) > -0.3) { blob(c, W * 0.2, H * 0.24, 70 * D, "110,255,90", 0.35 * pa); blob(c, W * 0.2, H * 0.24, 10 * D, "220,255,200", pa); }
-    // Belegar's standard rises over the gate: a golden ancestor face between curling horns, a red rune banner below
-    const px = gx, py = gb - gh * 1.2, pole = oc(seg(t, 2.8, 3.4)) * H * 0.12, up = oc(seg(t, 3.2, 3.8));
-    if (pole > 0) { const g = c.createLinearGradient(px - 3 * D, 0, px + 3 * D, 0); g.addColorStop(0, "#7a5418"); g.addColorStop(0.5, "#f0c868"); g.addColorStop(1, "#7a5418"); c.fillStyle = g; c.fillRect(px - 3 * D, py - pole, 6 * D, pole); }
-    if (up > 0) {
-      const top = py - pole, m = H * 0.06; c.save(); c.globalAlpha = up; c.shadowColor = "rgba(255,210,120,.9)"; c.shadowBlur = 22 * D;
-      const gold = c.createLinearGradient(0, top - m * 1.6, 0, top + m * 0.4); gold.addColorStop(0, "#fff0b0"); gold.addColorStop(0.5, "#e2b24a"); gold.addColorStop(1, "#8a5e1a");
-      c.strokeStyle = gold; c.lineWidth = 5 * D; c.lineCap = "round";
-      for (const side of [-1, 1]) { c.beginPath(); c.moveTo(px + side * m * 0.4, top - m * 0.9); c.bezierCurveTo(px + side * m * 1.4, top - m * 1.6, px + side * m * 1.9, top - m * 0.4, px + side * m * 1.2, top - m * 0.1); c.quadraticCurveTo(px + side * m * 0.9, top - m * 0.4, px + side * m * 1.1, top - m * 0.6); c.stroke(); }
-      c.fillStyle = gold; c.beginPath(); c.arc(px, top - m * 1.0, m * 0.5, Math.PI, 0); c.fill(); c.fillRect(px - m * 0.55, top - m * 1.02, m * 1.1, m * 0.16);
-      poly(c, [[px - m * 0.48, top - m * 0.86], [px + m * 0.48, top - m * 0.86], [px + m * 0.34, top + m * 0.2], [px, top + m * 0.42], [px - m * 0.34, top + m * 0.2]]); c.fill();
-      c.shadowBlur = 0; c.fillStyle = "rgba(70,40,10,.8)"; c.fillRect(px - m * 0.3, top - m * 0.72, m * 0.2, m * 0.08); c.fillRect(px + m * 0.1, top - m * 0.72, m * 0.2, m * 0.08);
-      poly(c, [[px, top - m * 0.66], [px - m * 0.07, top - m * 0.45], [px + m * 0.07, top - m * 0.45]]); c.fill();
-      c.strokeStyle = "rgba(90,55,15,.7)"; c.lineWidth = 1.5 * D; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(px + k * m * 0.1, top - m * 0.3); c.lineTo(px + k * m * 0.07, top + m * 0.25); c.stroke(); }
-      // the cloth: red with a gold border and an angular rune, hanging from a crossbar, stirring in the dawn wind
-      const bw = m * 2.0, bh = m * 2.6, by0 = top + m * 0.6, n = 12;
-      c.fillStyle = "#d8a84a"; c.fillRect(px - bw * 0.6, by0 - 3 * D, bw * 1.2, 6 * D);
-      const at = (u2: number, v2: number) => [px - bw / 2 + u2 * bw + Math.sin(v2 * 4 - idle * 3) * 5 * D * v2, by0 + v2 * bh];
-      c.beginPath(); for (let i = 0; i <= n; i++) { const [x, y] = at(i / n, 0); i ? c.lineTo(x, y) : c.moveTo(x, y); }
-      for (let i = 0; i <= n; i++) { const [x, y] = at(1, i / n); c.lineTo(x, y); }
-      const [tx, ty] = at(0.5, 1.15); c.lineTo(tx, ty); for (let i = n; i >= 0; i--) { const [x, y] = at(0, i / n); c.lineTo(x, y); } c.closePath();
-      c.fillStyle = "#8e1d24"; c.fill(); c.strokeStyle = "#d8a84a"; c.lineWidth = 3 * D; c.stroke();
-      const [rx, ry] = at(0.5, 0.45); c.strokeStyle = "#e8c060"; c.lineWidth = 4 * D; c.beginPath();
-      c.moveTo(rx, ry - m * 0.6); c.lineTo(rx, ry + m * 0.6); c.moveTo(rx - m * 0.45, ry - m * 0.25); c.lineTo(rx, ry + m * 0.05); c.lineTo(rx + m * 0.45, ry - m * 0.25); c.moveTo(rx - m * 0.35, ry + m * 0.45); c.lineTo(rx + m * 0.35, ry + m * 0.45); c.stroke();
-      c.restore();
-      if (up >= 1 && !S.burst) { S.burst = true; for (let i = 0; i < 80; i++) { const a = S.r() * TAU, sp = (100 + S.r() * 380) * D; S.spark.push({ x: px, y: top - m, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120 * D, r: (1.5 + S.r() * 2.5) * D, life: 1.6, max: 1.6, col: "255,215,130", g: 300 }); } }
+    for (const hp of S.heap) { const a = 1 - gateK; if (a <= 0) continue; c.save(); c.globalAlpha = a; c.translate(cx + hp.x * gw, gb + hp.y * gh * (0.4 + 0.6 * a)); c.rotate(hp.rot); stoneBlock(c, hp.w * gw, hp.h * gh, [Math.round(100 * lk + 10), Math.round(92 * lk + 9), Math.round(88 * lk + 12)], hp.seed); c.restore(); }
+    // banners of Clan Angrund hung beside the restored gate
+    for (const d of [-1, 1]) { const k = lit(3.4, 0.6); if (k <= 0) continue; c.save(); c.translate(cx + d * gw * 0.43, gb - gh * 0.86); angrundBanner(c, gw * 0.2, gh * 0.55, k, idle + d, lk); c.restore(); }
+    // greenskin rags on the ruins, thrown down
+    for (const tm of S.totems) { const k = seg(t, tm.at, tm.at + 0.4); if (k >= 1) continue; c.save(); c.globalAlpha = 1 - k; c.translate(cx + tm.x * gw, gb - gh * 0.25); c.rotate(tm.dir * k * k * 1.4); warBanner(c, 0, 0, gh * 0.6, idle * 2 + tm.x * 9, "rgb(14,8,6)", `rgba(255,120,60,${0.5 * (1 - dawn)})`); c.restore(); }
+    // the chasm and Death's Crossing: the great bridge from the gate toward you, broken until new stone closes it
+    const yv = (vv: number) => gb + (H - gb) * Math.pow(vv, 1.25), hwv = (vv: number) => lerp(gw * 0.55, W * 0.46, vv);
+    const ch = c.createLinearGradient(0, gb, 0, H); ch.addColorStop(0, `rgba(${Math.round(30 * lk)},${Math.round(26 * lk)},${Math.round(34 * lk)},1)`); ch.addColorStop(1, "rgba(2,2,4,1)"); c.fillStyle = ch; c.fillRect(0, gb + gh * 0.06, W, H);
+    glow(c, cx * 0.5, H * 0.9, W * 0.3, "200,190,210", 0.12 * dawn); glow(c, cx * 1.5, H * 0.85, W * 0.3, "200,190,210", 0.12 * dawn);   // mist rising out of the deep
+    c.fillStyle = stone(0.85); polyPath(c, [[cx - hwv(0), yv(0)], [cx + hwv(0), yv(0)], [cx + hwv(1.05), yv(1.05)], [cx - hwv(1.05), yv(1.05)]]); c.fill();
+    c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = 1.2 * B; for (let k = 1; k < 12; k++) { const vv = k / 12; c.beginPath(); c.moveTo(cx - hwv(vv), yv(vv)); c.lineTo(cx + hwv(vv), yv(vv)); c.stroke(); }
+    for (const gp of S.gaps) { const y0 = yv(gp.v - 0.04), y1 = yv(gp.v + 0.04), k = lit(gp.at, 0.5);
+      c.fillStyle = "rgb(3,2,4)"; polyPath(c, [[cx - hwv(gp.v - 0.04) * 0.8, y0], [cx + hwv(gp.v - 0.04) * 0.55, y0], [cx + hwv(gp.v + 0.04) * 0.7, y1], [cx - hwv(gp.v + 0.04) * 0.6, y1]]); c.fill();
+      if (k > 0) { c.save(); c.globalAlpha = k; c.translate(0, (1 - k) * 40 * B); c.fillStyle = stone(1.05); polyPath(c, [[cx - hwv(gp.v - 0.04) * 0.82, y0], [cx + hwv(gp.v - 0.04) * 0.57, y0], [cx + hwv(gp.v + 0.04) * 0.72, y1], [cx - hwv(gp.v + 0.04) * 0.62, y1]]); c.fill();
+        c.strokeStyle = "rgba(255,240,210,.35)"; c.lineWidth = 1.5 * B; c.stroke(); c.restore();
+        if (k >= 1 && !gp.landed) { gp.landed = true; for (let q = 0; q < 10; q++) S.dust.push({ x: cx + (S.r() - 0.5) * hwv(gp.v), y: yv(gp.v), vx: (S.r() - 0.5) * 220 * B, vy: -(20 + S.r() * 60) * B, r: (14 + S.r() * 22) * B, life: 1.3, max: 1.3, col: "190,180,160", g: -10, drag: 1.5 }); } } }
+    // parapets along both edges, braziers lit one by one from the near end to the gate
+    for (const d of [-1, 1]) { c.strokeStyle = stone(1.1); c.lineWidth = Math.max(2, 10 * B); c.beginPath(); for (let k = 0; k <= 20; k++) { const vv = k / 20 * 1.05; const x = cx + d * hwv(vv), y = yv(vv) - 8 * B * (0.3 + vv); k ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
+    for (const br of S.braziers) for (const d of [-1, 1]) { const x = cx + d * hwv(br.v), y = yv(br.v) - 10 * B * (0.3 + br.v), s = (6 + 20 * br.v) * Math.max(B, 0.5), k = lit(br.at, 0.3);
+      c.fillStyle = "#1a1612"; c.fillRect(x - s * 0.12, y - s * 0.9, s * 0.24, s * 0.9); c.beginPath(); c.moveTo(x - s * 0.55, y - s * 0.9); c.lineTo(x + s * 0.55, y - s * 0.9); c.lineTo(x + s * 0.35, y - s * 1.25); c.lineTo(x - s * 0.35, y - s * 1.25); c.closePath(); c.fill();
+      if (k > 0) { c.save(); c.globalCompositeOperation = "lighter"; glow(c, x, y - s * 1.4, s * 5, "255,170,80", 0.35 * k); flameTongue(c, x, y - s * 1.2, s * 0.35, s * 1.3 * (0.8 + 0.2 * Math.sin(idle * 9 + br.v * 20 + d)), Math.sin(idle * 7 + d) * s * 0.2, 30, k); c.restore(); } }
+    // fires smouldering in the ruins, dying as the hold comes back
+    const fk = 1 - seg(t, 1.0, 3.0);
+    if (fk > 0) { c.save(); c.globalCompositeOperation = "lighter"; for (const f of S.fires) { const x = cx + f.x * hwv(f.v), y = yv(f.v), s = (8 + 20 * f.v) * Math.max(B, 0.5); flameTongue(c, x, y, s * 0.5, s * 2 * (0.8 + 0.2 * Math.sin(idle * 8 + f.ph)), Math.sin(idle * 6 + f.ph) * s * 0.3, 22, fk); glow(c, x, y, s * 3, "255,120,40", 0.25 * fk); } c.restore();
+      if (S.r() < 0.4 * fk) { const f = S.fires[Math.floor(S.r() * S.fires.length)]; S.smoke.push({ x: cx + f.x * hwv(f.v), y: yv(f.v) - 20 * B, vx: 10 * B, vy: -(30 + S.r() * 30) * B, r: (16 + S.r() * 20) * B, life: 2.5, max: 2.5, col: "", g: 0 }); } }
+    stepP(v, S.smoke, (c2, p, k) => blob(c2, p.x, p.y, p.r * (2 - k), "30,26,30", 0.35 * k));
+    stepP(v, S.dust, (c2, p, k) => blob(c2, p.x, p.y, p.r * (2 - k), p.col, 0.35 * k));
+    // Clan Angrund's banner: planted on the heap, unfurling in the first light; raised onto the gate as it is rebuilt
+    const plant = oc(seg(t, 0.5, 0.9)), unf = oc(seg(t, 0.85, 1.7)), poleBase = lerp(gb - gh * 0.5, gb - gh * 1.14, gateK), poleH = gw * 0.72 * plant;
+    if (plant > 0) {
+      const pg = c.createLinearGradient(cx - 3 * B, 0, cx + 3 * B, 0); pg.addColorStop(0, "#5a4220"); pg.addColorStop(0.5, "#c8a060"); pg.addColorStop(1, "#5a4220"); c.fillStyle = pg; c.fillRect(cx - 3 * Math.max(B, 0.6), poleBase - poleH, 6 * Math.max(B, 0.6), poleH);
+      c.save(); c.translate(cx, poleBase - poleH + gw * 0.05); angrundBanner(c, gw * 0.46, gw * 0.66, unf, idle, lk); c.restore();
+      if (unf >= 1 && !S.burst) { S.burst = true; for (let i = 0; i < 70; i++) { const a = S.r() * TAU, sp = (100 + S.r() * 320) * B; S.spark.push({ x: cx, y: poleBase - poleH + gw * 0.3, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120 * B, r: (1.5 + S.r() * 2.5) * B, life: 1.6, max: 1.6, col: "255,230,160", g: 120 }); } }
     }
     c.globalCompositeOperation = "lighter"; stepP(v, S.spark, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${k})`; c2.beginPath(); c2.arc(p.x, p.y, p.r, 0, TAU); c2.fill(); }); c.globalCompositeOperation = "source-over";
     c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 3.9, 4.4) * 0.75); victoryText(v, 4.1);
   },
-  sound(s) { s.roar(0, 1.0, 0.25); for (let i = 0; i < 16; i++) s.thud(Math.random() * 0.85, 0.15); s.clank(0.9); s.clank(0.95); s.clank(1.02); s.thud(0.9, 0.9); s.noise(1.2, 0.8, "highpass", 2500, 4000, 0.05, 0.05); s.tone(1.97, 400, 80, 0.2, "square", 0.05); s.horn(2.9, 2.4, 98); s.dawn(3.2); s.chime(3.7, 1175); },
+  sound(s) { s.wind(0, 2, 0.15); s.fire(0, 2.4); s.horn(0.55, 1.8, 98); s.clank(0.88); s.thud(0.88, 0.5); s.whoosh(0.9, 0.8, 0.3);
+    s.tone(1.25, 300, 90, 0.3, "square", 0.04); s.tone(1.4, 300, 90, 0.3, "square", 0.04);   // the rags thrown down
+    for (const x of [2.1, 2.35]) s.thud(x, 0.5); for (let i = 0; i < 18; i++) s.clank(2.0 + i * 0.07 + Math.random() * 0.04); for (let i = 0; i < 4; i++) s.thud(3.25 + i * 0.12, 0.6);
+    for (let i = 0; i < 5; i++) s.chime(3.0 + i * 0.17, 523 * Math.pow(1.122, i)); s.dawn(2.8); s.chime(4.1, 1046); },
 };
 
 /** Asvar Blacksail: night on a heavy sea after the battle. His longships burn — fire running up the striped sails, smoke in

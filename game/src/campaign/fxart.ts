@@ -516,3 +516,61 @@ export function dwarfShieldman(c: Ctx, r: number, ph: number, lit: number) {
   c.fillStyle = bb; c.beginPath(); c.arc(0, 0, r * 0.18, 0, TAU); c.fill();
   c.strokeStyle = `rgb(${l(220)},${l(170)},${l(80)})`; c.lineWidth = Math.max(1.5, r * 0.06); c.beginPath(); c.moveTo(-r * 0.6, -r * 0.1); c.lineTo(-r * 0.3, -r * 0.45); c.moveTo(-r * 0.6, r * 0.1); c.lineTo(-r * 0.3, r * 0.45); c.moveTo(r * 0.6, -r * 0.1); c.lineTo(r * 0.3, -r * 0.45); c.moveTo(r * 0.6, r * 0.1); c.lineTo(r * 0.3, r * 0.45); c.stroke();
 }
+
+/** Clan Angrund's banner (built from what could be confirmed: a blue field — the clan's colour in Total War — a silver border,
+ *  the eight peaks of their hold as a crest, the Hammer of Angrund beneath; not a copy of any drawing). Hangs from a crossbar
+ *  at the origin; w wide, h long; unfurl 0..1 (rolled up to hanging), wave = time for the stirring of the cloth. */
+export function angrundBanner(c: Ctx, w: number, h: number, unfurl: number, wave: number, lit: number) {
+  const L = (k: number) => Math.round(k * (0.45 + 0.55 * lit));
+  // the crossbar with gold finials
+  const gb = c.createLinearGradient(0, -h * 0.03, 0, h * 0.03); gb.addColorStop(0, `rgb(${L(255)},${L(225)},${L(140)})`); gb.addColorStop(1, `rgb(${L(140)},${L(95)},${L(30)})`);
+  c.fillStyle = gb; c.fillRect(-w * 0.62, -h * 0.025, w * 1.24, h * 0.05);
+  for (const d of [-1, 1]) { c.beginPath(); c.arc(d * w * 0.64, 0, h * 0.035, 0, TAU); c.fill(); }
+  if (unfurl <= 0.01) return;
+  const hh = h * unfurl, n = 10;
+  const at = (u: number, v: number) => [-w / 2 + u * w + Math.sin(v * 4 - wave * 3 + u) * w * 0.04 * v, h * 0.03 + v * hh];
+  const path = () => { c.beginPath(); for (let i = 0; i <= n; i++) { const [x, y] = at(i / n, 0); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+    for (let i = 0; i <= n; i++) { const [x, y] = at(1, i / n); c.lineTo(x, y); }
+    const [px, py] = at(0.5, 1.12); const [lx, ly] = at(0.75, 1); c.lineTo(lx, ly); c.lineTo(px, py); const [kx, ky] = at(0.25, 1); c.lineTo(kx, ky);   // the pointed foot
+    for (let i = n; i >= 0; i--) { const [x, y] = at(0, i / n); c.lineTo(x, y); } c.closePath(); };
+  path(); const fg = c.createLinearGradient(-w / 2, 0, w / 2, 0); fg.addColorStop(0, `rgb(${L(18)},${L(38)},${L(96)})`); fg.addColorStop(0.45, `rgb(${L(36)},${L(70)},${L(160)})`); fg.addColorStop(1, `rgb(${L(14)},${L(30)},${L(80)})`);
+  c.fillStyle = fg; c.fill();
+  c.strokeStyle = `rgb(${L(225)},${L(230)},${L(240)})`; c.lineWidth = Math.max(2, w * 0.045); c.stroke();   // the silver border
+  c.save(); path(); c.clip();
+  if (unfurl > 0.45) {   // the crest: a silver roundel with the eight peaks, and the hammer beneath
+    const k = Math.min(1, (unfurl - 0.45) / 0.4), [cx, cy] = at(0.5, 0.36), r = w * 0.3;
+    c.globalAlpha = k;
+    c.strokeStyle = `rgb(${L(225)},${L(230)},${L(240)})`; c.lineWidth = Math.max(1.5, w * 0.03); c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
+    c.fillStyle = `rgb(${L(225)},${L(232)},${L(245)})`; c.beginPath(); c.moveTo(cx - r * 0.82, cy + r * 0.38);
+    const pk = [0.25, 0.55, 0.3, 0.8, 0.35, 0.95, 0.4, 0.7];   // eight peaks, the tallest in the middle
+    pk.forEach((ph, i) => { const x = cx - r * 0.82 + (i + 0.5) * (r * 1.64 / 8); c.lineTo(x - r * 0.1, cy + r * 0.38 - (ph - 0.18) * r * 0.55); c.lineTo(x, cy + r * 0.38 - ph * r * 0.95); c.lineTo(x + r * 0.1, cy + r * 0.38 - (ph - 0.18) * r * 0.55); });
+    c.lineTo(cx + r * 0.82, cy + r * 0.38); c.closePath(); c.fill();
+    const [hx, hy] = at(0.5, 0.72);   // the Hammer of Angrund
+    c.fillStyle = `rgb(${L(220)},${L(180)},${L(90)})`; c.fillRect(hx - w * 0.025, hy - hh * 0.12, w * 0.05, hh * 0.3);
+    const hg = c.createLinearGradient(hx - w * 0.17, 0, hx + w * 0.17, 0); hg.addColorStop(0, `rgb(${L(150)},${L(155)},${L(165)})`); hg.addColorStop(0.5, `rgb(${L(235)},${L(238)},${L(245)})`); hg.addColorStop(1, `rgb(${L(120)},${L(125)},${L(135)})`);
+    c.fillStyle = hg; c.fillRect(hx - w * 0.17, hy - hh * 0.17, w * 0.34, hh * 0.09);
+    c.fillStyle = `rgb(${L(220)},${L(180)},${L(90)})`; c.fillRect(hx - w * 0.04, hy - hh * 0.16, w * 0.08, hh * 0.07);
+    c.globalAlpha = 1;
+  }
+  const sh = c.createLinearGradient(-w / 2, 0, w / 2, 0); sh.addColorStop(0, "rgba(0,0,0,.35)"); sh.addColorStop(0.5, "rgba(255,255,255,.06)"); sh.addColorStop(1, "rgba(0,0,0,.4)"); c.fillStyle = sh; c.fillRect(-w, 0, w * 2, h * 1.3);   // folds
+  c.restore();
+  c.fillStyle = `rgb(${L(240)},${L(200)},${L(110)})`; for (const u of [0.25, 0.5, 0.75]) { const [x, y] = u === 0.5 ? at(0.5, 1.12) : at(u, 1); c.beginPath(); c.ellipse(x, y + h * 0.04, w * 0.025, h * 0.035, 0, 0, TAU); c.fill(); }   // gold tassels
+}
+
+/** A colossal ancestor statue's pieces (front view): plinth, robe, chest, beard, crowned head, arms, a great hammer held
+ *  upright. Each piece is drawn centred on its own origin so it can lie broken on the ground or fly back into place. */
+export const STATUE_PIECES: { id: string; x: number; y: number; draw: (c: Ctx, u: number, stone: (k: number) => string) => void }[] = [
+  { id: "plinth", x: 0, y: -0.06, draw: (c, u, s) => { c.fillStyle = s(0.8); c.fillRect(-0.55 * u, -0.06 * u, 1.1 * u, 0.12 * u); c.fillStyle = s(1.15); c.fillRect(-0.55 * u, -0.06 * u, 1.1 * u, 0.02 * u); } },
+  { id: "robe", x: 0, y: -0.33, draw: (c, u, s) => { const g = c.createLinearGradient(-0.4 * u, 0, 0.4 * u, 0); g.addColorStop(0, s(1.1)); g.addColorStop(1, s(0.6)); c.fillStyle = g; polyPath(c, [[-0.3 * u, -0.21 * u], [0.3 * u, -0.21 * u], [0.4 * u, 0.21 * u], [-0.4 * u, 0.21 * u]]); c.fill();
+      c.strokeStyle = s(0.45); c.lineWidth = Math.max(1, u * 0.01); for (const x of [-0.15, 0, 0.15]) { c.beginPath(); c.moveTo(x * u, -0.18 * u); c.lineTo(x * 1.3 * u, 0.2 * u); c.stroke(); } } },
+  { id: "chest", x: 0, y: -0.7, draw: (c, u, s) => { const g = c.createLinearGradient(-0.4 * u, 0, 0.4 * u, 0); g.addColorStop(0, s(1.15)); g.addColorStop(1, s(0.6)); c.fillStyle = g; polyPath(c, [[-0.38 * u, -0.17 * u], [0.38 * u, -0.17 * u], [0.3 * u, 0.17 * u], [-0.3 * u, 0.17 * u]]); c.fill();
+      c.fillStyle = s(0.85); c.fillRect(-0.32 * u, 0.06 * u, 0.64 * u, 0.06 * u); } },   // a broad belt
+  { id: "armL", x: -0.42, y: -0.66, draw: (c, u, s) => { c.fillStyle = s(0.9); c.beginPath(); c.ellipse(0, 0, 0.09 * u, 0.2 * u, 0.15, 0, TAU); c.fill(); } },
+  { id: "armR", x: 0.42, y: -0.66, draw: (c, u, s) => { c.fillStyle = s(0.75); c.beginPath(); c.ellipse(0, 0, 0.09 * u, 0.2 * u, -0.15, 0, TAU); c.fill(); } },
+  { id: "hammer", x: 0.55, y: -0.62, draw: (c, u, s) => { c.fillStyle = s(0.7); c.fillRect(-0.025 * u, -0.45 * u, 0.05 * u, 0.9 * u); const g = c.createLinearGradient(-0.15 * u, 0, 0.15 * u, 0); g.addColorStop(0, s(1.2)); g.addColorStop(1, s(0.6)); c.fillStyle = g; c.fillRect(-0.15 * u, -0.55 * u, 0.3 * u, 0.16 * u); } },
+  { id: "beard", x: 0, y: -0.78, draw: (c, u, s) => { const g = c.createLinearGradient(0, -0.16 * u, 0, 0.2 * u); g.addColorStop(0, s(1.1)); g.addColorStop(1, s(0.75)); c.fillStyle = g; polyPath(c, [[-0.17 * u, -0.16 * u], [0.17 * u, -0.16 * u], [0.12 * u, 0.12 * u], [0, 0.22 * u], [-0.12 * u, 0.12 * u]]); c.fill();
+      c.strokeStyle = s(0.5); c.lineWidth = Math.max(1, u * 0.008); for (const x of [-0.08, -0.03, 0.03, 0.08]) { c.beginPath(); c.moveTo(x * u, -0.12 * u); c.lineTo(x * 0.6 * u, 0.15 * u); c.stroke(); } } },
+  { id: "head", x: 0, y: -1.02, draw: (c, u, s) => { const g = c.createRadialGradient(-0.05 * u, -0.05 * u, 0, 0, 0, 0.16 * u); g.addColorStop(0, s(1.25)); g.addColorStop(1, s(0.65)); c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, 0.14 * u, 0.13 * u, 0, 0, TAU); c.fill();
+      c.fillStyle = s(1.0); polyPath(c, [[-0.16 * u, -0.07 * u], [-0.12 * u, -0.2 * u], [-0.05 * u, -0.12 * u], [0, -0.22 * u], [0.05 * u, -0.12 * u], [0.12 * u, -0.2 * u], [0.16 * u, -0.07 * u]]); c.fill();   // a crown
+      c.fillStyle = "rgba(0,0,0,.45)"; c.fillRect(-0.08 * u, -0.01 * u, 0.05 * u, 0.02 * u); c.fillRect(0.03 * u, -0.01 * u, 0.05 * u, 0.02 * u); } },
+];
