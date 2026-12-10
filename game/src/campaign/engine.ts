@@ -8,7 +8,7 @@ import { storyReply } from "./storyReplies";
 // characteristic), then one event. Chained events (fx.next) and recruit offers are "free":
 // they are shown in the same turn.
 import { A, C, D, E, X, CATALOG, MOUNTS, I18N } from "../rules/engine.js";
-import { rules as R, ownedItems, autoEquip, runeForms, isBanner, setEquipSlot, slotsFor, EQUIP_SLOTS, transferItem } from "../rules/builder.js";
+import { rules as R, ownedItems, autoEquip, runeForms, isBanner, setEquipSlot, slotsFor, EQUIP_SLOTS, transferItem, itemGrade } from "../rules/builder.js";
 import CFG from "./data/config.json";
 import REG from "./data/regions.json";
 import EVD from "./data/events.json";
@@ -383,6 +383,8 @@ export interface NewRunOptions {
   region?: string;         // starting region; random when absent
 }
 
+/** Where a new company may begin: every region whose road is open from the start (user 2026-12-10: not Karaz Ankor). */
+export const startRegions = () => Object.keys(REGIONS).filter(r => !(config as any).travel.locks?.[r]);
 export function createRun(o: NewRunOptions): Run {
   const seed = o.seed ?? Math.floor(Math.random() * 2 ** 31);
   const run: Run = {
@@ -391,7 +393,8 @@ export function createRun(o: NewRunOptions): Run {
     align: { law: 0, good: 0 }, flags: {}, seen: {}, queue: [], members: [], fallen: [], log: [],
     pending: null, offer: null, lastMove: 0, ended: null, warnings: [], nextId: 1,
   };
-  run.region = o.region && REGIONS[o.region] ? o.region : pick(run, Object.keys(REGIONS));
+  const starts = startRegions();
+  run.region = o.region && starts.includes(o.region) ? o.region : pick(run, starts);
   run.visited.push(run.region);
   addMember(run, o.hero, true, { law: 0, good: 0 });
   for (const c of (o.companions || []).slice(0, config.partyMax - 1)) addMember(run, c, false, randomAlign(run));
@@ -1317,7 +1320,8 @@ export function affinityOf(run: Run, m: Member): { n: number; word: string; kind
 function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): FightRequest | null {
   if (!fx) return null;
   if (fx.xp) {   // a hero on their own grows faster (config.solo.xpMult, user 2026-12-09)
-    const solo = fx.xp > 0 && formalCount(run) === 1, xp = solo ? fx.xp * config.solo.xpMult : fx.xp;
+    const got = fx.xp > 0 ? Math.round(fx.xp * (config as any).xpGain.scale) : fx.xp;   // growth slowed to 2/3 (user 2026-12-10)
+    const solo = got > 0 && formalCount(run) === 1, xp = solo ? got * config.solo.xpMult : got;
     for (const m of run.members) { m.state.xp += xp; m.state.xpEarned += xp; }
     chips.push(`경험치 ${sign(xp)} (${solo ? `혼자라 ${config.solo.xpMult}배` : "전원"})`);
   }
@@ -1508,7 +1512,7 @@ export function finishFight(run: Run, r: FightResult): Outcome {
   let text = "";
   if (!wipe) {
     const pay = fightReward(f);
-    chips.push(...winGrowth(run, f, r));
+    chips.push(...winGrowth(run, f, r), ...bossLoot(run, f));
     const fx: Fx = { ...(f.win?.fx || {}), xp: pay.xp + (f.win?.fx?.xp || 0) + (f.eventXp || 0), gold: pay.gold + (f.win?.fx?.gold || 0) };
     text = f.win?.text ?? "";
     const again = applyFx(run, fx, f.eventKind, chips);
@@ -1639,12 +1643,14 @@ const RELIC: Record<string, { items: string[]; magic?: "weapon" | "armour"; rune
   "asur-magic-weapon:spear": { items: ["supp-high-elf-spear"], magic: "weapon" },
   "asur-magic-weapon:sword": { items: ["supp-high-elf-sword"], magic: "weapon" },
   "asur-magic-armour": { items: ["supp-ithilmar-breastplate", "supp-ithilmar-helm", "supp-ithilmar-bracers", "supp-ithilmar-plate-leggings"], magic: "armour" },
+  "asur-magic-dragon-armour": { items: ["supp-dragon-armour-breastplate", "supp-dragon-armour-helm", "supp-dragon-armour-bracers", "supp-dragon-armour-plate-leggings"], magic: "armour" },
+  "dwarf-runic-armour-set": { items: ["33", "30", "32", "31"], runes: "방어구 룬" },   // boss loot: a whole gromril suit, the runes on the breastplate
   "anvil-of-doom": { items: ["49"], anvil: true },
   "dwarf-runic-talisman:ring": { items: ["acc-ring"], runes: "탈리스만 룬" },
   "dwarf-runic-talisman:amulet": { items: ["acc-amulet"], runes: "탈리스만 룬" },
   "dwarf-runic-talisman:necklace": { items: ["acc-necklace"], runes: "탈리스만 룬" },
 };
-const RUNE_COUNT_NAME = ["", "옛 룬 장비", "숙련 장인의 유산", "고대 걸작", "셋의 법칙을 넘어선 걸작"];
+const RUNE_COUNT_NAME = ["", "옛 룬 장비", "숙련 장인의 유산", "고대의 명작", "셋의 법칙을 넘어선 걸작"];   // 3 runes are 명작 (builder.itemGrade)
 const ELF_COUNT_NAME = ["", "옛 아수르 장비", "명장의 유산", "고대 걸작", "전설의 걸작"];
 
 /** Who carries the relic: a dwarf (runic gear), a high elf (asur gear) or a runesmith (the anvil), else the hero. */
@@ -1654,10 +1660,10 @@ function relicBearer(run: Run, r: (typeof RELIC)[string]): Member {
 }
 
 /** Rolls and hands over one relic; the result is generated once and kept with the item. */
-export function giveRelic(run: Run, id: string): string {
+export function giveRelic(run: Run, id: string, o: { count?: number; bearer?: Member } = {}): string {
   const r = RELIC[id];
   if (!r) return `알 수 없는 유물 ${id}`;
-  const m = relicBearer(run, r), s = m.state;
+  const m = o.bearer ?? relicBearer(run, r), s = m.state;
   const all = [...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[];
   if (r.magic) {
     const it = all.find(x => x.id === r.items[0]);
@@ -1665,8 +1671,8 @@ export function giveRelic(run: Run, id: string): string {
     if (!base) return `유물 기본형을 찾지 못했다 (${it?.name ?? r.items[0]})`;
     const draw = (n = 100) => 1 + Math.floor(next(run) * n);
     // how many magic effects (config.relicMagic.chance: 1 89.9% · 2 9% · 3 1% · 4 0.1%, user 2026-12-09); each from the v54 table
-    let want = 1;
-    { let r = next(run), acc = 0; const ch: number[] = config.relicMagic.chance; for (let k = 0; k < ch.length; k++) { acc += ch[k]; if (r < acc) { want = k + 1; break; } } }
+    let want = o.count ?? 1;
+    if (!o.count) { let r = next(run), acc = 0; const ch: number[] = config.relicMagic.chance; for (let k = 0; k < ch.length; k++) { acc += ch[k]; if (r < acc) { want = k + 1; break; } } }
     const got: string[] = [];
     let design: any = null;
     for (let i = 0; i < 200 && got.length < want; i++) {
@@ -1686,7 +1692,7 @@ export function giveRelic(run: Run, id: string): string {
         autoEquip(s);
         const names = Object.values(X.ARCHIVE_TABLES as Record<string, any[]>).flat();
         const abil = (design.abilities || []).map((k: string) => names.find(x => x.id === k)?.name ?? k).join(", ");
-        return `${nameOf(m)} · ${ELF_COUNT_NAME[got.length]}: ${it.name}${r.items.length > 1 ? " 한 벌" : ""} (${abil})`;
+        return `${nameOf(m)} · ${ELF_COUNT_NAME[got.length]}: ${itemGrade(0, got.length)} ${it.name}${r.items.length > 1 ? " 한 벌" : ""} (${abil})`;
       } catch (e) { return `유물 생성 실패 · ${(e as Error).message}`; }
     }
     return "유물의 마법을 굴리지 못했다";
@@ -1699,7 +1705,7 @@ export function giveRelic(run: Run, id: string): string {
   }
   // dwarf runic gear: 1-3 runes (60/30/9), exactly 1% four (user rule); only runes the battle engine implements
   const roll = 1 + Math.floor(next(run) * 100);
-  const n = roll === 100 ? 4 : roll >= 91 ? 3 : roll >= 61 ? 2 : 1;
+  const n = o.count ?? (roll === 100 ? 4 : roll >= 91 ? 3 : roll >= 61 ? 2 : 1);
   const L = config.rune.lore, cat = r.runes!;
   const pool = (ids: number[]) => ids.filter(no => runeInfo(no)?.["분류"] === cat);
   const shuffle = (a: number[]) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(next(run) * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -1714,8 +1720,32 @@ export function giveRelic(run: Run, id: string): string {
     (s.runeItems[row.key] ??= []).push(no);
   });
   if (runes.length > 3) (s.ancientRunes ||= {})[row.key] = true;   // a proven ancient exception, not a licence for a 4th rune
+  for (const extra of r.items.slice(1)) giveGear(s, extra);   // the rest of the suit
   autoEquip(s);
-  return `${nameOf(m)} · ${RUNE_COUNT_NAME[runes.length]}: ${it?.name} (${runes.map(no => runeName(no)).join(", ")})`;
+  return `${nameOf(m)} · ${RUNE_COUNT_NAME[runes.length]}: ${itemGrade(runes.length, 0)} ${it?.name}${r.items.length > 1 ? " 한 벌" : ""} (${runes.map(no => runeName(no)).join(", ")})`;
+}
+
+/** A named boss beaten (user 2026-12-10): a sure reward for the hero. Gear is 명작 (3 runes / 2 magic effects), 걸작 at
+ *  config.bossLoot.masterwork (4 runes / 3 effects). A dwarf hero gets gromril rune gear (suit, weapon, talisman in turn), a
+ *  high elf asur magic gear (ithilmar or, for a dragon prince, dragon armour; then a blade by the weapon in hand); anyone
+ *  else takes what the land makes: Ulthuan ithilmar, Karaz Ankor gromril rune gear, the Empire a purse of gold. */
+function bossLoot(run: Run, f: FightRequest): string[] {
+  const B = (config as any).bossLoot;
+  if (!f.enemies.some(id => (config.bosses?.[id] || GREATER_DAEMONS.includes(id)) && !B.exclude.includes(id))) return [];
+  const h = run.members.find(m => m.hero); if (!h) return [];
+  const top = next(run) < B.masterwork, turnNo = run.flags["boss-loot"] || 0;
+  run.flags["boss-loot"] = turnNo + 1;
+  const sp = h.state.species, kind = sp === "Dwarf" ? "gromril" : sp === "High Elf" ? "asur" : run.region === "ulthuan" ? "ithilmar" : run.region === "karaz" ? "gromril" : "gold";
+  if (kind === "gold") { run.gold += B.empireGold; log(run, `보스 전리품 · 제국의 포상금 ${B.empireGold} 골드`, "fight"); return [`보스 전리품 · 제국의 포상금 ${B.empireGold.toLocaleString()} 골드`]; }
+  const main = String((ownedItems(h.state) as any[]).find(x => x.equipped && String(x.item?.category).startsWith("무기"))?.item?.english ?? "");
+  const id = kind === "gromril" ? ["dwarf-runic-armour-set", /hammer/i.test(main) ? "dwarf-runic-weapon:hammer" : "dwarf-runic-weapon:axe", "dwarf-runic-talisman:amulet"][turnNo % 3]
+    : kind === "ithilmar" ? "asur-magic-armour"
+    : turnNo % 2 === 0 ? (h.state.career === "elf-dragon-prince" ? "asur-magic-dragon-armour" : "asur-magic-armour")
+    : /greatsword|two-handed/i.test(main) ? "asur-magic-hoeth" : /spear/i.test(main) ? "asur-magic-weapon:spear" : "asur-magic-weapon:sword";
+  const runic = !!RELIC[id].runes, count = runic ? (top ? 4 : 3) : (top ? 3 : 2);
+  const got = giveRelic(run, id, { count, bearer: h });
+  log(run, `보스 전리품 · ${got}`, "fight");
+  return [`보스 전리품 · ${got}`];
 }
 
 // ---------------------------------------------------------------- names for the screens

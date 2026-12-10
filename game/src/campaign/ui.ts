@@ -37,6 +37,12 @@ function portraitOf(m: { state: any; portrait?: string }) {
   const code = allyArt({ species: s.species, careerClass: cls, mountProfile: s.mount?.mounted ? s.mount : null });
   return m.portrait || s.portrait || art(`career-${s.career}.webp`) || SPRITES[`../assets/sprites/${code}/idle.webp`] || art(SPECIES_ART[s.species]) || "";
 }
+/** Item grades in Total War colours (user 2026-12-10): white for plain gear, then green 수작 · blue 명작 · purple 걸작. */
+const GRADE_CLS: Record<string, string> = { "수작": "g1", "명작": "g2", "걸작": "g3" };
+const gradeOf = (name: string) => GRADE_CLS[String(name ?? "").split(" ")[0]] ?? "g0";
+const iname = (name: string) => `<span class="${gradeOf(name)}">${esc(name)}</span>`;
+/** A reward line takes the colour of the best grade it names. */
+const chipGrade = (text: string) => /걸작/.test(text) ? "g3" : /명작/.test(text) ? "g2" : /수작/.test(text) ? "g1" : "";
 const REGION_BG: Record<string, string> = { empire: "event-empire-town", ulthuan: "event-ulthuan-court", karaz: "event-karaz-gate" };
 
 // ------------------------------------------------------------------ state
@@ -217,7 +223,7 @@ function createView() {
     <p class="muted"><b>직접 만들기</b>를 누르면 워해머 공방과 같은 순서(종족 → 커리어 → 능력치 → 기술 → 재능 → 장비 → 이름)로 한 단계씩 만듭니다.
       종족·커리어만 정하고 <b>무작위로 굴리기</b>를 해도 되고, 공방에서 만든 캐릭터를 저장 파일(.json)로 불러와도 됩니다. 직접 만든 동료는 지금만 넣을 수 있습니다. 이후 동료는 이야기 속에서 만나는 인물들입니다.</p>
     <div class="grid2">${ui.draft.map((_, i) => slotView(i)).join("")}</div>
-    <div class="row" style="margin-top:10px"><span>시작 지역</span><select data-f="start-region"><option value="">무작위</option>${Object.keys(G.regions).map(r => `<option value="${r}" ${ui.startRegion === r ? "selected" : ""}>${esc(G.regionName(r))}</option>`).join("")}</select></div>
+    <div class="row" style="margin-top:10px"><span>시작 지역</span><select data-f="start-region"><option value="">무작위</option>${G.startRegions().map(r => `<option value="${r}" ${ui.startRegion === r ? "selected" : ""}>${esc(G.regionName(r))}</option>`).join("")}</select></div>
     <div class="row" style="margin-top:12px">
       ${ui.draft.length < G.config.partyMax ? `<button data-act="add-slot">동료 추가</button>` : ""}
       <button class="primary" data-act="begin" ${ui.draft[0] ? "" : "disabled"}>모험 시작</button>
@@ -456,7 +462,7 @@ function outcomeView(o: G.Outcome) {
     ${o.roll ? diceView(o.roll) : ""}
     ${o.text ? `<p style="white-space:pre-wrap">${esc(o.text)}</p>` : ""}
     ${deltaView()}
-    ${rest.length ? `<div class="chips">${rest.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : ""}
+    ${rest.length ? `<div class="chips">${rest.map(c => `<span class="chip ${chipGrade(c)}">${esc(c)}</span>`).join("")}</div>` : ""}
     ${ui.retryOK ? `<p class="muted">이 전투는 한 번 다시 치를 수 있다. 다시 싸우면 전투 직전으로 돌아간다.</p>` : ""}
     <div class="row">${ui.retryOK ? `<button class="primary" data-act="retry">다시 싸운다 (한 번)</button>` : ""}<button class="${ui.retryOK ? "" : "primary"}" data-act="next">${o.fight ? "전투 준비" : ui.retryOK ? "결과를 받아들인다" : "계속"}</button>
       <div class="meter" id="read-bar" style="flex:1" title="잠시 뒤 저절로 넘어간다"><i style="width:${Math.max(0, ui.clock.read / readMs() * 100)}%"></i></div></div></div>`;
@@ -663,20 +669,20 @@ function gearView() {
   const who = run.members.find(x => x.id === ui.gearMember) ?? run.members[0];
   ui.gearMember = who.id;
   const g = G.gearSheet(who, run);
-  const nm = (r: G.GearRow | null) => r ? `${esc(r.name)}${r.runes.length ? ` <small class="rune">${esc(r.runes.join(" · "))}</small>` : ""}` : `<span class="muted">—</span>`;
+  const nm = (r: G.GearRow | null) => r ? `${iname(r.name)}${r.runes.length ? ` <small class="rune">${esc(r.runes.join(" · "))}</small>` : ""}` : `<span class="muted">—</span>`;
   const pickFor = (slot: string) => {
     const cur = g.slot[slot], locked = slot in g.lock;
     // own items first, then what the other formal companions carry (choosing one hands it over)
     const opts = g.pool.filter(r => r.slots.includes(slot) && !(r.owner === who.id && r.inSlot === slot)).sort((a, b) => (a.owner === who.id ? 0 : 1) - (b.owner === who.id ? 0 : 1));
     const whose = (r: G.PoolRow) => r.owner === who.id ? (r.inSlot ? ` · ${SLOT_NAME[r.inSlot]} 칸` : "") : ` · ${r.ownerName}${r.inSlot ? ` 장착 중` : ` 소지`}`;
-    return `<select data-f="gear-${slot}" class="${locked ? "locked" : ""}" title="${locked ? "직접 고른 칸: 새 장비를 얻어도 그대로" : "자동: 가장 좋은 것을 저절로 고름"}">
-      <option value="auto" ${!locked ? "selected" : ""}>자동${!locked && cur ? ` · ${esc(cur.name)}` : ""}</option>
-      <option value="none" ${g.lock[slot] === "none" ? "selected" : ""}>비움</option>
-      ${cur && locked && g.lock[slot] === cur.key ? `<option value="${esc(cur.key)}" selected>${esc(cur.name)}</option>` : ""}
-      ${opts.map(r => `<option value="${esc(r.owner === who.id ? r.key : r.owner + "|" + r.key)}">${esc(r.name)}${r.runes.length ? ` (룬 ${r.runes.length})` : ""}${r.ap ? ` · AP ${r.ap}` : r.damage !== "-" ? ` · ${esc(r.damage)}` : ""}${esc(whose(r))}</option>`).join("")}
+    return `<select data-f="gear-${slot}" class="${locked ? "locked" : ""} ${cur ? gradeOf(cur.name) : ""}" title="${locked ? "직접 고른 칸: 새 장비를 얻어도 그대로" : "자동: 가장 좋은 것을 저절로 고름"}">
+      <option value="auto" class="${cur ? gradeOf(cur.name) : "g0"}" ${!locked ? "selected" : ""}>자동${!locked && cur ? ` · ${esc(cur.name)}` : ""}</option>
+      <option value="none" class="g0" ${g.lock[slot] === "none" ? "selected" : ""}>비움</option>
+      ${cur && locked && g.lock[slot] === cur.key ? `<option value="${esc(cur.key)}" class="${gradeOf(cur.name)}" selected>${esc(cur.name)}</option>` : ""}
+      ${opts.map(r => `<option value="${esc(r.owner === who.id ? r.key : r.owner + "|" + r.key)}" class="${gradeOf(r.name)}">${esc(r.name)}${r.runes.length ? ` (룬 ${r.runes.length})` : ""}${r.ap ? ` · AP ${r.ap}` : r.damage !== "-" ? ` · ${esc(r.damage)}` : ""}${esc(whose(r))}</option>`).join("")}
     </select>${locked ? ` <span class="lock" title="직접 고른 칸">고정</span>` : ""}`;
   };
-  const figure = LOCS.map(l => { const r = g.slot[l.slot]; return `<div class="gs-loc" style="grid-area:${l.area}"><div class="gs-loc-h"><b>${l.name}</b><span>${l.roll}</span></div><div class="gs-ap">${r?.ap ?? 0}</div><div class="gs-loc-i">${r ? esc(r.name) : "맨몸"}</div></div>`; }).join("");
+  const figure = LOCS.map(l => { const r = g.slot[l.slot]; return `<div class="gs-loc" style="grid-area:${l.area}"><div class="gs-loc-h"><b>${l.name}</b><span>${l.roll}</span></div><div class="gs-ap">${r?.ap ?? 0}</div><div class="gs-loc-i">${r ? iname(r.name) : "맨몸"}</div></div>`; }).join("");
   const armourRows = ["head", "body", "arms", "legs"].map(k => { const r = g.slot[k]; return `<tr><th>${SLOT_NAME[k]}</th><td>${pickFor(k)}</td><td class="num">${r?.ap ?? 0}</td><td class="muted">${esc(r?.locations || "-")}</td><td class="muted">${esc(r?.qualities || "-")}</td><td class="num">${esc(r?.enc || "-")}</td></tr>`; }).join("");
   const weaponRows = ["main", "off", "ranged"].map(k => { const r = g.slot[k]; return `<tr><th>${SLOT_NAME[k]}</th><td>${pickFor(k)}${r?.runes.length ? `<div class="rune">${esc(r.runes.join(" · "))}</div>` : ""}</td><td>${esc(r?.group || "-")}</td><td>${esc(r?.reach || "-")}</td><td class="num">${esc(r?.damage || "-")}</td><td class="muted">${esc(r?.qualities || "-")}</td><td class="num">${esc(r?.enc || "-")}</td></tr>`; }).join("");
   const jewel = g.slot.jewel;
@@ -749,7 +755,7 @@ function sellList(run: G.Run, who: G.Member) {
   return `<p class="muted" style="margin:8px 0">흥정은 ${esc(G.nameOf(r.who))}이(가) 맡는다 (흥정 ${r.haggle}${r.dealmaker ? ", 거래의 달인" : ""}) · 가치의 ${Math.round(r.rate * 100)}%를 받는다.
     가치는 시세에 룬 1개 ${S.runeValue[1]}배 · 2개 ${S.runeValue[2]}배 · 3개 ${S.runeValue[3]}배(그롬릴·이실마르 장비는 ${S.materialRuneValue[1]}배 · ${S.materialRuneValue[2]}배 · ${S.materialRuneValue[3]}배), 마법 효과 하나마다 ${S.magicValue}배.</p>
     ${rows.length ? `<table class="list"><tr><th>물건</th><th>룬·마법</th><th>가치</th><th>받는 값</th><th></th></tr>
-    ${rows.map(x => `<tr><td>${esc(x.name)}${x.equipped ? ` <small class="muted">(장착)</small>` : ""}</td><td class="muted">${esc(x.detail || "-")}</td><td class="muted">${x.value.toLocaleString()}</td><td>${x.price.toLocaleString()}</td>
+    ${rows.map(x => `<tr><td>${iname(x.name)}${x.equipped ? ` <small class="muted">(장착)</small>` : ""}</td><td class="muted">${esc(x.detail || "-")}</td><td class="muted">${x.value.toLocaleString()}</td><td>${x.price.toLocaleString()}</td>
       <td>${x.locked ? `<small class="muted" title="${esc(x.locked)}">팔 수 없음</small>` : `<button style="padding:2px 10px" data-act="sellitem-${encodeURIComponent(x.key)}">팔기</button>`}</td></tr>`).join("")}</table>
     ${rows.some(x => x.locked) ? `<p class="muted">룬 네 개가 새겨진 걸작은 팔 수 없다. 강력한 룬 무기는 정당한 주인이 아닌 자가 쥐면 죽는다(하이킹 스노리의 망치처럼).</p>` : ""}` : `<p class="muted">팔 만한 물건이 없다.</p>`}`;
 }
