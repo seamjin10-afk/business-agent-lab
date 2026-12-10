@@ -367,6 +367,10 @@ export function aiChoose(b: any, f: Formation, a: any, opts: { noSkills?: boolea
       let score = w ? C.weaponBaseDamage(a, w) : 6;
       if (prefersRanged && (act.kind === "cast" || w?.ranged)) score += 3;
       if (act.kind === "skill") score += 1; // use special moves when they reach
+      // 4th edition Feint, Beat Blade and Disarm deal no damage (user 2026-12-10: talents follow 4e): use each only when it pays
+      if (act.action === "feint") { if (a.feintOn?.target === id) continue; score -= 1; }
+      if (act.action === "beat") { if (!t.advantage) continue; score -= 2; }
+      if (act.action === "disarm") { const tw = t.weapons?.[t.weaponIndex ?? 0]; if (!tw || tw.dropped || tw.natural || tw.ranged || /unarmed|맨손/i.test(String(tw.id) + tw.name)) continue; score += 1; }
       score += 4 * (1 - t.wounds / Math.max(1, t.maxWounds)); // finish off the wounded
       if (t.horde) score += 6;   // a horde lives as long as its commander: focus the boss
       score += Math.random();
