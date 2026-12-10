@@ -228,3 +228,70 @@ export function warBanner(c: Ctx, x: number, y: number, h: number, ph: number, b
   };
   c.fillStyle = rim; draw(-h * 0.006, -h * 0.008); c.fillStyle = body; draw(h * 0.002, h * 0.002);
 }
+
+/** A skull lying on the ground (s = its half-width), lit from the given side. */
+export function skull(c: Ctx, x: number, y: number, s: number, rot: number, lit: number[]) {
+  c.save(); c.translate(x, y); c.rotate(rot);
+  const g = c.createRadialGradient(-s * 0.3, -s * 0.4, 0, 0, 0, s * 1.3); g.addColorStop(0, rgb(lit, 1)); g.addColorStop(1, rgb(lit, 0.35));
+  c.fillStyle = g; c.beginPath(); c.ellipse(0, -s * 0.15, s, s * 0.85, 0, 0, TAU); c.fill(); c.fillRect(-s * 0.55, s * 0.4, s * 1.1, s * 0.45);
+  c.fillStyle = "rgba(8,2,2,.75)"; c.fillRect(-s * 1.2, s * 0.25, s * 2.4, s);   // half sunk in the dirt
+  c.fillStyle = "rgba(10,2,2,.9)"; c.beginPath(); c.ellipse(-s * 0.4, -s * 0.05, s * 0.25, s * 0.22, 0, 0, TAU); c.ellipse(s * 0.4, -s * 0.05, s * 0.25, s * 0.22, 0, 0, TAU); c.fill();
+  c.beginPath(); c.moveTo(0, s * 0.18); c.lineTo(-s * 0.1, s * 0.38); c.lineTo(s * 0.1, s * 0.38); c.closePath(); c.fill();
+  c.restore();
+}
+
+/** Blood running down a pane from (x, y): a stream len long that wanders a little, thick head, thin trail, a highlight. */
+export function bloodRun(c: Ctx, x: number, y: number, len: number, w: number, seed: number) {
+  if (len < 1) return;
+  const n = Math.max(3, Math.round(len / (6 * Math.max(1, w / 6)))), L: number[][] = [], R: number[][] = [];
+  for (let i = 0; i <= n; i++) { const u = i / n, yy = y + u * len, xx = x + Math.sin(seed + u * 5) * w * 0.6 * u, ww = w * (0.45 + 0.35 * Math.sin(seed * 3 + u * 9) ** 2) * (0.6 + 0.4 * u);
+    L.push([xx - ww, yy]); R.unshift([xx + ww, yy]); }
+  const g = c.createLinearGradient(x - w, 0, x + w, 0); g.addColorStop(0, "#6a0610"); g.addColorStop(0.45, "#c8141f"); g.addColorStop(1, "#520408");
+  c.fillStyle = g; polyPath(c, [...L, ...R]); c.fill();
+  const [hx, hy] = [(L[n][0] + R[0][0]) / 2, y + len]; c.beginPath(); c.ellipse(hx, hy, w * 1.05, w * 1.3, 0, 0, TAU); c.fill();   // the drop at its head
+  c.strokeStyle = "rgba(255,120,120,.35)"; c.lineWidth = Math.max(1, w * 0.18); c.beginPath(); c.moveTo(L[0][0] + w * 0.35, y); for (let i = 1; i <= n; i++) c.lineTo(L[i][0] + w * 0.35, L[i][1]); c.stroke();
+  c.fillStyle = "rgba(255,170,170,.45)"; c.beginPath(); c.ellipse(hx - w * 0.35, hy - w * 0.4, w * 0.25, w * 0.35, 0, 0, TAU); c.fill();
+}
+
+export const FLOOR_ROT: FloorTone = { far: "22,26,12", near: "46,48,24", lit: "210,230,150", dark: "6,8,2", joint: "4,5,2", edge: "170,200,110" };
+
+/** The outline of Nurgle's plague bell, hanging point at the origin, s = a third of its height. */
+function bellPath(c: Ctx, s: number) {
+  c.beginPath(); c.moveTo(-0.32 * s, 0.38 * s);
+  c.bezierCurveTo(-0.62 * s, 0.42 * s, -0.6 * s, 1.0 * s, -0.62 * s, 1.5 * s);
+  c.bezierCurveTo(-0.64 * s, 1.85 * s, -0.95 * s, 2.0 * s, -1.05 * s, 2.18 * s);
+  c.quadraticCurveTo(0, 2.36 * s, 1.05 * s, 2.18 * s);
+  c.bezierCurveTo(0.95 * s, 2.0 * s, 0.64 * s, 1.85 * s, 0.62 * s, 1.5 * s);
+  c.bezierCurveTo(0.6 * s, 1.0 * s, 0.62 * s, 0.42 * s, 0.32 * s, 0.38 * s);
+  c.closePath();
+}
+/** Nurgle's plague bell: corroded bronze crusted with verdigris, a crack up from the lip, his three-orbed mark embossed, the
+ *  clapper glimpsed inside the mouth as it swings. Drawn at the origin (its hanging point). */
+export function plagueBell(c: Ctx, s: number, clap: number) {
+  c.strokeStyle = "#3a2c14"; c.lineWidth = s * 0.1; c.beginPath(); c.arc(0, 0.18 * s, 0.2 * s, 0, TAU); c.stroke();   // the crown loop
+  c.fillStyle = "rgba(4,6,2,.9)"; c.beginPath(); c.ellipse(clap * 0.25 * s, 2.2 * s, 0.98 * s, 0.17 * s, 0, 0, Math.PI); c.fill();   // the dark of the mouth
+  c.fillStyle = "#2a2010"; c.beginPath(); c.arc(clap * 0.55 * s, 2.24 * s, 0.17 * s, 0, TAU); c.fill();   // the clapper
+  bellPath(c, s);
+  const g = c.createLinearGradient(-1.05 * s, 0, 1.05 * s, 0); g.addColorStop(0, "#2c1e0a"); g.addColorStop(0.3, "#9a7434"); g.addColorStop(0.42, "#d0a85a"); g.addColorStop(0.6, "#6e5024"); g.addColorStop(1, "#1e1406");
+  c.fillStyle = g; c.fill();
+  c.save(); bellPath(c, s); c.clip();
+  for (const [x, y, r] of [[-0.45, 0.9, 0.5], [0.4, 1.7, 0.55], [-0.2, 2.0, 0.4], [0.5, 0.7, 0.35], [-0.7, 1.9, 0.45]]) glow(c, x * s, y * s, r * s, "90,150,90", 0.75);   // verdigris
+  c.strokeStyle = "rgba(70,130,80,.5)"; c.lineWidth = s * 0.05; for (const x of [-0.5, -0.1, 0.25, 0.55]) { c.beginPath(); c.moveTo(x * s, 1.3 * s); c.quadraticCurveTo((x + 0.05) * s, 1.8 * s, (x - 0.03) * s, 2.3 * s); c.stroke(); }   // green streaks running down
+  c.strokeStyle = "rgba(20,10,4,.6)"; c.lineWidth = s * 0.03; for (const x of [-0.3, 0.1, 0.4]) { c.beginPath(); c.moveTo(x * s, 0.5 * s); c.lineTo((x + 0.04) * s, 1.1 * s); c.stroke(); }   // grime
+  c.strokeStyle = "#140c04"; c.lineWidth = s * 0.035; c.beginPath(); c.moveTo(0.22 * s, 2.3 * s); c.lineTo(0.3 * s, 1.95 * s); c.lineTo(0.2 * s, 1.75 * s); c.lineTo(0.28 * s, 1.5 * s); c.stroke();   // the crack
+  for (const [x, y] of [[0, 1.02], [-0.19, 1.34], [0.19, 1.34]]) {   // Nurgle's mark: three orbs, embossed
+    c.fillStyle = "rgba(30,20,8,.55)"; c.beginPath(); c.arc(x * s + s * 0.015, y * s + s * 0.02, 0.15 * s, 0, TAU); c.fill();
+    const og = c.createRadialGradient(x * s - 0.05 * s, y * s - 0.05 * s, 0, x * s, y * s, 0.15 * s); og.addColorStop(0, "#e2c27a"); og.addColorStop(1, "#5a4018");
+    c.fillStyle = og; c.beginPath(); c.arc(x * s, y * s, 0.14 * s, 0, TAU); c.fill(); }
+  c.restore();
+  c.strokeStyle = "#4a3414"; c.lineWidth = s * 0.08; c.beginPath(); c.ellipse(0, 2.2 * s, 1.03 * s, 0.13 * s, 0, 0.05, Math.PI - 0.05); c.stroke();   // the lip ring
+  c.strokeStyle = "rgba(255,230,160,.45)"; c.lineWidth = s * 0.025; c.beginPath(); c.moveTo(-0.38 * s, 0.6 * s); c.quadraticCurveTo(-0.5 * s, 1.3 * s, -0.75 * s, 2.0 * s); c.stroke();   // the shine
+}
+
+/** A bloated fly: a dark green-sheened body and two flickering wings (ph). */
+export function fly(c: Ctx, x: number, y: number, s: number, ph: number) {
+  const up = Math.sin(ph) > 0;
+  c.fillStyle = "rgba(200,220,180,.35)"; c.beginPath(); c.ellipse(x - s * 0.5, y - s * (up ? 0.7 : 0.2), s * 0.7, s * 0.3, up ? -0.6 : -0.2, 0, TAU); c.ellipse(x + s * 0.5, y - s * (up ? 0.7 : 0.2), s * 0.7, s * 0.3, up ? 0.6 : 0.2, 0, TAU); c.fill();
+  c.fillStyle = "#10140a"; c.beginPath(); c.ellipse(x, y, s * 0.5, s * 0.75, 0, 0, TAU); c.fill();
+  if (s > 2.5) { c.fillStyle = "rgba(120,170,80,.5)"; c.beginPath(); c.ellipse(x - s * 0.15, y - s * 0.2, s * 0.15, s * 0.3, 0, 0, TAU); c.fill(); c.fillStyle = "#6a1010"; c.beginPath(); c.arc(x - s * 0.22, y - s * 0.65, s * 0.18, 0, TAU); c.arc(x + s * 0.22, y - s * 0.65, s * 0.18, 0, TAU); c.fill(); }
+}

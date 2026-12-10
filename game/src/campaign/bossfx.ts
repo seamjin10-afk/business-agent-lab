@@ -4,7 +4,7 @@
 // greys, darkens and shakes, the text is staged letter by letter, a "속보" line gives the outcome, and the sound is
 // synthesized on the spot (no audio files). Click: skip to the last tableau; click again (or at the end): close.
 
-import { glow, blockWall, stoneFloor, FLOOR_SEWER, rat, warpstone, greenskinRank, warBanner, mountains } from "./fxart";
+import { glow, blockWall, stoneFloor, FLOOR_SEWER, rat, warpstone, greenskinRank, warBanner, mountains, skull, bloodRun, FLOOR_ROT, plagueBell, fly, smoothPath } from "./fxart";
 type Ctx = CanvasRenderingContext2D;
 export interface V { c: Ctx; W: number; H: number; D: number; t: number; dt: number; idle: number; G: HTMLElement | null; o: HTMLElement; S: any; q: (s: string) => HTMLElement | null }
 export interface Scene { T: number; hold?: boolean; card: number; html: (d: any) => string; init?: (v: V, d: any) => void; frame: (v: V, d: any) => void; sound?: (s: Snd, d: any) => void }
@@ -354,56 +354,88 @@ function axeAt(px: number, py: number, L: number, rot: number, sc = 1) {
   const ex = AXE_EDGE[0] * L * sc, ey = AXE_EDGE[1] * L * sc, cr = Math.cos(rot), sr = Math.sin(rot);
   return [px - (ex * cr - ey * sr), py - (ex * sr + ey * cr)];
 }
-/** Bloodthirster: a heartbeat in the dark — then a great axe comes spinning out of the distance and bites into the screen
- *  itself, which cracks like glass around the blade; red light seeps through the cracks with every heartbeat. */
+/** Bloodthirster: a heartbeat in the dark over a plain of skulls and broken weapons under a blood-red horizon — then a
+ *  great axe comes spinning out of the distance and bites into the screen itself, which cracks like glass around the blade.
+ *  Blood wells from the bite and runs down the pane, seeps into the cracks with every heartbeat; the broken glass rains down
+ *  and lies glinting along the bottom edge, and embers rise. */
 const axe: Scene = {
   T: 5.0, card: 2.3, html: entranceHtml,
   init(v) {
-    const r = rng(23), { W, H, D } = v, px = W * 0.56, py = H * 0.4, R = Math.hypot(W, H);
-    v.S.P = [px, py]; v.S.r = r; v.S.glass = [] as P[]; v.S.hit = false;
+    const r = rng(23), { W, H, D } = v, px = W * 0.56, py = H * 0.4, R = Math.hypot(W, H), B = Math.min(W / 1200, H / 750);
+    Object.assign(v.S, { P: [px, py], r, B, glass: [] as P[], embers: [] as P[], hit: false });
     v.S.rays = [...Array(16)].map((_, i) => { const a = (i / 16) * TAU + (r() - 0.5) * 0.3, pts = [[0, 0]]; let x = 0, y = 0, ang = a; const L = R * (0.35 + r() * 0.5);
       for (let d = 0; d < L;) { const st = (20 + r() * 50) * D; ang += (r() - 0.5) * 0.35; x += Math.cos(ang) * st; y += Math.sin(ang) * st; d += st; pts.push([x, y]); } return { pts, L }; });
     v.S.rings = [0.07, 0.15, 0.26, 0.4].map(f => f * Math.min(W, H));
+    const hz = H * 0.58; v.S.hz = hz;
+    v.S.skulls = [...Array(80)].map(() => { const u = Math.pow(r(), 1.3); return { x: r() * W, y: hz + (H - hz) * u, s: (2.5 + 15 * u) * B * (0.7 + r() * 0.6), rot: (r() - 0.5) * 0.8 }; }).sort((a, b) => a.y - b.y);
+    v.S.spears = [...Array(26)].map(() => { const u = Math.pow(r(), 1.4); return { x: r() * W, y: hz + (H - hz) * u, h: (20 + 160 * u) * B, a: (r() - 0.5) * 0.9 }; }).sort((a, b) => a.y - b.y);
+    // where the blood starts along the bite, how fast it runs and how far
+    v.S.runs = [...Array(10)].map((_, i) => ({ dx: (i / 9 - 0.5) * 0.34, at: 0.1 + r() * 0.8, sp: (90 + r() * 120) * B, max: (180 + r() * 420) * B, w: (4 + r() * 7) * B, seed: r() * 9 }));
   },
   frame(v) {
-    const { c, W, H, D, t } = v, S = v.S, [px, py] = S.P, hitT = 1.38, hit = pulse(t, hitT + 0.03, 0.12);
+    const { c, W, H, D, t } = v, S = v.S, B = S.B, idle = t + v.idle, [px, py] = S.P, hitT = 1.38, hit = pulse(t, hitT + 0.03, 0.12), hz = S.hz;
     const beat = Math.max(pulse(t, 0.36, 0.06), pulse(t, 0.74, 0.06)), after = t - hitT, heart = after > 0 ? Math.max(0, Math.sin(after * 5.5)) ** 6 : 0;
     react(v, 0.9 * seg(t, 0, 0.5), 0.5 * seg(t, 0, 0.5), 0.25 * beat + 1.2 * hit);
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.15 * beat + 1.1 * hit);
-    dim(v, 0.78 * seg(t, 0, 0.5), "8,2,4"); if (beat > 0.02) dim(v, 0.3 * beat, "170,20,30");
-    const L = H * 0.55;
+    const fa = seg(t, 0, 0.5), pulseLight = Math.max(beat, heart * 0.7);
+    // the world beyond the pane: a black sky, a horizon burning red with every heartbeat, a plain of skulls and broken spears
+    const sky = c.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, `rgba(6,2,2,${fa})`); sky.addColorStop(0.7, `rgba(40,4,4,${fa})`); sky.addColorStop(1, `rgba(${Math.round(120 + 110 * pulseLight)},16,10,${fa})`);
+    c.fillStyle = sky; c.fillRect(0, 0, W, hz);
+    glow(c, W * 0.5, hz, 600 * B, "255,40,20", (0.25 + 0.35 * pulseLight) * fa);
+    const gr = c.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, `rgba(46,10,8,${fa})`); gr.addColorStop(0.3, `rgba(16,5,4,${fa})`); gr.addColorStop(1, `rgba(4,1,1,${fa})`); c.fillStyle = gr; c.fillRect(0, hz, W, H - hz);
+    for (const sp of S.spears) { c.save(); c.translate(sp.x, sp.y); c.rotate(sp.a); c.strokeStyle = `rgba(20,8,6,${fa})`; c.lineWidth = Math.max(1, sp.h * 0.025); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -sp.h); c.stroke();
+      c.strokeStyle = `rgba(255,90,50,${0.35 * fa})`; c.lineWidth = Math.max(0.6, sp.h * 0.008); c.beginPath(); c.moveTo(-sp.h * 0.012, 0); c.lineTo(-sp.h * 0.012, -sp.h); c.stroke(); c.restore(); }
+    for (const sk of S.skulls) skull(c, sk.x, sk.y, sk.s, sk.rot, [Math.round(95 + 70 * pulseLight), 70, 60]);
+    const mist = c.createLinearGradient(0, hz, 0, H); mist.addColorStop(0, `rgba(60,8,6,${0.4 * fa})`); mist.addColorStop(0.4, "rgba(20,3,3,0)"); c.fillStyle = mist; c.fillRect(0, hz, W, H - hz);
+    dim(v, 0.35 * fa, "8,2,4"); if (beat > 0.02) dim(v, 0.25 * beat, "170,20,30");
+    const L = Math.min(H * 0.55, W * 0.62);   // a phone held upright gets a smaller axe so it stays on the screen
     if (t < hitT) {
-      // the throw: from a speck in the dark to the size of the screen, spinning, with a smear of its own afterimages
+      // the throw: from a speck on the horizon to the size of the screen, spinning, with a smear of its own afterimages
       const k = seg(t, 0.92, hitT);
       if (k > 0) for (let g = 4; g >= 0; g--) { const kk = Math.max(0, k - g * 0.035), sc = 0.03 + 0.97 * Math.pow(kk, 2.2), rot = -0.65 + (1 - kk) * 7 * TAU;
-        c.save(); c.globalAlpha = g ? 0.18 * (1 - g / 5) : 1; const [ox, oy] = axeAt(lerp(W * 0.5, px, kk), lerp(H * 0.45, py, kk), L, rot, sc); c.translate(ox, oy); c.rotate(rot); c.scale(sc, sc); khorneAxe(c, L, 0); c.restore(); }
+        c.save(); c.globalAlpha = g ? 0.18 * (1 - g / 5) : 1; const [ox, oy] = axeAt(lerp(W * 0.5, px, kk), lerp(hz - 10 * B, py, kk), L, rot, sc); c.translate(ox, oy); c.rotate(rot); c.scale(sc, sc); khorneAxe(c, L, 0); c.restore(); }
     } else {
-      if (!S.hit) { S.hit = true; for (let i = 0; i < 70; i++) { const a = S.r() * TAU, sp = (100 + S.r() * 600) * D; S.glass.push({ x: px + Math.cos(a) * 30 * D, y: py + Math.sin(a) * 30 * D, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 150 * D, r: (3 + S.r() * 10) * D, life: 2.2, max: 2.2, col: "220,225,235", g: 1700, rot: S.r() * TAU, vr: (S.r() - 0.5) * 16 }); } }
-      // the cracks race outward from the blade, then glow red with the heartbeat
-      const grow = oc(seg(t, hitT, hitT + 0.35));
+      if (!S.hit) { S.hit = true; for (let i = 0; i < 80; i++) { const a = S.r() * TAU, sp = (100 + S.r() * 600) * D;
+        S.glass.push({ x: px + Math.cos(a) * 30 * D, y: py + Math.sin(a) * 30 * D, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 150 * D, r: (3 + S.r() * 11) * D, life: 9, max: 9, col: "220,225,235", g: 1700, rot: S.r() * TAU, vr: (S.r() - 0.5) * 16, land: H - (2 + S.r() * 14) * B }); } }
+      // the cracks race outward from the blade; near the bite the blood seeps into them, and all of them throb red with the heart
+      const grow = oc(seg(t, hitT, hitT + 0.35)), seep = seg(t, hitT + 0.3, hitT + 2.6) * Math.min(W, H) * 0.32;
       c.save(); c.translate(px, py); c.lineJoin = "round";
-      for (const pass of [0, 1]) {
-        c.strokeStyle = pass ? `rgba(240,245,255,${0.85})` : `rgba(255,40,30,${0.25 + 0.55 * heart})`; c.lineWidth = (pass ? 1.4 : 6) * D; c.shadowColor = pass ? "rgba(255,255,255,.6)" : "rgba(255,20,20,.9)"; c.shadowBlur = (pass ? 4 : 18) * D;
+      for (const pass of [0, 1, 2]) {
+        if (pass === 2) { c.save(); c.beginPath(); c.arc(0, 0, Math.max(1, seep), 0, TAU); c.clip(); }
+        c.strokeStyle = pass === 2 ? "rgba(120,6,12,.95)" : pass ? "rgba(240,245,255,.85)" : `rgba(255,40,30,${0.25 + 0.55 * heart})`;
+        c.lineWidth = (pass === 2 ? 3 : pass ? 1.4 : 6) * D; c.shadowColor = pass === 1 ? "rgba(255,255,255,.6)" : "rgba(255,20,20,.9)"; c.shadowBlur = (pass === 1 ? 4 : pass === 2 ? 3 : 18) * D;
         for (const ray of S.rays) { const lim = ray.L * grow; let d = 0; c.beginPath(); c.moveTo(0, 0);
           for (let i = 1; i < ray.pts.length && d < lim; i++) { const [x0, y0] = ray.pts[i - 1], [x1, y1] = ray.pts[i]; d += Math.hypot(x1 - x0, y1 - y0); c.lineTo(x1, y1); } c.stroke(); }
         S.rings.forEach((rr: number, ri: number) => { if (grow < 0.2 + ri * 0.2) return; c.beginPath();
           S.rays.forEach((ray: any, i: number) => { const p = ray.pts[Math.min(ray.pts.length - 1, Math.round((rr / ray.L) * ray.pts.length) + 1)], j = (i * 7 + ri * 3) % 5 === 0;
             if (j) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); }); c.stroke(); });
+        if (pass === 2) c.restore();
       }
       c.restore();
       dim(v, 0.8 * pulse(t, hitT + 0.02, 0.05), "255,245,240");
-      stepP(v, S.glass, (c2, p, k) => { c2.save(); c2.translate(p.x, p.y); c2.rotate(p.rot!); c2.fillStyle = `rgba(${p.col},${0.7 * Math.min(1, k * 2)})`; poly(c2, [[-p.r, -p.r * 0.4], [p.r, -p.r * 0.1], [-p.r * 0.1, p.r * 0.7]]); c2.fill(); c2.restore(); });
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 2.15, 2.55) * (1 - seg(t, 4.55, 5.0))); c.restore();
+      // the glass rains down and lies along the bottom edge, glinting
+      stepP(v, S.glass, (c2, p, k) => { if (!p.kind && p.vy > 0 && p.y >= p.land!) { p.kind = 1; p.y = p.land!; p.vy = 0; p.g = 0; p.vx *= 0.25; p.drag = 7; p.vr = 0; }
+        c2.save(); c2.translate(p.x, p.y); c2.rotate(p.rot!); const tw = p.kind ? 0.55 + 0.45 * Math.sin(idle * 6 + p.rot! * 9) : 1;
+        c2.fillStyle = `rgba(${p.col},${0.45 * Math.min(1, k * 2)})`; c2.strokeStyle = `rgba(255,255,255,${0.8 * tw * Math.min(1, k * 2)})`; c2.lineWidth = 1 * D;
+        poly(c2, [[-p.r, -p.r * 0.4], [p.r, -p.r * 0.1], [-p.r * 0.1, p.r * 0.7]]); c2.fill(); c2.stroke(); c2.restore(); });
       // the axe stays where it bit, still shuddering
-      const quiver = 0.07 * Math.exp(-after * 5) * Math.sin(after * 42);
-      const [ox, oy] = axeAt(px, py, L, -0.65 + quiver); c.save(); c.translate(ox, oy); c.rotate(-0.65 + quiver);
+      const quiver = 0.07 * Math.exp(-after * 5) * Math.sin(after * 42), rot = -0.65 + quiver;
+      // blood wells from the bite and runs down the pane (drawn under the blade)
+      for (const rn of S.runs) { const run = Math.max(0, after - rn.at), len = rn.max * (1 - Math.exp(-run * rn.sp / rn.max)); if (len < 1) continue;
+        const ex = px + Math.cos(rot + Math.PI / 2) * rn.dx * L * 0.9, ey = py + Math.sin(rot + Math.PI / 2) * rn.dx * L * 0.9; bloodRun(c, ex, ey, len, rn.w, rn.seed); }
+      const [ox, oy] = axeAt(px, py, L, rot); c.save(); c.translate(ox, oy); c.rotate(rot);
       c.shadowColor = "rgba(0,0,0,.8)"; c.shadowBlur = 30 * D; c.shadowOffsetX = 18 * D; c.shadowOffsetY = 22 * D; khorneAxe(c, L, heart); c.restore();
-      c.save(); c.translate(px, py); c.rotate(-0.65 + Math.PI / 2); c.fillStyle = "rgba(8,0,0,.9)"; c.beginPath(); c.ellipse(0, 0, L * 0.2, 5 * D, 0, 0, TAU); c.fill(); c.restore();
+      c.save(); c.translate(px, py); c.rotate(rot + Math.PI / 2); c.fillStyle = "rgba(30,0,2,.95)"; c.beginPath(); c.ellipse(0, 0, L * 0.2, 6 * D, 0, 0, TAU); c.fill(); c.restore();   // the wound in the glass
+      // embers rising from below with each heartbeat
+      if (heart > 0.5 && S.embers.length < 120) for (let i = 0; i < 3; i++) S.embers.push({ x: S.r() * W, y: H + 10, vx: (S.r() - 0.5) * 40 * D, vy: -(80 + S.r() * 160) * D, r: (1 + S.r() * 2.5) * D, life: 2.5, max: 2.5, col: "255,120,50", g: 0 });
+      c.globalCompositeOperation = "lighter"; stepP(v, S.embers, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${k})`; c2.beginPath(); c2.arc(p.x + Math.sin(p.life * 4) * 6 * D, p.y, p.r, 0, TAU); c2.fill(); }); c.globalCompositeOperation = "source-over";
     }
-    c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 2.15, 2.55) * (1 - seg(t, 4.55, 5.0)));
     entranceText(v, 2.3, 5.0);
   },
   sound(s) { s.thud(0.36, 0.55); s.thud(0.74, 0.6); s.whoosh(0.92, 0.46, 0.6); for (let i = 0; i < 5; i++) s.noise(0.95 + i * 0.085, 0.06, "bandpass", 700 + i * 180, 700 + i * 180, 0.25, 0.01, 2);
     s.thud(1.38, 1); s.boom(1.38); s.noise(1.38, 0.5, "highpass", 3500, 6000, 0.5); for (let i = 0; i < 14; i++) s.tone(1.4 + Math.random() * 0.5, 2500 + Math.random() * 3000, 2000, 0.08, "sine", 0.04);
+    for (let i = 0; i < 10; i++) s.tone(1.9 + Math.random() * 1.2, 3000 + Math.random() * 2500, 2600, 0.05, "sine", 0.02);   // glass settling
     [2.0, 2.57, 3.14, 3.71].forEach(x => s.thud(x, 0.35)); s.sting(2.3, 82); },
 };
 
@@ -603,26 +635,71 @@ const wine = (chained: boolean): Scene => ({
   },
 });
 
-/** Great Unclean One: a cloud of flies, green fog and slime that drips from the top. */
+/** Great Unclean One: a crypt under rotten beams, flies already droning in the green murk. Nurgle's plague bell comes down on
+ *  its chain and swings: every toll sends rings through the fog and a puff of spores; slime runs off its lip and drips onto
+ *  the flagstones, where it gathers into bubbling puddles, and the flies thicken into a swarm that circles it. */
+const BELL_TOLLS = [1.0, 1.6, 2.2];
 const plague: Scene = {
   T: 5.2, card: 2.6, html: entranceHtml,
-  init(v) { const r = rng(53), { W, H, D } = v; v.S.flies = [...Array(280)].map(() => ({ x: r() * W, y: H * (0.3 + r() * 0.8), a: r() * TAU, sp: (60 + r() * 160) * D })); v.S.drips = [...Array(16)].map(() => ({ x: r() * W, at: 0.3 + r() * 2, len: (40 + r() * 120) * D, w: (6 + r() * 10) * D })); v.S.fall = [] as P[]; v.S.r = r; },
+  init(v) {
+    const r = rng(53), { W, H } = v, B = Math.min(W / 1200, H / 750), FY = H * (W < H ? 0.5 : 0.6), bs = W < H ? W * 0.3 : Math.min(150 * B, W * 0.2);   // a phone held upright: a bigger bell, the floor higher
+    Object.assign(v.S, { r, B, FY, bs, rings: [] as number[][], spores: [] as P[], drops: [] as P[], pools: [] as any[] });
+    v.S.flies = [...Array(320)].map((_, i) => ({ a: r() * TAU, rad: 0.3 + r() * 1.0, sp: 0.6 + r() * 1.4, y: (r() - 0.5) * 1.2, at: i < 60 ? 0 : 0.8 + r() * 1.8, s: (2 + r() * 3.5) * B, ph: r() * 9 }));
+    v.S.lip = [...Array(7)].map((_, i) => ({ x: (i / 6 - 0.5) * 1.8, next: 1.05 + r() * 0.5, gap: 0.25 + r() * 0.35 }));
+    v.S.fog = [...Array(12)].map(() => ({ x: r(), y: 0.55 + r() * 0.45, r: (200 + r() * 260) * B, ph: r() * 9 }));
+  },
   frame(v) {
-    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle;
-    react(v, 0.7 * seg(t, 0, 0.5), 0.4 * seg(t, 0, 0.5), 0.1);
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); dim(v, 0.72 * seg(t, 0, 0.5), "10,14,4");
-    for (let i = 0; i < 14; i++) blob(c, (i / 13) * W, H - Math.sin(i * 1.7 + idle * 0.6) * 40 * D, (180 + (i % 3) * 60) * D, "90,120,30", 0.22 * seg(t, 0.1, 1.4));
-    for (const d of S.drips) { const k = seg(t, d.at, d.at + 0.8); if (k <= 0) continue; const l = d.len * oc(k); c.fillStyle = "rgba(120,150,40,.9)"; c.beginPath(); c.moveTo(d.x - d.w, 0); c.quadraticCurveTo(d.x - d.w * 0.4, l * 0.7, d.x, l); c.quadraticCurveTo(d.x + d.w * 0.4, l * 0.7, d.x + d.w, 0); c.fill();
-      if (k >= 1 && !d.dropped) { d.dropped = true; S.fall.push({ x: d.x, y: l, vx: 0, vy: 0, r: d.w * 0.6, life: 1.5, max: 1.5, col: "120,150,40", g: 1600, kind: 1 }); } }
-    stepP(v, S.fall, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${k})`; c2.beginPath(); c2.ellipse(p.x, p.y, p.r, p.r * 1.8, 0, 0, TAU); c2.fill(); });
-    c.fillStyle = "#0b0d06";
-    const shown = seg(t, 0, 1.2) * S.flies.length;
-    S.flies.forEach((f: any, fi: number) => { f.a += (S.r() - 0.5) * 18 * v.dt; const cx = W / 2 + Math.cos(idle * 0.4) * W * 0.2, cy = H * 0.45; f.a += Math.sign(Math.atan2(cy - f.y, cx - f.x) - f.a) * v.dt * 0.6;
-      f.x += Math.cos(f.a) * f.sp * v.dt; f.y += Math.sin(f.a) * f.sp * v.dt; if (fi > shown) return;
-      c.beginPath(); c.arc(f.x, f.y, 2.2 * D, 0, TAU); c.fill(); c.fillStyle = "rgba(200,220,160,.35)"; c.fillRect(f.x - 3 * D, f.y - 3 * D * (Math.sin(idle * 60 + f.a) > 0 ? 1 : 0.4), 6 * D, 1.5 * D); c.fillStyle = "#0b0d06"; });
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle, { B, FY, bs } = S, toll = Math.max(...BELL_TOLLS.map(x => pulse(t, x, 0.08)));
+    react(v, 0.7 * seg(t, 0, 0.5), 0.4 * seg(t, 0, 0.5), 0.1 + 0.35 * toll);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.3 * toll);
+    const fa = seg(t, 0, 0.5);
+    // the crypt: murk above, rotten beams across the vault, mossy flagstones
+    const bg = c.createLinearGradient(0, 0, 0, FY); bg.addColorStop(0, `rgba(6,8,3,${fa})`); bg.addColorStop(1, `rgba(28,34,12,${fa})`); c.fillStyle = bg; c.fillRect(0, 0, W, FY);
+    for (const [y, h] of [[0.04, 0.05], [0.13, 0.04]]) { const by = H * y, bh = H * h; const g = c.createLinearGradient(0, by, 0, by + bh); g.addColorStop(0, `rgba(40,30,16,${fa})`); g.addColorStop(1, `rgba(14,10,5,${fa})`);
+      c.fillStyle = g; c.fillRect(0, by, W, bh); c.strokeStyle = `rgba(0,0,0,${0.5 * fa})`; c.lineWidth = 2 * B; for (let x = 0; x < W; x += 140 * B) { c.beginPath(); c.moveTo(x, by + bh * 0.3); c.lineTo(x + 60 * B, by + bh * 0.4); c.stroke(); } }
+    const sc = stoneFloor(c, W, H, FY, B, fa, FLOOR_ROT);
+    // the bell: down on its chain, then swinging, hardest at each toll
+    const drop = oc(seg(t, 0.15, 0.95)), hx = W * 0.5, hy = lerp(-bs * 3, H * 0.04, drop);
+    const swing = Math.sin((t - 0.9) * 3.2) * (0.05 + 0.16 * seg(t, 0.8, 1.2) * (1 - seg(t, 3.0, 5.0) * 0.6)) + Math.sin(idle * 1.1) * 0.02;
+    // puddles of slime on the floor under it, bubbling
+    for (const pl of S.pools) { const g1 = oc(seg(t, pl.at, pl.at + 1.2)), rx = pl.r * (0.2 + 0.8 * g1) * sc(pl.y);
+      const pg = c.createRadialGradient(pl.x - rx * 0.2, pl.y, 0, pl.x, pl.y, rx); pg.addColorStop(0, "rgba(150,170,50,.95)"); pg.addColorStop(0.6, "rgba(80,100,24,.95)"); pg.addColorStop(1, "rgba(40,50,10,.9)");
+      c.fillStyle = pg; smoothPath(c, pl.shape.map(([a, k]: number[]) => [pl.x + Math.cos(a) * rx * k, pl.y + Math.sin(a) * rx * k * 0.28])); c.fill();
+      c.fillStyle = "rgba(220,240,140,.25)"; c.beginPath(); c.ellipse(pl.x - rx * 0.25, pl.y - rx * 0.05, rx * 0.4, rx * 0.05, 0, 0, TAU); c.fill();
+      for (let b = 0; b < 3; b++) { const ph = (idle * 0.8 + b * 0.37 + pl.x * 0.001) % 1, bx = pl.x + Math.sin(b * 2.1 + pl.x) * rx * 0.5, br = (2 + 6 * ph) * B * sc(pl.y);   // bubbles swelling and popping
+        if (ph < 0.85) { c.strokeStyle = "rgba(200,230,120,.6)"; c.lineWidth = 1 * D; c.beginPath(); c.arc(bx, pl.y - br * 0.6, br, Math.PI, 0); c.stroke(); } } }
+    // the chain, then the bell itself
+    c.save(); c.translate(hx, hy); c.rotate(swing);
+    c.strokeStyle = "#2a2418"; c.lineWidth = 4 * B; for (let y = -hy - 20 * B; y < 0; y += 18 * B) { c.beginPath(); c.ellipse(0, y, 5 * B, 9 * B, 0, 0, TAU); c.stroke(); }
+    plagueBell(c, bs, Math.sin((t - 0.9) * 3.2 + 1.2)); c.restore();
+    // slime runs off the lip and drips to the floor, where it gathers
+    const lipAt = (lx: number) => { const x0 = lx * bs, y0 = 2.2 * bs; return [hx + x0 * Math.cos(swing) - y0 * Math.sin(swing), hy + x0 * Math.sin(swing) + y0 * Math.cos(swing)]; };
+    for (const lp of S.lip) { const [lx, ly] = lipAt(lp.x); const grow = t > 1.0 ? ((idle - lp.next) % lp.gap + lp.gap) % lp.gap / lp.gap : 0;
+      if (t > 1.0) { c.fillStyle = "rgba(130,160,40,.95)"; c.beginPath(); c.moveTo(lx - 4 * B, ly); c.quadraticCurveTo(lx, ly + 22 * B * grow, lx + 4 * B, ly); c.fill(); c.beginPath(); c.arc(lx, ly + 22 * B * grow, 4 * B * (0.5 + grow), 0, TAU); c.fill(); }
+      if (t > lp.next) { lp.next += lp.gap; const land = FY + (H - FY) * (0.32 + S.r() * 0.14);
+        S.drops.push({ x: lx, y: ly + 20 * B, vx: (S.r() - 0.5) * 30 * B, vy: 0, r: (4 + S.r() * 3) * B, life: 3, max: 3, col: "130,160,40", g: 1500, land }); } }
+    stepP(v, S.drops, (c2, p) => { if (p.vy > 0 && p.y >= p.land!) { p.life = 0;
+        const near = S.pools.find((q: any) => Math.hypot(q.x - p.x, (q.y - p.land!) * 2) < q.r * 1.6 + 30 * B);
+        if (near) { near.r = Math.min(near.r + 7 * B, 300 * B); near.x = lerp(near.x, p.x, 0.08); } else S.pools.push({ x: p.x, y: p.land!, r: (70 + S.r() * 40) * B, at: t, shape: [...Array(14)].map((_, i) => [(i / 14) * TAU, 0.75 + S.r() * 0.4]) });
+        for (let i = 0; i < 6; i++) S.spores.push({ x: p.x, y: p.land!, vx: (S.r() - 0.5) * 160 * B, vy: -(60 + S.r() * 140) * B, r: (1.5 + S.r() * 2) * B, life: 0.6, max: 0.6, col: "150,180,50", g: 900 }); return; }
+      c2.fillStyle = `rgba(${p.col},.95)`; c2.beginPath(); c2.ellipse(p.x, p.y, p.r * 0.8, p.r * 1.4, 0, 0, TAU); c2.fill(); });
+    // each toll: rings through the fog and a puff of spores from the bell
+    for (const tl of BELL_TOLLS) if (t >= tl && !S[`toll${tl}`]) { S[`toll${tl}`] = true; S.rings.push([tl]);
+      for (let i = 0; i < 40; i++) { const a = S.r() * TAU, sp = (60 + S.r() * 220) * B; S.spores.push({ x: hx + Math.cos(a) * bs, y: hy + bs * 1.6 + Math.sin(a) * bs * 0.6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.5, r: (8 + S.r() * 18) * B, life: 1.6, max: 1.6, col: "120,150,50", g: -20, drag: 1.5 }); } }
+    for (const [at] of S.rings) { const e = (t - at) / 1.4; if (e > 1) continue; c.strokeStyle = `rgba(170,210,90,${0.45 * (1 - e)})`; c.lineWidth = (6 - 4 * e) * B;
+      for (const m of [1, 0.7]) { c.beginPath(); c.ellipse(hx, hy + bs * 1.5, (bs * 1.2 + W * 0.6 * e) * m, (bs * 0.6 + W * 0.25 * e) * m, 0, 0, TAU); c.stroke(); } }
+    stepP(v, S.spores, (c2, p, k) => blob(c2, p.x, p.y, p.r * (2 - k), p.col, 0.35 * k));
+    // the flies: a few at first, then a swarm circling the bell
+    for (const f of S.flies) { if (t < f.at) continue; const a = f.a + idle * f.sp, rr = f.rad * Math.min(W, H) * 0.42 * (1 - 0.3 * seg(t, 2.2, 3.0));
+      fly(c, hx + Math.cos(a) * rr + Math.sin(idle * 3 + f.ph) * 10 * B, hy + bs * 1.3 + f.y * rr * 0.7 + Math.sin(a) * rr * 0.25, f.s, idle * 60 + f.ph); }
+    // the murk over everything
+    for (const fg of S.fog) blob(c, fg.x * W + Math.sin(idle * 0.3 + fg.ph) * 40 * B, fg.y * H, fg.r, "70,95,26", 0.18 * fa);
+    c.setTransform(1, 0, 0, 1, 0, 0);
     cardBand(v, seg(t, 2.45, 2.85) * (1 - seg(t, 4.75, 5.2))); entranceText(v, 2.6, 5.2);
   },
-  sound(s) { s.buzz(0.05, 5); s.noise(0.3, 4, "lowpass", 220, 160, 0.2, 1); s.sting(2.6, 87); },
+  sound(s) { s.buzz(0.05, 5); s.noise(0.3, 4, "lowpass", 220, 160, 0.2, 1); s.whoosh(0.2, 0.7, 0.2);
+    for (const x of BELL_TOLLS) { s.tone(x, 196, 194, 2.4, "sine", 0.18, 0.004); s.tone(x, 196 * 2.76, 196 * 2.74, 1.6, "sine", 0.06, 0.004); s.tone(x, 196 * 5.4, 196 * 5.4, 0.8, "sine", 0.03, 0.004); s.thud(x, 0.3); }
+    for (let i = 0; i < 12; i++) s.noise(1.3 + Math.random() * 3, 0.08, "lowpass", 600, 200, 0.12, 0.01); s.sting(2.6, 87); },
 };
 
 /** Lord of Change: blue and pink warpfire and falling feathers. */
