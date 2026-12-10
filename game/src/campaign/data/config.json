@@ -496,6 +496,15 @@
       "scene": "mist",
       "where": ""
     },
+    "nkari-abroad": {
+      "epithet": "슬라네쉬의 사자",
+      "power": "slaanesh",
+      "victory": "shatter",
+      "caption": "달콤한 안개가 흩어지고, 햇빛이 드리운다",
+      "shout": "아에나리온의 피 냄새가 나는구나.",
+      "scene": "mist",
+      "where": ""
+    },
     "nkari": {
       "epithet": "슬라네쉬의 사자 · 완전 현현",
       "power": "slaanesh",

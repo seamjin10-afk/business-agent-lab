@@ -39,6 +39,8 @@ derive("elf", "druchii-assassin", { name: "드루키 암살자", faction: "druch
 
 // 느카리: 울수안 히든 보스. 일반 파멸 조우의 키퍼 오브 시크릿과 id를 분리한다(이름만 다름, 수치는 원서 키퍼 오브 시크릿 그대로).
 derive("keeper-of-secrets", "nkari", { name: "느카리", noDoomBonus: true });
+// 파멸 60 이상에서 무작위로 나타나는 느카리 (파멸 사건 dm-nkari, 사용자 지시 2026-12-10: 키퍼 오브 시크릿 대신 느카리) — 울수안 대형 퀘스트와 따로
+derive("keeper-of-secrets", "nkari-abroad", { name: "느카리", noDoomBonus: true });
 // 반쯤 구속된 느카리 (파멸 60~84): 모든 능력치 -15, 운드 절반 (사용자 규칙 2026-12-08)
 {
   const k = D.ENEMY_PROFILES.find((p: any) => p.id === "keeper-of-secrets");
@@ -125,7 +127,7 @@ tag("skarsnik", { horde: { units: ["goblin-swarm", "goblin", "goblin"], perRound
 
 // 영체 보스 (2026-12-09 user rule): greater daemons take only half the wounds from attacks that are not magical
 // (runes, magic items, Sigmar's blessing, spells and daemonic attacks count as magical). Applied in rules/engine.js inflictDamage.
-export const GREATER_DAEMONS = ["nkari", "nkari-bound", "keeper-of-secrets", "bloodthirster", "great-unclean-one", "lord-of-change"];
+export const GREATER_DAEMONS = ["nkari", "nkari-bound", "nkari-abroad", "keeper-of-secrets", "bloodthirster", "great-unclean-one", "lord-of-change"];
 for (const id of GREATER_DAEMONS) {
   const p = D.ENEMY_PROFILES.find((x: any) => x.id === id);
   if (p) p.halfMundane = true;
