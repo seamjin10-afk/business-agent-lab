@@ -4,7 +4,7 @@
 // greys, darkens and shakes, the text is staged letter by letter, a "속보" line gives the outcome, and the sound is
 // synthesized on the spot (no audio files). Click: skip to the last tableau; click again (or at the end): close.
 
-import { glow, blockWall, stoneFloor, FLOOR_SEWER, rat, warpstone, greenskinRank, warBanner, mountains, skull, bloodRun, FLOOR_ROT, plagueBell, fly, smoothPath, FLOOR_ARCANE, flameTongue, feather, longship, lightning, swell, dragonFlying, dragonHead, crag, stoneBlock, lantern, dwarfRune, angrundBanner, STATUE_PIECES, polyPath } from "./fxart";
+import { glow, blockWall, stoneFloor, FLOOR_SEWER, rat, warpstone, greenskinRank, greenskinPath, warBanner, mountains, skull, bloodRun, FLOOR_ROT, plagueBell, fly, smoothPath, FLOOR_ARCANE, flameTongue, feather, longship, lightning, swell, dragonFlying, dragonHead, crag, stoneBlock, lantern, dwarfRune, angrundBanner, STATUE_PIECES, polyPath } from "./fxart";
 type Ctx = CanvasRenderingContext2D;
 export interface V { c: Ctx; W: number; H: number; D: number; t: number; dt: number; idle: number; G: HTMLElement | null; o: HTMLElement; S: any; q: (s: string) => HTMLElement | null }
 export interface Scene { T: number; hold?: boolean; card: number; html: (d: any) => string; init?: (v: V, d: any) => void; frame: (v: V, d: any) => void; sound?: (s: Snd, d: any) => void }
@@ -81,6 +81,18 @@ function dim(v: V, a: number, rgb = "6,3,10") { if (a <= 0) return; v.c.fillStyl
 function blob(c: Ctx, x: number, y: number, r: number, rgb: string, a: number) {
   if (a <= 0 || r <= 0) return; const g = c.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+}
+/** A cheap blur: the layer is drawn at 1/k resolution on a side canvas and scaled up over the scene. Canvas `filter: blur`
+ *  on a full-screen layer every frame made the boss scenes stutter (user report 2026-12-10). */
+let SOFT: HTMLCanvasElement | null = null;
+function soft(v: V, k: number, draw: (c: Ctx) => void, tint?: string) {
+  const w = Math.max(1, Math.ceil(v.W / k)), h = Math.max(1, Math.ceil(v.H / k));
+  const cv = (SOFT ||= document.createElement("canvas")); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const s = cv.getContext("2d")!, m = v.c.getTransform();
+  s.setTransform(1, 0, 0, 1, 0, 0); s.clearRect(0, 0, w, h); s.setTransform(m.a / k, m.b / k, m.c / k, m.d / k, m.e / k, m.f / k);
+  draw(s);
+  if (tint) { s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = "source-in"; s.fillStyle = tint; s.fillRect(0, 0, w, h); s.globalCompositeOperation = "source-over"; }   // a silhouette: a soft shadow
+  const c = v.c; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.drawImage(cv, 0, 0, w * k, h * k); c.restore();
 }
 function poly(c: Ctx, p: number[][]) { c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); }
 /** The game screen behind: grey, dark, shaking (a real reaction, not a picture of it). */
@@ -216,10 +228,8 @@ const rats: Scene = {
       c2.save(); c2.translate(p.x, p.y); if (p.kind) c2.scale(1, 0.35); c2.rotate(p.rot!); c2.strokeStyle = "#3c3e3a"; c2.lineWidth = 7 * B; c2.lineCap = "round";
       c2.beginPath(); c2.moveTo(-p.r / 2, 0); c2.lineTo(p.r / 2, 0); c2.stroke(); c2.strokeStyle = "rgba(170,160,140,.35)"; c2.lineWidth = 2 * B; c2.beginPath(); c2.moveTo(-p.r / 2, -2 * B); c2.lineTo(p.r / 2, -2 * B); c2.stroke(); c2.restore(); });
     // a few right in front of the eye, huge and blurred
-    c.filter = `blur(${(4 * D).toFixed(0)}px)`;
-    for (const n of S.near) { const x = n.x0 < 0.5 ? -n.s * 3 + n.v * Math.max(0, t - n.at) : W + n.s * 3 - n.v * Math.max(0, t - n.at); if (t < n.at || x < -n.s * 4 || x > W + n.s * 4) continue;
-      c.save(); c.translate(x, n.y * H); c.scale(n.x0 < 0.5 ? 1 : -1, 1); rat(c, n.s, idle * 20 + n.ph, [30, 27, 26], "#4e8f3a"); c.restore(); }
-    c.filter = "none";
+    const nearNow = S.near.filter((n: any) => { const x = n.x0 < 0.5 ? -n.s * 3 + n.v * Math.max(0, t - n.at) : W + n.s * 3 - n.v * Math.max(0, t - n.at); n.cx = x; return t >= n.at && x >= -n.s * 4 && x <= W + n.s * 4; });
+    if (nearNow.length) soft(v, Math.max(2, Math.round(4 * D)), c2 => { for (const n of nearNow) { c2.save(); c2.translate(n.cx, n.y * H); c2.scale(n.x0 < 0.5 ? 1 : -1, 1); rat(c2, n.s, idle * 20 + n.ph, [30, 27, 26], "#4e8f3a"); c2.restore(); } });
     // when the tide thins: Queek's red eyes in the left tunnel, and the shard on the floor
     const q = seg(t, 2.7, 3.1) * (1 - seg(t, 5.15, 5.6)), ar = S.arches[0];
     if (q > 0) { const ex = ar.x, ey = FY - ar.h * 0.55; glow(c, ex, ey, 60 * B, "255,60,40", 0.35 * q);
@@ -236,21 +246,60 @@ const r2 = (S: any) => S.r();
 /** The horde in perspective: greenskins from the horizon toward the eye (z falls), charging, packed shoulder to shoulder.
  *  Backlit by the sky behind them: dark bodies with a thin burning edge, red eyes; far ranks fade into the dust. Drawn in
  *  depth bands, each band one silhouette fill (thousands at once). */
+/** Small far greenskins are stamped from sprites drawn once (figure, lit edge and red eyes) instead of filling thousands
+ *  of paths every frame (user report 2026-12-10: the horde stuttered). Key: depth band colour, goblin or orc, weapon,
+ *  one of SPRITE_FRAMES stride poses; size SPRITE_S device px. */
+const SPRITE_FRAMES = 4, SPRITES = new Map<string, { cv: HTMLCanvasElement; ox: number; oy: number; s: number }>();
+function greenskinSprite(D: number, size: number, body: string, rim: string, kind: number, weapon: number, frame: number) {
+  const key = `${D}|${size}|${body}|${rim}|${kind}|${weapon}|${frame}`, hit = SPRITES.get(key); if (hit) return hit;
+  const s = size * D, top = weapon === 3 ? 8.9 : weapon === 1 ? 7.5 : 5.1, ox = Math.ceil(2.2 * s), oy = Math.ceil(top * s);
+  const cv = document.createElement("canvas"); cv.width = Math.ceil(6.7 * s); cv.height = Math.ceil((top + 0.4) * s);
+  const c = cv.getContext("2d")!, ph = ((frame + 0.5) / SPRITE_FRAMES) * TAU, o = Math.max(0.5, s * 0.03);
+  c.fillStyle = rim; c.beginPath(); greenskinPath(c, ox - o * 0.6, oy - o, s, ph, kind, weapon); c.fill();
+  c.fillStyle = body; c.beginPath(); greenskinPath(c, ox, oy, s, ph, kind, weapon); c.fill();
+  const hx = ox + (kind ? 0 : 0.05) * s, hy = oy - (kind ? 3.35 : 3.5) * s, e = (kind ? 0.17 : 0.24) * s, rx = s * 0.11, ry = s * 0.05;
+  c.fillStyle = "#ff3b1c"; c.beginPath(); c.ellipse(hx - e, hy, rx, ry, 0.3, 0, TAU); c.fill(); c.beginPath(); c.ellipse(hx + e, hy, rx, ry, -0.3, 0, TAU); c.fill();
+  const out = { cv, ox, oy, s }; if (SPRITES.size > 600) SPRITES.clear(); SPRITES.set(key, out); return out;
+}
 function horde(v: V, list: any[], hz: number, at: (h: any) => number, rim: string) {
   const { c, W, H, D } = v, near = (H - hz), bands = 8;
   const live = list.map(h => ({ h, z: at(h) })).filter(o => o.z > 0.35 && o.z < 40).sort((a, b) => b.z - a.z);
   let cur: any[] = [], band = -1;
   const flush = () => {
     if (!cur.length) return; const f = band / (bands - 1);   // 0 far · 1 near
-    if (band === bands - 1) c.filter = `blur(${(1.6 * D).toFixed(1)}px)`;   // the nearest rank a little out of focus
-    greenskinRank(c, cur, `rgb(${Math.round(lerp(64, 9, f))},${Math.round(lerp(40, 11, f))},${Math.round(lerp(28, 7, f))})`, rim, 2.2 * D);
-    c.filter = "none";
-    for (const g of cur) { if (g.s < 3 * D) continue;   // red eyes; tusks and a roaring mouth up close
-      const hx = g.x + (g.kind ? 0 : 0.05) * g.s, hy = g.y - (g.kind ? 3.35 : 3.5) * g.s, e = (g.kind ? 0.17 : 0.24) * g.s;
-      if (g.s > 14 * D) glow(c, hx, hy, g.s * 0.7, "255,40,20", 0.16);
-      c.fillStyle = "#ff3b1c"; c.beginPath(); c.ellipse(hx - e, hy, Math.max(0.8, g.s * 0.11), Math.max(0.5, g.s * 0.05), 0.3, 0, TAU); c.ellipse(hx + e, hy, Math.max(0.8, g.s * 0.11), Math.max(0.5, g.s * 0.05), -0.3, 0, TAU); c.fill();
-      if (g.s > 9 * D && !g.kind) { c.fillStyle = "#1a0503"; c.beginPath(); c.ellipse(hx, hy + g.s * 0.42, g.s * 0.34, g.s * 0.14 + Math.abs(Math.sin(g.ph)) * g.s * 0.08, 0, 0, TAU); c.fill();
-        c.fillStyle = "rgba(225,210,170,.9)"; for (const d of [-1, 1]) { c.beginPath(); c.moveTo(hx + d * g.s * 0.36, hy + g.s * 0.52); c.lineTo(hx + d * g.s * 0.28, hy + g.s * 0.12); c.lineTo(hx + d * g.s * 0.18, hy + g.s * 0.5); c.closePath(); c.fill(); } } }
+    const bodyCol = `rgb(${Math.round(lerp(64, 9, f))},${Math.round(lerp(40, 11, f))},${Math.round(lerp(28, 7, f))})`;
+    // the small far ones from sprites; the rest (fewer, larger) as real shapes with their faces
+    // two sprite sizes: 12 px for the far ones, 20 px (drawn up to 28) for the middle ranks with axes and shields
+    const tier = (g: any) => g.s <= 12 * D ? 12 : g.s <= 28 * D && (g.weapon === 0 || g.weapon === 2) ? 20 : 0;
+    const small = cur.filter(g => tier(g)), big = cur.filter(g => !tier(g));
+    for (const g of small) {
+      const fr = Math.floor((((g.ph % TAU) + TAU) % TAU) / TAU * SPRITE_FRAMES) % SPRITE_FRAMES, sp = greenskinSprite(D, tier(g), bodyCol, rim, g.kind, g.weapon, fr), k = g.s / sp.s;
+      c.drawImage(sp.cv, g.x - sp.ox * k, g.y - sp.oy * k, sp.cv.width * k, sp.cv.height * k);
+    }
+    if (!big.length) { cur = []; return; }
+    const draw = (c: Ctx) => {
+      const cur = big;
+      greenskinRank(c, cur, bodyCol, rim, 2.2 * D);
+      // red eyes; a roaring mouth and tusks up close — each kind in one path for the whole rank, the glows stamped
+      const faces = cur.filter(g => g.s >= 3 * D).map(g => ({ g, hx: g.x + (g.kind ? 0 : 0.05) * g.s, hy: g.y - (g.kind ? 3.35 : 3.5) * g.s, e: (g.kind ? 0.17 : 0.24) * g.s }));
+      for (const { g, hx, hy } of faces) if (g.s > 14 * D) glow(c, hx, hy, g.s * 0.7, "255,40,20", 0.16);
+      c.fillStyle = "#ff3b1c"; c.beginPath();
+      for (const { g, hx, hy, e } of faces) { const rx = Math.max(0.8, g.s * 0.11), ry = Math.max(0.5, g.s * 0.05);
+        c.moveTo(hx - e + rx * Math.cos(0.3), hy + rx * Math.sin(0.3)); c.ellipse(hx - e, hy, rx, ry, 0.3, 0, TAU);
+        c.moveTo(hx + e + rx * Math.cos(-0.3), hy + rx * Math.sin(-0.3)); c.ellipse(hx + e, hy, rx, ry, -0.3, 0, TAU); }
+      c.fill();
+      const loud = faces.filter(({ g }) => g.s > 9 * D && !g.kind);
+      if (loud.length) {
+        c.fillStyle = "#1a0503"; c.beginPath();
+        for (const { g, hx, hy } of loud) { const ry = g.s * 0.14 + Math.abs(Math.sin(g.ph)) * g.s * 0.08; c.moveTo(hx + g.s * 0.34, hy + g.s * 0.42); c.ellipse(hx, hy + g.s * 0.42, g.s * 0.34, ry, 0, 0, TAU); }
+        c.fill();
+        c.fillStyle = "rgba(225,210,170,.9)"; c.beginPath();
+        for (const { g, hx, hy } of loud) for (const d of [-1, 1]) { c.moveTo(hx + d * g.s * 0.36, hy + g.s * 0.52); c.lineTo(hx + d * g.s * 0.28, hy + g.s * 0.12); c.lineTo(hx + d * g.s * 0.18, hy + g.s * 0.5); c.closePath(); }
+        c.fill();
+      }
+    };
+    if (band === bands - 1) soft(v, Math.max(2, Math.round(1.6 * D)), draw);   // the nearest rank a little out of focus
+    else draw(c);
     cur = [];
   };
   for (const { h, z } of live) {
@@ -274,7 +323,7 @@ const waagh: Scene = {
   T: 5.8, card: 3.5, html: entranceHtml,
   init(v) {
     const r = rng(11), { W, H } = v, B = Math.min(W / 1200, H / 750);
-    v.S.horde = [...Array(2600)].map(() => ({ x: (r() * 2 - 1) * (0.05 + Math.pow(r(), 0.7) * 4.8), ts: 1.05 + Math.pow(r(), 0.7) * 1.2, v: 4.5 + r() * 3.5, ph: r() * 9 }));
+    v.S.horde = [...Array(1800)].map(() => ({ x: (r() * 2 - 1) * (0.05 + Math.pow(r(), 0.7) * 4.8), ts: 1.05 + Math.pow(r(), 0.7) * 1.2, v: 4.5 + r() * 3.5, ph: r() * 9 }));
     v.S.banners = [0.06, 0.17, 0.28, 0.4, 0.52, 0.63, 0.75, 0.86, 0.95].map((x, i) => ({ x: x + (r() - 0.5) * 0.03, at: [0.15, 0.5, 0.78, 0.98, 1.12, 1.24, 1.34, 1.4, 1.46][i], h: (120 + r() * 80) * B }));
     v.S.smoke = [...Array(14)].map(() => ({ x: r(), y: 0.05 + r() * 0.3, r: (160 + r() * 220) * B, ph: r() * 9 }));
     v.S.dust = [] as P[]; v.S.arcs = { at: -1, lines: [] as number[][][] }; v.S.r = r; v.S.B = B;
@@ -298,7 +347,7 @@ const waagh: Scene = {
     for (const bn of S.banners) { const k = oc(seg(t, bn.at, bn.at + 0.22)); if (k <= 0) continue; warBanner(c, bn.x * W, hz + bn.h * (1 - k) * 0.95, bn.h, idle * 2 + bn.x * 9, "rgb(12,5,4)", `rgba(255,120,60,${0.8 * fa})`); }
     // the dust of their coming
     if (t > 1.0 && t < 3.0) for (let i = 0; i < 3; i++) S.dust.push({ x: S.r() * W, y: hz + S.r() * 30 * B, vx: (S.r() - 0.5) * 40 * D, vy: -(10 + S.r() * 30) * D, r: (60 + S.r() * 90) * B, life: 2.5, max: 2.5, col: "120,60,30", g: 0 });
-    stepP(v, S.dust, (c2, p, k) => blob(c2, p.x, p.y, p.r * (1.4 - k * 0.4), p.col, 0.16 * k * (1 - stop)));
+    if (S.dust.length) soft(v, 4, sc => stepP(v, S.dust, (_c, p, k) => blob(sc, p.x, p.y, p.r * (1.4 - k * 0.4), p.col, 0.16 * k * (1 - stop))));   // soft dust needs no full resolution
     // the horde: over the ridge and on toward you, rank behind rank, without end
     horde(v, S.horde, hz, h => t < h.ts ? 99 : 10.6 - ((t - h.ts) * h.v) % 10.4, `rgba(255,110,50,${0.85 * fa})`);
     // they stop and the dark closes in; only the prodder's light remains, far behind them
@@ -346,8 +395,11 @@ function khorneAxe(c: Ctx, L: number, glow: number) {
   poly(c, [[-L * 0.045, -L * 0.3], [0, -L * 0.5], [L * 0.045, -L * 0.3]]); c.fill(); c.stroke();
   c.fillStyle = "#e8dcc0"; c.beginPath(); c.arc(0, L * 0.12, L * 0.045, 0, TAU); c.fill(); c.fillRect(-L * 0.028, L * 0.14, L * 0.056, L * 0.035);
   c.fillStyle = "#2a1a10"; c.beginPath(); c.arc(-L * 0.017, L * 0.115, L * 0.012, 0, TAU); c.arc(L * 0.017, L * 0.115, L * 0.012, 0, TAU); c.fill();
-  c.save(); c.strokeStyle = `rgba(255,${Math.round(60 + 60 * glow)},40,${0.6 + 0.4 * glow})`; c.lineWidth = L * 0.013; c.lineCap = "round"; c.shadowColor = "rgba(255,30,20,.95)"; c.shadowBlur = L * 0.03 * (0.4 + glow);
-  c.beginPath(); c.moveTo(-L * 0.035, -L * 0.2); c.lineTo(L * 0.035, -L * 0.06); c.moveTo(L * 0.035, -L * 0.2); c.lineTo(-L * 0.035, -L * 0.06); c.moveTo(-L * 0.035, -L * 0.06); c.lineTo(L * 0.035, -L * 0.06); c.stroke(); c.restore();
+  // the rune's glow as wider faint strokes under the bright one (a shadow blur here was slow on every afterimage)
+  c.save(); c.lineCap = "round"; c.beginPath(); c.moveTo(-L * 0.035, -L * 0.2); c.lineTo(L * 0.035, -L * 0.06); c.moveTo(L * 0.035, -L * 0.2); c.lineTo(-L * 0.035, -L * 0.06); c.moveTo(-L * 0.035, -L * 0.06); c.lineTo(L * 0.035, -L * 0.06);
+  const halo = L * 0.03 * (0.4 + glow);
+  for (const [w, a] of [[2.2, 0.12], [1.4, 0.22], [0.8, 0.35]]) { c.strokeStyle = `rgba(255,30,20,${a})`; c.lineWidth = L * 0.013 + halo * w; c.stroke(); }
+  c.strokeStyle = `rgba(255,${Math.round(60 + 60 * glow)},40,${0.6 + 0.4 * glow})`; c.lineWidth = L * 0.013; c.stroke(); c.restore();
 }
 /** Where to put the axe's origin so that its biting edge sits exactly on the point of impact. */
 function axeAt(px: number, py: number, L: number, rot: number, sc = 1) {
@@ -400,17 +452,24 @@ const axe: Scene = {
       // the cracks race outward from the blade; near the bite the blood seeps into them, and all of them throb red with the heart
       const grow = oc(seg(t, hitT, hitT + 0.35)), seep = seg(t, hitT + 0.3, hitT + 2.6) * Math.min(W, H) * 0.32;
       c.save(); c.translate(px, py); c.lineJoin = "round";
-      for (const pass of [0, 1, 2]) {
-        if (pass === 2) { c.save(); c.beginPath(); c.arc(0, 0, Math.max(1, seep), 0, TAU); c.clip(); }
-        c.strokeStyle = pass === 2 ? "rgba(120,6,12,.95)" : pass ? "rgba(240,245,255,.85)" : `rgba(255,40,30,${0.25 + 0.55 * heart})`;
-        c.lineWidth = (pass === 2 ? 3 : pass ? 1.4 : 6) * D; c.shadowColor = pass === 1 ? "rgba(255,255,255,.6)" : "rgba(255,20,20,.9)"; c.shadowBlur = (pass === 1 ? 4 : pass === 2 ? 3 : 18) * D;
+      const cracks = (c: Ctx) => {
         for (const ray of S.rays) { const lim = ray.L * grow; let d = 0; c.beginPath(); c.moveTo(0, 0);
           for (let i = 1; i < ray.pts.length && d < lim; i++) { const [x0, y0] = ray.pts[i - 1], [x1, y1] = ray.pts[i]; d += Math.hypot(x1 - x0, y1 - y0); c.lineTo(x1, y1); } c.stroke(); }
         S.rings.forEach((rr: number, ri: number) => { if (grow < 0.2 + ri * 0.2) return; c.beginPath();
           S.rays.forEach((ray: any, i: number) => { const p = ray.pts[Math.min(ray.pts.length - 1, Math.round((rr / ray.L) * ray.pts.length) + 1)], j = (i * 7 + ri * 3) % 5 === 0;
             if (j) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); }); c.stroke(); });
+      };
+      // the red glow round the cracks: wide strokes on a low-resolution layer (an 18px shadow blur on every crack was slow)
+      soft(v, Math.max(3, Math.round(6 * D)), c2 => { c2.lineJoin = "round"; c2.strokeStyle = `rgba(255,20,20,${0.4 * (0.25 + 0.55 * heart)})`; c2.lineWidth = 12 * D; cracks(c2); });
+      for (const pass of [0, 1, 2]) {
+        if (pass === 2) { c.save(); c.beginPath(); c.arc(0, 0, Math.max(1, seep), 0, TAU); c.clip(); }
+        c.strokeStyle = pass === 2 ? "rgba(120,6,12,.95)" : pass ? "rgba(240,245,255,.85)" : `rgba(255,40,30,${0.25 + 0.55 * heart})`;
+        if (pass === 1) { c.lineWidth = 4 * D; c.strokeStyle = "rgba(255,255,255,.18)"; cracks(c); c.strokeStyle = "rgba(240,245,255,.85)"; }   // the white edge's glint, without a shadow blur
+        c.lineWidth = (pass === 2 ? 3 : pass ? 1.4 : 6) * D;
+        cracks(c);
         if (pass === 2) c.restore();
       }
+      c.shadowBlur = 0;
       c.restore();
       dim(v, 0.8 * pulse(t, hitT + 0.02, 0.05), "255,245,240");
       c.save(); c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 2.15, 2.55) * (1 - seg(t, 4.55, 5.0))); c.restore();
@@ -424,8 +483,10 @@ const axe: Scene = {
       // blood wells from the bite and runs down the pane (drawn under the blade)
       for (const rn of S.runs) { const run = Math.max(0, after - rn.at), len = rn.max * (1 - Math.exp(-run * rn.sp / rn.max)); if (len < 1) continue;
         const ex = px + Math.cos(rot + Math.PI / 2) * rn.dx * L * 0.9, ey = py + Math.sin(rot + Math.PI / 2) * rn.dx * L * 0.9; bloodRun(c, ex, ey, len, rn.w, rn.seed); }
-      const [ox, oy] = axeAt(px, py, L, rot); c.save(); c.translate(ox, oy); c.rotate(rot);
-      c.shadowColor = "rgba(0,0,0,.8)"; c.shadowBlur = 30 * D; c.shadowOffsetX = 18 * D; c.shadowOffsetY = 22 * D; khorneAxe(c, L, heart); c.restore();
+      const [ox, oy] = axeAt(px, py, L, rot);
+      // its shadow on the glass: the axe once as a soft dark silhouette (a 30px shadow blur on each of its parts was slow)
+      soft(v, Math.max(6, Math.round(12 * D)), c2 => { c2.translate(ox + 18 * D, oy + 22 * D); c2.rotate(rot); khorneAxe(c2, L, heart); }, "rgba(0,0,0,.6)");
+      c.save(); c.translate(ox, oy); c.rotate(rot); khorneAxe(c, L, heart); c.restore();
       c.save(); c.translate(px, py); c.rotate(rot + Math.PI / 2); c.fillStyle = "rgba(30,0,2,.95)"; c.beginPath(); c.ellipse(0, 0, L * 0.2, 6 * D, 0, 0, TAU); c.fill(); c.restore();   // the wound in the glass
       // embers rising from below with each heartbeat
       if (heart > 0.5 && S.embers.length < 120) for (let i = 0; i < 3; i++) S.embers.push({ x: S.r() * W, y: H + 10, vx: (S.r() - 0.5) * 40 * D, vy: -(80 + S.r() * 160) * D, r: (1 + S.r() * 2.5) * D, life: 2.5, max: 2.5, col: "255,120,50", g: 0 });
@@ -1043,7 +1104,7 @@ const tunnel: Scene = {
     // the runes of sealing on the rubble once the lanterns are lit
     for (const [i, ar] of S.arches.entries()) dwarfRune(c, ar.x, FY - 60 * B, 46 * B, seg(t, 3.3 + i * 0.25, 3.8 + i * 0.25) * (0.85 + 0.15 * Math.sin(idle * 3 + i)), i);
     // the dust, filling the air and settling
-    stepP(v, S.dust, (c2, p, k) => blob(c2, p.x, p.y, p.r * (2.2 - k), p.col, 0.3 * k));
+    if (S.dust.length) soft(v, 4, sc => stepP(v, S.dust, (_c, p, k) => blob(sc, p.x, p.y, p.r * (2.2 - k), p.col, 0.3 * k)));   // soft dust needs no full resolution
     if (t > 1.2) { const d = seg(t, 1.2, 1.8) * (1 - seg(t, 2.2, 3.6)); dim(v, 0.55 * d, "70,64,54"); }
     // the lanterns, lit one by one along the wall
     for (const l of S.lamps) { const k = seg(t, l.at, l.at + 0.3); lantern(c, l.x * W, FY * 0.42, 22 * Math.max(B, 0.6), k, 0.85 + 0.15 * Math.sin(idle * 13 + l.x * 30)); }
@@ -1265,8 +1326,10 @@ export function play(scene: Scene, d: any, opts: PlayOpts = {}) {
   document.body.appendChild(o);
   const cv = o.querySelector("canvas")!, c = cv.getContext("2d")!, G = document.getElementById("camp");
   const v: V = { c, W: 0, H: 0, D: 1, t: 0, dt: 1 / 60, idle: 0, G, o, S: {}, q: s => o.querySelector<HTMLElement>(s) };
-  const fit = () => { v.D = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(innerWidth * v.D); cv.height = Math.round(innerHeight * v.D); v.W = cv.width; v.H = cv.height; };
+  // the canvas resolution is capped at 1.5x: a retina-sized canvas quadrupled the fill work (2026-12-10)
+  const fit = () => { v.D = Math.min(1.5, devicePixelRatio || 1); cv.width = Math.round(innerWidth * v.D); cv.height = Math.round(innerHeight * v.D); v.W = cv.width; v.H = cv.height; };
   fit(); addEventListener("resize", fit);
+  if (G) G.style.willChange = "filter, transform";   // the greyed, shaking game screen on its own layer: no full repaint each frame
   scene.init?.(v, d);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, T = scene.T;
   const snd = opts.seek || reduce ? null : new Snd(); if (snd) scene.sound?.(snd, d);
@@ -1275,7 +1338,7 @@ export function play(scene: Scene, d: any, opts: PlayOpts = {}) {
   let last = performance.now(), done = false;
   const end = () => {
     if (done) return; done = true; removeEventListener("resize", fit); snd?.stop(0.6);
-    if (G) { G.style.filter = ""; G.style.transform = ""; }
+    if (G) { G.style.filter = ""; G.style.transform = ""; G.style.willChange = ""; }
     o.classList.add("out"); setTimeout(() => o.remove(), 600); opts.onEnd?.();
   };
   o.addEventListener("click", () => {

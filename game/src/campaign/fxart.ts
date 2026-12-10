@@ -207,8 +207,16 @@ export function greenskinPath(c: Ctx, x: number, y: number, s: number, ph: numbe
 /** A whole rank of charging greenskins as one backlit silhouette: a thin edge lit by the sky behind them, the body dark. */
 export function greenskinRank(c: Ctx, list: { x: number; y: number; s: number; ph: number; kind: number; weapon: number }[], body: string, rim: string, edge = 2.5) {
   const o = (g: { s: number }) => Math.min(edge, Math.max(0.5, g.s * 0.03));   // a thin lit edge, never a thick outline
-  c.fillStyle = rim; c.beginPath(); for (const g of list) greenskinPath(c, g.x - o(g) * 0.6, g.y - o(g), g.s, g.ph, g.kind, g.weapon); c.fill();
-  c.fillStyle = body; c.beginPath(); for (const g of list) greenskinPath(c, g.x, g.y, g.s, g.ph, g.kind, g.weapon); c.fill();
+  // filled in small batches: one path with thousands of overlapping figures is very slow to fill (user report 2026-12-10)
+  const CH = 24;
+  for (let i = 0; i < list.length; i += CH) {
+    const part = list.slice(i, i + CH);
+    c.fillStyle = rim; c.beginPath(); for (const g of part) greenskinPath(c, g.x - o(g) * 0.6, g.y - o(g), g.s, g.ph, g.kind, g.weapon); c.fill();
+  }
+  for (let i = 0; i < list.length; i += CH) {
+    const part = list.slice(i, i + CH);
+    c.fillStyle = body; c.beginPath(); for (const g of part) greenskinPath(c, g.x, g.y, g.s, g.ph, g.kind, g.weapon); c.fill();
+  }
 }
 
 /** A crude greenskin war banner on the ridge, as a backlit silhouette: pole, horns, skull, a long ragged cloth. */
