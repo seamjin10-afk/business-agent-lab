@@ -104,6 +104,7 @@ export interface ChoiceDef {
 }
 
 export interface EventDef {
+  variants?: { req: Req; text: string }[];
   id: string;
   kind: "main" | "scenario" | "common" | "payoff" | "grudge" | "doom" | "major" | "system";
   order?: number;          // main story: position in its region's line (1, 2, ...)
@@ -733,7 +734,7 @@ const fill = (run: Run, t: string) => t.replace(/\{who:([\w-]+)\}/g, (_, id) => 
 export function view(run: Run, ev: EventDef): EventView {
   if (ev.id === "black-market" && run.market?.turn !== run.turn) stockMarket(run);
   return {
-    id: ev.id, kind: ev.kind, title: ev.title, text: fill(run, ev.text), bg: ev.bg,
+    id: ev.id, kind: ev.kind, title: ev.title, text: fill(run, ev.variants?.find(v => test(run, v.req))?.text ?? ev.text), bg: ev.bg,
     choices: ev.choices.map((c, i) => {
       const v: ChoiceView = { i, label: fill(run, c.label), hints: [] };
       if (c.req && !test(run, c.req)) v.locked = "조건 부족";

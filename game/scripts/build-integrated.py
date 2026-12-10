@@ -515,6 +515,14 @@ def main():
             e["choices"][0]["ok"]["fx"]["flag"] = ["nkari-gone", "ug-massacre", "ug-left-ulthuan"]
     data["events"] = keep + events + extra + offers + big + personal + deps + payoffs
     apply_text_fix(data["events"])
+    by_id = {event["id"]: event for event in data["events"]}
+    edits = json.loads(Path(__file__).with_name("story-ko-edits.json").read_text(encoding="utf-8"))
+    for event_id, changes in edits.items():
+        for path, value in changes:
+            target = by_id[event_id]
+            for key in path[:-1]:
+                target = target[key]
+            target[path[-1]] = value
     EVP.write_text(normalize(json.dumps(data, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
 
     rd = json.loads(REGP.read_text(encoding="utf-8"))
