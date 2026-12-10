@@ -26,6 +26,7 @@ interface Unit {
   rankTag: Phaser.GameObjects.Text;
   stressFill?: Phaser.GameObjects.Rectangle;
   badges: Phaser.GameObjects.Text;
+  nameTag: Phaser.GameObjects.Text;   // who it is, over the HP bar (user 2026-12-10)
   facing: 1 | -1;
   n: number;
   rig?: { id: string; tex: Phaser.Textures.CanvasTexture; pose: RigPose; start: number; weapon: WeaponLook | null };
@@ -208,10 +209,15 @@ export class BattleScene extends Phaser.Scene {
       stressFill = this.add.rectangle(-18, top + 5, 36, 3, 0xd8d8f0).setOrigin(0, 0.5).setScale(0, 1);
       parts.push(stressFill);
     }
-    const badges = this.add.text(0, top - 4, "", { fontFamily: "sans-serif", fontSize: "8px", color: "#ffd27a", stroke: "#000", strokeThickness: 2, align: "center" }).setOrigin(0.5, 1).setResolution(3);
-    parts.push(badges);
+    // the name over the HP bar (shortened to fit between ranks), the condition badges above it
+    // a rider and the mount drawn with it share one picture: "볼프강 · 군마"
+    const steed = a.mountId ? this.b.actors.find((x: any) => x.id === a.mountId) : null;
+    const nm = String(a.name ?? ""), short = (nm.length > 8 ? nm.slice(0, 7) + "…" : nm) + (steed ? ` · ${String(steed.name).slice(0, 6)}` : "");
+    const nameTag = this.add.text(0, top - 4, short, { fontFamily: "sans-serif", fontSize: "9px", color: a.team === "allies" ? "#cfe4ff" : "#ffd0c8", stroke: "#000", strokeThickness: 3, align: "center" }).setOrigin(0.5, 1).setResolution(3);
+    const badges = this.add.text(0, top - 15, "", { fontFamily: "sans-serif", fontSize: "8px", color: "#ffd27a", stroke: "#000", strokeThickness: 2, align: "center" }).setOrigin(0.5, 1).setResolution(3);
+    parts.push(nameTag, badges);
     box.add(parts);
-    const u: Unit = { id: a.id, sprite, team: a.team, box, body, crowd, hpFill, hpBack, rankTag, stressFill, badges, facing: a.team === "allies" ? 1 : -1, n, rig };
+    const u: Unit = { id: a.id, sprite, team: a.team, box, body, crowd, hpFill, hpBack, rankTag, stressFill, badges, nameTag, facing: a.team === "allies" ? 1 : -1, n, rig };
     this.setPose(u, "idle");
     this.setHp(u, a.wounds, a.maxWounds, false);
     return u;
@@ -515,6 +521,7 @@ export class BattleScene extends Phaser.Scene {
       if (this.f.guard[a.id]) tags.push("🛡보호");
       for (const [c, n] of Object.entries(a.conditions || {}) as [string, number][]) if (n > 0) tags.push(`${D.CONDITION_NAMES[c] || c}${n > 1 ? n : ""}`);
       u.badges.setText(a.dead || a.escaped ? "" : tags.join(" "));
+      u.nameTag.setAlpha(a.dead || a.escaped ? 0.35 : 1);
       if (u.stressFill) {
         const v = this.stress[a.id]?.value ?? 0;
         u.stressFill.scaleX = v / St.STRESS_MAX;
