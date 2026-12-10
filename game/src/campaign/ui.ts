@@ -621,11 +621,13 @@ function mapBoard(highlight?: string) {
 function mapLayer() {
   const run = ui.run!;
   const why = ui.step?.kind === "fight" ? "전투를 마친 뒤 떠날 수 있습니다." : G.travelBlock(run);
-  const go = Object.keys(G.regions).filter(r => r !== run.region).map(r => `<button class="primary" data-travel="${r}" ${why ? "disabled" : ""}>${esc(G.regionName(r))}(으)로 떠난다 · ${G.config.travel.turns * 2}개월</button>`).join(" ");
+  const go = Object.keys(G.regions).filter(r => r !== run.region).map(r => { const lock = G.regionLock(run, r);
+    return `<button class="primary" data-travel="${r}" ${why || lock ? "disabled" : ""} ${lock ? `title="${esc(lock)}"` : ""}>${lock ? "🔒 " : ""}${esc(G.regionName(r))}(으)로 떠난다 · ${G.config.travel.turns * 2}개월</button>`; }).join(" ");
+  const locks = Object.keys(G.regions).filter(r => r !== run.region).map(r => G.regionLock(run, r)).filter(Boolean);
   return `<div id="map-layer"><div class="card">${mapBoard()}
     <p>지금 있는 곳: <b>${esc(G.regionName(run.region))}</b> · 파멸 ${run.doom} (${esc(G.doomName(run.doom))}) <span class="muted">— 파멸이 오를수록 지도가 어두워집니다. 바깥을 누르면 닫힙니다.</span></p>
     <div class="row" style="justify-content:center;gap:8px">${go}</div>
-    <p class="muted" style="font-size:12px;text-align:center">길 위의 ${G.config.travel.turns * 2}개월 동안에는 사건이 없고, 단련·성장·주문 도착은 평소처럼 진행됩니다. 임시 동행은 자기 지역을 떠나면 돌아갑니다.${why ? `<br><b>${esc(why)}</b>` : ""}</p></div></div>`;
+    <p class="muted" style="font-size:12px;text-align:center">길 위의 ${G.config.travel.turns * 2}개월 동안에는 사건이 없고, 단련·성장·주문 도착은 평소처럼 진행됩니다. 임시 동행은 자기 지역을 떠나면 돌아갑니다.${why ? `<br><b>${esc(why)}</b>` : ""}${locks.map(l => `<br>🔒 ${esc(l)}`).join("")}</p></div></div>`;
 }
 
 function journalView() {

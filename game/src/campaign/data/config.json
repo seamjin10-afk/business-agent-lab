@@ -147,7 +147,11 @@
   },
   "travel": {
     "_note": "user 2026-12-10: the map's travel buttons move the company to another region at any time; the road takes six months (3 turns of 2 months) with no events, while training, growth and orders go on",
-    "turns": 3
+    "turns": 3,
+    "locks": {
+      "_note": "user 2026-12-10: Karaz Ankor is closed until the company accepts the Angrund envoy's call (angrund-envoy, Empire); then the map opens the road. A run that starts there is already there.",
+      "karaz": { "flag": "angrund-enlisted", "why": "안그룬드 사절의 권유를 받아야 카라즈 앙코르로 가는 통행이 열립니다.", "opened": "카라즈 앙코르 통행 열림 · 지도에서 떠날 수 있다" }
+    }
   },
   "endeavour": {
     "gain": 1,

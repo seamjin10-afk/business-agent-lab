@@ -643,7 +643,9 @@ function pickEvent(run: Run): EventDef {
 // ---------------------------------------------------------------- generated events
 
 function moveEvent(run: Run): EventDef {
-  const to = pick(run, Object.keys(REGIONS).filter(r => r !== run.region));
+  const ways = Object.keys(REGIONS).filter(r => r !== run.region && !regionLock(run, r));
+  if (!ways.length) return quietEvent(run);
+  const to = pick(run, ways);
   return {
     id: "@move", kind: "system", title: "갈림길",
     text: `${regionName(to)}(으)로 향하는 상단이 길동무를 찾는다. 몇 달 길이지만 호위가 있으면 든든하다고 한다. 함께 떠날 수도, 이곳에 남을 수도 있다.`,
@@ -654,6 +656,12 @@ function moveEvent(run: Run): EventDef {
   };
 }
 
+/** Why the road to a region is closed ("" when open): config.travel.locks (user 2026-12-10: Karaz Ankor opens only after
+ *  the Angrund envoy's call is accepted). Story moves (fx.move) are not held back. */
+export function regionLock(run: Run, to: string): string {
+  const l = (config as any).travel.locks?.[to];
+  return l && !run.flags[l.flag] ? l.why : "";
+}
 /** Why the company cannot set off now ("" when it can): a story choice, a fight or a same-night chain is waiting. */
 export function travelBlock(run: Run): string {
   if (run.ended) return "모험이 끝났습니다.";
@@ -677,7 +685,7 @@ function roadTurns(run: Run): string[] {
  *  events — training, growth and orders go on — then the company arrives. A small event left waiting is let go. */
 export function travel(run: Run, to: string): string[] {
   if (!REGIONS[to] || to === run.region) throw Error("갈 수 없는 곳입니다.");
-  const why = travelBlock(run); if (why) throw Error(why);
+  const why = regionLock(run, to) || travelBlock(run); if (why) throw Error(why);
   run.pending = null;
   const notes: string[] = [`${regionName(run.region)}에서 ${regionName(to)}(으)로 떠난다 (길 위에서 ${(config as any).travel.turns * 2}개월)`, ...roadTurns(run)];
   run.region = to; run.lastMove = run.turn;
@@ -843,6 +851,8 @@ export function hintsFor(c: ChoiceDef, kind: string, run?: Run): string[] {
     for (const x of [fx.companion ?? []].flat()) if (x.do === "join" || x.do === "accept") note(cname(x.id) ? `${cname(x.id)} 동행` : "새 동행", mode);
     if (fx.corruption) note("오염될 수 있다", mode);
     if (fx.careerChange) note("전직", mode);
+    const fl = !fx.flag ? [] : typeof fx.flag === "string" ? [fx.flag] : Array.isArray(fx.flag) ? fx.flag : Object.keys(fx.flag);
+    for (const [to, l] of Object.entries<any>((config as any).travel.locks ?? {})) if (l?.flag && fl.includes(l.flag) && !run?.flags[l.flag]) note(`${regionName(to)} 통행 열림`, mode);
     // a chain event with a single choice is where this choice really lands: hint its effects too
     const after = fx.next ? EV_BY.get(fx.next) : undefined;
     if (after && after.choices.length === 1 && !followed.has(after.id)) followed.add(after.id), walk(after.choices[0].ok?.fx, mode);
@@ -1343,7 +1353,10 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   }
   if (fx.flag) {
     const f = typeof fx.flag === "string" ? { [fx.flag]: 1 } : Array.isArray(fx.flag) ? Object.fromEntries(fx.flag.map(k => [k, 1])) : fx.flag;
-    for (const [k, n] of Object.entries(f)) run.flags[k] = (run.flags[k] || 0) + n;
+    for (const [k, n] of Object.entries(f)) {
+      for (const [to, l] of Object.entries<any>((config as any).travel.locks ?? {})) if (l?.flag === k && !run.flags[k] && to !== run.region) { chips.push(l.opened); log(run, l.opened, "move"); }
+      run.flags[k] = (run.flags[k] || 0) + n;
+    }
   }
   if (fx.unflag) for (const k of [fx.unflag].flat()) delete run.flags[k];
   for (const x of fx.flagIf ?? []) if (test(run, x.req)) run.flags[x.flag] = (run.flags[x.flag] || 0) + 1;

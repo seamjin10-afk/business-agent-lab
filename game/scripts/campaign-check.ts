@@ -77,6 +77,8 @@ for (let i = 0; i < N; i++) {
   let steps = 0;
   for (;;) {
     if (++steps > 2000) { stuck++; console.log(`  막힘: seed ${run.seed} turn ${run.turn}`); break; }
+    // a player who took the Angrund envoy's call heads for Karaz Ankor by the map (the call opens the road; 2026-12-10)
+    if (run.flags["angrund-enlisted"] && run.region !== "karaz" && G.mainDone(run, run.region) >= G.mainTotal(run.region) && G.mainDone(run, "karaz") < G.mainTotal("karaz") && !G.travelBlock(run) && !G.regionLock(run, "karaz")) G.travel(run, "karaz");
     const s = G.advance(run);
     for (const m of run.members) G.autoSpend(run, m.state); // a player spends XP between events
     if (s.kind === "ended") { endings.set(s.ending.id, (endings.get(s.ending.id) || 0) + 1); break; }
