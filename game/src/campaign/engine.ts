@@ -325,7 +325,9 @@ function careerTalentOnce(s: any, rnd: () => number): string | null {
   if (key !== entry) { s.specials = s.specials || {}; s.specials[entry] = key; }
   s.boughtTalents[key] = (s.boughtTalents[key] || 0) + 1;
   E.initializeMagicGrants(s);
-  s.history.push({ kind: "talent", key, cost: 0, amount: 0, trackerDelta: 0, gift: true, career: s.career, level: s.level, at: new Date().toISOString() });
+  // like a talent bought inside the career, a gift from the levels reached fills the promotion tracker (config.growth.giftTracker)
+  const fill = Gr.giftTracker && reached.has(entry) ? 1 : 0; s.tracker += fill;
+  s.history.push({ kind: "talent", key, cost: 0, amount: 0, trackerDelta: fill, gift: true, career: s.career, level: s.level, at: new Date().toISOString() });
   return key;
 }
 /** The talents a main characteristic step brings: config.growth.perBuy[level - 1] of them (the last entry for higher levels). */

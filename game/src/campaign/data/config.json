@@ -128,6 +128,7 @@
     "perBuy": [1, 1, 1, 1],
     "order": "newest",
     "ahead": 1,
+    "giftTracker": false,
     "any": {
       "Etiquette": ["Criminals", "Cultists", "Guilders", "Nobles", "Scholars", "Servants", "Soldiers"],
       "Fearless": ["Beasts", "Criminals", "Outlaws", "Undead", "Witches", "Greenskins"],
