@@ -48,7 +48,8 @@ export function weaponRanks(w: any): { from: number[]; to: number[]; label: stri
       : { from: [1, 2], to: MELEE_TARGETS, label: w.group === "Polearm" ? "근접(창)" : "근접" };
   }
   // Pistols and thrown weapons are short ranged; bows, crossbows, guns, slings long ranged.
-  const pistol = /pistol|권총/i.test(String(w.name) + " " + String(w.english ?? "")) || w.group === "Throwing";
+  // the Pistol quality decides (드워프 피스톨, 드레이크파이어 피스톨, 석궁 권총 … all carry it); names are a fallback
+  const pistol = !!w.qualities?.Pistol || /pistol|권총|피스톨/i.test(String(w.name) + " " + String(w.english ?? "")) || w.group === "Throwing";
   return pistol
     ? { from: [1, 2, 3], to: ALL, label: "단거리 사격" }
     : { from: [2, 3, 4], to: ALL, label: "사격" };
