@@ -51,3 +51,6 @@
     .app{grid-template-columns:1fr;grid-template-rows:auto 56vw auto auto;height:auto}
     #hud-setup,.side,#hud-actions{grid-column:1}.side{grid-row:auto}#hud-log{max-height:40vh}
   }
+
+/* item grades in Total War colours (user 2026-12-10): 수작 green · 명작 blue · 걸작 purple */
+#hud-actions .g1,#hud-log .g1{color:#5fd16b}#hud-actions .g2,#hud-log .g2{color:#4fa8ff}#hud-actions .g3,#hud-log .g3{color:#b77dff}

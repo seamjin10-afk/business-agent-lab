@@ -18,7 +18,33 @@ export interface PartyEntry { name: string; options: { key: string; label: strin
 export interface Resources { fortune: number; fate: number; conditions: string[]; deathsDoor: boolean; useFortune: boolean }
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const esc = (s: unknown) => String(I18N.koAbbr(s)).replace(/[&<>"']/g, (c: string) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const html = (s: unknown) => String(s).replace(/[&<>"']/g, (c: string) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const esc = (s: unknown) => html(I18N.koAbbr(s));
+
+// ------------------------------------------------------------------ item grade colours
+/** Item grades in Total War colours (user 2026-12-10), as on the campaign screens: 수작 green · 명작 blue · 걸작 purple. */
+export const GRADE_COLOR: Record<string, string> = { "수작": "#5fd16b", "명작": "#4fa8ff", "걸작": "#b77dff" };
+const GRADE_CLS: Record<string, string> = { "수작": "g1", "명작": "g2", "걸작": "g3" };
+const RANK: Record<string, number> = { "수작": 1, "명작": 2, "걸작": 3 };
+const graded = new Set<string>();   // the graded weapon names of this battle's fighters ("명작 드워프 도끼"…)
+let gradedRe: RegExp | null = null;
+const gradeWord = (name: string) => String(name).split(" ")[0];
+/** Learns the graded weapon names of a battle's fighters so action labels, log lines and floating text can colour them. */
+export function learnGrades(b: any) {
+  const before = graded.size;
+  for (const a of b?.actors ?? []) for (const w of a.weapons ?? []) if (GRADE_COLOR[gradeWord(w.name)]) graded.add(String(w.name));
+  if (graded.size !== before) gradedRe = new RegExp([...graded].sort((x, y) => y.length - x.length).map(n => html(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
+}
+/** Escaped text with each graded weapon name wrapped in its colour (one pass, longest names first). */
+function tint(escaped: string): string {
+  return gradedRe ? escaped.replace(gradedRe, m => `<span class="${GRADE_CLS[gradeWord(m)]}">${m}</span>`) : escaped;
+}
+/** The colour of the best-graded weapon a text names (for canvas text), or null. */
+export function gradeColor(text: string): string | null {
+  let best = "";
+  for (const n of graded) if (String(text).includes(n) && (RANK[gradeWord(n)] ?? 0) > (RANK[best] ?? 0)) best = gradeWord(n);
+  return best ? GRADE_COLOR[best] : null;
+}
 
 const ENEMY_SETS: Record<string, string[]> = {
   "오크 · 고블린 무리 · 고블린": ["orc", "goblin-swarm", "goblin"],
@@ -114,6 +140,7 @@ export class Hud {
   }
 
   order(b: any, view: any, currentId: string | undefined, stress: Record<string, { value: number; resolve: string | null }> = {}) {
+    learnGrades(b);
     $("hud-order").innerHTML = `<h3>행동 순서 · ${b.round}라운드${b.config?.holdRounds ? ` · ${b.config.holdRounds}라운드 버티면 승리` : ""}</h3>` + (b.order as string[]).map(id => {
       const a = b.actors.find((x: any) => x.id === id), v = view.actors[id] || a;
       const dead = v.dead || v.banished;
@@ -126,7 +153,7 @@ export class Hud {
   log(text: string, kind = "") {
     const el = document.createElement("div");
     el.className = "entry " + kind;
-    el.textContent = text;
+    el.innerHTML = tint(html(text));
     const box = $("hud-log");
     box.append(el);
     box.scrollTop = box.scrollHeight;
@@ -155,7 +182,7 @@ export class Hud {
     $("hud-actions").innerHTML = `
       <div class="who"><strong>${esc(actor.name)}</strong>의 차례 · 현재 <b>${rank}열</b></div>
       <div class="btns">${acts.map((c, i) => `<button data-i="${i}" class="${selected && sameAction(c, selected) ? "sel" : ""}" ${c.ok ? "" : "disabled"}
-        title="사용 위치 ${ranks(c.from)}열 → 대상 ${ranks(c.to)}열">${esc(c.label)}<small> ${ranks(c.from)}→${ranks(c.to)}</small></button>`).join("")}
+        title="사용 위치 ${ranks(c.from)}열 → 대상 ${ranks(c.to)}열">${tint(esc(c.label))}<small> ${ranks(c.from)}→${ranks(c.to)}</small></button>`).join("")}
         <button id="hud-end" class="quiet">턴 넘기기</button></div>
       ${res ? `<div class="res">행운점 ${res.fortune} · 운명점 ${res.fate}${res.deathsDoor ? ' · <b class="door">죽음의 문턱</b>' : ""}
         ${res.fortune > 0 ? `<label><input type="checkbox" id="hud-fortune" ${res.useFortune ? "checked" : ""}> 행운점으로 이번 판정 유리하게</label>` : ""}

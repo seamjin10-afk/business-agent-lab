@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { C, D, F } from "../rules/engine.js";
 import { BattleSetup, DEFAULT_SETUP, Roster, createDemoBattle, partyActors, playerControls } from "./setup";
 import { Pose, allyArt, artFor, buildGenericTextures, hasPose, isPainted, preloadSprites, relativeHeight, spriteKey, spriteMeta } from "./sprites";
-import { Hud, Speed } from "./hud";
+import { Hud, Speed, gradeColor } from "./hud";
 import * as K from "./ranks";
 import * as St from "./stress";
 import { RigPose, WeaponLook, drawRig, hasRig, resolveRig, rigBodyPx, rigDuration, rigSize, rigsReady, weaponLook } from "./rig";
@@ -667,7 +667,7 @@ export class BattleScene extends Phaser.Scene {
       this.shield(u);
       await this.wait(350);
     } else {
-      this.floatText(this.center(u), scene.label || scene.action, "#e8e0c8");
+      this.floatText(this.center(u), scene.label || scene.action, gradeColor(scene.label || scene.action || "") ?? "#e8e0c8");
       await this.wait(350);
     }
     this.setPose(u, "idle");
