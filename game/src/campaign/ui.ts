@@ -501,7 +501,7 @@ function endeavourLabel(m: G.Member) {
   const job = ui.run!.runeJobs?.find(j => j.smith === m.id);
   if (job) return `룬 작업 · ${G.runeName(job.rune)} (성공 등급 ${job.sl}/${job.need})`;
   if (m.endeavour.startsWith("career:")) { const c = G.careerOptions(m).find(x => x.id === m.endeavour.slice(7)); return `직업 변경 → ${c?.name ?? "?"} (경험치 ${G.careerChangeCost(m.state, m.endeavour.slice(7))})`; }
-  if (m.endeavour === "auto") return "알아서 단련 (낮은 능력치부터)";
+  if (m.endeavour === "auto") return "알아서 단련 (주력 능력치 중 낮은 것부터)";
   return `${G.statName(m.endeavour)} 단련`;
 }
 /** One member in the party column: portrait, career and stats, the endeavour now, and the buttons to pick it. */
@@ -522,7 +522,7 @@ function memberSlot(m: G.Member) {
     <div class="stgrid">${stats}</div>
     <div class="endv-now">엔데버 · <b>${esc(endeavourLabel(m))}</b></div>
     ${job ? `<div class="row"><button class="quiet eb" data-act="rune-cancel-${m.id}">룬 작업 중단</button></div>` : `
-    <div class="ebtns">${btns}<button class="eb ${m.endeavour === "auto" ? "on" : ""}" data-act="endv-${m.id}-auto" title="낮은 능력치부터 알아서 단련">알아서</button>
+    <div class="ebtns">${btns}<button class="eb ${m.endeavour === "auto" ? "on" : ""}" data-act="endv-${m.id}-auto" title="주력 능력치(직업이 반값으로 사는 능력치) 중 낮은 것부터 알아서 단련">알아서</button>
       ${careers.length ? `<button class="eb ${m.endeavour.startsWith("career:") ? "on" : ""}" data-act="careerpick-${m.id}">직업 변경</button>` : ""}</div>
     ${ui.careerPick === m.id ? `<div class="cpick">${careers.map(c => `<button class="eb ${m.endeavour === "career:" + c.id ? "on" : ""}" data-act="endv-${m.id}-career:${c.id}">${esc(c.name)} · 경험치 ${G.careerChangeCost(s, c.id)}</button>`).join("")}</div>` : ""}
     ${G.isRunesmith(m) ? runePanel(m, job) : ""}`}

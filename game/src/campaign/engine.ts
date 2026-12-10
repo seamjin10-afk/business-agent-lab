@@ -1336,9 +1336,10 @@ function endeavours(run: Run): string[] {
       continue;
     }
     s.trained = s.trained || {};
-    const open = STATS.filter(k => baseStat(s, k) < K.cap);
-    // "알아서": the lowest characteristic that can still grow (ties: the first in the sheet's order)
-    const lowest = (open.length ? open : STATS).slice().sort((a, b) => baseStat(s, a) - baseStat(s, b))[0];
+    const open = STATS.filter(k => baseStat(s, k) < K.cap), mainOpen = (E.availableStats(R, s) as string[]).filter(k => open.includes(k));
+    // "알아서": the lowest of the career's main characteristics (the half-price ones) that can still grow; any other only
+    // when those are all at the cap (user 2026-12-10; before, the lowest of all ten, so a warrior trained Fellowship)
+    const lowest = (mainOpen.length ? mainOpen : open.length ? open : STATS).slice().sort((a, b) => baseStat(s, a) - baseStat(s, b))[0];
     let key = m.endeavour !== "auto" && STATS.includes(m.endeavour) ? m.endeavour : lowest;
     const base = baseStat(s, key);
     if (base >= K.cap) { notes.push(`${nameOf(m)} · ${statName(key)} 상한`); continue; }
