@@ -86,6 +86,13 @@ export const weaponWorth = row => {
   return (m ? Number(m[1]) : 0) + 2 * (row.runes?.length || 0) + (row.item?.magicalArtifact ? 2 : 0);
 };
 export const shieldRank = row => Number(field(row, "품질/특성").match(/Shield\s*\(?(\d+)/i)?.[1] || (isShield(row) ? 1 : 0));
+/** The weapon group of a ranged item, as the battle engine names it ("Bow", "Blackpowder", "Crossbow" …). */
+export const rangedGroup = row => { const g = (field(row, "하위분류").split("/")[1] || "").trim(); return g ? g[0].toUpperCase() + g.slice(1).toLowerCase() : ""; };
+/** Who may shoot what: the campaign hands in a check built from the rules engine's skills (WFRP 4e: Ranged is an advanced
+ *  skill — only crossbows and thrown weapons can be used untrained). Given a state, it returns a test for one item row. */
+let rangedCheck = () => () => true;
+export function setRangedCheck(fn) { rangedCheck = fn || (() => () => true); }
+export function canShootRow(state, row) { try { return rangedCheck(state)(row); } catch { return true; } }
 /** Which slots an item can go into. */
 export function slotsFor(row) {
   if (!row.item) return [];
@@ -111,7 +118,9 @@ export function autoEquip(state) {
   const main = rows.find(r => r.key === slots.main);
   if (main && isTwoHanded(main)) slots.off = null;
   pick("off", rows.filter(r => isShield(r)), shieldRank);
-  pick("ranged", rows.filter(r => slotsFor(r).includes("ranged")), weaponWorth);
+  // a ranged weapon the character can actually shoot comes first (user 2026-12-10: a pit fighter given a pistol)
+  const shoots = (() => { let f; try { f = rangedCheck(state); } catch { f = null; } return r => { try { return f ? f(r) : true; } catch { return true; } }; })();
+  pick("ranged", rows.filter(r => slotsFor(r).includes("ranged")), r => weaponWorth(r) + (shoots(r) ? 1000 : 0));
   state.equipSlots = slots;
   const keep = new Set(Object.values(slots).filter(Boolean));
   for (const r of rows) if (isBanner(r.item) && (state.equipped || []).includes(r.key)) keep.add(r.key);   // a carried battle standard stays as it was

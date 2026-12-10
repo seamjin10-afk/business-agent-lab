@@ -8,7 +8,7 @@ import { storyReply } from "./storyReplies";
 // characteristic), then one event. Chained events (fx.next) and recruit offers are "free":
 // they are shown in the same turn.
 import { A, C, D, E, X, CATALOG, MOUNTS, I18N } from "../rules/engine.js";
-import { rules as R, ownedItems, autoEquip, runeForms, isBanner, setEquipSlot, slotsFor, EQUIP_SLOTS, transferItem, itemGrade } from "../rules/builder.js";
+import { rules as R, ownedItems, autoEquip, runeForms, isBanner, setEquipSlot, slotsFor, EQUIP_SLOTS, transferItem, itemGrade, rangedGroup, setRangedCheck, canShootRow } from "../rules/builder.js";
 import CFG from "./data/config.json";
 import REG from "./data/regions.json";
 import EVD from "./data/events.json";
@@ -210,6 +210,9 @@ export interface Run {
   offer: { state: any; race: Race; price: number; align: Align } | null;
   lastMove: number;
   ended: Ending | null;
+  crisis?: number;         // doom the late crisis has added so far (config.crisis)
+  crisisAcc?: number;      // its fraction not yet a whole point
+  doomWard?: number;       // doom a major quest took off below 0: it holds back the late crisis later
   endless?: boolean;       // the player chose to keep going past the 20 years; the company then retires only when asked
   warnings: string[];
   nextId: number;
@@ -508,6 +511,7 @@ export type Step = { kind: "event"; view: EventView; turnNotes: string[] } | { k
 /** Moves the run to its next decision: the pending event/fight, or a new turn's event. */
 export function advance(run: Run): Step {
   if (run.ended) return { kind: "ended", ending: run.ended };
+  if (run.doom >= config.doom.max && !run.pending) return finish(run, endingById("doom"));   // the crisis can also fill it on the road
   if (run.pending?.kind === "event") return { kind: "event", view: view(run, run.pending.ev), turnNotes: [] };
   if (run.pending?.kind === "fight") return { kind: "fight", fight: run.pending.fight };
 
@@ -517,6 +521,8 @@ export function advance(run: Run): Step {
   if (!ev) {
     if (!run.endless && run.turn >= maxTurns()) return finish(run, retirement(run));
     run.turn++;
+    notes.push(...crisisTick(run));
+    if (run.doom >= config.doom.max) return finish(run, endingById("doom"));
     joinOffers(run);   // a bond that already meets the bar (old saves, eased bars) asks at once
     notes.push(...deliverOrders(run));
     notes.push(...endeavours(run));
@@ -674,13 +680,38 @@ export function travelBlock(run: Run): string {
   if (run.queue.length) return "이어지는 이야기를 마친 뒤 떠날 수 있습니다.";
   return "";
 }
+/** The late crisis (user 2026-12-10): from config.crisis.startYear the world darkens by itself, whatever the company does —
+ *  a little at first, more each season, config.crisis.total doom in all by the twentieth year (turn k of N adds
+ *  total·2k/(N(N+1))). Each region's major quest (−15 to −20) wins it back, so a company that finishes the three ends near
+ *  the doom it began with. Doom a major quest took off below 0 is kept (run.doomWard) and holds the crisis back first. */
+function crisisTick(run: Run): string[] {
+  const K = (config as any).crisis, monthsPerTurn = config.calendar.monthsPerTurn;
+  const start = Math.round(K.startYear * 12 / monthsPerTurn), N = maxTurns() - start, k = run.turn - start;
+  if (k <= 0 || k > N || (run.crisis ?? 0) >= K.total) return [];
+  const notes: string[] = [];
+  if (k === 1 || run.crisis === undefined) { notes.push(K.startNote); log(run, K.startNote, "doom"); run.crisis = run.crisis ?? 0; }
+  run.crisisAcc = (run.crisisAcc || 0) + K.total * 2 * k / (N * (N + 1));
+  let add = Math.floor(run.crisisAcc); run.crisisAcc -= add;
+  add = Math.min(add, K.total - (run.crisis ?? 0)); if (add <= 0) return notes;
+  const before = run.crisis ?? 0; run.crisis = before + add;
+  const held = Math.min(run.doomWard || 0, add); if (held) run.doomWard = (run.doomWard || 0) - held;
+  const t0 = doomTier(run.doom); run.doom = clamp(run.doom + add - held, 0, config.doom.max);
+  if (Math.floor(run.crisis / 10) > Math.floor(before / 10)) notes.push(`후반 위기 · 파멸이 저절로 차오른다 (누적 +${run.crisis} / ${K.total})`);
+  if (doomTier(run.doom) !== t0) { const m = `세상이 ${doomName(run.doom)}에 접어들었다`; notes.push(m); log(run, m, "doom"); }
+  return notes;
+}
+/** The late crisis at a glance (journal): not yet / under way, how much it has added, and what holds it back. */
+export function crisisInfo(run: Run): { started: boolean; inYears: number; added: number; total: number; ward: number } {
+  const K = (config as any).crisis, start = Math.round(K.startYear * 12 / config.calendar.monthsPerTurn);
+  return { started: run.turn > start, inYears: Math.max(0, Math.ceil((start - run.turn) * config.calendar.monthsPerTurn / 12)), added: run.crisis ?? 0, total: K.total, ward: run.doomWard ?? 0 };
+}
 /** Six months on the road (config.travel.turns turns): no events, while training, growth and orders go on. */
 function roadTurns(run: Run): string[] {
   const notes: string[] = [];
   for (let i = 0; i < (config as any).travel.turns; i++) {
     if (!run.endless && run.turn >= maxTurns()) break;
     run.turn++;
-    notes.push(...deliverOrders(run), ...endeavours(run), ...autoGrowth(run));
+    notes.push(...crisisTick(run), ...deliverOrders(run), ...endeavours(run), ...autoGrowth(run));
   }
   return notes;
 }
@@ -1340,6 +1371,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
       run.warnings.push(`파멸 상승은 메인·대형 퀘스트·파멸 사건(카오스 저지 실패, 사회 붕괴)에서만 (${kind} 사건에서 +${fx.doom} 무시)`);
     } else {
       const t0 = doomTier(run.doom);
+      if (fx.doom < 0 && run.doom + fx.doom < 0) run.doomWard = (run.doomWard || 0) - (run.doom + fx.doom);   // not lost: it holds back the late crisis
       run.doom = clamp(run.doom + fx.doom, 0, config.doom.max);
       chips.push(`파멸 ${sign(fx.doom)}`);
       if (doomTier(run.doom) !== t0) chips.push(`세상이 ${doomName(run.doom)}에 접어들었다`);
@@ -2331,7 +2363,16 @@ function migrate(run: Run) {
 
 // ---------------------------------------------------------------- equipment sheet (user 2026-12-10)
 
-export interface GearRow { key: string; name: string; runes: string[]; group: string; reach: string; damage: string; ap: number; locations: string; qualities: string; enc: string; slots: string[] }
+export interface GearRow { key: string; name: string; runes: string[]; group: string; reach: string; damage: string; ap: number; locations: string; qualities: string; enc: string; slots: string[]; untrained?: string }
+/** Ranged weapon groups a character can shoot, read from the battle profile the rules engine builds — the same rule the
+ *  battle applies (battle/ranks cannotShoot): Ranged is an advanced skill; crossbows and thrown weapons need no training. */
+export function rangedTraining(s: any): (row: any) => boolean {
+  let a: any; try { a = C.fromBuilder(R, s, ownedItems(s)); } catch { return () => true; }
+  return row => { if (!slotsFor(row).includes("ranged")) return true; const g = rangedGroup(row);
+    return !g || ["Crossbow", "Throwing"].includes(g) || (a.skills?.[`Ranged (${g})`] ?? 0) > (a.stats?.BS ?? 0); };
+}
+setRangedCheck(rangedTraining);
+const RANGED_KO: Record<string, string> = { Bow: "활", Blackpowder: "화약", Sling: "투석", Engineering: "공학", Explosives: "폭발물", Entangling: "얽기" };
 const gf = (r: any, k: string) => String(r.item?.fields?.[k] ?? "").trim();
 /** An owned item as one line of the sheet. */
 export function gearRow(r: any): GearRow {
@@ -2357,7 +2398,8 @@ export function gearSheet(m: Member, run?: Run) {
   const s = m.state; autoEquip(s);
   const rows = (ownedItems(s) as any[]).filter(r => r.item);
   const slot: Record<string, GearRow | null> = {};
-  for (const k of EQUIP_SLOTS) { const key = s.equipSlots?.[k]; const r = key && rows.find(x => x.key === key); slot[k] = r ? gearRow(r) : null; }
+  const shoot = rangedTraining(s), mark = (r: any): GearRow => { const g = gearRow(r); if (!shoot(r)) g.untrained = `훈련 필요 · 원거리(${RANGED_KO[rangedGroup(r)] ?? rangedGroup(r)})`; return g; };
+  for (const k of EQUIP_SLOTS) { const key = s.equipSlots?.[k]; const r = key && rows.find(x => x.key === key); slot[k] = r ? mark(r) : null; }
   const lock = { ...(s.equipLock || {}) } as Record<string, string>;
   const holders = run && sharesGear(m) ? run.members.filter(sharesGear) : [m];
   const pool: PoolRow[] = [];
@@ -2366,7 +2408,7 @@ export function gearSheet(m: Member, run?: Run) {
     const slots = Object.entries(h.state.equipSlots || {}) as [string, string | null][];
     for (const r of (ownedItems(h.state) as any[]).filter(r => r.item)) {
       const inSlot = slots.find(([, v]) => v === r.key)?.[0] ?? "";
-      pool.push({ ...gearRow(r), owner: h.id, ownerName: nameOf(h), inSlot });
+      pool.push({ ...mark(r), owner: h.id, ownerName: nameOf(h), inSlot });   // "훈련 필요" is for the member whose sheet this is
     }
   }
   return { slot, lock, pool, shared: holders.length > 1, carried: pool.filter(r => !r.inSlot), tb: Math.floor(totalStat(s, "T") / 10) };

@@ -15,6 +15,8 @@ const SEED = Number(args.find(a => a.startsWith("--seed="))?.slice(7) ?? 1000);
 const PARTY = Number(args[args.indexOf("--party") + 1]) || 4; // 주인공 포함 시작 인원
 // --policy good: 선(G)·질서(L) 선택을 고름 / evil: 악(E)·혼돈(C) 선택을 고름 / random(기본)
 const POLICY = args.includes("--policy") ? args[args.indexOf("--policy") + 1] : "random";
+// --majors: start a major quest from the journal as soon as it opens (as a player would); without it majors are never started
+const MAJORS = args.includes("--majors");
 
 // ---------------------------------------------------------------- static data check
 const problems: string[] = [];
@@ -67,6 +69,7 @@ const warnings = new Map<string, number>();
 const majors = new Map<string, number>();
 let repSum = 0, fallenInFights = 0, turns = 0, doomSum = 0, fights = 0, wins = 0, hires = 0, deaths = 0, stuck = 0;
 const t0 = Date.now();
+const doomBy = new Map<number, number[]>();   // majors done (one per region) → [doom sum, runs, runs that reached 20 years]
 const mainSum = new Map<string, number>(), mainVisit = new Map<string, number>(), joined = new Map<string, number>();
 
 for (let i = 0; i < N; i++) {
@@ -79,6 +82,7 @@ for (let i = 0; i < N; i++) {
     if (++steps > 2000) { stuck++; console.log(`  막힘: seed ${run.seed} turn ${run.turn}`); break; }
     // a player who took the Angrund envoy's call heads for Karaz Ankor by the map (the call opens the road; 2026-12-10)
     if (run.flags["angrund-enlisted"] && run.region !== "karaz" && G.mainDone(run, run.region) >= G.mainTotal(run.region) && G.mainDone(run, "karaz") < G.mainTotal("karaz") && !G.travelBlock(run) && !G.regionLock(run, "karaz")) G.travel(run, "karaz");
+    if (MAJORS && !run.pending && !run.queue.length) for (const e of G.startableMajors(run)) { G.startMajor(run, e.id); break; }
     const s = G.advance(run);
     for (const m of run.members) G.autoSpend(run, m.state); // a player spends XP between events
     if (s.kind === "ended") { endings.set(s.ending.id, (endings.get(s.ending.id) || 0) + 1); break; }
@@ -101,6 +105,7 @@ for (let i = 0; i < N; i++) {
     if (VERBOSE) console.log(`  [${run.turn}] ${s.view.title} → ${pick.label} | ${out.chips.join(", ")}`);
   }
   turns += run.turn; doomSum += run.doom; deaths += run.fallen.length;
+  { const n = ["done-nkari", "done-ep"].filter(f => run.flags[f]).length + (run.flags["done-ph"] || run.flags["done-norsca"] ? 1 : 0); const d = doomBy.get(n) ?? [0, 0, 0]; doomBy.set(n, [d[0] + run.doom, d[1] + 1, d[2] + (run.turn >= G.maxTurns() ? 1 : 0)]); }
   for (const k of Object.keys(run.flags)) if (k.startsWith("done-")) majors.set(k, (majors.get(k) || 0) + 1);
   for (const r of Object.keys(run.main || {})) { mainSum.set(r, (mainSum.get(r) || 0) + run.main[r]); if (run.visited.includes(r)) mainVisit.set(r, (mainVisit.get(r) || 0) + 1); }
   for (const [id, c] of Object.entries(run.companions || {})) if ((c as any).stage === "joined") joined.set(id, (joined.get(id) || 0) + 1);
@@ -116,6 +121,7 @@ function coinFight(run: G.Run) {
 const pct = (n: number) => `${(100 * n / N).toFixed(1)}%`;
 console.log(`\n자동 진행 ${N}판, 시작 인원 ${PARTY}명 (${FAST ? "전투는 확률로" : "전투는 실제 자동 전투"}, ${((Date.now() - t0) / 1000).toFixed(1)}초)`);
 console.log(`  평균 ${(turns / N).toFixed(1)}턴 / 최대 ${G.maxTurns()}턴 · 평균 Doom ${(doomSum / N).toFixed(1)} · 막힘 ${stuck}`);
+console.log(`  끝난 때의 파멸(마친 대형 퀘스트 수별, 지역마다 하나): ${[...doomBy.entries()].sort((a, b) => a[0] - b[0]).map(([n, [d, c, full]]) => `${n}개 ${(d / c).toFixed(1)} (${c}판, 스무 해 채움 ${full})`).join(" · ")}`);
 console.log(`  전투당 쓰러져 죽은 아군 ${(fallenInFights / Math.max(1, fights)).toFixed(2)}명 (운명점으로 버틴 경우 포함)`);
 console.log(`  전투 ${fights}번, 승률 ${fights ? (100 * wins / fights).toFixed(1) : 0}% · 고용 ${hires}번 · 사망 ${deaths}명`);
 console.log(`  선택 방식 ${POLICY} · 가장 높은 종족 평판 평균 ${(repSum / N).toFixed(1)} · 대형 퀘스트 성공: ${[...majors].map(([k, v]) => `${k} ${pct(v)}`).join(" · ") || "없음"}`);

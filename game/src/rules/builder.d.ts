@@ -15,3 +15,6 @@ export function isTwoHanded(row: any): boolean;
 export function isRangedRow(row: any): boolean;
 export function transferItem(from: any, to: any, key: string): string;
 export function itemGrade(runes: number, magic: number): string;
+export const rangedGroup: (row: any) => string;
+export function setRangedCheck(fn: (state: any) => (row: any) => boolean): void;
+export function canShootRow(state: any, row: any): boolean;

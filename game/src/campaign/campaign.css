@@ -331,3 +331,6 @@ body[data-doom="2"] .bar,body[data-doom="3"] .bar{border-bottom-color:var(--bloo
 .g0{color:#f6f6f6}.g1{color:#5fd16b}.g2{color:#4fa8ff}.g3{color:#b77dff}
 select.g1,option.g1{color:#5fd16b}select.g2,option.g2{color:#4fa8ff}select.g3,option.g3{color:#b77dff}option.g0{color:#f6f6f6}
 .chip.g1{color:#5fd16b;border-color:#2f6b37}.chip.g2{color:#4fa8ff;border-color:#2a5584}.chip.g3{color:#b77dff;border-color:#5d3f86}
+
+/* the late crisis line in the journal (2026-12-10) */
+.crisis{margin:6px 0 8px;padding:6px 10px;border:1px solid #4a2a30;border-radius:4px;font-size:13px;color:#e0b0a8;background:#24161a}.crisis.on{border-color:#8e2f3a;color:#ffb4a8;background:#2e1418}

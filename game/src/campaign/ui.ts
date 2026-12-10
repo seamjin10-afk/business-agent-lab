@@ -530,7 +530,10 @@ function sideView() {
   const tabs = `<div class="tabs"><button class="${ui.tab !== "log" ? "on" : ""}" data-act="tab-journal">일지</button><button class="${ui.tab === "log" ? "on" : ""}" data-act="tab-log">기록</button></div>`;
   if (ui.tab === "log") return `<div class="card">${tabs}<div class="log">${[...run.log].reverse().map(l => `<div>${l.turn}턴 · ${esc(l.text)}</div>`).join("")}</div></div>`;
   const retire = run.endless && !run.ended ? `<div class="row" style="margin-top:10px"><button class="quiet" data-act="retire" ${G.retireBlock(run) ? `disabled title="${esc(G.retireBlock(run))}"` : `title="모험단이 길을 접습니다. 은퇴한 뒤에도 다시 이어 갈 수 있습니다."`}>은퇴하기</button><small class="muted">스무 해를 넘겨 모험 중</small></div>` : "";
-  return `<div class="card">${tabs}${journalView()}${retire}</div>`;
+  const ci = G.crisisInfo(run);
+  const crisis = ci.started ? `<div class="crisis on" title="대형 퀘스트(지역마다 하나)를 마치면 파멸을 되돌릴 수 있다">후반 위기 · 파멸 자동 상승 <b>+${ci.added}</b> / ${ci.total}${ci.ward ? ` · 대형 퀘스트로 막아 둔 몫 ${ci.ward}` : ""}</div>`
+    : ci.inYears <= 3 ? `<div class="crisis" title="이때부터 파멸이 저절로 오른다. 대형 퀘스트를 미리 끝내 두면 그만큼 막는다">후반 위기까지 ${ci.inYears}년${ci.ward ? ` · 막아 둔 몫 ${ci.ward}` : ""}</div>` : "";
+  return `<div class="card">${tabs}${crisis}${journalView()}${retire}</div>`;
 }
 
 const STAT_SHORT: Record<string, string> = { WS: "무기", BS: "사격", S: "근력", T: "강인", I: "주도", Ag: "민첩", Dex: "손재", Int: "지능", WP: "의지", Fel: "친화" };
@@ -679,12 +682,12 @@ function gearView() {
       <option value="auto" class="${cur ? gradeOf(cur.name) : "g0"}" ${!locked ? "selected" : ""}>자동${!locked && cur ? ` · ${esc(cur.name)}` : ""}</option>
       <option value="none" class="g0" ${g.lock[slot] === "none" ? "selected" : ""}>비움</option>
       ${cur && locked && g.lock[slot] === cur.key ? `<option value="${esc(cur.key)}" class="${gradeOf(cur.name)}" selected>${esc(cur.name)}</option>` : ""}
-      ${opts.map(r => `<option value="${esc(r.owner === who.id ? r.key : r.owner + "|" + r.key)}" class="${gradeOf(r.name)}">${esc(r.name)}${r.runes.length ? ` (룬 ${r.runes.length})` : ""}${r.ap ? ` · AP ${r.ap}` : r.damage !== "-" ? ` · ${esc(r.damage)}` : ""}${esc(whose(r))}</option>`).join("")}
+      ${opts.map(r => `<option value="${esc(r.owner === who.id ? r.key : r.owner + "|" + r.key)}" class="${gradeOf(r.name)}">${esc(r.name)}${r.runes.length ? ` (룬 ${r.runes.length})` : ""}${r.ap ? ` · AP ${r.ap}` : r.damage !== "-" ? ` · ${esc(r.damage)}` : ""}${esc(whose(r))}${r.untrained ? " · 훈련 필요" : ""}</option>`).join("")}
     </select>${locked ? ` <span class="lock" title="직접 고른 칸">고정</span>` : ""}`;
   };
   const figure = LOCS.map(l => { const r = g.slot[l.slot]; return `<div class="gs-loc" style="grid-area:${l.area}"><div class="gs-loc-h"><b>${l.name}</b><span>${l.roll}</span></div><div class="gs-ap">${r?.ap ?? 0}</div><div class="gs-loc-i">${r ? iname(r.name) : "맨몸"}</div></div>`; }).join("");
   const armourRows = ["head", "body", "arms", "legs"].map(k => { const r = g.slot[k]; return `<tr><th>${SLOT_NAME[k]}</th><td>${pickFor(k)}</td><td class="num">${r?.ap ?? 0}</td><td class="muted">${esc(r?.locations || "-")}</td><td class="muted">${esc(r?.qualities || "-")}</td><td class="num">${esc(r?.enc || "-")}</td></tr>`; }).join("");
-  const weaponRows = ["main", "off", "ranged"].map(k => { const r = g.slot[k]; return `<tr><th>${SLOT_NAME[k]}</th><td>${pickFor(k)}${r?.runes.length ? `<div class="rune">${esc(r.runes.join(" · "))}</div>` : ""}</td><td>${esc(r?.group || "-")}</td><td>${esc(r?.reach || "-")}</td><td class="num">${esc(r?.damage || "-")}</td><td class="muted">${esc(r?.qualities || "-")}</td><td class="num">${esc(r?.enc || "-")}</td></tr>`; }).join("");
+  const weaponRows = ["main", "off", "ranged"].map(k => { const r = g.slot[k]; return `<tr><th>${SLOT_NAME[k]}</th><td>${pickFor(k)}${r?.runes.length ? `<div class="rune">${esc(r.runes.join(" · "))}</div>` : ""}${r?.untrained ? `<div class="err" style="font-size:12px" title="WFRP 4판: 원거리는 배워야 쓰는 기술이다. 석궁과 투척 무기만 누구나 쏜다.">${esc(r.untrained)} — 전투에서 쏠 수 없다</div>` : ""}</td><td>${esc(r?.group || "-")}</td><td>${esc(r?.reach || "-")}</td><td class="num">${esc(r?.damage || "-")}</td><td class="muted">${esc(r?.qualities || "-")}</td><td class="num">${esc(r?.enc || "-")}</td></tr>`; }).join("");
   const jewel = g.slot.jewel;
   return `<div class="sheet gearsheet">
     <div class="row">${run.members.map(x => `<button class="${x.id === who.id ? "primary" : ""}" data-act="gearfor-${x.id}">${esc(G.nameOf(x))}</button>`).join("")}</div>
