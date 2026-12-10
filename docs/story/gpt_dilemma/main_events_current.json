@@ -1,0 +1,5910 @@
+[
+ {
+  "id": "u01",
+  "region": "ulthuan",
+  "order": 1,
+  "title": "다시 출항하는 날",
+  "text": "도선사가 출항 종 대신 새 항로표를 걸었다. 부두에 내려놓은 술 상자 밑으로 와인이 샜다. 밧줄에 매달려 있을 때부터 젖어 있던 상자였다. 시종이 짐꾼의 품삯에서 병값을 제하자, 항구 중개인 레온이 일행을 돌아봤다. “방금 그걸 보셨지요? 오늘 공연에 가시면 저 집안 사람을 만날 수 있소.”",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "레온에게 소개의 조건과 자기 몫을 먼저 설명해 달라고 한다.",
+    "align": "G",
+    "ok": {
+     "text": "레온이 젖은 밧줄을 짜 보였다. “아수르 선주들은 로세른에서 찍은 인장을 믿지. 난 이걸 끌어올린 짐꾼 말을 한 번 들어 보고 싶소.”",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-leon-terms",
+      "bond": {
+       "id": "leon",
+       "n": 8,
+       "key": "integrated-u01-leon-good",
+       "why": "레온에게 소개의 조건과 자기 몫을 먼저 설명해 달…"
+      },
+      "companion": {
+       "id": "leon",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "레온의 소개를 빌려 다른 손님의 자리를 비싸게 되판다.",
+    "align": "E",
+    "ok": {
+     "text": "표를 산 손님이 레온에게 고개를 숙였다. 레온은 제가 판 적 없는 표를 한참 들여다봤다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-01-taken",
+      "bond": {
+       "id": "leon",
+       "n": -10,
+       "key": "integrated-u01-leon-bad",
+       "why": "레온의 소개를 빌려 다른 손님의 자리를 비싸게 되…"
+      },
+      "companion": {
+       "id": "leon",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "출항은 기다리되 레온에게 공개 일자리만 소개받는다.",
+    "ok": {
+     "text": "항구의 임시 체류 허가만 얻고 귀족의 부탁은 공연장에서 직접 듣는다.",
+     "fx": {
+      "xp": 20,
+      "flag": "u-public-introduction",
+      "companion": {
+       "id": "leon",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "레온",
+   "내 소개비를 내 앞에서 물은 손님은 오랜만이군. 배에 오르시오.",
+   "벌써 내 이름으로 표를 팔았소? 다음 표엔 당신 이름을 쓰시오."
+  ]
+ },
+ {
+  "id": "u02",
+  "region": "ulthuan",
+  "order": 2,
+  "title": "비어 있는 의자",
+  "text": "공연장 맨 뒷줄에서 아리안이 빈 의자를 당겼다. “병이 깨지는 걸 보셨습니까? 아니면 상자 밑이 젖은 걸 보셨습니까?” 옆자리의 서기는 벌써 첫 번째 답을 써 놓았다. 아리안의 서기는 코티크 가문의 인장을 아직 잉크에 대지 않았다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "“상자가 밧줄에 매달려 있을 때부터 밑이 젖어 있었습니다.”",
+    "align": "LG",
+    "ok": {
+     "text": "서기가 ‘하역 중 파손’에서 ‘하역 중’을 그었다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 4
+      },
+      "flag": [
+       "u-independent-witness",
+       "u-witness-wet"
+      ]
+     }
+    },
+    "flags_read_elsewhere": {
+     "u-witness-wet": [
+      "u04"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "“병이 깨지는 소리는 못 들었습니다. 제가 본 건 젖은 판자뿐입니다.”",
+    "align": "L",
+    "ok": {
+     "text": "아리안은 잠시 기다렸다. 더 할 말이 없자 서기에게 그대로 적으라고 했다.",
+     "fx": {
+      "xp": 25,
+      "flag": [
+       "u-independent-witness",
+       "u-witness-limited"
+      ]
+     }
+    },
+    "flags_read_elsewhere": {
+     "u-witness-limited": [
+      "u04"
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "label": "“품삯부터 돌려주시죠. 짐꾼도 여기서 말할 수 있게.”",
+    "align": "CG",
+    "ok": {
+     "text": "시종이 동전을 돌려주자 짐꾼이 돌아섰다. “상자를 맨 처음 받은 건 접니다.”",
+     "fx": {
+      "xp": 25,
+      "flag": [
+       "u-independent-witness",
+       "u-witness-porter"
+      ]
+     }
+    },
+    "flags_read_elsewhere": {
+     "u-witness-porter": [
+      "u03"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "아리안",
+   "서기, 그 줄은 지우게. 이분이 병 깨지는 소리를 들었다고는 안 했어.",
+   "입장료라니요. 내 초대장 어디에 값이 적혀 있던가요?"
+  ]
+ },
+ {
+  "id": "u03",
+  "region": "ulthuan",
+  "order": 3,
+  "title": "시종이 부탁한 자리",
+  "text": "귀족의 시종이 앞줄에 의자 두 개를 더 놓으라고 했다. 그가 가리킨 자리에는 항구 상인들의 외투가 걸려 있었다. 주인 토렐레인이 뒷문 열쇠를 꺼냈다. “마당은 비었소. 앉을 것만 구하면 돼요.” “피닉스 킹의 연회도 아닌데 의자를 어디서 더 내오라는 거요?” 주인이 중얼거렸다.",
+  "addenda": [
+   {
+    "req": "flag:u-witness-porter",
+    "text": "공연장에서 입을 연 짐꾼이 모험단을 알아보고, 뒷마당 자리를 펴는 일이라면 거들겠다고 했다."
+   }
+  ],
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "널판과 술통을 빌려 안쪽에 자리를 만든다.",
+    "align": "G",
+    "req": "gold>=10",
+    "ok": {
+     "text": "널판을 빌려 술통 두 개 위에 걸쳤다. 늦게 온 짐꾼들도 그날 공연을 안에서 봤다.",
+     "fx": {
+      "xp": 25,
+      "gold": -10,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-tavern-friends",
+      "bond": {
+       "id": "leon",
+       "n": 5,
+       "key": "integrated-u03-leon-good",
+       "why": "직접 자리를 정리해 약속된 손님을 함께 들인다"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "u-tavern-friends": [
+      "u04"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "레온의 거래처를 내보내고 귀족 손님에게 사례를 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "귀족의 시종이 은전을 세어 줬다. 문밖의 상인은 레온에게 주려던 납품서를 도로 접었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-03-taken",
+      "bond": {
+       "id": "leon",
+       "n": -8,
+       "key": "integrated-u03-leon-bad",
+       "why": "레온의 거래처를 내보내고 귀족 손님에게 사례를 받…"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "u-03-taken": [
+      "u04"
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "label": "토렐레인에게 뒷마당 개방을 부탁하고 직접 정리를 맡는다.",
+    "ok": {
+     "text": "뒷마당의 빈 통을 치우고 자리를 폈다. 손님들은 부엌문 너머로도 노랫소리가 잘 들린다고 했다.",
+     "fx": {
+      "xp": 20,
+      "flag": "u-tavern-labour"
+     }
+    },
+    "flags_read_elsewhere": {
+     "u-tavern-labour": [
+      "u04"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "짐꾼",
+   "이 널판이면 우리 셋도 앉겠소. 공연 시작하면 그쪽 자리도 맡아 두리다.",
+   "내 외투 좀 건네주시오. 쫓겨나는데 외투까지 두고 갈 순 없잖소."
+  ]
+ },
+ {
+  "id": "u04",
+  "region": "ulthuan",
+  "order": 4,
+  "title": "값비싼 선물",
+  "text": "아리안의 손님이 모험단에게 귀한 와인을 팔아 주겠다며 값보다 낮은 가격을 제시한다. 토렐레인은 자기 창고에서 나온 술이 아니라고 말한다. 모험단은 아직 그 술이 무엇인지 모른다. 레온은 후원자의 손님과 거래를 망치면 다음 일에도 영향이 있을 것이라고 경고한다. “로세른에서 왔다고?” 토렐레인이 마개를 손톱으로 긁었다. “그 큰 항구에, 이름 없는 상회도 있었나?”",
+  "variants": [
+   {
+    "req": "flag:u-tavern-friends",
+    "text": "안에 자리를 얻은 상인이 병을 돌려 보였다. “우리 창고에선 푸른 밀랍을 씁니다.” 손님 하나가 봉한 병을 시세보다 싸게 내놓았다. 토렐레인은 자기 창고에서 나온 술이 아니라고 했다."
+   },
+   {
+    "req": "flag:u-tavern-labour",
+    "text": "술 상자 모서리에 찍힌 낙인이 낯익었다. 뒷마당에서 치운 통에도 같은 자국이 있었다. 손님 하나가 봉한 병을 시세보다 싸게 내놓았다. 토렐레인은 자기 창고에서 나온 술이 아니라고 했다."
+   },
+   {
+    "req": "flag:u-03-taken",
+    "text": "자릿값을 낸 귀족이 먼저 지갑을 알아봤다. 손님 하나가 봉한 병을 시세보다 싸게 내놓았다. 토렐레인은 자기 창고에서 나온 술이 아니라고 했다."
+   }
+  ],
+  "addenda": [
+   {
+    "req": "flag:u-witness-wet",
+    "text": "모험단의 증언을 들은 상인이 하역 전에 상자를 봉한 사람의 이름을 짚었다."
+   },
+   {
+    "req": "flag:u-witness-limited",
+    "text": "누군가 보증을 청하자, 아리안의 서기가 모험단은 본 것까지만 진술했다고 대신 말했다."
+   }
+  ],
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "선물은 거절하고 누가 반입했는지 확인한다.",
+    "align": "G",
+    "check": {
+     "skill": "Perception",
+     "diff": "average"
+    },
+    "ok": {
+     "text": "병목의 밀랍에 창고 인장이 두 번 찍혀 있었다. 먼저 찍은 자국은 칼로 밀어낸 뒤였다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-outside-seller",
+      "companion": {
+       "id": "leon",
+       "do": "leave"
+      }
+     }
+    },
+    "fail": {
+     "text": "밀랍이 손에서 부서졌다. 병을 들여온 사람을 부두에서 다시 찾아야 했다.",
+     "fx": {
+      "flag": "u04-setback",
+      "companion": {
+       "id": "leon",
+       "do": "leave"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "후원자의 이름을 보증으로 붙여 술을 다른 손님에게 되판다.",
+    "align": "E",
+    "ok": {
+     "text": "손님은 병보다 보증인의 이름을 먼저 확인했다. 잔금은 그 자리에서 받았다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-04-taken",
+      "companion": {
+       "id": "leon",
+       "do": "leave"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "토렐레인",
+   "밀랍 밑을 보셨군. 내 창고 봉인은 칼끝만 대도 둘로 갈라져요.",
+   "내 술집에서 팔렸다고 내 술인 건 아니오. 그 말도 손님께 전했소?"
+  ]
+ },
+ {
+  "id": "u05",
+  "region": "ulthuan",
+  "order": 5,
+  "title": "향이 다른 잔",
+  "text": "레온과 다시 만난 밤, 지난 공연의 손님이 낯선 판매자에게서 술을 산다. 종업원은 가게의 잔에 따라 주려 하지만 손님은 자기 병을 고집한다. 잠시 후 그는 곁에 앉은 사람의 팔을 칼로 내리친다. 모험단은 그를 쫓는 것보다 가까운 사람들을 먼저 빼낼 시간이 있다. 시 가드의 호각이 울렸지만 좁은 객석에서는 긴 창을 돌릴 자리조차 없었다.",
+  "bg": "event-empire-inn",
+  "choices": [
+   {
+    "index": 0,
+    "label": "레온과 역할을 나눠 손님을 피신시키고 난동을 막는다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "human",
+        "thug"
+       ],
+       "label": "향이 다른 잔",
+       "background": "battle-town",
+       "win": {
+        "text": "마지막 손님이 빠져나가자 문을 닫았다. 깨진 잔 사이에 마개가 그대로 박힌 병 하나가 남았다. 술집에서 빠져나온 손님들이 항구로 돌아가 그날 누가 문을 지켰는지 이야기했다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "elf": 12
+         },
+         "flag": "u-wine-witnesses",
+         "bond": {
+          "id": "leon",
+          "n": 8,
+          "key": "integrated-u05-leon-good",
+          "why": "레온과 역할을 나눠 손님을 피신시키고 난동을 막는다"
+         },
+         "publicDeed": true
+        }
+       },
+       "lose": {
+        "text": "손님들이 뿔뿔이 흩어졌다. 누가 먼저 병을 들었는지 물을 사람이 없었다.",
+        "fx": {
+         "flag": "u05-setback"
+        }
+       }
+      },
+      "companion": {
+       "id": "leon",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "소란을 틈타 귀족의 떨어진 금품을 챙기고 출구를 선점한다.",
+    "align": "E",
+    "ok": {
+     "text": "바깥 공기를 마시고서야 손에 쥔 브로치를 폈다. 안쪽에 가문의 이름이 새겨져 있었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-05-taken",
+      "bond": {
+       "id": "leon",
+       "n": -10,
+       "key": "integrated-u05-leon-bad",
+       "why": "소란을 틈타 귀족의 떨어진 금품을 챙기고 출구를 …"
+      },
+      "companion": {
+       "id": "leon",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "종업원",
+   "다 나갔어요? 그럼 문 좀 잡아 줘요. 안에 아직 우리 주방장이 있어요.",
+   "그 브로치 주인이 바닥을 기고 있어요. 뭘 잃어버렸는지도 모르고요."
+  ]
+ },
+ {
+  "id": "u06",
+  "region": "ulthuan",
+  "order": 6,
+  "title": "칼을 거두라는 명령",
+  "text": "이실렌은 수비대와 함께 도착해 귀족과 모험단의 무기를 거두려 한다. 귀족은 살아 있고 난동을 기억하지 못한다. 이실렌의 상관은 외지인이 먼저 시비를 걸었다는 신고를 받았지만 토렐레인은 반대 증언을 한다. 이실렌은 현장의 진술을 따로 확인할 때까지만 모험단과 움직이겠다고 한다.",
+  "bg": "event-empire-inn",
+  "choices": [
+   {
+    "index": 0,
+    "label": "귀족의 신분과 관계없이 현장 증언을 각각 기록하게 한다.",
+    "align": "LG",
+    "ok": {
+     "text": "시 가드가 귀족의 검부터 받아 칼집째 탁자에 놓았다. “항만에서는 저분도 칼 한 자루, 당신도 한 자루요.”",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-physical-evidence",
+      "bond": {
+       "id": "isilen",
+       "n": 8,
+       "key": "integrated-u06-isil-good",
+       "why": "귀족의 신분과 관계없이 현장 증언을 각각 기록하게…"
+      },
+      "companion": {
+       "id": "isilen",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "귀족 가문의 합의금을 받고 종업원이 먼저 공격했다고 증언한다.",
+    "align": "E",
+    "ok": {
+     "text": "종업원은 제 말을 받아 적던 서기가 종이를 찢는 걸 지켜봤다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-06-taken",
+      "bond": {
+       "id": "isilen",
+       "n": -12,
+       "key": "integrated-u06-isil-bad",
+       "why": "귀족 가문의 합의금을 받고 종업원이 먼저 공격했다…"
+      },
+      "companion": {
+       "id": "isilen",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "물증을 맡기고 후원자를 불러 공개 조사에 동석하게 한다.",
+    "ok": {
+     "text": "이실렌의 직접 동행 대신 토렐레인과 후원자가 신원을 보증한다.",
+     "fx": {
+      "xp": 20,
+      "flag": "u-sponsored-hearing",
+      "companion": {
+       "id": "isilen",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "시 가드",
+   "검은 내가 맡겠소. 누가 먼저 뽑았는지는 각자한테 듣지.",
+   "잔 나르던 손으로 먼저 쳤다고? 손님, 그 말에 서명하시겠소?"
+  ]
+ },
+ {
+  "id": "u07",
+  "region": "ulthuan",
+  "order": 7,
+  "title": "살아 있는 사람의 말",
+  "text": "난동을 본 종업원이 다음 심리에 나오지 않겠다고 한다. 귀족 가문의 사절이 치료비를 대신 내겠지만 가게 일을 그만두라고 요구했기 때문이다. 레온은 사절이 내민 조건을 알고도 모험단에게 말하지 않았다고 털어놓는다. 그는 돈을 받으려던 것이 아니라 거래처를 잃고 싶지 않았다고 말한다. “아수르의 가문은 오래 기억한다더군요. 저 같은 급사한텐 그게 무서운 겁니다.”",
+  "bg": "event-empire-inn",
+  "choices": [
+   {
+    "index": 0,
+    "label": "종업원의 피신과 치료를 돕고 레온에게 숨긴 조건을 공개하게 한다.",
+    "align": "G",
+    "req": "gold>=15",
+    "ok": {
+     "text": "종업원은 붕대를 갈고 나서야 심리에 나오겠다고 했다. 그날 묵을 집은 장부에 적지 않았다.",
+     "fx": {
+      "xp": 25,
+      "gold": -15,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-witness-protected",
+      "bond": [
+       {
+        "id": "leon",
+        "n": 8,
+        "key": "integrated-u07-leon-good",
+        "why": "종업원의 피신과 치료를 돕고 레온에게 숨긴 조건을…"
+       },
+       {
+        "id": "isilen",
+        "n": 5,
+        "key": "integrated-u07-isil-good",
+        "why": "종업원의 피신과 치료를 돕고 레온에게 숨긴 조건을…"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {
+     "u-witness-protected": [
+      "pay-ub1"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "사절에게 종업원의 새 거처를 알려 주고 합의금을 나눈다.",
+    "align": "E",
+    "ok": {
+     "text": "사절은 번지수를 듣자 나머지 은화를 밀어 줬다. 종업원에게는 이사를 권할 시간이 없었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-07-taken",
+      "bond": [
+       {
+        "id": "leon",
+        "n": -12,
+        "key": "integrated-u07-leon-bad",
+        "why": "사절에게 종업원의 새 거처를 알려 주고 합의금을 …"
+       },
+       {
+        "id": "isilen",
+        "n": -10,
+        "key": "integrated-u07-isil-bad",
+        "why": "사절에게 종업원의 새 거처를 알려 주고 합의금을 …"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {
+     "u-07-taken": [
+      "pay-ud1"
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "label": "직접 비용을 보태지는 않고 도움을 줄 수 있는 사람을 연결한다.",
+    "ok": {
+     "text": "지원이 늦어지지만 사건의 다음 접촉은 유지된다",
+     "fx": {
+      "flag": "u07-limited-help"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "급사",
+   "오늘 잘 곳을 장부에 안 쓰면 정말 못 찾아올까요?",
+   "그 집 주소는 당신한테만 말했는데요."
+  ]
+ },
+ {
+  "id": "u08",
+  "region": "ulthuan",
+  "order": 8,
+  "title": "누가 문제를 끝내는가",
+  "text": "리사리스 측은 금지된 술의 유통을 근거로 단속을 확대하려 한다. 트라시나야 측은 공연장 전체가 밀수 소굴로 몰리면 정상 거래도 무너진다고 반박한다. 아리안은 자기 손님이 연루됐다는 사실이 드러날까 두려워한다. 이실렌은 지금 심리의 쟁점은 누가 먼저 칼을 썼는지이지 모든 밀수를 단죄하는 것이 아니라고 말한다. 심리장 밖에는 압류된 화물 수레가 서 있다. 항구 관리에게는 개봉 검사 영장이 있고, 드워프 상단에게는 봉인을 뜯지 않는다는 통행장이 있다. 둘 다 이 항구에서 발급한 것이다. 심리장에 선 시 가드가 창대를 한 번 울리자 떠들던 방청석이 조용해졌다.",
+  "bg": "event-empire-inn",
+  "choices": [
+   {
+    "index": 0,
+    "label": "난동의 책임과 술의 출처를 구분해 증언한다.",
+    "align": "LG",
+    "ok": {
+     "text": "심리 기록에는 먼저 칼을 뽑은 사람과 술을 가져온 사람이 따로 적혔다. 심리를 지켜본 상인들이 모험단의 증언을 조합 회의에서 다시 읽었다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 10
+      },
+      "flag": "u-hearing-resolved",
+      "companion": [
+       {
+        "id": "leon",
+        "do": "leave"
+       },
+       {
+        "id": "isilen",
+        "do": "leave"
+       }
+      ],
+      "publicDeed": true
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "한 가문에 유리한 진술만 남겨 사례를 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "낭독이 끝나자 후원자가 고개를 끄덕였다. 종업원이 한 말은 한 줄도 읽히지 않았다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-08-taken",
+      "companion": [
+       {
+        "id": "leon",
+        "do": "leave"
+       },
+       {
+        "id": "isilen",
+        "do": "leave"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "부두에서 수레를 열고 검사 내역을 모두에게 읽어 준다.",
+    "align": "L",
+    "stance": "elf",
+    "ok": {
+     "text": "항구의 짐꾼들이 검사대 앞으로 모였다. 관리가 공개 장부에 모험단의 이름을 올리는 동안 드워프 상단주는 잘려 나간 통행장 봉인을 챙겼다.",
+     "fx": {
+      "publicDeed": true,
+      "rep": {
+       "elf": 8,
+       "dwarf": -4
+      },
+      "flag": "harbour-writ-elf"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 3,
+    "label": "상단의 통행장을 내보이고 봉인한 채 수레를 통과시킨다.",
+    "align": "LG",
+    "stance": "dwarf",
+    "ok": {
+     "text": "상단주는 고향 홀로 보내는 납품서에 보증인의 이름을 적었다. 부두 사람들은 자기들 앞에서 검사를 면한 수레를 오래 지켜봤다.",
+     "fx": {
+      "publicDeed": true,
+      "rep": {
+       "dwarf": 8,
+       "elf": -4
+      },
+      "flag": "harbour-writ-dwarf"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "항만 서기",
+   "칼을 뽑은 손은 이쪽 줄, 병을 가져온 손은 저쪽 줄. 이제야 심리를 열겠군요.",
+   "그 집안 말만 받아쓸 거면 서기가 왜 둘이나 필요했겠소."
+  ]
+ },
+ {
+  "id": "u09",
+  "region": "ulthuan",
+  "order": 9,
+  "title": "두 개의 부탁",
+  "text": "리사리스의 사절은 모험단에게 판매자의 반입 경로를 찾아 달라고 한다. 트라시나야 측은 그 판매자가 자기 상인과 거래했다는 이유만으로 밀수 전체가 같은 조직으로 묶여서는 안 된다고 주장한다. 다시 파견된 이실렌은 양쪽 모두 보유 정보를 조금씩 숨긴다고 본다. 모험단에게 필요한 것은 어느 가문이 착한지 판결하는 일이 아니라 실제로 무엇이 운반됐는지 알아내는 일이다.",
+  "bg": "event-market",
+  "choices": [
+   {
+    "index": 0,
+    "label": "양쪽이 밝힌 내용과 모르는 내용을 구분해 조사 범위를 합의한다.",
+    "align": "G",
+    "ok": {
+     "text": "코티크의 두 사절은 같은 항로도를 서로 반대편에서 펼쳤다. 두 사람이 함께 짚은 곳은 술통을 내린 부두뿐이었다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-investigation-warrant",
+      "bond": {
+       "id": "isilen",
+       "n": 8,
+       "key": "integrated-u09-isil-good",
+       "why": "양쪽이 밝힌 내용과 모르는 내용을 구분해 조사 범…"
+      },
+      "companion": {
+       "id": "isilen",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "한쪽이 원하는 결론을 먼저 약속하고 보수를 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "사절은 봉투를 건네며 보고서 맨 끝에 들어갈 가문의 이름을 불러 줬다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-09-taken",
+      "bond": {
+       "id": "isilen",
+       "n": -10,
+       "key": "integrated-u09-isil-bad",
+       "why": "한쪽이 원하는 결론을 먼저 약속하고 보수를 받는다"
+      },
+      "companion": {
+       "id": "isilen",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "밀수 단속은 수비대에 맡기고 병의 반입 경로만 맡는다.",
+    "ok": {
+     "text": "가문 경쟁에 대한 판단은 유보하고 실제 운송을 조사한다.",
+     "fx": {
+      "xp": 20,
+      "flag": "u-cargo-only",
+      "companion": {
+       "id": "isilen",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "사절",
+   "좋소. 우리가 함께 본 부두까지만 먹으로 긋지.",
+   "벌써 보고서 끝줄을 썼군. 첫 줄엔 뭘 쓰시려고?"
+  ]
+ },
+ {
+  "id": "u10",
+  "region": "ulthuan",
+  "order": 10,
+  "title": "레온이 남겨 둔 화물",
+  "text": "레온은 예전에 아리안 측 화물의 신고를 우회한 일이 있다고 밝힌다. 그는 그때의 술이 지금의 난동을 일으킨 병과 같은 것인지는 모른다. 거래를 숨기면 레온은 쉽게 빠져나가지만 다른 운반꾼이 대신 조사받는다. 레온은 책임을 인정하면 이 항구에서 더는 중개 일을 못 할 수 있다고 두려워한다.",
+  "bg": "event-market",
+  "choices": [
+   {
+    "index": 0,
+    "label": "레온의 책임을 밝히되 다른 범행까지 뒤집어쓰지 않게 돕는다.",
+    "align": "G",
+    "ok": {
+     "text": "레온이 통행세 장부를 펼쳤다. “코티크에서는 배보다 가문의 인장이 먼저 항구에 들지. 빈 통이라고 써 준 건 나요. 속을 봤다고까지 쓰지는 마시오.”",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-leon-case-settled",
+      "bond": {
+       "id": "leon",
+       "n": 8,
+       "key": "integrated-u10-leon-good",
+       "why": "레온의 책임을 밝히되 다른 범행까지 뒤집어쓰지 않…"
+      },
+      "companion": {
+       "id": "leon",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "그 거래를 숨겨 주는 대가로 레온의 미지급 수수료를 챙긴다.",
+    "align": "E",
+    "ok": {
+     "text": "레온은 밀린 수수료를 꺼냈다. 영수증을 달라는 말은 하지 않았다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-10-taken",
+      "bond": {
+       "id": "leon",
+       "n": -12,
+       "key": "integrated-u10-leon-bad",
+       "why": "그 거래를 숨겨 주는 대가로 레온의 미지급 수수료…"
+      },
+      "companion": {
+       "id": "leon",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "레온",
+   "그 서명은 내 거요. 봤다고 하지도 않은 화물까지 내 짐으로 만들진 마시오.",
+   "수수료까지 가져가시오. 이제 누가 누구한테 빚진 건지는 알겠군."
+  ]
+ },
+ {
+  "id": "u11",
+  "region": "ulthuan",
+  "order": 11,
+  "title": "시선을 모으는 손님",
+  "text": "이실렌은 모험단이 창고를 둘러본 뒤부터 같은 하인이 뒤따른다는 것을 알아챈다. 하인은 자기 가족이 위험해질 수 있어 의뢰인을 말하지 못한다고 한다. 그는 와인 판매자의 인상착의보다 귀족 집안에서 오가는 사람을 더 자세히 기억한다. 술의 거래와는 다른 감시가 진행되고 있다는 첫 징후다. “드루키의 첩자라니. 내가 어느 집 식솔인지부터 물어보시오.” 하인이 두 손을 펴 보였다.",
+  "bg": "event-market",
+  "choices": [
+   {
+    "index": 0,
+    "label": "하인을 즉시 범인으로 몰지 않고 안전한 증언 자리를 마련한다.",
+    "align": "G",
+    "req": "gold>=10",
+    "ok": {
+     "text": "하인은 부엌문을 걸어 잠근 뒤에야 자기를 보낸 이의 이름을 입에 올렸다.",
+     "fx": {
+      "xp": 25,
+      "gold": -10,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-separate-spies",
+      "bond": {
+       "id": "isilen",
+       "n": 8,
+       "key": "integrated-u11-isil-good",
+       "why": "하인을 즉시 범인으로 몰지 않고 안전한 증언 자리…"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "감시 사실을 돈 많은 가문에 먼저 팔고 하인의 신원을 넘긴다.",
+    "align": "E",
+    "ok": {
+     "text": "심부름값을 받은 지 한 시간 만에 하인의 숙소 앞에 가문의 마차가 섰다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-11-taken",
+      "bond": {
+       "id": "isilen",
+       "n": -12,
+       "key": "integrated-u11-isil-bad",
+       "why": "감시 사실을 돈 많은 가문에 먼저 팔고 하인의 신…"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "하인의 이름을 숨긴 채 조사관에게 보호 가능 여부부터 묻는다.",
+    "ok": {
+     "text": "당장 돈을 쓰지 않지만 보호가 확정될 때까지 감시가 계속된다.",
+     "fx": {
+      "xp": 20,
+      "flag": "u-witness-anonymous"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "하인",
+   "여기선 주인집 창이 안 보이네요. 문만 걸어 주시면 말할게요.",
+   "마차 문장이 우리 집 거예요. 당신들이 벌써 말했군요."
+  ]
+ },
+ {
+  "id": "u12",
+  "region": "ulthuan",
+  "order": 12,
+  "title": "남길 이름과 가져갈 이름",
+  "text": "아리안은 자기 거래가 공개돼도 가족의 마지막 후원까지 잃고 싶지는 않다고 말한다. 모험단이 실제 공급자와 단순 운반자를 구분했다면 조사 권한은 유지된다. 레온은 책임을 정리한 뒤 같은 방식의 일을 계속할 수 있을지 묻는다. 그는 모험단과 함께 다른 일을 찾는 길을 스스로 생각하기 시작한다. 아리안은 가문의 인장 반지를 빼서 장부 위에 놓았다. “코티크에서 이걸 맡기고도 받을 수 없는 배는 몇 척 안 돼요.”",
+  "bg": "event-market",
+  "choices": [
+   {
+    "index": 0,
+    "label": "증언을 고쳐 팔지 않고 정산한 뒤 레온에게 다음 길을 제안한다.",
+    "align": "G",
+    "ok": {
+     "text": "아리안은 자기 인장이 찍힌 거래까지 확인하고 장부를 덮었다. 레온에게도 정산서 한 부가 돌아갔다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-faction-terms",
+      "companion": [
+       {
+        "id": "leon",
+        "do": "leave"
+       },
+       {
+        "id": "isilen",
+        "do": "leave"
+       }
+      ],
+      "nextAll": [
+       {
+        "req": [
+         "recruit:leon",
+         "flag:u-leon-case-settled"
+        ],
+        "id": "offer-leon"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "아리안의 전표를 봉하고, 가문의 공개 보증을 받는다.",
+    "align": "E",
+    "stance": "patron",
+    "ok": {
+     "text": "전표는 아리안의 금고로 돌아갔다. 이튿날 항구에서 가문의 문장이 찍힌 추천장이 낭독됐다. 짐꾼의 이름은 한 번도 나오지 않았다.",
+     "fx": {
+      "rep": {
+       "elf": 10
+      },
+      "flag": "u-12-taken",
+      "companion": [
+       {
+        "id": "leon",
+        "do": "leave"
+       },
+       {
+        "id": "isilen",
+        "do": "leave"
+       }
+      ],
+      "nextAll": [
+       {
+        "req": [
+         "recruit:leon",
+         "flag:u-leon-case-settled"
+        ],
+        "id": "offer-leon"
+       }
+      ],
+      "publicDeed": true
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "아리안",
+   "장부를 가져가세요. 빈칸을 내 이름으로 채우지만 말아 줘요.",
+   "부두에서 추천장은 제 목소리로 읽지요. 전표는 이리 주세요."
+  ]
+ },
+ {
+  "id": "u13",
+  "region": "ulthuan",
+  "order": 13,
+  "title": "많이 실어야 할 배",
+  "text": "작은 밀수선만 뒤져서는 병이 나오지 않는다. 반면 정식 운송선은 운임에 비해 선창을 너무 비워 두고 있다. 모험단은 반입품이 돌아오는 길에 실릴 것이라는 가설을 세우고 하역 지점을 좇는다. 후원자의 약속을 받은 카엘라는 드루키 거점을 확인할 때까지만 협력하겠다고 한다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "카엘라에게 알고 있는 위험과 모르는 사실을 모두 말하고 정찰을 합의한다.",
+    "align": "G",
+    "check": {
+     "skill": "Perception",
+     "diff": "average"
+    },
+    "ok": {
+     "text": "카엘라는 연안의 암초 세 개를 창끝으로 이었다. “카라즈 앙코르의 길에는 이정석이 있다지. 코티크의 이정석은 밀물에 잠겨. 돌아올 물때부터 정하자.”",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-cargo-route",
+      "bond": {
+       "id": "kaela",
+       "n": 8,
+       "key": "integrated-u13-caela-good",
+       "why": "카엘라에게 알고 있는 위험과 모르는 사실을 모두 …"
+      },
+      "companion": {
+       "id": "kaela",
+       "do": "join"
+      }
+     }
+    },
+    "fail": {
+     "text": "암초 뒤의 물길은 육지에서 보이지 않았다. 카엘라가 배를 돌렸다.",
+     "fx": {
+      "flag": "u13-setback",
+      "companion": {
+       "id": "kaela",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "후원자의 이름으로 위험을 감추고 지원금을 더 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "후원자는 무사히 닿을 수 있다는 말에 뱃삯을 더 얹었다. 선장에게는 같은 약속을 할 수 없었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-13-taken",
+      "bond": {
+       "id": "kaela",
+       "n": -10,
+       "key": "integrated-u13-caela-bad",
+       "why": "후원자의 이름으로 위험을 감추고 지원금을 더 받는다"
+      },
+      "companion": {
+       "id": "kaela",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "정찰병",
+   "돌아올 물때까지 그렸군요. 이제 배를 고를 수 있겠어요.",
+   "후원금은 늘었는데 갑판에 탈 사람한텐 암초 얘길 안 했군요."
+  ]
+ },
+ {
+  "id": "u14",
+  "region": "ulthuan",
+  "order": 14,
+  "title": "죽이면 알 수 없는 일",
+  "text": "도착한 은닉 시설에는 서로 다른 인장이 붙은 술통과 작은 약병이 있다. 포로가 된 드루키는 술을 사 가는 조직과 하인을 협박하는 조직의 연락법이 다르다고 말한다. 카엘라는 적이 말을 바꿔 시간을 벌고 있다고 본다. 그러나 그를 죽이면 모든 약병이 같은 물건이라는 오해를 검증할 기회도 사라진다. 술통의 봉랍에는 아수르 상회의 문장이 있었지만 손잡이에는 문장을 깎아 낸 칼자국이 남았다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "구금과 감시를 정한 뒤 포로의 말과 물건을 대조한다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "human",
+        "thug"
+       ],
+       "label": "죽이면 알 수 없는 일",
+       "background": "battle-town",
+       "win": {
+        "text": "포로가 가리킨 술통의 인장이 압수한 전표와 맞았다. 수비병이 두 물건을 한데 묶었다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "elf": 4
+         },
+         "flag": "u-captive-account",
+         "bond": {
+          "id": "kaela",
+          "n": 8,
+          "key": "integrated-u14-caela-good",
+          "why": "구금과 감시를 정한 뒤 포로의 말과 물건을 대조한다"
+         }
+        }
+       },
+       "lose": {
+        "text": "수비병이 문을 되찾았을 때 포로는 이미 뒷길로 달아났다.",
+        "fx": {
+         "flag": "u14-setback"
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "즉결 처단을 대행하고 회수품 값을 독점한다.",
+    "align": "E",
+    "ok": {
+     "text": "형을 집행한 값으로 압수품을 받았다. 통에 찍힌 인장을 읽어 줄 사람도 사라졌다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-14-taken",
+      "bond": {
+       "id": "kaela",
+       "n": -8,
+       "key": "integrated-u14-caela-bad",
+       "why": "즉결 처단을 대행하고 회수품 값을 독점한다"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "u-14-taken": [
+      "pay-ud2"
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "label": "카엘라에게 바깥 감시를 맡기고 포로를 공식 수비대에 넘긴다.",
+    "ok": {
+     "text": "개인 심문은 포기하고 확보한 인장과 약병으로 조직을 가른다.",
+     "fx": {
+      "xp": 20,
+      "flag": "u-captive-transferred"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "수비병",
+   "이 포로가 가리킨 통부터 여시오. 인장이 맞는지 내 눈으로 보겠소.",
+   "칼을 그렇게 빨리 쓸 줄 알았으면 통 이름부터 물어볼 걸 그랬군."
+  ]
+ },
+ {
+  "id": "u15",
+  "region": "ulthuan",
+  "order": 15,
+  "title": "우리 안의 손님",
+  "text": "안쪽 방에서는 하급 악마의 체액을 채취해 중독 물질을 만드는 흔적이 나온다. 구속된 하인 한 명은 귀족에게 먹일 술이 아니라 자기 일가를 통제하는 약을 받으러 왔다고 말한다. 이실렌은 이곳을 와인 밀수의 단순 하청으로 보고하면 실제 피해자를 놓친다고 경고한다. 기록에는 공급자의 이름 대신 은어만 있어 배후 전체를 당장 알 수는 없다. 하인은 아수리안의 이름을 겨우 한 번 부르고 우리의 빗장을 가리켰다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "하인을 구하고 서로 다른 원료와 연락 기록을 분리 보관한다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "cultist-swarm"
+       ],
+       "label": "우리 안의 손님",
+       "background": "battle-town",
+       "win": {
+        "text": "하인이 우리 밖으로 기어 나왔다. 약병과 거래 쪽지는 서로 다른 주머니에 봉했다. 구출된 하인들이 수비대 앞에서 제 이름과 구조자의 이름을 차례로 밝혔다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "elf": 14
+         },
+         "flag": "u-spy-network-evidence",
+         "bond": {
+          "id": "isilen",
+          "n": 8,
+          "key": "integrated-u15-isil-good",
+          "why": "하인을 구하고 서로 다른 원료와 연락 기록을 분리…"
+         },
+         "publicDeed": true
+        }
+       },
+       "lose": {
+        "text": "우리에 닿기 전에 밀려났다. 남은 약병은 수비대가 도착한 뒤에야 셀 수 있었다.",
+        "fx": {
+         "flag": "u15-setback"
+        }
+       }
+      },
+      "companion": {
+       "id": "isilen",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "u-spy-network-evidence": [
+      "pay-ub2"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "압수품 중 값나가는 약병을 빼돌려 구매자에게 판다.",
+    "align": "E",
+    "ok": {
+     "text": "구매자는 마개를 열어 보지도 않고 약병을 샀다. 압수 목록에는 빈 병 하나만 남겼다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-15-taken",
+      "bond": {
+       "id": "isilen",
+       "n": -12,
+       "key": "integrated-u15-isil-bad",
+       "why": "압수품 중 값나가는 약병을 빼돌려 구매자에게 판다"
+      },
+      "companion": {
+       "id": "isilen",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "u-15-taken": [
+      "pay-ud2"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "구출된 하인",
+   "병마개는 내가 닫을게요. 저 우리 빗장만 대신 걸어 줘요. 밖에서요.",
+   "빈 병도 값이 나갑니까? 내가 봤을 땐 분명 뭐가 들었는데."
+  ]
+ },
+ {
+  "id": "u16",
+  "region": "ulthuan",
+  "order": 16,
+  "title": "무너진 거래",
+  "text": "리사리스는 드러난 원료를 근거로 와인 유통의 실제 공급자를 압박한다. 트라시나야는 자기 거래망을 지키려 별개의 약물 조직을 잘라내려 한다. 아리안에게는 단순 거래라고 변명하던 일이 사람을 해친다는 증거가 돌아온다. 카엘라는 맡은 거점 임무가 끝났으니 후원자가 약속한 수색 지원의 이행을 요구한다. 코티크 부두에서 짐꾼들이 하던 일을 멈췄다. 이번에는 어느 가문이 배상할지 다들 들으러 온 것이다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "물품과 인명을 구분한 결과를 공개하고 약속한 지원을 재협상한다.",
+    "align": "G",
+    "ok": {
+     "text": "수비대가 압수한 병을 세는 동안 하인들은 한 사람씩 제 이름으로 품삯을 받았다. 하인들이 받은 품삯이 부두 게시판에 붙었다. 지급 명부 맨 아래에 모험단의 인장이 있었다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 10
+      },
+      "flag": "u-two-networks-broken",
+      "companion": [
+       {
+        "id": "isilen",
+        "do": "leave"
+       },
+       {
+        "id": "kaela",
+        "do": "leave"
+       }
+      ],
+      "publicDeed": true
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "후원 장부에서 아리안의 이름을 빼고 구호 선단의 보증을 맡는다.",
+    "align": "E",
+    "stance": "patron",
+    "ok": {
+     "text": "아리안의 서명이 든 장은 따로 봉했다. 부두에 모인 하인들은 가문의 문장 아래 자기 품삯을 보증한 모험단의 이름을 읽었다.",
+     "fx": {
+      "rep": {
+       "elf": 10
+      },
+      "flag": "u-16-taken",
+      "companion": [
+       {
+        "id": "isilen",
+        "do": "leave"
+       },
+       {
+        "id": "kaela",
+        "do": "leave"
+       }
+      ],
+      "publicDeed": true
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "부두의 급사",
+   "내 이름으로 품삯을 받아 보는 건 처음이오. 도장 찍을 데나 알려 주시오.",
+   "우리가 삯을 받은 건 맞소. 그런데 전표에 있던 귀부인 이름은 어디 갔지?"
+  ]
+ },
+ {
+  "id": "u17",
+  "region": "ulthuan",
+  "order": 17,
+  "title": "밀수꾼도 모르는 배",
+  "text": "와인 운반자들은 자기 거래 상대가 아닌 작은 배가 군도에서 뒤따랐다고 말한다. 거래가 끊겼는데도 같은 배의 접근이 계속된다. 한 밀수꾼은 새 손님이 자기 장사까지 망칠 독을 찾는 것 같다고 두려워한다. 다시 만난 카엘라는 드루키라는 이유만으로 지난 시설과 같은 조직이라고 결론내리지는 않겠다고 한다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "그 배의 목격 위치와 목적을 새로 조사한다.",
+    "align": "G",
+    "check": {
+     "skill": "Sail",
+     "diff": "challenging"
+    },
+    "ok": {
+     "text": "코티크의 도선사는 돛 색깔에는 관심이 없었다. “그 여울을 썰물에 건넜다고? 그러면 화물을 실은 배는 아니오.”",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-independent-ship",
+      "bond": {
+       "id": "kaela",
+       "n": 8,
+       "key": "integrated-u17-caela-good",
+       "why": "그 배의 목격 위치와 목적을 새로 조사한다"
+      },
+      "companion": {
+       "id": "kaela",
+       "do": "join"
+      }
+     }
+    },
+    "fail": {
+     "text": "안개가 걷히자 돛은 이미 사라졌다. 선원에게 마지막으로 본 방위를 물었다.",
+     "fx": {
+      "flag": "u17-setback",
+      "companion": {
+       "id": "kaela",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "수비대의 관심을 경쟁 상인의 배로 돌려 밀수꾼에게 보수를 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "수비정이 상선을 붙들고 있는 동안 작은 배가 곶을 돌았다. 약속한 돈은 부두에 와 있었다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-17-taken",
+      "bond": {
+       "id": "kaela",
+       "n": -10,
+       "key": "integrated-u17-caela-bad",
+       "why": "수비대의 관심을 경쟁 상인의 배로 돌려 밀수꾼에게…"
+      },
+      "companion": {
+       "id": "kaela",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "도선사",
+   "썰물에 저기로 갔다면 짐배는 아니지. 지도 좀 펴 보시오.",
+   "내 여울은 저쪽인데 왜 저 상선을 세우는 거요?"
+  ]
+ },
+ {
+  "id": "u18",
+  "region": "ulthuan",
+  "order": 18,
+  "title": "판사가 받는 성분",
+  "text": "수석 판사 벨칼란두스에게 들어가는 중독 성분의 운반자가 드러난다. 카라나스는 그것이 판사의 약에 쓰인다는 것까지만 알며 도시 전체를 독살하는 계획은 모른다. 그가 끊어지면 체액을 기다리던 암살자가 직접 회수하러 올 가능성이 있다. 카엘라는 그를 보호하는 일이 그의 범죄를 용서하는 것과 다르다는 설명을 요구한다. “아수르 법관께 전할 물건이라면 왜 정문으로 안 왔소?” 시 가드가 물었다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "카라나스를 보호 구금하고 목적·수취인을 분리해 확인한다.",
+    "align": "G",
+    "ok": {
+     "text": "카라나스가 짐을 받은 곳과 내려놓은 곳을 따로 짚었다. 판사의 이름은 두 번째 대목에서 나왔다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-courier-protected",
+      "bond": {
+       "id": "kaela",
+       "n": 8,
+       "key": "integrated-u18-caela-good",
+       "why": "카라나스를 보호 구금하고 목적·수취인을 분리해 확…"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "판사의 추문을 팔고 운반자의 거처도 구매자에게 넘긴다.",
+    "align": "E",
+    "ok": {
+     "text": "판사의 이름만 듣고도 사겠다는 사람이 있었다. 운반책의 주소에는 웃돈이 붙었다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-18-taken",
+      "bond": {
+       "id": "kaela",
+       "n": -12,
+       "key": "integrated-u18-caela-bad",
+       "why": "판사의 추문을 팔고 운반자의 거처도 구매자에게 넘…"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "카라나스 대신 물품 전달 장소를 감시한다.",
+    "ok": {
+     "text": "운반자는 잠적하지만 빈 병과 수취인의 흔적으로 접근 경로를 좇는다.",
+     "fx": {
+      "xp": 20,
+      "flag": "u-courier-surveillance"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "호송병",
+   "판사 이름은 내가 듣겠소. 밖에서 떠드는 사람들부터 물려 주시오.",
+   "운반책 이름까지 팔았다고? 이제 누구를 어디에 숨긴담."
+  ]
+ },
+ {
+  "id": "u19",
+  "region": "ulthuan",
+  "order": 19,
+  "title": "감시자를 다른 곳으로",
+  "text": "피알스라의 조언을 받으러 가는 길에 가짜 다크엘프 음모 소문이 퍼진다. 중개자는 그 소문부터 조사하면 쉽게 신뢰를 얻는다고 권한다. 이실렌은 판사의 성분 전달과 소문이 퍼진 시점이 겹친다고 지적한다. 모두가 헛소문을 좇으면 진짜 감시가 비는 장소가 생긴다. 드루키의 검은 돛을 봤다는 말은 벌써 부두를 한 바퀴 돌았다. 어느 망루에서 봤느냐고 묻자 대답이 끊겼다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "피알스라에게 확인된 성분 전달부터 알리고 감시를 유지하게 한다.",
+    "align": "G",
+    "check": {
+     "skill": "Intuition",
+     "diff": "challenging"
+    },
+    "ok": {
+     "text": "피알스라는 병을 받아 봉했다. 소문을 확인하러 떠나려던 감시병 두 명이 자리에 남았다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-watch-maintained",
+      "bond": {
+       "id": "isilen",
+       "n": 8,
+       "key": "integrated-u19-isil-good",
+       "why": "피알스라에게 확인된 성분 전달부터 알리고 감시를 …"
+      },
+      "companion": {
+       "id": "isilen",
+       "do": "join"
+      }
+     }
+    },
+    "fail": {
+     "text": "심부름꾼이 진짜 명령서를 보여 주지 않았다. 감시병 몇이 이미 자리를 떠났다.",
+     "fx": {
+      "flag": "u19-setback",
+      "companion": {
+       "id": "isilen",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "거짓 소문을 크게 부풀려 유력자의 관심을 끌고 사례를 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "소문을 전한 값은 좋았다. 물가를 지키던 병사까지 무장을 챙겨 거리로 나갔다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-19-taken",
+      "bond": {
+       "id": "isilen",
+       "n": -10,
+       "key": "integrated-u19-isil-bad",
+       "why": "거짓 소문을 크게 부풀려 유력자의 관심을 끌고 사…"
+      },
+      "companion": {
+       "id": "isilen",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "감시병",
+   "병은 봉했소. 난 네가 돌아올 때까지 여기 서 있겠소.",
+   "검은 돛이 몇 척이냐고 물으니 다들 내 얼굴만 보더군."
+  ]
+ },
+ {
+  "id": "u20",
+  "region": "ulthuan",
+  "order": 20,
+  "title": "숲이 본 발자국",
+  "text": "스파이트는 누군가 낯선 향을 남기며 상류로 향했다고 말한다. 이전의 묘목 분쟁 때문에 엘프 경비에게 바로 알리지 않았다는 것이다. 카엘라는 숲의 존재를 무시하고 병력을 밀어넣으면 더 빨리 갈 수 있다고 생각한다. 그러나 흔적을 아는 자의 협력을 얻으면 적을 직접 추격하지 않고 앞을 막을 수 있다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "숲의 피해를 인정하고 안내를 부탁한다.",
+    "align": "G",
+    "req": "gold>=15",
+    "ok": {
+     "text": "아수르의 안내자는 스파이트가 내려앉은 가지 밑에서 말을 멈췄다. 숲의 작은 주인은 일행의 발이 물러난 뒤에야 상류 쪽으로 날았다.",
+     "fx": {
+      "xp": 25,
+      "gold": -15,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-sprite-route",
+      "bond": {
+       "id": "kaela",
+       "n": 8,
+       "key": "integrated-u20-caela-good",
+       "why": "숲의 피해를 인정하고 안내를 부탁한다"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "안내자를 몰아내고 적이 남긴 물품을 사냥 전리품으로 판다.",
+    "align": "E",
+    "ok": {
+     "text": "안내자가 사라진 자리에서 놋쇠 고리를 주웠다. 사냥감의 것이라 하니 값을 잘 쳐 줬다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-20-taken",
+      "bond": {
+       "id": "kaela",
+       "n": -8,
+       "key": "integrated-u20-caela-bad",
+       "why": "안내자를 몰아내고 적이 남긴 물품을 사냥 전리품으…"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "숲에 더 들어가지 않고 선원들의 목격 위치를 대조한다.",
+    "ok": {
+     "text": "스파이트와의 새 협상은 피하지만 상류 선점 지원은 얻지 못한다.",
+     "fx": {
+      "xp": 20,
+      "flag": "u-sailor-route"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "숲의 안내자",
+   "그 가지에서 손을 떼시오. 그래, 이제 저 작은 게 어디로 가는지 보이오?",
+   "숲에서 주운 것마다 네 전리품이면, 널 주운 건 누구 몫이냐?"
+  ]
+ },
+ {
+  "id": "u21",
+  "region": "ulthuan",
+  "order": 21,
+  "title": "하나의 병",
+  "text": "암살자는 운반책이 노출되자 남은 체액을 회수하려 한다. 그에게 대규모 군대가 있는 것은 아니며 목격자를 지우고 물가로 가는 길을 찾는다. 모험단은 확보한 약병과 증언을 이용해 어느 취수 지점이 위험한지 좁힌다. 조사에서 구한 사람이 많으면 동시에 살펴볼 눈도 늘어난다. 시 가드는 병마개에 봉랍부터 떨어뜨렸다. 누가 열었는지 남도록 제 반지를 눌렀다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "약병을 수비대와 마법사에게 인계해 취수 지점 경계를 나눈다.",
+    "align": "G",
+    "ok": {
+     "text": "마법사가 병을 봉하는 동안 수비대가 취수구마다 사람을 세웠다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 4
+      },
+      "flag": "u-water-warning"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "귀한 약병을 숨겨 판사에게 돌려주고 입막음 값을 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "판사는 병을 서랍 깊이 밀어 넣었다. 돈주머니는 이미 책상 위에 나와 있었다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-21-taken"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "수문지기",
+   "내가 물을 막겠소. 당신은 그 병을 두 손으로 잡으시오.",
+   "봉한 병을 맡길 사람이 당신 하나뿐이었는데 빈손으로 왔군요."
+  ]
+ },
+ {
+  "id": "u22",
+  "region": "ulthuan",
+  "order": 22,
+  "title": "적보다 먼저 건너는 길",
+  "text": "쉐도우블레이드가 물가에 접근했다는 신호가 온다. 상류 안내를 얻었다면 그보다 앞서 취수로를 막을 수 있다. 그렇지 않으면 선원들의 도움으로 하류 물길을 임시 차단해야 한다. 둘 다 늦으면 칼을 든 암살자가 아니라 이미 흐르는 독을 상대해야 한다. “돛을 찾지 마시오. 드루키가 우리 망루에 깃발을 보여 줄 리가 있소?” 물가의 감시병이 속삭였다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "협력자와 역할을 나눠 투입 지점을 봉쇄한다.",
+    "align": "G",
+    "check": {
+     "skill": "Leadership",
+     "diff": "difficult",
+     "alt": {
+      "req": {
+       "any": [
+        "flag:u-sprite-route",
+        "flag:u-watch-maintained"
+       ]
+      },
+      "diff": "challenging"
+     }
+    },
+    "ok": {
+     "text": "첫 경보가 울릴 때쯤 물길 양편에서 등불이 하나씩 올랐다. 건너편도 제자리에 있었다. 양쪽 초소가 모험단의 봉쇄 신호를 받았다고 항만에 보고했다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "elf": 12
+      },
+      "flag": "u-water-barrier",
+      "publicDeed": true
+     }
+    },
+    "fail": {
+     "text": "맞은편 등불이 오르지 않았다. 빈 취수구까지 직접 뛰어야 했다.",
+     "fx": {
+      "flag": "u22-setback"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "철수할 상인에게 취수 시설의 빈틈을 팔고 먼저 빠져나온다.",
+    "align": "E",
+    "ok": {
+     "text": "상인은 아무도 서 있지 않은 계단의 위치를 두 번 물었다. 그가 내려가기 전에 값을 받았다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-22-taken"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "암살자 추격을 접고 취수 시설부터 임시 폐쇄한다.",
+    "ok": {
+     "text": "일부 급수 차질을 감수해 U23의 투입구를 좁힌다. 직접 범인 체포는 포기한다.",
+     "fx": {
+      "xp": 20,
+      "flag": "u-intake-closed"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "취수장 경비",
+   "맞은편에도 불이 올랐소. 저쪽이 우리 신호를 아는군.",
+   "빈 계단을 누가 알려 줬지? 문지기 말고는 모를 길인데."
+  ]
+ },
+ {
+  "id": "u23",
+  "region": "ulthuan",
+  "order": 23,
+  "title": "살아 있는 강",
+  "text": "물가에서 저항하는 것은 계획이 노출된 것을 눈치챈 드루키 연락원과 그가 고용한 무장 운반자이다. 쉐도우블레이드는 모습을 드러내지 않고 독을 투입할 틈만 노린다. 모험단이 시간을 벌면 경비와 마법사가 투입구를 봉쇄할 수 있다. 이번 승리는 유명 암살자의 목이 아니라 도시가 마실 수 있는 물이다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "투입구를 지키며 봉쇄가 끝날 때까지 버틴다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "cultist-swarm",
+        "thug"
+       ],
+       "label": "살아 있는 강",
+       "background": "battle-coast",
+       "win": {
+        "text": "시 가드의 마지막 방패가 수문 틈을 메웠다. 하류에서 물항아리를 든 아이가 손을 흔들자 그제야 병사 하나가 투구를 벗었다. 물을 길으러 나온 주민들 앞에서 수문장이 봉쇄를 지켜 낸 이들의 이름을 불렀다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "elf": 24
+         },
+         "flag": "u-poison-stopped",
+         "publicDeed": true
+        }
+       },
+       "lose": {
+        "text": "취수구를 내주었다. 하류 쪽에서 급히 물을 막는 종이 울렸다.",
+        "fx": {
+         "flag": "u23-setback",
+         "doom": 8
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "봉쇄 자금과 물자를 빼돌리고 피해가 적은 구역으로 피한다.",
+    "align": "E",
+    "ok": {
+     "text": "높은 둑에서 내려다보니 자재를 기다리는 인부들이 여전히 물가에 서 있었다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-23-taken",
+      "doom": 8
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "물 긷는 아이",
+   "이제 떠도 돼요? 우리 집 물항아리가 제일 먼저 비었어요.",
+   "우린 낮은 둑에 사는데요. 저쪽으로는 누가 와요?"
+  ]
+ },
+ {
+  "id": "u24",
+  "region": "ulthuan",
+  "order": 24,
+  "title": "떠나는 사람이 남기는 것",
+  "text": "위협을 막았다면 후원자들은 약속한 보수를 지급한다. 실패했다면 생존자 구조와 책임 조사가 남고 모험단은 더 작은 보수와 불신을 감당한다. 레온은 다음 항로를, 이실렌은 외부 조사 허가를, 카엘라는 후원자의 수색 약속을 어떻게 마무리할지 이야기한다. 모험단은 남을 수도 있고 함께할 사람과 떠날 수도 있다. 코티크 부두의 마지막 배가 닻을 올릴 때까지 부상자 몫의 지갑은 따로 탁자에 남겨 두었다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "자신의 몫을 줄여 피해자와 협력자의 보상을 먼저 정리한다.",
+    "align": "G",
+    "ok": {
+     "text": "장부 첫 줄에 다친 종업원의 이름을 적었다. 그의 몫을 떼고 남은 돈을 나눴다. 보상금을 받은 집들이 항구 회관에 모험단 이름을 새긴 등불을 걸었다.",
+     "fx": {
+      "xp": 25,
+      "gold": 15,
+      "rep": {
+       "elf": 10
+      },
+      "flag": "u-main-complete",
+      "companion": [
+       {
+        "id": "isilen",
+        "do": "leave"
+       },
+       {
+        "id": "kaela",
+        "do": "leave"
+       }
+      ],
+      "nextAll": [
+       {
+        "req": [
+         "recruit:isilen",
+         {
+          "any": [
+           "flag:u-physical-evidence",
+           "flag:u-witness-protected"
+          ]
+         }
+        ],
+        "id": "offer-isilen"
+       },
+       {
+        "req": [
+         "recruit:kaela"
+        ],
+        "id": "offer-kaela"
+       }
+      ],
+      "publicDeed": true
+     }
+    },
+    "flags_read_elsewhere": {
+     "u-main-complete": [
+      "(코드)"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "사건을 조용히 끝내 주는 조건으로 추가 보수를 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "후원자는 장부 맨 끝에 수고비 한 줄을 보탰다. 누구에게 치른 돈인지는 비워 뒀다.",
+     "fx": {
+      "gold": 60,
+      "rep": {
+       "elf": -5
+      },
+      "flag": "u-24-taken",
+      "companion": [
+       {
+        "id": "isilen",
+        "do": "leave"
+       },
+       {
+        "id": "kaela",
+        "do": "leave"
+       }
+      ],
+      "nextAll": [
+       {
+        "req": [
+         "recruit:isilen",
+         {
+          "any": [
+           "flag:u-physical-evidence",
+           "flag:u-witness-protected"
+          ]
+         }
+        ],
+        "id": "offer-isilen"
+       },
+       {
+        "req": [
+         "recruit:kaela"
+        ],
+        "id": "offer-kaela"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "약속된 보수만 받고 각자의 진로를 존중한다.",
+    "ok": {
+     "text": "추가 침묵 거래나 동료 몫의 기부 없이 본편을 마친다.",
+     "fx": {
+      "xp": 20,
+      "gold": 30,
+      "flag": "u-main-complete",
+      "companion": [
+       {
+        "id": "isilen",
+        "do": "leave"
+       },
+       {
+        "id": "kaela",
+        "do": "leave"
+       }
+      ],
+      "nextAll": [
+       {
+        "req": [
+         "recruit:isilen",
+         {
+          "any": [
+           "flag:u-physical-evidence",
+           "flag:u-witness-protected"
+          ]
+         }
+        ],
+        "id": "offer-isilen"
+       },
+       {
+        "req": [
+         "recruit:kaela"
+        ],
+        "id": "offer-kaela"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {
+     "u-main-complete": [
+      "(코드)"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "부상한 급사",
+   "제 몫까지 따로 쌌어요? 그럼 한 손으로도 들 수 있게 묶어 줘요.",
+   "수고비는 다 나갔다면서 저 지갑은 왜 아직 묵직해요?"
+  ]
+ },
+ {
+  "id": "k01",
+  "region": "karaz",
+  "order": 1,
+  "title": "닫아야 하는 문",
+  "text": "제국에서 함께 온 석공이 고삐를 당겼다. 안그룬드 깃발은 벌써 바깥문을 지났는데 마지막 보급 수레는 다리 한가운데였다. 산비탈에서 고블린의 짧은 활이 일제히 들렸다. “빗장 잡아! 저 수레에 서문 경첩이 실렸다!”",
+  "req": [
+   "flag:angrund-enlisted"
+  ],
+  "bg": "event-karaz-gate",
+  "choices": [
+   {
+    "index": 0,
+    "label": "수비대와 시간을 맞춰 마지막 행렬을 문 안으로 이끈다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "goblin",
+        "goblin"
+       ],
+       "label": "닫아야 하는 문",
+       "background": "battle-forest",
+       "win": {
+        "text": "마지막 수레의 뒷바퀴가 문턱을 넘었다. 문지기가 걸쇠를 풀자 사슬이 요란하게 감겼다. 홀에 도착한 수레꾼들이 문 앞에 남아 있던 모험단의 이름을 건배사에 넣었다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "dwarf": 10
+         },
+         "flag": "k-convoy-in",
+         "publicDeed": true
+        }
+       },
+       "lose": {
+        "text": "마지막 수레를 둔 채 문 안으로 물러났다.",
+        "fx": {
+         "flag": "k01-setback"
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "빈 수레의 귀중품을 챙기고 먼저 안으로 들어간다.",
+    "align": "E",
+    "ok": {
+     "text": "보석함을 외투에 감추고 문 안으로 들어섰다. 뒤에서 수레꾼이 짐을 세기 시작했다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-01-taken"
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-01-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "문지기",
+   "마지막 바퀴 넘었다! 이제 놔, 손가락부터 빼고!",
+   "자네 짐은 멀쩡하군. 저 뒤의 수레는 누가 끌고 오나?"
+  ]
+ },
+ {
+  "id": "k02",
+  "region": "karaz",
+  "order": 2,
+  "title": "한 번 더 내려오는 쇠사슬",
+  "text": "문이 내려올 때 제동장치가 예상보다 빨리 풀린다. 도린은 자신이 손본 장치라며 손을 넣으려 하지만 뒤틀린 톱니가 위험하다. 그는 수리를 맡았다는 이유로 고장 책임을 모두 떠안을까 두렵다. 모험단에게 필요한 것은 서명보다 무거운 문을 잠시 버틸 손이다.",
+  "bg": "event-karaz-gate",
+  "choices": [
+   {
+    "index": 0,
+    "label": "도린의 설명대로 임시 받침을 놓고 장치를 함께 확인한다.",
+    "align": "G",
+    "check": {
+     "stat": "Dex",
+     "diff": "average"
+    },
+    "ok": {
+     "text": "도린이 받침목을 발로 밀었다. “그룽니의 수염을 걸고, 이 핀을 줄로 간 놈이 있어. 내 줄이었다면 자국이 반대로 났을 게야.”",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "dwarf": 4
+      },
+      "flag": "k-dorin-device-seen",
+      "bond": {
+       "id": "dorin",
+       "n": 8,
+       "key": "integrated-k02-dorin-good",
+       "why": "도린의 설명대로 임시 받침을 놓고 장치를 함께 확…"
+      },
+      "companion": {
+       "id": "dorin",
+       "do": "join"
+      }
+     }
+    },
+    "fail": {
+     "text": "받침목이 튀어나왔다. 정비병들이 문을 떠받드는 사이 도린이 겨우 손을 뺐다.",
+     "fx": {
+      "flag": "k02-setback",
+      "companion": {
+       "id": "dorin",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-dorin-device-seen": [
+      "k04"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "수비대에 도린의 과실이라고 확언하고 책임 면제 보수를 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "수비병은 도린의 이름을 받아 적고 조사비를 건넸다. 잘린 핀은 아직 톱니 사이에 있었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-02-taken",
+      "bond": {
+       "id": "dorin",
+       "n": -12,
+       "key": "integrated-k02-dorin-bad",
+       "why": "수비대에 도린의 과실이라고 확언하고 책임 면제 보…"
+      },
+      "companion": {
+       "id": "dorin",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-02-taken": [
+      "career-slayer"
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "label": "정비대의 받침을 가져와 도린이 혼자 손을 넣지 못하게 한다.",
+    "ok": {
+     "text": "원인 규명은 뒤로 미루고 사람을 보존한다. 절단 부품은 다음 수색에서 회수한다.",
+     "fx": {
+      "xp": 20,
+      "flag": "k-device-stabilized",
+      "companion": {
+       "id": "dorin",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "정비병",
+   "잘린 핀은 내게 주게. 도린이 오기 전에 누가 손댔는지 기록해야지.",
+   "벌써 도린 탓이라고 적었나? 우린 아직 문도 못 들어 봤네."
+  ]
+ },
+ {
+  "id": "k03",
+  "region": "karaz",
+  "order": 3,
+  "title": "문 아래의 작은 손",
+  "text": "밖에서 발견한 죽은 고블린은 군량보다 공구와 고정핀을 들고 있다. 도린은 수레를 약탈한 것만으로는 설명되지 않는다고 말한다. 적은 문이 닫힐 때 제동장치에 접근할 틈을 노렸다. 낮은 물길에서 다른 고블린들이 같은 공구를 운반하고 있다. 고블린 허리춤에서 나온 핀에는 안그룬드 대장간의 망치 자국이 찍혀 있었다.",
+  "bg": "event-karaz-gate",
+  "choices": [
+   {
+    "index": 0,
+    "label": "물길의 공구와 적의 접근로를 함께 확보한다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "goblin",
+        "goblin-swarm"
+       ],
+       "label": "문 아래의 작은 손",
+       "background": "battle-forest",
+       "win": {
+        "text": "마지막 고블린이 공구 자루를 놓쳤다. 끌린 자국은 빗물받이 아래 구멍까지 이어졌다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "dwarf": 4
+         },
+         "flag": "k-sabotage-route"
+        }
+       },
+       "lose": {
+        "text": "고블린이 공구 자루를 메고 빗물받이 속으로 사라졌다.",
+        "fx": {
+         "flag": "k03-setback"
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-sabotage-route": [
+      "k04"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "공구를 회수한 뒤 여분의 금속을 장물 상인에게 판다.",
+    "align": "E",
+    "ok": {
+     "text": "상인은 자루 바닥에서 수비대 각인이 찍힌 핀을 골라냈다. 그 몫은 무게로만 쳐 줬다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-03-taken"
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-03-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "수색병",
+   "자루가 저 구멍 턱에 걸렸군. 이젠 쥐구멍을 하나씩 뒤질 필요 없겠어.",
+   "이 핀엔 왕의 표식이 있어. 저울에 올리면 고철로 변하던가?"
+  ]
+ },
+ {
+  "id": "k04",
+  "region": "karaz",
+  "order": 4,
+  "title": "돌아갈 물건과 나아갈 길",
+  "text": "수비대가 문가에 모아 둔 짐에는 카라크 여덟 봉우리 원정에 참여했던 가문의 갑옷과 오래된 길 표식이 있다. 주인 가문의 생존자는 이것이 추억만이 아니라 다음 수색대가 돌아갈 길의 표지라고 설명한다. 수비대장이 손을 내밀었다. 내놓을 핀이 없었다. 정비반은 빈 수레를 문 아래 세우고 사슬을 다시 감았다. 관문이 다시 열리면서 모험단은 바깥 수색을 맡을 기회를 얻는다.",
+  "variants": [
+   {
+    "req": "flag:k-sabotage-route",
+    "text": "수비대가 문가에 모아 둔 짐에는 카라크 여덟 봉우리 원정에 참여했던 가문의 갑옷과 오래된 길 표식이 있다. 주인 가문의 생존자는 이것이 추억만이 아니라 다음 수색대가 돌아갈 길의 표지라고 설명한다. 정찰병이 도린이 짚은 빗물받이로 내려갔다. 진흙 위에 자루를 끈 자국이 아직 남아 있었다. 관문이 다시 열리면서 모험단은 바깥 수색을 맡을 기회를 얻는다."
+   },
+   {
+    "req": [
+     "flag:k-dorin-device-seen",
+     "with:dorin"
+    ],
+    "text": "수비대가 문가에 모아 둔 짐에는 카라크 여덟 봉우리 원정에 참여했던 가문의 갑옷과 오래된 길 표식이 있다. 주인 가문의 생존자는 이것이 추억만이 아니라 다음 수색대가 돌아갈 길의 표지라고 설명한다. 도린이 잘린 핀을 탁자에 놓았다. 수비대장은 절단면을 들여다봤다. “누가 잘랐는지는 더 찾아봐야겠군.” 관문이 다시 열리면서 모험단은 바깥 수색을 맡을 기회를 얻는다."
+   },
+   {
+    "req": "flag:k-dorin-device-seen",
+    "text": "수비대가 문가에 모아 둔 짐에는 카라크 여덟 봉우리 원정에 참여했던 가문의 갑옷과 오래된 길 표식이 있다. 주인 가문의 생존자는 이것이 추억만이 아니라 다음 수색대가 돌아갈 길의 표지라고 설명한다. 정비반장이 잘린 핀을 탁자에 놓았다. 수비대장은 절단면을 들여다봤다. “누가 잘랐는지는 더 찾아봐야겠군.” 관문이 다시 열리면서 모험단은 바깥 수색을 맡을 기회를 얻는다."
+   }
+  ],
+  "bg": "event-karaz-gate",
+  "choices": [
+   {
+    "index": 0,
+    "label": "가문 물건과 길 표식을 돌려주고 정비대에 공구를 남긴다.",
+    "align": "G",
+    "ok": {
+     "text": "노인은 갑옷 안쪽 이름을 엄지로 훑었다. “제국 장부엔 짐 한 벌이겠지. 카라크에서는 이 이름을 읽어 줄 자식이 아직 살아 있네.”",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "dwarf": 4
+      },
+      "flag": "k-heirloom-returned",
+      "bond": {
+       "id": "dorin",
+       "n": 5,
+       "key": "integrated-k04-dorin-good",
+       "why": "가문 물건과 길 표식을 돌려주고 정비대에 공구를 …"
+      },
+      "companion": {
+       "id": "dorin",
+       "do": "leave"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-heirloom-returned": [
+      "pay-kb1",
+      "career-runesmith",
+      "sp-dw12",
+      "(코드)"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "가문의 장비를 팔아 모험단의 전투 자금을 마련한다.",
+    "align": "E",
+    "ok": {
+     "text": "갑옷 주인은 은화를 세는 동안 줄칼로 가문 표식을 밀었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-04-taken",
+      "bond": {
+       "id": "dorin",
+       "n": -8,
+       "key": "integrated-k04-dorin-bad",
+       "why": "가문의 장비를 팔아 모험단의 전투 자금을 마련한다"
+      },
+      "companion": {
+       "id": "dorin",
+       "do": "leave"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-04-taken": [
+      "pay-kd1",
+      "career-slayer",
+      "(코드)"
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "label": "가보는 맡기고 모험단의 수색 비용만 협상한다.",
+    "ok": {
+     "text": "소유권을 인정하면서 실제 노동의 보수를 받는다.",
+     "fx": {
+      "xp": 20,
+      "flag": "k-heirloom-returned",
+      "companion": {
+       "id": "dorin",
+       "do": "leave"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-heirloom-returned": [
+      "pay-kb1",
+      "career-runesmith",
+      "sp-dw12",
+      "(코드)"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "가문의 노인",
+   "이 투구 안에다 우리 아버지가 내 이름도 조그맣게 팠지. 여기, 보이나?",
+   "표식을 갈면 누구 물건인지 잊을 줄 아나? 난 흠집만 봐도 아네."
+  ]
+ },
+ {
+  "id": "k05",
+  "region": "karaz",
+  "order": 5,
+  "title": "남겨 둔 식량",
+  "text": "고블린 야영지는 서둘러 버려졌지만 식량과 전리품 일부가 그대로 남아 있다. 사라진 것은 금속 공구와 관문의 물길을 그린 조잡한 그림이다. 수색대는 더 큰 오크 무리가 이들을 몰아냈다고 생각한다. 모험단은 지상 흔적이 물이 흐르는 틈에서 끊긴 것을 발견한다. 다위의 마른 행군빵은 자루째 남았다. 적어도 이 굴에 들어온 놈들은 끼니를 훔치러 온 게 아니었다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "귀중품보다 적의 이동 경로를 먼저 좇는다.",
+    "align": "G",
+    "check": {
+     "skill": "Track",
+     "diff": "average"
+    },
+    "ok": {
+     "text": "식량 자루 너머로 진흙 묻은 발자국이 이어졌다. 가장 깊은 자국을 따라갔다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "dwarf": 4
+      },
+      "flag": "k-enemy-retreat-map"
+     }
+    },
+    "fail": {
+     "text": "바퀴 자국이 자갈밭에서 끊겼다. 빈 야영지로 돌아가 수색대를 기다렸다.",
+     "fx": {
+      "flag": "k05-setback"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "남은 전리품을 독점하고 추적은 다른 수색대에 맡긴다.",
+    "align": "E",
+    "ok": {
+     "text": "전리품을 싣고 보니 수색대의 등불은 이미 시야 밖으로 사라져 있었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-05-taken"
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-05-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "정찰병",
+   "빵을 두고 간 놈이면 다른 걸 메고 갔단 말이지. 깊은 발자국부터 봅세.",
+   "자네가 놋그릇 세는 동안 놈들은 굽이를 하나 더 넘었어."
+  ]
+ },
+ {
+  "id": "k06",
+  "region": "karaz",
+  "order": 6,
+  "title": "고장이 아니라 시험",
+  "text": "회수한 부품에 같은 간격의 절단 흔적이 반복된다. 도린은 적이 제동장치를 흉내 내어 어느 힘에서 부러지는지 시험했다고 본다. 자신이 정말 잘못 만든 부분이 있었다면 인정하겠지만 적의 작업과 자기 수리를 섞지 말라고 부탁한다. 수비대는 원인을 가릴 때까지 도린에게 새 장치를 맡기기 어렵다고 한다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "회수 부품을 작동시켜 실제 원인을 함께 확인한다.",
+    "align": "G",
+    "ok": {
+     "text": "도린이 부러진 핀 두 개를 포갰다. “카잘리드로 흠을 일컫는 말은 여럿이네. 허나 이 둘은 같은 줄에서 난 흠이야.”",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "dwarf": 4
+      },
+      "flag": "k-dorin-cleared",
+      "bond": {
+       "id": "dorin",
+       "n": 8,
+       "key": "integrated-k06-dorin-good",
+       "why": "회수 부품을 작동시켜 실제 원인을 함께 확인한다"
+      },
+      "companion": {
+       "id": "dorin",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "검증을 생략하고 도린의 잘못으로 종결하는 상인의 사례금을 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "상인이 건넨 돈을 받자 기록관이 도린의 이름 아래 종결 도장을 찍었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-06-taken",
+      "bond": {
+       "id": "dorin",
+       "n": -15,
+       "key": "integrated-k06-dorin-bad",
+       "why": "검증을 생략하고 도린의 잘못으로 종결하는 상인의 …"
+      },
+      "companion": {
+       "id": "dorin",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-06-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "정비반장",
+   "같은 자리에서 두 번 걸렸네. 좋아, 이제 내 앞에서 부품을 빼 보게.",
+   "도린 이름 아래 도장이 찍혔군. 고장 난 곳은 여전히 여기 있고."
+  ]
+ },
+ {
+  "id": "k07",
+  "region": "karaz",
+  "order": 7,
+  "title": "뒤를 막는 불",
+  "text": "정비대가 시험 장치를 회수하려는 순간 바깥 통로에 불이 붙는다. 적은 훔친 공구가 드러났음을 알고 수색대를 가두려 한다. 수색대와 함께 들어온 짐꾼에게는 별도 퇴로가 없다. 모험단은 적의 퇴로를 추격할지 뒤의 사람을 빼낼지 고른다. 다위 정비병 하나가 젖은 앞치마를 벗어 불붙은 동료의 등에 덮었다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "수색대를 먼저 빼내고 적의 새 통로를 표시한다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "goblin-swarm",
+        "goblin"
+       ],
+       "label": "뒤를 막는 불",
+       "background": "battle-forest",
+       "win": {
+        "text": "마지막 정비병의 어깨를 끌어냈다. 연기 너머 새 통로 입구에 흰 분필 자국이 남았다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "dwarf": 4
+         },
+         "flag": "k-scouts-saved"
+        }
+       },
+       "lose": {
+        "text": "연기가 통로를 덮었다. 정비병들은 장치를 버리고 각자 가까운 출구를 찾았다.",
+        "fx": {
+         "flag": "k07-setback"
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "화재를 틈타 버려진 군수품을 챙겨 빠져나온다.",
+    "align": "E",
+    "ok": {
+     "text": "탄 상자에서 멀쩡한 쇠붙이만 골라 담았다. 구조를 청하는 쇳소리는 다른 통로에서 들렸다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-07-taken"
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-07-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "정비병",
+   "장치는 두고 와도 돼. 내 동생 등에서 불부터 꺼 줘!",
+   "그 상자는 잘도 건졌군. 들것 손잡이 잡아 줄 손은 없나?"
+  ]
+ },
+ {
+  "id": "k08",
+  "region": "karaz",
+  "order": 8,
+  "title": "아래에서 미는 힘",
+  "text": "다시 돌아온 정비대는 바깥문의 기초가 안쪽에서 조금씩 깎이고 있다고 보고한다. 고블린 공구만으로는 그 깊이까지 뚫기 어렵다. 적이 서로 다른 길에서 같은 홀드를 노리고 있다는 뜻이다. 수비대는 문을 열어 적을 쫓는 대신 아래를 조사해 달라고 요청한다. 바깥문의 주춧돌에는 선조가 카잘리드로 새긴 치수가 남아 있었다. 그 선 아래로 손가락 하나가 통째로 들어갔다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "회수품 일부를 버팀대에 쓰고 지하 조사에 협력한다.",
+    "align": "G",
+    "req": "gold>=15",
+    "ok": {
+     "text": "기둥이 버팀대 위에 내려앉았다. 위층에서 떨어지던 돌가루가 잠시 멎었다.",
+     "fx": {
+      "xp": 25,
+      "gold": -15,
+      "rep": {
+       "dwarf": 4
+      },
+      "flag": "k-gate-braced",
+      "companion": {
+       "id": "dorin",
+       "do": "leave"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "고급 공구를 팔고 보강은 수비대의 예산으로 하라고 요구한다.",
+    "align": "E",
+    "ok": {
+     "text": "상인이 공구를 실어 갔다. 정비병들은 남은 망치 한 자루를 돌려 썼다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-08-taken",
+      "companion": {
+       "id": "dorin",
+       "do": "leave"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-08-taken": [
+      "career-slayer"
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "label": "물품 대신 관문에서 교대 경계 작업을 맡는다.",
+    "ok": {
+     "text": "공구를 팔지 않고도 정비대가 보강할 시간을 번다.",
+     "fx": {
+      "xp": 20,
+      "flag": "k-gate-braced",
+      "companion": {
+       "id": "dorin",
+       "do": "leave"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "석공",
+   "돌가루가 멎었어. 저 버팀목 아래로 지나가도 되겠네.",
+   "망치를 팔았으면 이 기둥엔 뭘 박으란 건가?"
+  ]
+ },
+ {
+  "id": "k09",
+  "region": "karaz",
+  "order": 9,
+  "title": "갈라진 옛 지도",
+  "text": "도린은 원정 지도에서 지금의 관문 아래로 옛 지하 길이 지나간다는 것을 찾아낸다. 길 표식 일부를 돌려줬다면 해당 가문이 지도 빈칸을 보완한다. 다른 경우에는 정찰대의 위험한 실측이 필요하다. 이 길은 카라크 여덟 봉우리 방향의 옛 보급 연결 중 하나지만 아직 온전히 통행할 수 없다.",
+  "bg": "event-karaz-hall",
+  "choices": [
+   {
+    "index": 0,
+    "label": "도린과 정찰대를 함께 보내 안전한 접근 계획을 만든다.",
+    "align": "G",
+    "ok": {
+     "text": "도린은 지상 지도부터 접었다. “저 위의 인간 길로 재면 꼬박 사흘이지. 언더웨이의 이 계단만 살아 있다면 오늘 안에 밑을 볼 수 있네.”",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "dwarf": 4
+      },
+      "flag": "k-underway-charted",
+      "bond": {
+       "id": "dorin",
+       "n": 8,
+       "key": "integrated-k09-dorin-good",
+       "why": "도린과 정찰대를 함께 보내 안전한 접근 계획을 만…"
+      },
+      "companion": {
+       "id": "dorin",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "가문 표식의 위치를 독점 판매하고 위험한 길로 바로 내려간다.",
+    "align": "E",
+    "ok": {
+     "text": "가문의 표식 위치는 좋은 값에 팔렸다. 내려가는 밧줄은 직접 묶어야 했다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-09-taken",
+      "bond": {
+       "id": "dorin",
+       "n": -10,
+       "key": "integrated-k09-dorin-bad",
+       "why": "가문 표식의 위치를 독점 판매하고 위험한 길로 바…"
+      },
+      "companion": {
+       "id": "dorin",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-09-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "길잡이",
+   "이 못을 박은 건 내 선대야. 이쪽 계단엔 밧줄을 한 번 더 걸게.",
+   "가문 표식을 누가 샀다고? 우리 집 문패도 값 좀 나가겠군."
+  ]
+ },
+ {
+  "id": "k10",
+  "region": "karaz",
+  "order": 10,
+  "title": "무너뜨리지 않은 벽",
+  "text": "지하에는 부서뜨린 벽보다 원래 벽처럼 보이도록 덮은 구멍이 많다. 스케이븐은 관문을 즉시 무너뜨리지 않고 안쪽 통로로 들어갈 길을 만들고 있다. 수색대가 그 틈을 건드리자 창을 든 쥐 인간들이 나타난다. 적을 모두 쫓기보다 새 구멍을 막아 뒤쪽 사람을 지켜야 한다. 수색병이 돌 한 장을 뺐다. “다위가 쌓은 줄눈이면 이웃한 돌도 따라 버텨야지. 이건 겉만 우리 벽이야.”",
+  "bg": "event-karaz-hall",
+  "choices": [
+   {
+    "index": 0,
+    "label": "굴착조를 밀어내고 침투로를 봉쇄한다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "clanrat-swarm",
+        "stormvermin"
+       ],
+       "label": "무너뜨리지 않은 벽",
+       "background": "battle-hall",
+       "win": {
+        "text": "굴착조가 물러난 틈에 돌을 굴려 구멍을 메웠다. 벽 너머 곡괭이 소리가 멀어졌다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "dwarf": 4
+         },
+         "flag": "k-breach-blocked"
+        }
+       },
+       "lose": {
+        "text": "벽을 메우기 전에 밀려났다. 건너편에서 다시 곡괭이 소리가 났다.",
+        "fx": {
+         "flag": "k10-setback"
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "반대쪽 창고만 털고 통로 봉쇄는 포기한다.",
+    "align": "E",
+    "ok": {
+     "text": "창고의 놋쇠 손잡이까지 풀어 챙겼다. 돌아오는 길에도 벽 너머에서 곡괭이 소리가 났다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-10-taken"
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-10-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "방패병",
+   "이제 돌을 굴려! 내 방패 뒤로 발을 다 뺐네.",
+   "창고 문은 활짝 열렸군. 정작 막으라던 구멍은 저쪽인데."
+  ]
+ },
+ {
+  "id": "k11",
+  "region": "karaz",
+  "order": 11,
+  "title": "들어가지 못한 슬레이어",
+  "text": "막힌 통로 앞의 가름은 탐사대의 마지막 신호를 들었지만 되돌아갈 길을 찾지 못했다. 혼자 돌격하면 강적을 만날 수는 있어도 전사자 표식은 물 아래에 남는다. 그는 자신의 죽음과 별개로 그들이 어떻게 끝났는지 확인해야 한다고 말한다. 모험단이 물길을 열면 그 동안 앞을 지키겠다고 제안한다.",
+  "bg": "event-karaz-hall",
+  "choices": [
+   {
+    "index": 0,
+    "label": "표식을 되찾는 동안 서로 맡을 일을 약속한다.",
+    "align": "G",
+    "ok": {
+     "text": "가름은 제 도끼날을 한 번 두드리고 기다렸다. “그림니르께 갈 날은 내가 고르지 못해. 저기서 대답하는 놈한텐 아직 선택할 날이 남았어.”",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "dwarf": 4
+      },
+      "flag": "k-garm-search-oath",
+      "bond": {
+       "id": "garm",
+       "n": 8,
+       "key": "integrated-k11-garm-good",
+       "why": "표식을 되찾는 동안 서로 맡을 일을 약속한다"
+      },
+      "companion": {
+       "id": "garm",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "가름을 앞세워 통로를 열고 회수품은 모험단 몫이라고 정한다.",
+    "align": "E",
+    "ok": {
+     "text": "가름은 통로를 열고도 돌아보지 않았다. 회수품을 셀 때 그의 손은 여전히 도끼 자루에 있었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-11-taken",
+      "bond": {
+       "id": "garm",
+       "n": -10,
+       "key": "integrated-k11-garm-bad",
+       "why": "가름을 앞세워 통로를 열고 회수품은 모험단 몫이라…"
+      },
+      "companion": {
+       "id": "garm",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-11-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "슬레이어",
+   "앞은 내가 맡지. 그 등불만은 내가 돌아설 때까지 꺼뜨리지 마.",
+   "내가 도끼를 든 동안 자넨 두 손으로 주워 담겠다는 거군."
+  ]
+ },
+ {
+  "id": "k12",
+  "region": "karaz",
+  "order": 12,
+  "title": "다시 들리는 망치",
+  "text": "살아남은 탐사대원 한 명이 벽 너머에서 신호를 보낸다. 그는 적이 물길을 바꿔 탐사대를 가뒀다고 말한다. 여기서 마주친 적은 막연한 지하 괴물이 아니라 위의 문을 안에서 열려는 굴착조다. 도린과 가름은 먼저 돌아갈 길을 만든 뒤 남은 전당을 다시 찾자고 의견이 갈린다. 벽 너머의 대답은 짧고 길고, 다시 짧았다. 안그룬드 광부들이 줄을 당기라는 신호였다.",
+  "bg": "event-karaz-hall",
+  "choices": [
+   {
+    "index": 0,
+    "label": "생존자와 적의 작전 흔적을 함께 지상으로 가져간다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "skaven-warrior",
+        "skaven-warrior"
+       ],
+       "label": "다시 들리는 망치",
+       "background": "battle-hall",
+       "win": {
+        "text": "들것을 끌어올리자 생존자가 눈을 떴다. 품 안에는 적이 판 갱도의 숯그림이 들어 있었다. 구조된 광부가 홀에서 누가 들것의 다른 쪽을 들었는지 말했다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "dwarf": 12
+         },
+         "flag": "k-survivor-account",
+         "companion": [
+          {
+           "id": "dorin",
+           "do": "leave"
+          },
+          {
+           "id": "garm",
+           "do": "leave"
+          }
+         ],
+         "publicDeed": true
+        }
+       },
+       "lose": {
+        "text": "들것을 들고 물러서느라 적의 갱도를 살필 틈이 없었다.",
+        "fx": {
+         "flag": "k12-setback",
+         "companion": [
+          {
+           "id": "dorin",
+           "do": "leave"
+          },
+          {
+           "id": "garm",
+           "do": "leave"
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "생존자의 장비를 빼앗고 발견 보수를 독점한다.",
+    "align": "E",
+    "ok": {
+     "text": "부상자는 빈 허리띠를 더듬었다. 지상에 올라 발견 보수를 받은 사람은 모험단이었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-12-taken",
+      "companion": [
+       {
+        "id": "dorin",
+        "do": "leave"
+       },
+       {
+        "id": "garm",
+        "do": "leave"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-12-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "탐사대원",
+   "내 품에 숯그림 있네. 날 놓치더라도 그건 지상에 보내게.",
+   "살아서 돌아왔는데 내 장비를 찾으러 장터부터 가야 하나?"
+  ]
+ },
+ {
+  "id": "k13",
+  "region": "karaz",
+  "order": 13,
+  "title": "먼저 움직이는 물",
+  "text": "적이 만든 수로는 관문의 기초로 이어져 있다. 도린은 수문을 거꾸로 열면 굴착조를 막을 수 있지만 아직 사람과 유물이 남은 전당이 잠긴다고 설명한다. 수비대는 빠른 봉쇄를 원한다. 도린은 자신에게는 만들 수 있는 장치가 아니라 감당할 수 있는 결과를 묻는 일이라고 말한다. 수문지기가 그룽니의 이름을 부르며 묵은 기름을 톱니마다 문질렀다.",
+  "bg": "event-karaz-hall",
+  "choices": [
+   {
+    "index": 0,
+    "label": "시간을 들여 보조 배수로를 열고 남은 사람의 길을 남긴다.",
+    "align": "G",
+    "check": {
+     "stat": "Dex",
+     "diff": "difficult",
+     "alt": {
+      "req": "flag:k-gate-braced",
+      "diff": "challenging"
+     }
+    },
+    "ok": {
+     "text": "옆 물길이 먼저 트였다. 물이 빠진 계단에 뒤처진 이들의 발이 하나씩 나타났다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "dwarf": 4
+      },
+      "flag": "k-drain-safe",
+      "bond": {
+       "id": "dorin",
+       "n": 8,
+       "key": "integrated-k13-dorin-good",
+       "why": "시간을 들여 보조 배수로를 열고 남은 사람의 길을…"
+      },
+      "companion": {
+       "id": "dorin",
+       "do": "join"
+      }
+     }
+    },
+    "fail": {
+     "text": "수문 손잡이가 헛돌았다. 아래층에 소리쳐 물길부터 피하라고 했다.",
+     "fx": {
+      "flag": "k13-setback",
+      "companion": {
+       "id": "dorin",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "수문을 바로 열고 회수 가능한 귀금속만 먼저 챙긴다.",
+    "align": "E",
+    "ok": {
+     "text": "물살이 계단을 덮기 전에 은장식 상자를 끌어올렸다. 뒤에서는 더는 문을 열 수 없었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-13-taken",
+      "bond": {
+       "id": "dorin",
+       "n": -10,
+       "key": "integrated-k13-dorin-bad",
+       "why": "수문을 바로 열고 회수 가능한 귀금속만 먼저 챙긴다"
+      },
+      "companion": {
+       "id": "dorin",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-13-taken": [
+      "career-slayer"
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "label": "침수 구역을 포기하고 바깥으로 긴 우회 배수로를 판다.",
+    "ok": {
+     "text": "전당 일부를 잃지만 일꾼을 위험한 장치에 밀어 넣지 않는다. 나중에 되찾을 수 있는 유품이 그만큼 줄어든다.",
+     "fx": {
+      "xp": 20,
+      "flag": "k-drain-detour",
+      "companion": {
+       "id": "dorin",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "수문지기",
+   "보조 수로에 물 들었다. 저 계단에 발소리가 남았는지 들어 보게.",
+   "은잔 건졌으면 저 문에 대 봐. 안에서 아직 두드리는 소리가 나."
+  ]
+ },
+ {
+  "id": "k14",
+  "region": "karaz",
+  "order": 14,
+  "title": "돌에 적힌 사람들",
+  "text": "가름은 탐사대가 남긴 이름을 전당 벽에서 읽는다. 유품만 수습하면 뒤의 침수 구역에서 찾을 수 있는 것은 영영 사라진다. 그러나 더 머물면 적의 경보가 퍼지고 다음 전초의 방비가 강해진다. 그는 어느 쪽이든 자기 몫의 위험은 감수하겠지만 죽은 이를 핑계로 산 사람의 몫까지 정하지 말라고 한다. 다위 서기는 이름을 알아볼 수 없는 투구도 명부 끝에 따로 그려 넣었다. “누구 아버진지는 나중에라도 찾을 수 있네.”",
+  "bg": "event-karaz-hall",
+  "choices": [
+   {
+    "index": 0,
+    "label": "전사자와 남은 생존자를 확인할 때까지 머문다.",
+    "align": "G",
+    "ok": {
+     "text": "갑옷 속 이름표와 들것의 명단을 맞춰 보았다. 가족에게 돌려줄 이름 하나를 더 찾았다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "dwarf": 4
+      },
+      "flag": "k-fallen-returned",
+      "bond": {
+       "id": "garm",
+       "n": 8,
+       "key": "integrated-k14-garm-good",
+       "why": "전사자와 남은 생존자를 확인할 때까지 머문다"
+      },
+      "companion": {
+       "id": "garm",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-fallen-returned": [
+      "pay-kb2",
+      "(코드)"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "갑옷과 무기를 회수해 바로 팔고 기록은 후속조에 맡긴다.",
+    "align": "E",
+    "ok": {
+     "text": "전당에서 나온 무기가 무게로 팔렸다. 이름표를 대조할 일은 후속조에 남았다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-14-taken",
+      "bond": {
+       "id": "garm",
+       "n": -10,
+       "key": "integrated-k14-garm-bad",
+       "why": "갑옷과 무기를 회수해 바로 팔고 기록은 후속조에 …"
+      },
+      "companion": {
+       "id": "garm",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-14-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "명부 서기",
+   "이름을 한 번만 더 읽게. 홀에 돌아가 저 집안에 틀리게 전할 순 없어.",
+   "이 투구의 주인을 모르겠다고? 방금 전엔 값을 알더군."
+  ]
+ },
+ {
+  "id": "k15",
+  "region": "karaz",
+  "order": 15,
+  "title": "등 뒤의 전초",
+  "text": "스케이븐 전초는 관문의 뒤를 때릴 준비를 마쳤다. 모험단이 경보 장치를 먼저 부수면 적은 발각된 길을 버리고 다른 구역으로 물러난다. 사람을 구하느라 늦었다면 이미 돌아온 병력이 방어한다. 수비대는 이곳을 확보해야 지상으로 돌아가도 뒤를 믿을 수 있다고 말한다. 전초의 구리 경종에는 다위 글자가 남아 있었다. 줄을 쥔 손만 그린스킨의 것이었다.",
+  "bg": "event-karaz-hall",
+  "choices": [
+   {
+    "index": 0,
+    "label": "경보와 측면 통로를 함께 끊으며 전초를 확보한다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "stormvermin",
+        "stormvermin"
+       ],
+       "label": "등 뒤의 전초",
+       "background": "battle-hall",
+       "win": {
+        "text": "측면의 경보줄이 끊어졌다. 뒤따라온 수비조가 전초의 문을 안에서 걸었다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "dwarf": 4
+         },
+         "flag": "k-outpost-held"
+        }
+       },
+       "lose": {
+        "text": "경보가 먼저 울렸다. 전초 문이 코앞에서 닫혔다.",
+        "fx": {
+         "flag": "k15-setback"
+        }
+       },
+       "vary": [
+        {
+         "req": "flag:k-fallen-returned",
+         "add": [
+          "clanrat-swarm"
+         ]
+        },
+        {
+         "req": "!flag:k-breach-blocked",
+         "add": [
+          "clanrat-swarm"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-outpost-held": [
+      "(코드)"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "전초의 창고를 먼저 털고 철수로만 확보한다.",
+    "align": "E",
+    "ok": {
+     "text": "자루를 옮길 퇴로만 열어 두었다. 전초의 경보줄은 손대지 않았다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-15-taken"
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-15-taken": [
+      "career-slayer"
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "label": "전초를 점령하는 대신 주요 연결로만 파괴한다.",
+    "ok": {
+     "text": "적의 진입은 늦추지만 드워프 수비대도 이 전초를 다음 방어에 쓸 수 없다.",
+     "fx": {
+      "xp": 20,
+      "flag": "k-outpost-lost"
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-outpost-lost": [
+      "pay-kd2",
+      "(코드)"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "전초병",
+   "경종이 안 울렸어. 오늘 저 문은 우리가 먼저 열었네.",
+   "다 싣고 나면 말해. 놈들이 자루 수까지 세 줄 것 같진 않군."
+  ]
+ },
+ {
+  "id": "k16",
+  "region": "karaz",
+  "order": 16,
+  "title": "왕에게 돌려줄 길",
+  "text": "전초를 확보했으면 수비대가 자리를 이어받는다. 실패했으면 되돌아온 탐사대원이 남은 연결 길을 다시 가리킨다. 어느 쪽이든 여기서 찾은 길은 왕의 카라크 여덟 봉우리 원정이 다른 전선을 우회할 수 있다는 가능성을 만든다. 가름은 전사자 이름을 새긴 판을 인계하고 도린은 실제 통행 가능한 구간만 표시한다.",
+  "bg": "event-karaz-hall",
+  "choices": [
+   {
+    "index": 0,
+    "label": "찾은 길과 전당의 상태를 숨기지 않고 인계한다.",
+    "align": "G",
+    "ok": {
+     "text": "안그룬드의 서기가 먹을 갈았다. 안전을 확인한 갱도는 먹으로, 무너진 계단은 숯으로 그렸다. 왕에게 가는 지도였다. 정찰대장이 원정대 앞에서 모험단에게 지도를 받아 펼쳤다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "dwarf": 10
+      },
+      "flag": "k-road-to-peaks",
+      "bond": {
+       "id": "garm",
+       "n": 8,
+       "key": "integrated-k16-garm-good",
+       "why": "찾은 길과 전당의 상태를 숨기지 않고 인계한다"
+      },
+      "companion": [
+       {
+        "id": "dorin",
+        "do": "leave"
+       },
+       {
+        "id": "garm",
+        "do": "leave"
+       }
+      ],
+      "publicDeed": true
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "지도에서 위험 구간을 감추고 완전한 길을 찾았다는 사례금을 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "위험 표시를 지우자 지도가 훨씬 깨끗해 보였다. 의뢰인은 약속한 값을 모두 냈다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-16-taken",
+      "bond": {
+       "id": "garm",
+       "n": -10,
+       "key": "integrated-k16-garm-bad",
+       "why": "지도에서 위험 구간을 감추고 완전한 길을 찾았다는…"
+      },
+      "companion": [
+       {
+        "id": "dorin",
+        "do": "leave"
+       },
+       {
+        "id": "garm",
+        "do": "leave"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-16-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "안그룬드 서기",
+   "그 구간은 숯으로 긋게. 왕께 드릴 지도에도 모르는 길은 모른다고 써야지.",
+   "길을 다 찾았다니, 그럼 왜 맨 앞엔 늘 내 아들부터 보내나?"
+  ]
+ },
+ {
+  "id": "k17",
+  "region": "karaz",
+  "order": 17,
+  "title": "적의 빈자리",
+  "text": "스케이븐의 퇴로에 오크의 깃발이 올라간다. 오크는 쥐 인간이 약해진 것이 아니라 새 드워프 길이 드러났다는 사실을 보고 모여들었다. 도린은 적이 서로 죽이기를 기다리면 양쪽 모두 관문을 돌아올 수 있다고 말한다. 그는 수비대와 함께 어느 길을 방벽으로 바꿀지 묻는다. 스케이븐이 빠진 갱도와 그린스킨이 밀고 온 전당 사이에서 기둥 하나가 두 전선을 함께 받치고 있었다.",
+  "bg": "event-karaz-gate",
+  "choices": [
+   {
+    "index": 0,
+    "label": "도린의 현장 판단을 듣고 사람을 지킬 길을 먼저 보강한다.",
+    "align": "G",
+    "ok": {
+     "text": "버팀목이 자리를 잡자 대피하던 이들이 몸을 숙여 기둥 밑을 지났다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "dwarf": 4
+      },
+      "flag": "k-evacuation-route",
+      "bond": {
+       "id": "dorin",
+       "n": 5,
+       "key": "integrated-k17-dorin-good",
+       "why": "도린의 현장 판단을 듣고 사람을 지킬 길을 먼저 …"
+      },
+      "companion": {
+       "id": "dorin",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "한 전선의 군수품을 빼돌려 다른 상인에게 판다.",
+    "align": "E",
+    "ok": {
+     "text": "수레가 반대편 갱도로 들어갔다. 납품 장부에는 처음 목적지가 그대로 남았다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-17-taken",
+      "bond": {
+       "id": "dorin",
+       "n": -10,
+       "key": "integrated-k17-dorin-bad",
+       "why": "한 전선의 군수품을 빼돌려 다른 상인에게 판다"
+      },
+      "companion": {
+       "id": "dorin",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-17-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "갱도 감독",
+   "버팀목 아래로 아이들부터 보내. 수레는 바퀴 하나쯤 깨져도 돼.",
+   "납품장은 이 전당 앞으로 왔네. 수레만 길을 잘못 들었나 보군?"
+  ]
+ },
+ {
+  "id": "k18",
+  "region": "karaz",
+  "order": 18,
+  "title": "돌아오는 수비조",
+  "text": "두 적 사이에 끼인 수비조가 관문으로 돌아오려 한다. 전초를 지켰다면 그쪽 수비대가 이들의 뒤를 막아 줄 수 있다. 그렇지 않으면 모험단이 직접 적 사이를 가로질러야 한다. 수비조는 새 원정에 필요한 숙련 인력이기도 하지만 그 때문에 사람의 목숨이 더 비싸지는 것은 아니다. “안그룬드 문장은 나중에 닦아! 방패 안쪽으로 부상병을 실어!” 수비조장이 방패끈을 잘랐다.",
+  "bg": "event-karaz-gate",
+  "choices": [
+   {
+    "index": 0,
+    "label": "수비조의 퇴로를 열고 부상자를 함께 데려온다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "orc",
+        "clanrat-swarm"
+       ],
+       "label": "돌아오는 수비조",
+       "background": "battle-hall",
+       "win": {
+        "text": "부상병이 마지막으로 내민 손을 잡아끌었다. 통로가 비자 뒤의 방패들이 맞붙었다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "dwarf": 4
+         },
+         "flag": "k-garrison-returned"
+        }
+       },
+       "lose": {
+        "text": "통로가 막혀 부상병들에게 돌아갈 수 없었다.",
+        "fx": {
+         "flag": "k18-setback"
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "수비조가 버린 고급 무기를 챙기고 자기 퇴로만 지킨다.",
+    "align": "E",
+    "ok": {
+     "text": "고급 도끼 한 자루가 배낭을 채웠다. 비워 둔 등 뒤는 수비조가 막았다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-18-taken"
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-18-taken": [
+      "career-slayer"
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "label": "수비조에 버릴 짐을 알리고 수색대의 안전한 유도를 맡는다.",
+    "ok": {
+     "text": "귀중한 군수품은 잃지만 병사들이 돌아온다.",
+     "fx": {
+      "xp": 20,
+      "flag": "k-garrison-returned"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "후위병",
+   "팔은 아직 붙어 있네. 방패끈을 잘라 주면 걸어갈 수 있어.",
+   "도끼 주인이 저 뒤에 있네. 자네가 들고 있다는 것쯤 알려 주게."
+  ]
+ },
+ {
+  "id": "k19",
+  "region": "karaz",
+  "order": 19,
+  "title": "가름이 지킬 자리",
+  "text": "가름은 돌아오는 수비조에서 오래전 탐사대의 후배를 발견한다. 그는 이번에도 혼자 강적을 좇으면 누군가 귀환하지 못할 것이라는 사실을 안다. 그러나 자기 맹세를 잊고 안전한 후위만 맡을 생각도 없다. 모험단에게 앞을 맡되 합의한 신호 전에는 방어선을 버리지 않겠다고 한다.",
+  "bg": "event-karaz-gate",
+  "choices": [
+   {
+    "index": 0,
+    "label": "가름이 앞을 맡고 모험단이 퇴로를 책임지는 역할을 합의한다.",
+    "align": "G",
+    "ok": {
+     "text": "가름이 도끼를 어깨에 걸쳤다. “트롤 슬레이어 등 뒤에 선 걸 부끄러워 말게. 대신 돌아오는 길에 그 등불을 꺼뜨리진 마.”",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "dwarf": 4
+      },
+      "flag": "k-garm-shared-role",
+      "bond": {
+       "id": "garm",
+       "n": 8,
+       "key": "integrated-k19-garm-good",
+       "why": "가름이 앞을 맡고 모험단이 퇴로를 책임지는 역할을…"
+      },
+      "companion": {
+       "id": "garm",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "가름의 돌격을 미끼로 쓰고 전리품 회수부터 끝낸다.",
+    "align": "E",
+    "ok": {
+     "text": "가름이 적을 끌고 간 사이 자루를 묶었다. 그가 돌아왔을 때 남은 몫은 없었다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-19-taken",
+      "bond": {
+       "id": "garm",
+       "n": -12,
+       "key": "integrated-k19-garm-bad",
+       "why": "가름의 돌격을 미끼로 쓰고 전리품 회수부터 끝낸다"
+      },
+      "companion": {
+       "id": "garm",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-19-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "슬레이어",
+   "놈들이 날 보거든 쳐. 자네를 볼 때까지 기다리진 말고.",
+   "내가 유인한 놈들보다 자네 짐자루가 더 빨리 불어나는군."
+  ]
+ },
+ {
+  "id": "k20",
+  "region": "karaz",
+  "order": 20,
+  "title": "새 장치를 만드는 손",
+  "text": "수비대는 도린이 확인한 실제 원인과 복구 결과를 듣는다. 과거 누명이 남아 있다면 모험단은 그때 했던 거짓말도 함께 밝혀야 한다. 도린에게는 관문 기술자로 남을 자리와 현장을 더 배우러 떠날 허가가 모두 열릴 수 있다. 그는 어디에 남느냐보다 어떤 기술자가 될지 처음으로 자기 뜻을 말한다. 도린의 공구함 뚜껑에는 처음 도제로 들어가던 날 판 그룽니의 표식이 남아 있었다.",
+  "bg": "event-karaz-gate",
+  "choices": [
+   {
+    "index": 0,
+    "label": "기존 잘못까지 정리하고 도린에게 다음 길을 선택하게 한다.",
+    "align": "G",
+    "ok": {
+     "text": "도린은 자기 서명이 든 장까지 펼쳐 놓고 보고서를 읽었다. 끝나고 나서 제 손으로 공구함을 닫았다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "dwarf": 4
+      },
+      "flag": "k-dorin-duty-settled",
+      "companion": {
+       "id": "dorin",
+       "do": "leave"
+      },
+      "nextAll": [
+       {
+        "req": [
+         "recruit:dorin",
+         "flag:k-dorin-duty-settled"
+        ],
+        "id": "offer-dorin"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-dorin-duty-settled": [
+      "(코드)"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "도린의 불리한 과거 기록을 상인에게 팔아 개인 보수를 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "상인은 도린의 서명이 맞는지부터 살폈다. 나머지 보고서는 거들떠보지도 않았다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-20-taken",
+      "companion": {
+       "id": "dorin",
+       "do": "leave"
+      },
+      "nextAll": [
+       {
+        "req": [
+         "recruit:dorin",
+         "flag:k-dorin-duty-settled"
+        ],
+        "id": "offer-dorin"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-20-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "공방 서기",
+   "도린의 서명도 그대로 두게. 맞은 일만 적으면 다음 도제는 뭘 보고 배우나?",
+   "서명 값은 받았나? 그럼 그 아래 손가락 자국도 팔렸겠군."
+  ]
+ },
+ {
+  "id": "k21",
+  "region": "karaz",
+  "order": 21,
+  "title": "문을 닫는 시각",
+  "text": "오크의 선두가 보이지만 뒤쪽에는 아직 피난 행렬이 남았다. 전초가 살아 있으면 수비대가 행렬을 맡고 모험단은 문을 지킬 수 있다. 전초를 잃었다면 도린의 임시 받침이 버티는 동안 직접 피난을 도와야 한다. 문을 일찍 닫으면 당장은 안전하지만 밖의 사람들은 흩어진다. 안그룬드의 군기보다 늦게 문에 닿을 수레가 아직 둘이었다.",
+  "bg": "event-karaz-gate",
+  "choices": [
+   {
+    "index": 0,
+    "label": "지원 상태에 맞춰 마지막 행렬이 들어올 때까지 문을 지킨다.",
+    "align": "G",
+    "check": {
+     "skill": "Leadership",
+     "diff": "difficult"
+    },
+    "ok": {
+     "text": "문지기가 모험단의 손짓을 기다렸다. 마지막 수레가 들어오고 나서야 빗장이 내려갔다. 행렬 끝에서 건너온 가족들이 문지기와 모험단에게 첫 잔을 돌렸다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "dwarf": 12
+      },
+      "flag": "k-gate-evacuated",
+      "bond": {
+       "id": "dorin",
+       "n": 8,
+       "key": "integrated-k21-dorin-good",
+       "why": "지원 상태에 맞춰 마지막 행렬이 들어올 때까지 문…"
+      },
+      "publicDeed": true
+     }
+    },
+    "fail": {
+     "text": "수레 소리에 명령이 묻혔다. 마지막 행렬을 둘로 나눠 들여보내야 했다.",
+     "fx": {
+      "flag": "k21-setback"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "먼저 문을 닫고 밖에 남은 화물의 권리를 넘겨받는다.",
+    "align": "E",
+    "ok": {
+     "text": "문이 닫히자 밖에 남은 짐이 장부상 주인을 잃었다. 모험단의 이름이 그 자리에 올랐다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-21-taken",
+      "bond": {
+       "id": "dorin",
+       "n": -12,
+       "key": "integrated-k21-dorin-bad",
+       "why": "먼저 문을 닫고 밖에 남은 화물의 권리를 넘겨받는다"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-21-taken": [
+      "career-slayer"
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "label": "바깥문을 버리고 안쪽 선에서 피난민을 받는다.",
+    "ok": {
+     "text": "보존할 성문은 줄지만 생존자를 위한 넓은 퇴로를 만든다.",
+     "fx": {
+      "xp": 20,
+      "flag": "k-inner-line-planned"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "문지기",
+   "앞에서 셀 땐 다 들어온 것 같지. 난 뒷바퀴 보고 닫아.",
+   "빗장은 내렸네. 밖에서 내 이름 부르는 목소리도 자네가 좀 들어 보게."
+  ]
+ },
+ {
+  "id": "k22",
+  "region": "karaz",
+  "order": 22,
+  "title": "검은 갑옷이 오는 길",
+  "text": "블랙 오크가 이끄는 선두가 바깥문을 친다. 가름은 이 적이 자신의 죽음이 될 수 있다고 생각한다. 그는 먼저 나가고 싶지만 피난이 끝나지 않았다면 합의한 신호를 기다린다. 모험단은 강적을 쓰러뜨리는 동안 뒤의 문이 실제로 지켜지는지를 봐야 한다.",
+  "bg": "event-karaz-gate",
+  "choices": [
+   {
+    "index": 0,
+    "label": "가름과 방어선을 지키며 오크 선두를 막는다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "black-orc",
+        "orc-swarm"
+       ],
+       "label": "검은 갑옷이 오는 길",
+       "background": "battle-hall",
+       "win": {
+        "text": "검은 판금 사이에서 밑니가 번뜩였다. 첫 블랙 오크가 쓰러지자 다위의 방패벽은 딱 한 걸음 앞으로 나갔다. 수비대의 방패에 그날 함께 버틴 이들의 표식이 하나씩 찍혔다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "dwarf": 15
+         },
+         "flag": "k-gate-held",
+         "bond": {
+          "id": "garm",
+          "n": 8,
+          "key": "integrated-k22-garm-good",
+          "why": "가름과 방어선을 지키며 오크 선두를 막는다"
+         },
+         "publicDeed": true
+        }
+       },
+       "lose": {
+        "text": "선두 오크가 방패를 걷어찼다. 다음 굽이까지 물러나서야 대열을 추슬렀다.",
+        "fx": {
+         "flag": "k22-setback"
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-gate-held": [
+      "(코드)"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "수비대에 뒤를 떠넘기고 오크가 버린 보급품을 챙겨 퇴각한다.",
+    "align": "E",
+    "ok": {
+     "text": "뒤에서 오크의 함성이 다시 터졌다. 모험단의 수레에는 놈들이 흘린 보급품이 실려 있었다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-22-taken",
+      "bond": {
+       "id": "garm",
+       "n": -12,
+       "key": "integrated-k22-garm-bad",
+       "why": "수비대에 뒤를 떠넘기고 오크가 버린 보급품을 챙겨…"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-22-taken": [
+      "career-slayer"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "방패병",
+   "저 검은 놈 하나를 넘기면 뒤에 셋이 더 와. 이번엔 내 어깨에 붙게.",
+   "물자는 실었나? 좋겠군. 난 방패 내려놓을 데도 없는데."
+  ]
+ },
+ {
+  "id": "k23",
+  "region": "karaz",
+  "order": 23,
+  "title": "사절이 가져온 답",
+  "text": "카라크 여덟 봉우리를 향한 지하 길의 보고를 받은 벨레가르의 사절이 돌아온다. 왕의 주력이 오래 막힌 정면을 때리는 동안 새 길로 적의 연결을 끊을 가능성이 생겼다는 것이다. 관문을 지켰다면 병력과 공구가 따라갈 수 있고 잃었다면 더 작은 원정부터 준비해야 한다. 사절은 모험단의 전과뿐 아니라 돌아오지 못한 사람과 남은 위험도 묻는다. 회수품 가운데 은제 측량추가 있다. 엘프 사절은 만든 이의 서명을, 홀의 측량사는 대대로 써 온 수리 자국을 짚었다. 양쪽 모두 인수증을 들고 기다렸다. 사절의 가죽 통에는 벨레가르의 인장이 달려 있었다. 봉랍은 깨졌어도 왕의 답은 한 글자도 젖지 않았다.",
+  "bg": "event-karaz-gate",
+  "choices": [
+   {
+    "index": 0,
+    "label": "보고를 사실대로 보완하고 원정에 쓸 물품을 가문에 돌려준다.",
+    "align": "G",
+    "ok": {
+     "text": "위험 구간을 고쳐 그린 지도와 회수품을 나란히 넘겼다. 가문의 병참관이 그제야 인장을 눌렀다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "dwarf": 5
+      },
+      "flag": "k-belegar-briefed"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "아직 안전하지 않은 길을 완전한 통로처럼 팔아 사례금을 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "지도에는 끝까지 이어진 길 하나가 그어졌다. 길이 실제로 끊긴 자리는 그린 사람만 알았다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-23-taken"
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-23-taken": [
+      "career-slayer"
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "label": "측량추를 만든 가문의 상속인에게 넘긴다.",
+    "align": "L",
+    "stance": "elf",
+    "ok": {
+     "text": "엘프 사절이 부두 회의에서 모험단의 이름으로 반환을 선포했다. 홀의 측량사는 빈 연장함을 닫았다.",
+     "fx": {
+      "rep": {
+       "elf": 10,
+       "dwarf": -5
+      },
+      "publicDeed": true,
+      "flag": "measure-elf"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 3,
+    "label": "마지막까지 측량추를 쓴 홀의 측량조에 돌려준다.",
+    "align": "L",
+    "stance": "dwarf",
+    "ok": {
+     "text": "홀의 서기가 인수증을 낭독했다. 엘프 사절은 빈손으로 돌아간 까닭을 항구의 동족에게 알렸다.",
+     "fx": {
+      "rep": {
+       "dwarf": 10,
+       "elf": -5
+      },
+      "publicDeed": true,
+      "flag": "measure-dwarf"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "안그룬드 사절",
+   "여긴 왕의 지도야. 발로 밟아 본 돌까지만 그으면 되네.",
+   "끝이 끊긴 길을 팔았군. 값을 낸 사람이 내일 거길 걸어갈 텐데."
+  ]
+ },
+ {
+  "id": "k24",
+  "region": "karaz",
+  "order": 24,
+  "title": "끝나지 않은 맹세",
+  "text": "관문 사람들은 살아남은 이의 이름과 돌아오지 못한 이의 이름을 함께 읽는다. 가름은 유품을 돌려줬다고 자기 맹세가 사라지는 것은 아니라고 말한다. 그러나 이제 누구와 어떤 적을 향할지는 선택할 수 있다. 모험단은 정산한 보수를 받고 머무르거나 다른 지역으로 갈 수 있다. 슬레이어의 맹세에는 전쟁이 끝났으니 도끼를 놓아도 좋다는 조항이 없었다.",
+  "bg": "event-karaz-gate",
+  "choices": [
+   {
+    "index": 0,
+    "label": "자기 보수 일부를 희생자에게 남기고 가름에게 동행을 제안한다.",
+    "align": "G",
+    "ok": {
+     "text": "전사자의 몫을 따로 싸 두었다. 가름은 남은 자리를 보고 제 도끼를 그 곁에 세웠다.",
+     "fx": {
+      "xp": 25,
+      "gold": 15,
+      "rep": {
+       "dwarf": 5
+      },
+      "flag": "k-main-complete",
+      "companion": {
+       "id": "garm",
+       "do": "leave"
+      },
+      "nextAll": [
+       {
+        "req": [
+         "recruit:garm"
+        ],
+        "id": "offer-garm"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-main-complete": [
+      "(코드)"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "전쟁 뒤 남은 물품을 싼값에 사들이고 높은 값에 되판다.",
+    "align": "E",
+    "ok": {
+     "text": "전당을 떠날 때 산 물건들이 다음 장터에서 두 배 값을 받았다. 주인들의 이름은 묻지 않았다.",
+     "fx": {
+      "gold": 60,
+      "rep": {
+       "dwarf": -5
+      },
+      "flag": "k-24-taken",
+      "companion": {
+       "id": "garm",
+       "do": "leave"
+      },
+      "nextAll": [
+       {
+        "req": [
+         "recruit:garm"
+        ],
+        "id": "offer-garm"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-24-taken": [
+      "career-slayer"
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "label": "약속된 보수만 정산하고 가름과의 진로는 따로 묻는다.",
+    "ok": {
+     "text": "동료의 몫을 대신 기부하거나 전쟁을 이용하지 않는다.",
+     "fx": {
+      "xp": 20,
+      "gold": 30,
+      "flag": "k-main-complete",
+      "companion": {
+       "id": "garm",
+       "do": "leave"
+      },
+      "nextAll": [
+       {
+        "req": [
+         "recruit:garm"
+        ],
+        "id": "offer-garm"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {
+     "k-main-complete": [
+      "(코드)"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "전사자의 누이",
+   "저 잔은 놔두게. 오라비 몫으로 한 번만 더 채우고 싶어.",
+   "값은 제대로 쳤겠지. 상복 입은 이들이 흥정을 길게는 못 했을 테니."
+  ]
+ },
+ {
+  "id": "e01",
+  "region": "empire",
+  "order": 1,
+  "title": "입성하는 값",
+  "text": "미덴하임 성문에서 드워프 장인과 신전 심부름꾼이 새 세금을 두고 항의한다. 인간인 모험단원에게도 무리하게 같은 세금이 붙는 것은 아니지만 행렬 전체가 막혀 있다. 징수원은 법대로 할 뿐이라고 말한다. 성벽 정비를 맡던 장인이 떠나면 누가 그 일을 대신하는지에는 답하지 못한다.",
+  "bg": "event-empire-town",
+  "choices": [
+   {
+    "index": 0,
+    "label": "행렬을 도우며 실제 부과 대상과 떠나는 사람을 확인한다.",
+    "align": "LG",
+    "ok": {
+     "text": "미덴하임 징수원이 시의 인장을 내리찍었다. 드워프 석공이 통행세 표를 챙겼다. “울릭 신전 북벽은 외상으로 고치라더니 내 망치는 현찰로 들여가라시는군.”",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "human": 4
+      },
+      "flag": "e-tax-exodus"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "곤란한 방문객에게 세금 면제 소개장을 비싸게 되판다.",
+    "align": "E",
+    "ok": {
+     "text": "소개장을 산 장인이 비용을 마련하려 끌 하나를 내려놓았다. 종이를 받은 징수원은 봉인부터 살폈다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-01-taken"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "징수원과 다투지 않고 공개 세율과 민원 접수처만 알려 준다.",
+    "ok": {
+     "text": "방문객이 자기 결정을 할 수 있게 돕고 서류를 강탈하지 않는다.",
+     "fx": {
+      "xp": 20,
+      "flag": "e-tax-information"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "성문 석공",
+   "보시오. 성벽 고치러 들어가는 내 망치에 세금을 매겼소. 저 금 간 돌에다 청구할까?",
+   "그 종이 값 내고 나면 끌을 뭘로 사란 말이오?"
+  ]
+ },
+ {
+  "id": "e02",
+  "region": "empire",
+  "order": 2,
+  "title": "법대로 나쁜 일",
+  "text": "법률을 배우는 엘제 브란트가 장인들의 진정을 정리하고 있다. 세금은 부당해도 절차상 쉽게 무효로 만들 수 없다고 설명한다. 엘제는 아픈 가족을 둔 장인이 떠나면 자신의 소송 증인도 사라진다고 말한다. 그녀는 규정을 모두 외워서 해결하는 대신 실제로 누가 어떤 일을 못 하게 되는지 보여 줄 사람이 필요하다. 엘제는 미덴하임 시의 인장이 찍힌 청원서를 반듯하게 폈다. 뒷면까지 석공들의 서명이 빼곡했다.",
+  "bg": "event-empire-town",
+  "choices": [
+   {
+    "index": 0,
+    "label": "엘제와 함께 정비·구호가 중단될 현장을 확인한다.",
+    "align": "G",
+    "ok": {
+     "text": "빈 작업대 위에 성벽 보수 주문서가 놓여 있었다. 엘제는 일을 맡을 사람이 떠난 날짜를 여백에 적었다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "human": 4
+      },
+      "flag": "e-elsa-tax-case",
+      "bond": {
+       "id": "elze",
+       "n": 8,
+       "key": "integrated-e02-elsa-good",
+       "why": "엘제와 함께 정비·구호가 중단될 현장을 확인한다"
+      },
+      "companion": {
+       "id": "elze",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "증인이 도시를 떠나도록 돕고 반대편 상인에게 사례를 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "장인의 수레가 성문을 벗어났다. 상인은 그제야 사례금을 건넸고 엘제의 증인석은 비었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-02-taken",
+      "bond": {
+       "id": "elze",
+       "n": -10,
+       "key": "integrated-e02-elsa-bad",
+       "why": "증인이 도시를 떠나도록 돕고 반대편 상인에게 사례…"
+      },
+      "companion": {
+       "id": "elze",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "장인의 이웃",
+   "주문서는 걸려 있죠. 해 줄 손이 성문 밖으로 나가 버려서 그렇지.",
+   "수레 뒷바퀴가 안 보이자마자 돈이 나오는군요."
+  ]
+ },
+ {
+  "id": "e03",
+  "region": "empire",
+  "order": 3,
+  "title": "친절한 법관",
+  "text": "법관 바스마이어는 공개적으로 새 세금에 우려를 표한다. 다른 법관들은 세금 지지를 철회하지 않고 재상은 세입이 필요하다고 주장한다. 엘제는 겉으로 가장 합리적인 말이 들리는 사람에게 바로 모든 자료를 맡기고 싶어 한다. 그러나 모험단은 서로 다른 피해 사례를 한 명에게만 몰아 주면 다른 설명을 들을 길도 잃는다.",
+  "bg": "event-empire-town",
+  "choices": [
+   {
+    "index": 0,
+    "label": "각 당사자의 말을 따로 확인하고 원본은 보존한다.",
+    "align": "G",
+    "ok": {
+     "text": "바스마이어는 청원서 사본을 두 손으로 받았다. “백랑의 도시도 장인 없이는 겨울을 못 납니다.” 원본을 달라는 말은 그가 아니라 옆의 서기가 했다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "human": 4
+      },
+      "flag": "e-independent-accounts"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "청원인의 약점을 특정 후원자에게 독점 판매한다.",
+    "align": "E",
+    "ok": {
+     "text": "후원자는 청원인의 이름 옆에 빚 액수를 적었다. 그 종이 한 장으로 사례를 받았다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-03-taken"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "후원자를 정하지 않고 각자 공개한 발언만 기록한다.",
+    "ok": {
+     "text": "신뢰를 독점적으로 팔지 않고 다음 조사로 간다.",
+     "fx": {
+      "xp": 20,
+      "flag": "e-public-positions"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "청원인",
+   "사본이면 충분합니다. 원본은 제게 돌려주시죠. 제 이름으로 낸 거니까요.",
+   "그분이 왜 갑자기 제 빚 액수까지 알고 계시죠?"
+  ]
+ },
+ {
+  "id": "e04",
+  "region": "empire",
+  "order": 4,
+  "title": "익숙하지 않은 손짓",
+  "text": "거리에서 낯선 사람이 모험단에게 알 수 없는 손짓을 한다. 모험단의 동행이 가지고 온 문서가 교단 연락품으로 오해받았기 때문이다. 거절하자 그는 사과하지만 밤에는 다른 사람들이 모험단을 뒤따른다. 엘제는 이들이 세금 청원인과 같은 집단인지 아직 모른다고 말한다. 제국군의 경례도, 길드 도제들의 인사도 아니었다. 건너편 사내는 같은 손짓을 한 번 더 했다.",
+  "bg": "event-empire-town",
+  "choices": [
+   {
+    "index": 0,
+    "label": "문서를 안전한 곳에 두고 뒤따르는 사람의 목적을 확인한다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "ph-cultist",
+        "ph-cultist"
+       ],
+       "label": "익숙하지 않은 손짓",
+       "background": "battle-town",
+       "win": {
+        "text": "뒤따라오던 자들이 빈 가방을 열어 보는 사이 청원서는 무사히 옮겨졌다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "human": 4
+         },
+         "flag": "e-hand-contact",
+         "bond": {
+          "id": "elze",
+          "n": 8,
+          "key": "integrated-e04-elsa-good",
+          "why": "문서를 안전한 곳에 두고 뒤따르는 사람의 목적을 …"
+         },
+         "companion": {
+          "id": "elze",
+          "do": "leave"
+         }
+        }
+       },
+       "lose": {
+        "text": "습격자들이 골목을 빠져나갔다. 빈 소매를 잡은 손만 남았다.",
+        "fx": {
+         "flag": "e04-setback",
+         "companion": {
+          "id": "elze",
+          "do": "leave"
+         }
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "문서와 청원인 명단을 접근한 자들에게 팔아 위험을 피한다.",
+    "align": "E",
+    "ok": {
+     "text": "낯선 이는 청원서보다 서명한 사람들의 주소를 꼼꼼히 읽었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-04-taken",
+      "bond": {
+       "id": "elze",
+       "n": -12,
+       "key": "integrated-e04-elsa-bad",
+       "why": "문서와 청원인 명단을 접근한 자들에게 팔아 위험을…"
+      },
+      "companion": {
+       "id": "elze",
+       "do": "leave"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "서기",
+   "가방은 빼앗겼어도 서명은 살아 있군. 얼른 문부터 걸어요.",
+   "청원서는 다시 쓸 수 있어요. 주소까지 넘겨줬다는 게 문제죠."
+  ]
+ },
+ {
+  "id": "e05",
+  "region": "empire",
+  "order": 5,
+  "title": "하나의 도시 두 신앙",
+  "text": "신전 앞에서는 지그마와 울릭 신도들이 세금 탓을 서로에게 돌린다. 울릭의 대사제는 신전세에 반대할 이유가 충분한데도 공개적으로 침묵한다. 소요를 부추기는 자가 있어도 두 신앙 전체가 교단인 것은 아니다. 모험단은 다친 순례자를 옮기며 누가 실제 폭력을 일으키는지 볼 수 있다.",
+  "bg": "event-empire-inn",
+  "choices": [
+   {
+    "index": 0,
+    "label": "충돌을 막고 상처 입은 양쪽 사람을 구호소로 옮긴다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "thug",
+        "thug"
+       ],
+       "label": "하나의 도시 두 신앙",
+       "background": "battle-town",
+       "win": {
+        "text": "울릭의 늑대 가죽을 두른 사내가 들것 한쪽을 들었다. 반대쪽에서는 지그마의 쌍꼬리 혜성을 단 소년이 제 소매를 찢어 피를 막았다. 두 신전의 부상자 명단에 같은 구조자의 이름이 올랐다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "human": 10
+         },
+         "flag": "e-temple-contacts",
+         "publicDeed": true
+        }
+       },
+       "lose": {
+        "text": "구호소의 덧문이 닫혔다. 부상자들은 서로 다른 신전으로 흩어졌다.",
+        "fx": {
+         "flag": "e05-setback"
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "서로를 고발할 말을 팔아 양쪽에서 보수를 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "두 신전에서 받아 간 말은 저녁이 되자 서로를 고발하는 벽보에 실렸다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-05-taken"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "들것 든 신도",
+   "늑대든 망치든 나중에 따집시다. 지금은 저쪽 손잡이 좀 들어요.",
+   "양쪽 벽보에 내 말이 실렸소. 한쪽에선 내가 울릭 신도라더군."
+  ]
+ },
+ {
+  "id": "e06",
+  "region": "empire",
+  "order": 6,
+  "title": "명예로운 투사의 이상한 말",
+  "text": "디터 슈미데하머는 시민과 거리낌 없이 어울리는 백작의 챔피언이다. 그는 세금 이야기가 나오자 방금까지의 생각과 맞지 않는 찬성 발언을 반복한다. 친구들은 술 때문이라고 넘기지만 루이지 파바로티는 특정 주제에서만 나타나는 이상을 알아본다. 모험단은 그를 무조건 교도라고 몰기보다 도움을 구할 수 있다.",
+  "bg": "event-empire-inn",
+  "choices": [
+   {
+    "index": 0,
+    "label": "루이지에게 관찰한 말을 전하고 디터의 상태를 살펴 달라고 한다.",
+    "align": "G",
+    "ok": {
+     "text": "루이지가 디터의 잔을 치웠다. “백작의 투사가 오늘 누구와 싸웠는지는 다들 아오. 어젯밤 무슨 말을 했는지 들은 사람이 필요하오.”",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "human": 4
+      },
+      "flag": "e-hypnosis-exam"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "투사가 교단원이라는 소문을 팔고 후원 경쟁자의 돈을 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "시합 배당판에서 디터의 이름 옆 숫자가 바뀌었다. 소문을 사 간 후원자는 흐뭇해했다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-06-taken"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "친구에게만 이상을 알리고 투사의 사생활은 공개하지 않는다.",
+    "ok": {
+     "text": "전문 치료의 직접 지원은 늦어지지만 사람을 교도라고 단정하지 않는다.",
+     "fx": {
+      "xp": 20,
+      "flag": "e-dieter-friend-warned"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "투사의 시종",
+   "오늘 몇 합을 버텼는지는 안 물으십니까? 정말 그분 몸을 보러 오셨군요.",
+   "내일 시합표가 바뀌었소. 그 소문 산 자는 이미 돈을 땄겠군."
+  ]
+ },
+ {
+  "id": "e07",
+  "region": "empire",
+  "order": 7,
+  "title": "말하지 않는 법관",
+  "text": "엘제가 조사하던 에를리히는 청원에 공감하면서도 결정을 바꾸지 않는다. 혼자 있을 때는 누군가의 이름을 적었다 지우고 방문객을 빨리 내보낸다. 엘제는 그를 비겁한 공범이라고 단정하려 한다. 모험단은 입을 여는 것 자체가 다른 사람을 위험하게 할 수 있다는 가능성을 말할 수 있다. 백랑의 도시에서 법관을 만나는 데는 진정서 한 장이면 됐다. 단둘이 말을 붙이는 일은 그보다 훨씬 어려웠다.",
+  "bg": "event-empire-inn",
+  "choices": [
+   {
+    "index": 0,
+    "label": "엘제와 함께 에를리히를 압박하지 않고 누가 그를 감시하는지 본다.",
+    "align": "G",
+    "ok": {
+     "text": "법관이 입을 다물 때마다 같은 문 쪽으로 눈길이 갔다. 엘제는 질문 대신 그 문을 지켜봤다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "human": 4
+      },
+      "flag": "e-erlich-pressure",
+      "bond": {
+       "id": "elze",
+       "n": 8,
+       "key": "integrated-e07-elsa-good",
+       "why": "엘제와 함께 에를리히를 압박하지 않고 누가 그를 …"
+      },
+      "companion": {
+       "id": "elze",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "침묵을 유죄로 단정해 경쟁 법관에게 고발 사례금을 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "경쟁 법관이 고발장을 접수했다. 증거란에는 에를리히가 답하지 않았다는 말만 남았다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-07-taken",
+      "bond": {
+       "id": "elze",
+       "n": -10,
+       "key": "integrated-e07-elsa-bad",
+       "why": "침묵을 유죄로 단정해 경쟁 법관에게 고발 사례금을…"
+      },
+      "companion": {
+       "id": "elze",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "청원 서기",
+   "질문을 멈추니까 들리지요? 법관이 입 열 때마다 저 문 뒤에서 의자가 끌려요.",
+   "침묵했다는 죄목이라. 오늘 방청석 전부를 잡아가겠군요."
+  ]
+ },
+ {
+  "id": "e08",
+  "region": "empire",
+  "order": 8,
+  "title": "편지가 없는 서랍",
+  "text": "에마누엘레와 아르울릭의 주변에서 사라진 편지에 관한 소문이 돈다. 모험단은 내용을 훔쳐 읽지 않아도 누군가가 두 사람에게 동시에 압력을 가한다는 것을 알 수 있다. 재상 주변의 약물 공급자와 같은 여자가 거론된다. 누군가 자기 비밀을 숨긴다는 사실과 도시를 카오스에 넘기려 한다는 것은 같은 혐의가 아니다.",
+  "bg": "event-empire-inn",
+  "choices": [
+   {
+    "index": 0,
+    "label": "추문을 팔기보다 협박자가 드나드는 길을 좇는다.",
+    "align": "G",
+    "check": {
+     "skill": "Gossip",
+     "diff": "challenging"
+    },
+    "ok": {
+     "text": "미덴하임의 인쇄공은 아르울릭의 이름을 조판대에 올려놓고 기다렸다. 문밖의 전령을 따라붙자 인쇄기 소리가 등 뒤로 멀어졌다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "human": 4
+      },
+      "flag": "e-blackmail-route",
+      "companion": {
+       "id": "elze",
+       "do": "leave"
+      }
+     }
+    },
+    "fail": {
+     "text": "인쇄소 뒷문에서 전령을 놓쳤다. 새 전단이 나올 때까지 행선지는 알 수 없었다.",
+     "fx": {
+      "flag": "e08-setback",
+      "companion": {
+       "id": "elze",
+       "do": "leave"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "연애 소문을 퍼뜨려 인쇄업자와 경쟁자에게 돈을 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "새 전단이 마르기도 전에 다음 판을 찍겠다는 주문이 들어왔다. 인쇄업자가 선금을 나눠 줬다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-08-taken",
+      "companion": {
+       "id": "elze",
+       "do": "leave"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "인쇄공의 도제",
+   "뒷문을 보세요. 저 사람은 전단 한 장도 안 갖고 인쇄소를 나가요.",
+   "제목은 벌써 짰어요. 사실인지는 몇 부나 찍은 뒤에 물으실 건가요?"
+  ]
+ },
+ {
+  "id": "e09",
+  "region": "empire",
+  "order": 9,
+  "title": "같은 얼굴의 다른 이름",
+  "text": "브룬힐데 클라글리히는 방문하는 곳마다 다른 이름을 쓴다. 재상의 약을 가져온 여자와 법관의 집 주변을 살피는 여자가 같은 사람일 수 있다. 엘제는 그를 곧장 고발하려 하지만 한 번 경고를 주면 인질이 옮겨질 수 있다. 모험단은 사람을 따라갈지 다음 전달 장소를 먼저 지킬지 정한다. 여관 장부에는 제국 은화로 셈한 숙박비와 남의 이름이 나란히 적혀 있었다.",
+  "bg": "event-empire-town",
+  "choices": [
+   {
+    "index": 0,
+    "label": "엘제와 감시 역할을 나누고 하수인의 거처를 찾는다.",
+    "align": "G",
+    "check": {
+     "skill": "Stealth (Urban)",
+     "diff": "challenging"
+    },
+    "ok": {
+     "text": "엘제가 모퉁이에 남고 모험단이 하수인의 뒤를 밟았다. 창문 안에서 다른 이름으로 그를 불렀다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "human": 4
+      },
+      "flag": "e-hideout-unwarned",
+      "bond": {
+       "id": "elze",
+       "n": 8,
+       "key": "integrated-e09-elsa-good",
+       "why": "엘제와 감시 역할을 나누고 하수인의 거처를 찾는다"
+      },
+      "companion": {
+       "id": "elze",
+       "do": "join"
+      }
+     }
+    },
+    "fail": {
+     "text": "하수인이 쇼윈도에 비친 일행을 보고 골목을 바꿨다.",
+     "fx": {
+      "flag": "e09-setback",
+      "companion": {
+       "id": "elze",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "거처를 알려 주는 대가를 받고 추문 당사자에게 먼저 연락한다.",
+    "align": "E",
+    "ok": {
+     "text": "거처를 알려 준 값은 받았다. 골목에 돌아왔을 때는 창문마다 덧문이 닫혀 있었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-09-taken",
+      "bond": {
+       "id": "elze",
+       "n": -12,
+       "key": "integrated-e09-elsa-bad",
+       "why": "거처를 알려 주는 대가를 받고 추문 당사자에게 먼…"
+      },
+      "companion": {
+       "id": "elze",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "사람을 미행하지 않고 전달 장소에서 기다린다.",
+    "ok": {
+     "text": "위장한 여자의 현재 거처 대신 인계 쪽지로 E10을 시작한다.",
+     "fx": {
+      "xp": 20,
+      "flag": "e-transfer-watch",
+      "companion": {
+       "id": "elze",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "골목의 행상",
+   "아까와 다른 이름으로 불렀어요. 그런데도 바로 돌아보더군요.",
+   "주소를 먼저 산 사람이 하나 더 있어요. 당신보다 빨리 갔죠."
+  ]
+ },
+ {
+  "id": "e10",
+  "region": "empire",
+  "order": 10,
+  "title": "아직 오지 않은 아이",
+  "text": "거처에는 작은 새장과 버려진 옷이 있다. 일찍 도착했다면 아이는 아직 이곳에 없고 다른 곳에서 넘겨질 예정이다. 늦게 왔거나 경고했다면 일당이 떠날 채비를 한다. 어느 경우든 불완전하게 탄 쪽지에서 그날 밤의 전달 시각을 알 수 있다. 작은 외투 안감에는 울릭의 늑대 이빨 부적이 꿰매져 있었다. 끈은 아이 손목에나 맞을 만큼 짧았다.",
+  "bg": "event-empire-town",
+  "choices": [
+   {
+    "index": 0,
+    "label": "빠진 사람의 행방을 확인하고 인계 장소에 먼저 간다.",
+    "align": "G",
+    "ok": {
+     "text": "아이 몫으로 싼 작은 꾸러미가 배달 짐에 섞여 있었다. 마차보다 먼저 인계 장소에 닿았다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "human": 4
+      },
+      "flag": "e-reya-transfer"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "금품만 챙기고 인질 정보는 몸값을 낼 사람에게 판다.",
+    "align": "E",
+    "ok": {
+     "text": "작은 외투의 치수를 듣자 구매자가 값을 올렸다. 아이의 행선지도 그에게 넘어갔다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-10-taken"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "마부",
+   "아이 짐은 내 마차에 실렸소. 말 두 번 갈기 전에 따라붙으면 되오.",
+   "그 작은 외투까지 돈으로 쳐 줬습니까?"
+  ]
+ },
+ {
+  "id": "e11",
+  "region": "empire",
+  "order": 11,
+  "title": "레야의 이름",
+  "text": "납치된 아이는 법관 에를리히의 조카 레야다. 일당 중에는 그를 해치려는 사람과 몸값만 받으려던 사람이 섞여 있다. 레야는 풀려나면 삼촌에게 데려가 달라고 요구하며 자기가 무엇을 들었는지 말한다. 엘제는 처음으로 자기의 고발이 아이를 더 위험하게 만들 수도 있었다는 것을 깨닫는다. 레야는 “법관님”이라고 부르겠다던 말을 삼키고 그냥 “삼촌”이라고 했다.",
+  "bg": "event-empire-town",
+  "choices": [
+   {
+    "index": 0,
+    "label": "레야의 탈출을 먼저 확보하고 하수인을 제압한다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "human-swarm",
+        "thug"
+       ],
+       "label": "레야의 이름",
+       "background": "battle-town",
+       "win": {
+        "text": "레야가 열린 문으로 달려 나왔다. 뒤따라 나온 하수인은 길목에서 붙잡혔다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "human": 4
+         },
+         "flag": "e-reya-safe"
+        }
+       },
+       "lose": {
+        "text": "뒷문이 닫혔다. 계단을 뛰어올랐을 때 마차는 이미 골목을 돌고 있었다.",
+        "fx": {
+         "flag": "e11-setback"
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "e-reya-safe": [
+      "e12"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "몸값 장사를 제안하고 아이를 붙잡은 자에게서 몫을 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "운반책이 은화를 반으로 나눴다. 마차 안에서 레야가 삼촌을 불렀다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-11-taken"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "레야의 이웃",
+   "레야야, 이쪽이다. 삼촌 댁까지 내가 문을 열어 둘게.",
+   "삼촌을 부르잖아요. 아이는 당신들끼리 뭘 나눈 건지 아직 몰라요."
+  ]
+ },
+ {
+  "id": "e12",
+  "region": "empire",
+  "order": 12,
+  "title": "침묵이 끝나는 순간",
+  "text": "에를리히가 일행 뒤의 빈 계단을 내려다봤다. “마지막으로 그 애를 본 곳이 어디요?” 책상에는 경비를 부르는 종이 놓여 있었다. 그는 아직 손을 대지 않았다. 미덴하임의 법관이 손을 뻗으면 경비를 부를 수 있었다. 그날 그 짧은 거리가 유난히 멀었다.",
+  "variants": [
+   {
+    "req": "flag:e-reya-safe",
+    "text": "레야가 삼촌에게 달려갔다. 에를리히는 아이를 안으로 들이고 문을 닫았다. “호플리히가 아이 이름을 댔소. 내가 표를 바꾸면 집에 보내 준다고.” 그가 경비를 부르는 종에 손을 얹었다."
+   }
+  ],
+  "bg": "event-empire-town",
+  "choices": [
+   {
+    "index": 0,
+    "label": "에를리히에게 실제 상황을 알리고 백작의 경호를 움직이게 한다.",
+    "align": "G",
+    "ok": {
+     "text": "에를리히가 백작의 방으로 경비를 보냈다. 호플리히의 이름이 처음으로 전갈에 적혔다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "human": 4
+      },
+      "flag": "e-palace-warning",
+      "bond": {
+       "id": "elze",
+       "n": 8,
+       "key": "integrated-e12-elsa-good",
+       "why": "에를리히에게 실제 상황을 알리고 백작의 경호를 움…"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "e-palace-warning": [
+      "e13"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "레야의 상태를 숨겨 법관에게 추가 돈을 요구한다.",
+    "align": "E",
+    "ok": {
+     "text": "법관은 돈주머니를 탁자에 놓았다. 궁전으로 통하는 문은 직접 잠갔다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-12-taken",
+      "bond": {
+       "id": "elze",
+       "n": -12,
+       "key": "integrated-e12-elsa-bad",
+       "why": "레야의 상태를 숨겨 법관에게 추가 돈을 요구한다"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "에를리히",
+   "그대가 여기서 본 일을 전하시오. 내 도장은 전갈 밑에 찍겠소.",
+   "돈은 탁자 위에 있소. 나갈 때 문은 닫아 주시오."
+  ]
+ },
+ {
+  "id": "e13",
+  "region": "empire",
+  "order": 13,
+  "title": "두 명의 백작",
+  "text": "문을 열자 백작이 둘이었다. 한 사람은 바닥에 등을 대고 누웠고 다른 사람이 그 목을 누르고 있었다. 경비병은 둘 사이로 창끝만 옮길 뿐 찌르지 못했다. 토트브링어 가문의 문장 아래서, 똑같은 두 목소리가 제국 경비병들에게 명령을 내렸다.",
+  "variants": [
+   {
+    "req": "flag:e-palace-warning",
+    "text": "에를리히의 전갈을 받은 경비가 안으로 길을 터 줬다. 바닥에 쓰러진 백작의 목을, 똑같은 얼굴의 사내가 조르고 있었다."
+   }
+  ],
+  "bg": "event-empire-town",
+  "choices": [
+   {
+    "index": 0,
+    "label": "백작의 목을 조르는 자에게 달려든다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "doppelganger"
+       ],
+       "label": "두 명의 백작",
+       "background": "battle-town",
+       "win": {
+        "text": "경비들이 괴물의 팔을 벌리는 동안 백작을 끌어냈다. 보리스가 기침하며 공기를 들이켰다. 궁정 경비가 백작을 구해 낸 이들의 이름을 성문에 알렸다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "human": 18
+         },
+         "flag": "e-count-saved",
+         "publicDeed": true
+        }
+       },
+       "lose": {
+        "text": "경비들이 뒤엉켜 쓰러졌다. 백작이 아직 숨을 쉬는지부터 살펴야 했다.",
+        "fx": {
+         "flag": "e13-setback",
+         "next": "e13-rescue"
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "e-count-saved": [
+      "pay-eb2",
+      "relic-e4"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "자기 탈출을 보장하는 대가로 가짜의 도주를 돕는다.",
+    "align": "E",
+    "ok": {
+     "text": "가짜가 비켜 준 문으로 빠져나왔다. 안에서는 여전히 두 사람이 백작의 목소리로 경비를 불렀다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-13-taken"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "범인을 놓치더라도 진짜 백작의 구조에 전념한다.",
+    "check": {
+     "skill": "Heal",
+     "diff": "difficult"
+    },
+    "ok": {
+     "text": "표범 기사들이 도플갱어를 상대하고 모험단은 백작을 루이지에게 인계한다 궁정 경비가 백작을 구해 낸 이들의 이름을 성문에 알렸다.",
+     "fx": {
+      "xp": 20,
+      "flag": "e-count-saved",
+      "rep": {
+       "human": 18
+      },
+      "publicDeed": true
+     }
+    },
+    "fail": {
+     "text": "구조가 늦어지고 실제 백작 사망·정변으로 이어진다",
+     "fx": {
+      "doom": 8,
+      "flag": "e-city-captured"
+     }
+    },
+    "flags_read_elsewhere": {
+     "e-city-captured": [
+      "e17",
+      "pay-ed1"
+     ],
+     "e-count-saved": [
+      "pay-eb2",
+      "relic-e4"
+     ]
+    }
+   }
+  ],
+  "story_replies": [
+   "궁정 경비",
+   "숨을 쉰다! 칼부터 거둬. 백작께 공기를 드려!",
+   "어느 분이 문을 열어 줬는지는 봤어. 이유는 그대가 설명하시오."
+  ]
+ },
+ {
+  "id": "e14",
+  "region": "empire",
+  "order": 14,
+  "title": "죽은 법관의 지시서",
+  "text": "진짜 호플리히의 시체가 숨겨져 있던 궤짝이 발견된다. 도플갱어에게 원본을 없애라고 쓴 지시가 뒤에 남아 있다. 에를리히가 알아보는 필적은 바스마이어의 것이다. 도시가 정변에 넘어간 경로에서는 살아남은 경비가 이 쪽지와 시신 확인서를 모험단에게 반출한다.",
+  "bg": "event-empire-town",
+  "choices": [
+   {
+    "index": 0,
+    "label": "필적과 시신을 함께 확인해 실제 배후를 지목한다.",
+    "align": "LG",
+    "ok": {
+     "text": "서기는 죽은 법관의 필적 두 줄을 창에 비췄다. “미덴하임의 법은 죽어서도 장부에 남지요. 그렇다고 죽은 분이 오늘 명령에 서명하지는 않습니다.”",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "human": 4
+      },
+      "flag": "e-wasmeyer-exposed"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "배후의 이름을 숨겨 주는 값으로 편지를 팔아넘긴다.",
+    "align": "E",
+    "ok": {
+     "text": "편지를 산 사람이 이름이 적힌 귀퉁이부터 불에 댔다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-14-taken"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "궁정 서기",
+   "필체만 보지 마세요. 이 명령 날짜에 서명자는 벌써 죽은 뒤였어요.",
+   "편지를 판 값은 장부에 쓸까요? 아니면 그 이름도 도려낼까요?"
+  ]
+ },
+ {
+  "id": "e15",
+  "region": "empire",
+  "order": 15,
+  "title": "집을 비우는 자",
+  "text": "바스마이어는 계획이 실패했음을 알고 궁전에서 먼저 빠져나갔다. 그의 집에서는 경호원 러크가 전투 마차와 증거 파괴를 준비한다. 모험단은 안의 귀중품보다 성문으로 향할 폭발물을 먼저 확인할 수 있다. 도시가 점령된 경로에서는 이 마차가 세력을 넓힐 연락 수단이 된다. 마차꾼은 통행표의 쌍꼬리 혜성을 엄지로 가린 채 미덴하임 성문을 향해 고삐를 당겼다.",
+  "bg": "event-empire-town",
+  "choices": [
+   {
+    "index": 0,
+    "label": "증거와 폭발물 위치를 확보하며 경호대를 돌파한다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "pit-fighter",
+        "human"
+       ],
+       "label": "집을 비우는 자",
+       "background": "battle-town",
+       "win": {
+        "text": "경호대 뒤에서 심지가 감긴 꾸러미를 찾았다. 마차가 떠나기 전에 위치를 알렸다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "human": 4
+         },
+         "flag": "e-gate-charge-found"
+        }
+       },
+       "lose": {
+        "text": "경호대가 길을 막았다. 마차는 짐을 실은 채 떠났다.",
+        "fx": {
+         "flag": "e15-setback"
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "돈 상자만 챙기고 마차의 출발을 눈감아 준다.",
+    "align": "E",
+    "ok": {
+     "text": "묵직한 돈 상자를 내려 주고 마차는 그대로 떠났다. 바퀴 자국은 다리 쪽으로 이어졌다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-15-taken"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "교량 경비",
+   "마차 밑을 봐! 저건 봇짐 끈이 아니라 심지야.",
+   "상자가 그렇게 무거웠나? 마차가 떠나는데 아무도 손을 못 쓰더군."
+  ]
+ },
+ {
+  "id": "e16",
+  "region": "empire",
+  "order": 16,
+  "title": "고가교의 끝",
+  "text": "바스마이어는 성문과 고가교를 무너뜨려 추격을 끊으려 한다. 모험단에게는 그를 잡으려 달려갈 기회와 남은 사람을 뒤로 물릴 기회가 있다. 그의 패배가 보라색 손 전체의 소멸을 뜻하지는 않는다. 이 밤의 진실을 어떻게 남기느냐가 다음 도시와의 관계를 결정한다. 울릭 신전의 종이 울렸다. 고가교를 달리는 수레바퀴 때문에 몇 번 울렸는지는 아무도 세지 못했다.",
+  "bg": "event-empire-town",
+  "choices": [
+   {
+    "index": 0,
+    "label": "교량과 사람을 지키며 바스마이어의 도주를 저지한다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "ph-magus",
+        "pit-fighter"
+       ],
+       "label": "고가교의 끝",
+       "background": "battle-town",
+       "win": {
+        "text": "교량 위에서 경호대가 무너졌다. 마지막 수레가 빠져나갈 때까지 다리는 버텼다. 다리를 건넌 수레꾼들이 다음 장터에서 교량을 지킨 모험단 이야기를 꺼냈다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "human": 14
+         },
+         "flag": "e-throne-plot-ended",
+         "companion": {
+          "id": "elze",
+          "do": "leave"
+         },
+         "nextAll": [
+          {
+           "req": [
+            "recruit:elze",
+            {
+             "any": [
+              "flag:e-reya-safe",
+              "flag:e-reya-transfer"
+             ]
+            }
+           ],
+           "id": "offer-elze"
+          }
+         ],
+         "publicDeed": true
+        }
+       },
+       "lose": {
+        "text": "경호원들이 다리 입구를 틀어막았다. 건너편에서 말발굽 소리가 멀어졌다.",
+        "fx": {
+         "flag": "e16-setback",
+         "companion": {
+          "id": "elze",
+          "do": "leave"
+         },
+         "nextAll": [
+          {
+           "req": [
+            "recruit:elze",
+            {
+             "any": [
+              "flag:e-reya-safe",
+              "flag:e-reya-transfer"
+             ]
+            }
+           ],
+           "id": "offer-elze"
+          }
+         ]
+        }
+       },
+       "vary": [
+        {
+         "req": "flag:e-gate-charge-found",
+         "drop": [
+          "pit-fighter"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "경호원과 거래해 자신의 통행과 전리품만 보장받는다.",
+    "align": "E",
+    "ok": {
+     "text": "경호원이 통행증을 내밀었다. 그 종이로 건널 수 있는 사람은 모험단뿐이었다.",
+     "fx": {
+      "gold": 35,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-16-taken",
+      "companion": {
+       "id": "elze",
+       "do": "leave"
+      },
+      "nextAll": [
+       {
+        "req": [
+         "recruit:elze",
+         {
+          "any": [
+           "flag:e-reya-safe",
+           "flag:e-reya-transfer"
+          ]
+         }
+        ],
+        "id": "offer-elze"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "배신자 추격을 접고 성문 폭약 제거에 힘을 보탠다.",
+    "ok": {
+     "text": "바스마이어의 도주를 허용하되 고가교와 민간 통행을 보존한다.",
+     "fx": {
+      "xp": 20,
+      "flag": "e-throne-plot-ended",
+      "companion": {
+       "id": "elze",
+       "do": "leave"
+      },
+      "nextAll": [
+       {
+        "req": [
+         "recruit:elze",
+         {
+          "any": [
+           "flag:e-reya-safe",
+           "flag:e-reya-transfer"
+          ]
+         }
+        ],
+        "id": "offer-elze"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "수레꾼",
+   "교각이 버텼어. 말을 풀지 마시오, 뒤의 수레까지 끌어야 하오.",
+   "통행증 한 장으로 그대 짐만 건너는군. 뒤는 돌아보지 마시오."
+  ]
+ },
+ {
+  "id": "e17",
+  "region": "empire",
+  "order": 17,
+  "title": "돌아오지 않는 어선",
+  "text": "북쪽 포구에서 온 전령이 성문에서 말을 갈아탔다. 경비가 모험단을 불렀다. 병사 마르텐 볼프는 편지를 펴기 전에 돌아온 배의 명부부터 찾았다. 어선 몇 척이 짐도 없이 돌아왔고 일부 선원은 사라졌다고 한다. 마르텐은 이를 곧장 대침공으로 부르기보다 해안 사람들의 행방부터 확인하려 한다. 그는 모험단에게 정찰을 돕는 동안만 함께하자고 제안한다.",
+  "variants": [
+   {
+    "req": "flag:e-city-captured",
+    "text": "전령은 미덴하임으로 들어가지 못하고 피란민의 천막 앞에서 말을 세웠다. 병사 마르텐 볼프가 빈 상자를 뒤집어 그 위에 선원 명부를 폈다. 어선 몇 척이 짐도 없이 돌아왔고 일부 선원은 사라졌다고 한다. 마르텐은 이를 곧장 대침공으로 부르기보다 해안 사람들의 행방부터 확인하려 한다. 그는 모험단에게 정찰을 돕는 동안만 함께하자고 제안한다."
+   }
+  ],
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "마르텐과 사라진 사람과 배의 흔적을 조사한다.",
+    "align": "G",
+    "ok": {
+     "text": "마르텐이 빈 계류 고리를 하나씩 짚었다. 없어진 배의 수와 돌아오지 않은 집의 수가 맞았다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "human": 4
+      },
+      "flag": "e-coast-scouts",
+      "bond": {
+       "id": "marten",
+       "n": 8,
+       "key": "integrated-e17-marten-good",
+       "why": "마르텐과 사라진 사람과 배의 흔적을 조사한다"
+      },
+      "companion": {
+       "id": "marten",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "어선의 무기 구매 자금을 상인에게 빼돌리고 수수료를 받는다.",
+    "align": "E",
+    "ok": {
+     "text": "상인은 무기 대금을 받고 수수료를 떼 줬다. 어선에는 빈 거치대만 남았다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-17-taken",
+      "bond": {
+       "id": "marten",
+       "n": -10,
+       "key": "integrated-e17-marten-bad",
+       "why": "어선의 무기 구매 자금을 상인에게 빼돌리고 수수료…"
+      },
+      "companion": {
+       "id": "marten",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "포구의 어부",
+   "배 이름을 불러 봐요. 돌아온 집에선 내가 대답할 테니.",
+   "거치대에 걸 작살은 어디 있죠? 돈이 떠난 날은 우리도 압니다."
+  ]
+ },
+ {
+  "id": "e18",
+  "region": "empire",
+  "order": 18,
+  "title": "배보다 먼저 온 약탈자",
+  "text": "바닷길에만 눈을 두면 숲을 돌아오는 약탈대를 놓친다. 마르텐은 해안 주민이 비운 집에서 불이 켜진 것을 발견한다. 적은 귀중품을 싣는 대신 말과 길 안내를 구하고 있다. 정찰군을 잡으면 침공군이 무엇을 찾는지 알 수 있다. 노스카 약탈자들이 모래에 끌어 올린 배는 뱃머리를 바다 쪽에 두고 있었다. 언제든 달아날 채비였다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "마르텐의 정찰을 믿고 돌아오는 길부터 막는다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "norse-raider",
+        "norse-raider"
+       ],
+       "label": "배보다 먼저 온 약탈자",
+       "background": "battle-coast",
+       "win": {
+        "text": "정찰대의 신호에 맞춰 귀환로를 막았다. 적은 올라온 길을 도로 쓰지 못했다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "human": 4
+         },
+         "flag": "e-norse-route",
+         "bond": {
+          "id": "marten",
+          "n": 8,
+          "key": "integrated-e18-marten-good",
+          "why": "마르텐의 정찰을 믿고 돌아오는 길부터 막는다"
+         }
+        }
+       },
+       "lose": {
+        "text": "정찰대가 돌아오기 전에 포위가 풀렸다. 강가에 빈 배만 남았다.",
+        "fx": {
+         "flag": "e18-setback"
+        }
+       }
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "정찰 위치를 팔고 주민들의 남은 말을 싸게 매입한다.",
+    "align": "E",
+    "ok": {
+     "text": "정찰병들이 숨은 곳을 알려 주고 말을 사들였다. 주민 가운데 값을 흥정할 사람은 없었다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-18-taken",
+      "bond": {
+       "id": "marten",
+       "n": -10,
+       "key": "integrated-e18-marten-bad",
+       "why": "정찰 위치를 팔고 주민들의 남은 말을 싸게 매입한다"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "정찰병",
+   "저놈들 배는 물때를 기다려야 해. 돌아가는 길부터 막자는 말이 맞았소.",
+   "내가 엎드려 있던 둔덕을 죄다 알더군. 말값은 잘 받았소?"
+  ]
+ },
+ {
+  "id": "e19",
+  "region": "empire",
+  "order": 19,
+  "title": "군대가 될 사람들",
+  "text": "방어 책임자는 마을 사람들에게 성채 안으로 들어오라고 명령한다. 주민들이 떠나면 군량과 작은 배도 남겨야 한다. 마르텐은 명령이 옳다고 생각하면서도 주민의 마지막 재산을 군이 공짜로 가져가는 데 반대한다. 엘제는 궁정 사건 뒤 얻은 인맥으로 임시 징발 조건을 세울 수 있다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "징발 대상을 공개하고 귀환·배상 약속을 남긴다.",
+    "align": "G",
+    "req": "gold>=15",
+    "ok": {
+     "text": "병참 서기는 징발표를 두 장씩 찢었다. 한 장은 제국군 장부에, 다른 한 장은 배 주인의 손에 남았다. “도장 보이죠? 이게 없으면 전쟁 끝나도 못 받습니다.”",
+     "fx": {
+      "xp": 25,
+      "gold": -15,
+      "rep": {
+       "human": 4
+      },
+      "flag": "e-civilian-muster",
+      "bond": [
+       {
+        "id": "marten",
+        "n": 8,
+        "key": "integrated-e19-marten-good",
+        "why": "징발 대상을 공개하고 귀환·배상 약속을 남긴다"
+       },
+       {
+        "id": "elze",
+        "n": 5,
+        "key": "integrated-e19-elsa-good",
+        "why": "징발 대상을 공개하고 귀환·배상 약속을 남긴다"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {
+     "e-civilian-muster": [
+      "pay-eb1",
+      "relic-e4"
+     ]
+    }
+   },
+   {
+    "index": 1,
+    "label": "주민의 배를 낮은 값에 사들여 군에 되판다.",
+    "align": "E",
+    "ok": {
+     "text": "군의 매입 장부에 적힌 값은 아침에 어부에게 준 돈보다 훨씬 컸다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-19-taken",
+      "bond": [
+       {
+        "id": "marten",
+        "n": -10,
+        "key": "integrated-e19-marten-bad",
+        "why": "주민의 배를 낮은 값에 사들여 군에 되판다"
+       },
+       {
+        "id": "elze",
+        "n": -8,
+        "key": "integrated-e19-elsa-bad",
+        "why": "주민의 배를 낮은 값에 사들여 군에 되판다"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "현금을 보태는 대신 징발 대상과 약속의 공개만 맡는다.",
+    "ok": {
+     "text": "재산 손실을 없애지는 못하지만 군의 강탈과 사적 되팔기를 구분한다.",
+     "fx": {
+      "xp": 20,
+      "flag": "e-muster-record"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "배 주인",
+   "징발표 반쪽은 내 거요. 제국이 내 배를 잊어도 이건 남겠지.",
+   "아침에 판 내 배가 점심에 군함 값이 되었군."
+  ]
+ },
+ {
+  "id": "e20",
+  "region": "empire",
+  "order": 20,
+  "title": "돌아가는 임무",
+  "text": "정찰 결과 약탈대 뒤에서 더 큰 선단이 모이고 있다는 사실이 드러난다. 노스카인들은 각자의 신과 전리품, 지휘자의 야심 때문에 모였다. 검은 돛의 아스바르라는 지휘자는 약탈 뒤 돌아가기보다 항구를 겨울 거점으로 삼으려 한다. 그들 전부가 미덴하임 교단의 명령을 받는 것은 아니다. 마르텐은 보고를 위해 돌아가고 모험단에게 다음 방어에서 다시 만나자고 한다. 제국군 지도 위에 비어 있는 해안이 넓었다. 정찰병 하나가 그 공백을 손가락으로 다 가릴 수는 없었다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "확인된 항로와 불확실한 규모를 구분해 방어군에 보고한다.",
+    "align": "G",
+    "ok": {
+     "text": "마르텐은 확인한 항로에만 잉크를 썼다. 적의 숫자를 묻자 지휘관 앞에서도 모른다고 답했다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "human": 4
+      },
+      "flag": "e-invasion-warning",
+      "companion": {
+       "id": "marten",
+       "do": "leave"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "위협을 부풀려 긴급 조달 보수를 챙긴다.",
+    "align": "E",
+    "ok": {
+     "text": "보고를 들은 병참관이 긴급 조달에 서명했다. 계약서 첫 줄에는 모험단의 이름이 있었다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-20-taken",
+      "companion": {
+       "id": "marten",
+       "do": "leave"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "제국군 병참관",
+   "확인한 돛만 먹으로 칠하시오. 빈 바다는 내가 직접 설명하리다.",
+   "그 많은 배를 누가 봤소? 계약서에만 선단이 떠 있군."
+  ]
+ },
+ {
+  "id": "e21",
+  "region": "empire",
+  "order": 21,
+  "title": "다시 세우는 봉화",
+  "text": "전초의 봉화가 꺼지고 정찰대의 귀환로가 끊긴다. 돌아온 마르텐은 선단보다 먼저 연락선을 지키지 못하면 병력이 각개 격파된다고 설명한다. 이전에 확보한 내륙 길이 있으면 빠른 우회가 가능하다. 모험단은 주력군이 도착할 때까지 봉화를 지켜야 한다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "마르텐과 봉화를 되살려 흩어진 수비대를 연결한다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "norse-raider",
+        "chaos-warrior"
+       ],
+       "label": "다시 세우는 봉화",
+       "background": "battle-town",
+       "win": {
+        "text": "노스카의 약탈선이 보이던 강어귀에서 첫 불이 올랐다. 맞은편 초소가 답하자 주둔군 나팔수가 비로소 입술에 피를 닦았다. 봉화지기들이 이튿날 점호에서 누가 불을 되살렸는지 증언했다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "human": 10
+         },
+         "flag": "e-beacons-lit",
+         "bond": {
+          "id": "marten",
+          "n": 8,
+          "key": "integrated-e21-marten-good",
+          "why": "마르텐과 봉화를 되살려 흩어진 수비대를 연결한다"
+         },
+         "publicDeed": true
+        }
+       },
+       "lose": {
+        "text": "기름이 바닥에 쏟아졌다. 강 건너 수비대는 어둠 속에서 신호를 기다렸다.",
+        "fx": {
+         "flag": "e21-setback"
+        }
+       },
+       "vary": [
+        {
+         "req": "flag:e-norse-route",
+         "drop": [
+          "norse-raider"
+         ]
+        }
+       ]
+      },
+      "companion": {
+       "id": "marten",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "봉화용 기름을 전쟁 상인에게 팔고 안전한 길로 빠진다.",
+    "align": "E",
+    "ok": {
+     "text": "기름통을 넘겨준 뒤 어둠 속에서 길을 잡았다. 강 건너 봉화에도 끝내 불이 오르지 않았다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-21-taken",
+      "bond": {
+       "id": "marten",
+       "n": -12,
+       "key": "integrated-e21-marten-bad",
+       "why": "봉화용 기름을 전쟁 상인에게 팔고 안전한 길로 빠…"
+      },
+      "companion": {
+       "id": "marten",
+       "do": "join"
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "봉화지기",
+   "건너편 불 보이오? 내 동생이 저 망루에 서 있소.",
+   "우리 등잔 기름 냄새가 저 상인 수레에서 나는데."
+  ]
+ },
+ {
+  "id": "e22",
+  "region": "empire",
+  "order": 22,
+  "title": "누구를 성 안에 들일까",
+  "text": "적의 전위가 보이는데 성문 앞에는 피난민과 군수 수레가 함께 몰린다. 지휘관은 무기를 먼저 들여오라고 하지만 사람을 밀어내면 협력하던 마을 전체가 등을 돌린다. 마르텐은 문을 한 번 더 열면 자기 부대가 위험하다는 사실도 안다. 모험단은 물자를 버리고도 사람을 받을지, 더 위험한 측문을 지킬지 선택할 수 있다. 성문 안팎에서 같은 지그마 기도문이 들렸다. 문밖의 목소리에는 어린애들이 더 많았다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "군수품 일부를 포기하고 피난민이 들어올 시간을 번다.",
+    "align": "G",
+    "check": {
+     "skill": "Leadership",
+     "diff": "difficult",
+     "alt": {
+      "req": {
+       "any": [
+        "flag:e-beacons-lit",
+        "flag:e-civilian-muster"
+       ]
+      },
+      "diff": "challenging"
+     }
+    },
+    "ok": {
+     "text": "군량 수레를 옆으로 밀어 길을 냈다. 마지막 아이가 지나간 뒤 문을 닫았다. 피난민들이 성문 안에서 자기들을 기다려 준 사람들의 이름을 물었다.",
+     "fx": {
+      "xp": 25,
+      "rep": {
+       "human": 12
+      },
+      "flag": "e-refugees-in",
+      "bond": {
+       "id": "marten",
+       "n": 8,
+       "key": "integrated-e22-marten-good",
+       "why": "군수품 일부를 포기하고 피난민이 들어올 시간을 번다"
+      },
+      "publicDeed": true
+     }
+    },
+    "fail": {
+     "text": "문지기가 호각을 듣지 못했다. 군량 수레 사이로 피난민을 한 줄씩 들여보냈다.",
+     "fx": {
+      "flag": "e22-setback"
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "문을 닫고 남겨진 물자의 매입권을 챙긴다.",
+    "align": "E",
+    "ok": {
+     "text": "빗장이 내려오자 문밖에 남은 짐의 매입권이 팔렸다. 모험단이 첫 장을 샀다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-22-taken",
+      "bond": {
+       "id": "marten",
+       "n": -12,
+       "key": "integrated-e22-marten-bad",
+       "why": "문을 닫고 남겨진 물자의 매입권을 챙긴다"
+      }
+     }
+    },
+    "flags_read_elsewhere": {
+     "e-22-taken": [
+      "pay-ed2"
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "label": "성문을 열지 않고 측문과 도선으로 피난민을 분산한다.",
+    "ok": {
+     "text": "군수품 손실은 적지만, 모험단이 위험한 측면을 맡느라 다음 싸움에 적이 하나 더 붙는다.",
+     "fx": {
+      "xp": 20,
+      "flag": "e-side-gate"
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "피난민",
+   "손잡이에서 손 떼도 되나요? 우리 막내 발이 아직 문턱 위예요.",
+   "문밖 수레엔 짐만 있는 게 아니오. 제발 한 번만 내다보시오."
+  ]
+ },
+ {
+  "id": "e23",
+  "region": "empire",
+  "order": 23,
+  "title": "깃발이 꺾이기 전에",
+  "text": "카오스 워리어들이 성문 옆 약한 방어선을 노린다. 주력군은 다른 전선에서 싸우며 모험단은 이 작은 돌파구를 막아야 한다. 봉화와 피난이 성공했다면 수비대가 측면을 지킨다. 그렇지 않으면 모험단이 적을 더 오래 붙들어야 한다. 제국 보병의 북소리가 끊겼다. 줄이 무너지기 전에 누군가 다시 박자를 잡아야 했다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "돌파구를 지키며 주력군이 재정렬할 시간을 번다.",
+    "align": "G",
+    "ok": {
+     "text": "",
+     "fx": {
+      "fight": {
+       "enemies": [
+        "chaos-warrior",
+        "chaos-warrior"
+       ],
+       "label": "깃발이 꺾이기 전에",
+       "background": "battle-town",
+       "win": {
+        "text": "방패를 맞댄 사이 흩어진 병사들이 다시 대열을 갖췄다. 뒤에서 교대를 알리는 뿔피리가 울렸다. 돌파구에서 돌아온 병사들이 연대기를 쓰는 서기 앞에 줄을 섰다.",
+        "fx": {
+         "xp": 30,
+         "rep": {
+          "human": 12
+         },
+         "flag": "e-defence-held",
+         "publicDeed": true
+        }
+       },
+       "lose": {
+        "text": "방패 사이가 벌어졌다. 흩어진 병사들은 각자 성문으로 뛰었다.",
+        "fx": {
+         "flag": "e23-setback",
+         "doom": 8
+        }
+       },
+       "vary": [
+        {
+         "req": "flag:e22-setback",
+         "add": [
+          "human-swarm"
+         ]
+        },
+        {
+         "req": "flag:e-side-gate",
+         "add": [
+          "human"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "수비대에 위험을 떠넘기고 군량을 챙겨 떠난다.",
+    "align": "E",
+    "ok": {
+     "text": "뒤에서 수비대의 뿔피리가 울릴 때 모험단은 이미 군량 수레를 끌고 고개를 넘고 있었다.",
+     "fx": {
+      "gold": 40,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-23-taken",
+      "doom": 8
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "제국 보병",
+   "깃발이 다시 섰소. 이제 우리 연대가 어디 붙었는지 보이오.",
+   "군량을 지키러 간다더니 수레가 왜 우리와 반대로 가지?"
+  ]
+ },
+ {
+  "id": "e24",
+  "region": "empire",
+  "order": 24,
+  "title": "더 큰 싸움의 이름",
+  "text": "주력군은 버틴 성채를 거점으로 다음 공세를 준비한다. 방어가 무너졌다면 후방 집결지에서 흩어진 병력과 민간인을 다시 모은다. 마르텐은 정찰 임무가 끝나도 남을 이유를 찾았지만 모험단의 결정을 대신하지 않는다. 엘제는 궁정에서 얻은 신뢰를 어디에 쓸지 묻는다. 미덴하임에서 가져온 명부 마지막 장에 북쪽 포구의 전사자 이름까지 이어졌다.",
+  "bg": "event-road",
+  "choices": [
+   {
+    "index": 0,
+    "label": "개인 보수 일부를 피해자에게 남기고 동료와 다음 길을 정한다.",
+    "align": "G",
+    "ok": {
+     "text": "보수에서 부상자들의 치료비를 먼저 덜었다. 남은 돈을 세며 다음에 갈 길을 의논했다.",
+     "fx": {
+      "xp": 25,
+      "gold": 15,
+      "rep": {
+       "human": 5
+      },
+      "flag": "e-main-complete",
+      "companion": {
+       "id": "marten",
+       "do": "leave"
+      },
+      "nextAll": [
+       {
+        "req": [
+         "recruit:marten"
+        ],
+        "id": "offer-marten"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 1,
+    "label": "후퇴하는 주민의 재산을 헐값에 사들여 이익을 얻는다.",
+    "align": "E",
+    "ok": {
+     "text": "피난민들은 수레에 싣지 못할 살림을 길가에 펼쳤다. 그날은 누구도 값을 올려 부르지 않았다.",
+     "fx": {
+      "gold": 60,
+      "rep": {
+       "human": -5
+      },
+      "flag": "e-24-taken",
+      "companion": {
+       "id": "marten",
+       "do": "leave"
+      },
+      "nextAll": [
+       {
+        "req": [
+         "recruit:marten"
+        ],
+        "id": "offer-marten"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {}
+   },
+   {
+    "index": 2,
+    "label": "약속된 보수를 받고 마르텐의 임무 해제를 기다린다.",
+    "ok": {
+     "text": "동료의 몫과 자발적 동행을 따로 정리한다.",
+     "fx": {
+      "xp": 20,
+      "gold": 30,
+      "flag": "e-main-complete",
+      "companion": {
+       "id": "marten",
+       "do": "leave"
+      },
+      "nextAll": [
+       {
+        "req": [
+         "recruit:marten"
+        ],
+        "id": "offer-marten"
+       }
+      ]
+     }
+    },
+    "flags_read_elsewhere": {}
+   }
+  ],
+  "story_replies": [
+   "야전 치료사",
+   "삯은 받았어요. 이제 이름 모르는 저 병사도 똑같이 꿰매 줄 수 있겠네요.",
+   "피난길에 쓸어 담은 살림이군요. 요람까지 팔 수 있는 장터는 어디죠?"
+  ]
+ }
+]
