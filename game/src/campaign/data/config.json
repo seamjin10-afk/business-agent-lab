@@ -122,13 +122,13 @@
     ]
   },
   "growth": {
-    "_note": "user 2026-12-10: XP buys only the career's main characteristics; every such purchase also grants one random talent of the career (levels reached so far), free. talentRanks: a talent already held can come again while the rules allow another rank (Strike Mighty Blow up to SB, etc.). perBuy: talents per step by career level. order newest: the current level before the lower ones. ahead 1: when the levels reached hold nothing new, the next level gives one (its talents are learned while still on the level below), and only then do ranks rise. any: the choices for career talents written as (Any One)",
+    "_note": "user 2026-12-10: XP buys only the career's main characteristics; every such purchase also grants one random talent of the career (levels reached so far), free. talentRanks: a talent already held can come again while the rules allow another rank (Strike Mighty Blow up to SB, etc.). perBuy: talents per step by career level. order newest: the current level before the lower ones. ahead: levels above the current one that may give a talent (0: none, user 2026-12-10). giftTracker: a gifted talent fills one promotion tracker slot, as a talent bought inside the career does. any: the choices for career talents written as (Any One)",
     "talentPerStat": true,
     "talentRanks": true,
     "perBuy": [1, 1, 1, 1],
     "order": "newest",
-    "ahead": 1,
-    "giftTracker": false,
+    "ahead": 0,
+    "giftTracker": true,
     "any": {
       "Etiquette": ["Criminals", "Cultists", "Guilders", "Nobles", "Scholars", "Servants", "Soldiers"],
       "Fearless": ["Beasts", "Criminals", "Outlaws", "Undead", "Witches", "Greenskins"],
