@@ -48,12 +48,19 @@ export function ownedItems(state) {
   });
   (state.customItems || []).forEach(item => rows.push({ key: item.id, name: item.name, source: item.questReward ? "퀘스트 보상" : item.magicalArtifact ? "마법 유물 제작" : "사용자 제작", item }));
   const sold = new Set(state.sold || []);   // sold in the campaign: gone, but keys stay put (runes and equipment are keyed by row)
-  return rows.filter(row => !sold.has(row.key)).map(row => ({
-    ...row,
-    item: row.item?.magicalArtifact ? row.item : (all.find(x => x.id === state.itemSpecs[row.key]) || row.item),
-    equipped: state.equipped.includes(row.key),
-    runes: (state.runeItems[row.key] || []).map(n => RUNES.find(r => r.No === n)).filter(Boolean),
-  }));
+  return rows.filter(row => !sold.has(row.key)).map(row => {
+    const item = row.item?.magicalArtifact ? row.item : (all.find(x => x.id === state.itemSpecs[row.key]) || row.item);
+    const runes = (state.runeItems[row.key] || []).map(n => RUNES.find(r => r.No === n)).filter(Boolean);
+    const grade = itemGrade(runes.length, item?.magicalArtifact?.abilities?.length || 0);
+    return { ...row, item: grade && item ? { ...item, name: `${grade} ${item.name}`, baseName: item.name, grade } : item, equipped: state.equipped.includes(row.key), runes };
+  });
+}
+
+/** A rune-engraved or magical item's grade, put before its name so like items can be told apart (user 2026-12-10):
+ *  runes 1–2 수작 · 3 명작 · 4 걸작; magic effects 1 수작 · 2 명작 · 3 or more 걸작; the higher of the two. */
+export function itemGrade(runes, magic) {
+  const r = runes >= 4 ? 3 : runes === 3 ? 2 : runes >= 1 ? 1 : 0, m = Math.min(3, magic || 0);
+  return ["", "수작", "명작", "걸작"][Math.max(r, m)];
 }
 
 const apOf = row => {

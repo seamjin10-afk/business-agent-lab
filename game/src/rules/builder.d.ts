@@ -14,3 +14,4 @@ export function isShield(row: any): boolean;
 export function isTwoHanded(row: any): boolean;
 export function isRangedRow(row: any): boolean;
 export function transferItem(from: any, to: any, key: string): string;
+export function itemGrade(runes: number, magic: number): string;
