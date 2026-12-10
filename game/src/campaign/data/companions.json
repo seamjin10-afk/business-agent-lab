@@ -1,7 +1,7 @@
 {
   "_note": "퀘스트 동료. 자유 영입 없음: 사건의 fx.companion으로 만나고(meet) 임시 합류(join)·이탈(leave)하며, 정식 합류는 offer 사건에서만. bond(호감)는 0~100, 화면에는 말로만 표시. 수치는 임시값.",
   "bond": {
-    "start": 30,
+    "start": 10,
     "offer": 60,
     "words": [
       [
@@ -20,7 +20,9 @@
         70,
         "깊은 신뢰"
       ]
-    ]
+    ],
+    "perfect": 103,
+    "_perfect": "user 2026-12-10: start 10 (romance will need 70); each companion's bond gains are scaled so that every bond scene chosen their way ends at about 103 (cap 100)"
   },
   "supportBonus": {
     "per": 5,
@@ -72,17 +74,17 @@
       "about": "푸른 기병 갑옷과 길게 솟은 엘프식 투구. 전과를 원하지만 무능한 사람 취급은 더 싫어한다. “위험을 숨기지 마. 택할지는 내가 정한다.”",
       "region": "ulthuan",
       "recruit": {
-        "_note": "드래곤 프린스: 주인공이 하이 엘프가 아니면 모든 관계 장면을 완벽히 거쳐야 겨우 합류 (통합본 최대 70)",
+        "_note": "드래곤 프린스: 주인공이 하이 엘프가 아니면 모든 관계 장면을 완벽히 거쳐야 겨우 합류 (통합본 최대 70) (2026-12-10: 70/70/40 → 45/45/20, 시작 관계도 30 → 10)",
         "normal": {
-          "bond": 70,
+          "bond": 45,
           "slips": 0
         },
         "elfParty": {
-          "bond": 70,
+          "bond": 45,
           "slips": 0
         },
         "elfHero": {
-          "bond": 40,
+          "bond": 20,
           "slips": 3
         }
       },
@@ -145,17 +147,17 @@
     }
   },
   "recruit": {
-    "_note": "정식 합류: 관계도 bond 이상, 메인에서 그 지역 종족 평판(울수안 엘프·제국 인간·카라즈 드워프)을 깎은 선택 횟수 slips 이하. 주인공이 하이 엘프면 elfHero, 파티에 하이 엘프가 있으면 elfParty.",
+    "_note": "정식 합류: 관계도 bond 이상, 메인에서 그 지역 종족 평판(울수안 엘프·제국 인간·카라즈 드워프)을 깎은 선택 횟수 slips 이하. 주인공이 하이 엘프면 elfHero, 파티에 하이 엘프가 있으면 elfParty. (2026-12-10 사용자: 호감도가 보수적으로 오르는 대신 기준을 낮춤 60/55/45 → 35/30/25 (시작 관계도 30 → 10), 평판 실수 0/1/3 → 1/2/3)",
     "normal": {
-      "bond": 60,
-      "slips": 0
-    },
-    "elfParty": {
-      "bond": 55,
+      "bond": 35,
       "slips": 1
     },
+    "elfParty": {
+      "bond": 30,
+      "slips": 2
+    },
     "elfHero": {
-      "bond": 45,
+      "bond": 25,
       "slips": 3
     }
   }

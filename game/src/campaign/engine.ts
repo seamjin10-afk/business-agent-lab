@@ -905,7 +905,7 @@ function shiftAlign(run: Run, a: Align): string[] {
     if (m.hero) continue;
     const dot = a.law * m.align.law + a.good * m.align.good;
     if (!dot) continue;
-    m.trust = clamp(m.trust + dot * A.trustStep, 0, A.trustMax);
+    m.trust = clamp(m.trust + dot * (dot > 0 ? A.trustGain ?? A.trustStep : A.trustLoss ?? A.trustStep), 0, A.trustMax);   // conservative rise (2026-12-10)
     chips.push(`${nameOf(m)} 신뢰 ${dot > 0 ? "▲" : "▼"}`);
     if (m.trust <= A.leaveAt) {
       run.members = run.members.filter(x => x !== m);
@@ -1154,13 +1154,13 @@ export function recruitInfo(run: Run, id: string): { ok: boolean; bond: number; 
     : run.members.some(m => !m.hero && !m.temp && m.companion !== id && m.state.species === folk) ? "elfParty" : "normal";
   const tier = d?.recruit?.[key] ?? R[key];   // a companion may set its own bar (Kaela, a Dragon Prince)
   const slips = Number(run.flags[`slip-${d?.region ?? "ulthuan"}`] || 0), bond = run.companions?.[id]?.bond ?? 0;
-  return { ok: bond >= tier.bond && slips <= tier.slips, bond, needBond: tier.bond, slips, maxSlips: tier.slips, eased: key === "normal" ? "" : key === "elfHero" ? "같은 종족 주인공" : "같은 종족 단원" };
+  return { ok: bond >= tier.bond && slips <= tier.slips, bond: Math.floor(bond), needBond: tier.bond, slips, maxSlips: tier.slips, eased: key === "normal" ? "" : key === "elfHero" ? "같은 종족 주인공" : "같은 종족 단원" };
 }
 /** A member's affinity toward the hero, 0-100: a quest companion's bond, an ordinary member's trust (alignment). */
 export function affinityOf(run: Run, m: Member): { n: number; word: string; kind: "bond" | "trust" } | null {
   if (m.hero) return null;
-  if (m.companion) { const n = run.companions?.[m.companion]?.bond ?? 0; return { n, word: bondWord(n), kind: "bond" }; }
-  const n = m.trust ?? 0; return { n, word: n >= 75 ? "깊은 신뢰" : n >= 50 ? "신뢰" : n >= 25 ? "불만" : "떠나기 직전", kind: "trust" };
+  if (m.companion) { const n = Math.floor(run.companions?.[m.companion]?.bond ?? 0); return { n, word: bondWord(n), kind: "bond" }; }
+  const n = Math.floor(m.trust ?? 0); return { n, word: n < 10 ? "떠나기 직전" : bondWord(n), kind: "trust" };   // same words as a companion's bond (경계 · 협력 · 신뢰 · 깊은 신뢰)
 }
 
 function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): FightRequest | null {
@@ -1964,6 +1964,19 @@ function regionTemps(run: Run): string[] {
 }
 
 /** A bond change tied to one concrete deed; the same deed never counts twice. */
+/** Per companion: the most bond every scene can give (the best choice of each), and the scale that brings a perfect
+ *  run to companions.json bond.perfect (user 2026-12-10: reaching 100 takes nearly every choice their way). */
+const BOND_SCALE: Record<string, number> = (() => {
+  const gains: Record<string, number> = {}, of = (fx: any): any[] => !fx ? [] : [...[fx.bond ?? []].flat(), ...of(fx.fight?.win?.fx), ...of(fx.fight?.lose?.fx)];
+  for (const e of EVENTS as any[]) {
+    const best: Record<string, number> = {};
+    for (const c of e.choices ?? []) for (const o of [c.ok, c.fail]) for (const b of of(o?.fx)) best[b.id] = Math.max(best[b.id] ?? 0, b.n ?? 0);
+    for (const [id, n] of Object.entries(best)) gains[id] = (gains[id] ?? 0) + n;
+  }
+  const B = (COMP as any).bond, out: Record<string, number> = {};
+  for (const [id, g] of Object.entries(gains)) out[id] = g > 0 ? ((B.perfect ?? 100) - B.start) / g : 1;
+  return out;
+})();
 function bondChange(run: Run, id: string, n: number, key: string, why?: string): string[] {
   const d = CDEF[id];
   if (!d || !n || !run.companions?.[id]) return [];   // only someone we have met can hear of what we did
@@ -1971,7 +1984,7 @@ function bondChange(run: Run, id: string, n: number, key: string, why?: string):
   if (c.keys.includes(key)) return [];
   c.keys.push(key);
   const before = bondWord(c.bond);
-  c.bond = clamp(c.bond + n, 0, 100);
+  c.bond = clamp(c.bond + (n > 0 ? n * (BOND_SCALE[id] ?? 1) : n), 0, 100);
   const after = bondWord(c.bond);
   return [`${d.name} ${n > 0 ? "▲" : "▼"}${why ? ` · ${why}` : ""}${after !== before ? ` (${before} → ${after})` : ""}`];
 }

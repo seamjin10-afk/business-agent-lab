@@ -206,9 +206,12 @@
   "alignment": {
     "axisMax": 30,
     "neutralBand": 5,
-    "trustStart": 50,
+    "trustStart": 20,
     "trustMax": 100,
     "trustStep": 5,
+    "_trust": "user 2026-12-10: conservative rise. A game has about 45 alignment-tagged choices (|law|+|good| summing to about 50), start 20 (lowered: romance will need 70) and +1.7 per matching point reach 100 only when nearly every choice suits the member; a clash costs 2 per point (it was 5 both ways)",
+    "trustGain": 1.7,
+    "trustLoss": 2,
     "leaveAt": 0
   },
   "checks": {
@@ -227,8 +230,8 @@
   },
   "rune": {
     "memberTrust": {
-      "normal": 50,
-      "master": 75
+      "normal": 40,
+      "master": 65
     },
     "externalRep": {
       "normal": 30,
