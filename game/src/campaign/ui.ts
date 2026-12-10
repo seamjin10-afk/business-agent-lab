@@ -3,7 +3,7 @@
 import Phaser from "phaser";
 import { E, I18N } from "../rules/engine.js";
 import { rules as R, ownedItems } from "../rules/builder.js";
-import { BattleScene, runExternalBattle } from "../battle/BattleScene";
+import { BattleScene, runExternalBattle, currentExternal, forgetScene } from "../battle/BattleScene";
 import * as G from "./engine";
 import { autoBattle, battleResult, createBattle } from "./battle";
 import { ICON } from "./icons";
@@ -783,11 +783,30 @@ function startFight(manual: boolean, quietly = false) {
       if (res.winner === "allies") bossVictory(step.fight, ui.outcome?.chips);
     },
   });
-  if (!game) game = new Phaser.Game({
-    type: Phaser.AUTO, parent: "board", width: 1280, height: 848, pixelArt: true, backgroundColor: "#0b0a0e",
+  if (!game) makeGame();
+}
+
+/** The battle board. If the browser takes the WebGL context away (graphics memory, a driver reset), the board
+ *  went white or showed a broken picture; the game is rebuilt on the 2D canvas renderer and the fight in progress
+ *  is drawn again from where it stands (2026-12-10). */
+let canvasOnly = false;
+function makeGame() {
+  game = new Phaser.Game({
+    type: canvasOnly ? Phaser.CANVAS : Phaser.AUTO, parent: "board", width: 1280, height: 848, pixelArt: true, backgroundColor: "#0b0a0e",
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, expandParent: false },
     scene: [BattleScene],
   });
+  game.events.once("ready", () => game?.canvas?.addEventListener("webglcontextlost", e => {
+    e.preventDefault();
+    console.warn("WebGL context lost: rebuilding the battle board on the canvas renderer");
+    setTimeout(() => {
+      canvasOnly = true;
+      try { game?.destroy(true); } catch { /* already gone */ }
+      game = null; forgetScene();
+      const ext = currentExternal();
+      if (!$("#battle-layer")?.hidden && ext) { makeGame(); runExternalBattle(ext); }   // the fight goes on, redrawn
+    }, 0);
+  }));
 }
 
 // ------------------------------------------------------------------ events

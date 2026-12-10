@@ -48,6 +48,10 @@ export interface ExternalBattle { battle: any; sprites: Record<string, string>; 
 let external: ExternalBattle | null = null;
 let liveScene: BattleScene | null = null;
 /** Starts a campaign battle on the battle scene (now, or as soon as the scene is ready). */
+/** The battle the scene is showing (or will show), and a way to forget the scene once its game is destroyed
+ *  (graphics recovery after a lost WebGL context, 2026-12-10). */
+export const currentExternal = () => external;
+export function forgetScene() { liveScene = null; }
 export function runExternalBattle(ext: ExternalBattle) {
   external = ext;
   if (liveScene) rigsReady.then(() => liveScene!.startExternal(ext));
@@ -138,7 +142,9 @@ export class BattleScene extends Phaser.Scene {
     // Painted battle background (battle-<name>[-bright].webp) over the drawn fallback.
     this.backdrop?.destroy();
     const bgName = String(setup.background).replace(/^(forest|coast|town|temple|hall)$/, "battle-$1").replace(/^mountain$/, "battle-hall");
-    const bgKey = [`bg:${bgName}`, `bg:${bgName.replace(/-bright$/, "")}`].find(k => this.textures.exists(k)) ?? "";
+    // a picture that failed to decode would be drawn as a broken-image icon stretched over the stage: skip it
+    const usable = (k: string) => { if (!this.textures.exists(k)) return false; const src: any = this.textures.get(k).getSourceImage(); return (src?.naturalWidth ?? src?.width ?? 0) > 64; };
+    const bgKey = [`bg:${bgName}`, `bg:${bgName.replace(/-bright$/, "")}`].find(usable) ?? "";
     this.backdrop = bgKey ? this.add.image(W / 2, H / 2, bgKey).setDepth(1) : undefined;
     if (this.backdrop) this.backdrop.setScale(Math.max(W / this.backdrop.width, H / this.backdrop.height));
     this.units.clear();
