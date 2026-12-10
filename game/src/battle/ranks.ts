@@ -262,6 +262,12 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
   // objects; always work on the live ones.
   a = actor(b, a.id);
   if (C.current(b)?.id !== a?.id) return "현재 차례가 아닙니다.";
+  // Fast Shot phase at the start of the round (4th edition: any loaded ranged weapon): only a ranged attack is a fast
+  // shot; any other choice lets the moment pass and the actor acts in their normal turn later.
+  if (C.fastShotPhase(b, a)) {
+    const fw = act.kind === "attack" && act.weaponId ? a.weapons.find((x: any) => x.id === act.weaponId) : null;
+    if (!fw?.ranged) { C.perform(b, a.id, "end", {}); return null; }
+  }
   if (!usable(b, f, a, act)) return "지금 위치에서는 쓸 수 없는 행동입니다.";
   const side = f[a.team as Side];
 
@@ -332,7 +338,7 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
   const unshield = lendShield(b, f, t);
   const restore = project(b, a, t, act.kind, act.kind === "cast" ? !/touch/i.test(C.spellFor(a, act.spellId)?.range || "") : act.kind === "skill" ? ["throw-rune", "rune-fire"].includes(act.action!) : !!w?.ranged, f, act.techniqueId === "phoenix" || act.kind === "charge");
   try {
-    if (act.kind === "attack") result = C.perform(b, a.id, "attack", { target: t.id, weaponId: act.weaponId, fortuneAdvantage: opts.fortune });
+    if (act.kind === "attack") result = C.perform(b, a.id, C.fastShotPhase(b, a) ? "fast-shot" : "attack", { target: t.id, weaponId: act.weaponId, fortuneAdvantage: opts.fortune });
     else if (act.kind === "charge") result = C.perform(b, a.id, "charge", { target: t.id, weaponId: act.weaponId, fortuneAdvantage: opts.fortune });
     else if (act.kind === "skill") result = C.perform(b, a.id, act.action, { target: t.id, weaponId: act.weaponId, techniqueId: act.techniqueId, fortuneAdvantage: opts.fortune });
     else C.perform(b, a.id, "cast", { target: t.id, spellId: act.spellId, fortuneAdvantage: opts.fortune });
@@ -358,7 +364,9 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
 
 /** Picks an action for a non-player actor: best reachable attack, else reposition, else defend. */
 export function aiChoose(b: any, f: Formation, a: any, opts: { noSkills?: boolean } = {}): { act: RankAction; target?: string } {
-  const acts = actionsFor(b, f, a).filter(x => !(opts.noSkills && (x.kind === "skill" || x.kind === "charge")));
+  // in the Fast Shot phase only ranged attacks count; with none the actor waits for their normal turn (perform ends it)
+  const fast = C.fastShotPhase(b, a);
+  const acts = actionsFor(b, f, a).filter(x => !(opts.noSkills && (x.kind === "skill" || x.kind === "charge"))).filter(x => !fast || !["attack", "cast", "charge", "skill"].includes(x.kind) || (x.kind === "attack" && !!a.weapons.find((w: any) => w.id === x.weaponId)?.ranged));
   const prefersRanged = a.tactic === "ranged";
   let best: { act: RankAction; target: string; score: number } | null = null;
   for (const act of acts.filter(x => (x.kind === "attack" || x.kind === "cast" || x.kind === "charge" || (x.kind === "skill" && x.to.length > 0)) && usable(b, f, a, x))) {
