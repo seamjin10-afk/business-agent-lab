@@ -1143,49 +1143,73 @@ const banner: Scene = {
   sound(s) { s.roar(0, 1.0, 0.25); for (let i = 0; i < 16; i++) s.thud(Math.random() * 0.85, 0.15); s.clank(0.9); s.clank(0.95); s.clank(1.02); s.thud(0.9, 0.9); s.noise(1.2, 0.8, "highpass", 2500, 4000, 0.05, 0.05); s.tone(1.97, 400, 80, 0.2, "square", 0.05); s.horn(2.9, 2.4, 98); s.dawn(3.2); s.chime(3.7, 1175); },
 };
 
-/** Asvar Blacksail: the black sails burn and go under, smoke, then morning over the sea. */
+/** Asvar Blacksail: night on a heavy sea after the battle. His longships burn — fire running up the striped sails, smoke in
+ *  black columns — and one by one they list, lift their dragon prows and slide under, a burst of spray and bubbles where
+ *  each went down. Morning comes up over the sea; planks and shields drift on the swell and the last smoke blows away. */
 const sinking: Scene = {
   T: 6.0, hold: true, card: 3.6, html: victoryHtml,
-  init(v) { const r = rng(127), { W, D } = v; v.S.ships = [...Array(6)].map((_, i) => ({ x: W * (0.1 + i * 0.16), s: (50 + r() * 60) * D, d: r() * 0.6, tilt: (r() - 0.5) * 0.6 })); v.S.fire = [] as P[]; v.S.r = r; },
+  init(v) {
+    const r = rng(127), { W, H } = v, B = Math.min(W / 1200, H / 750), hz = H * 0.6;
+    Object.assign(v.S, { r, B, hz, fire: [] as P[], smoke: [] as P[], spray: [] as P[] });
+    v.S.ships = [...Array(5)].map((_, i) => ({ x: (0.12 + i * 0.19 + (r() - 0.5) * 0.05), z: 0.3 + r() * 0.55, at: 0.6 + i * 0.32 + r() * 0.2, dir: r() < 0.5 ? -1 : 1, ph: r() * 9, down: false })).sort((a, b) => a.z - b.z);
+    v.S.debris = [...Array(26)].map(() => ({ x: r(), z: 0.15 + r() * 0.8, k: Math.floor(r() * 3), a: (r() - 0.5) * 1.2, ph: r() * 9 }));
+  },
   frame(v) {
-    const { c, W, H, D, t } = v, S = v.S, hz = H * 0.62, dawn = io(seg(t, 2.2, 4.4));
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle, { B, hz } = S, dawn = io(seg(t, 2.2, 4.4));
     react(v, 0.85 * (1 - seg(t, 3, 5)), 0.5 * (1 - seg(t, 2.5, 4.5)), 0);
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); sea(v, hz, dawn);
-    if (dawn > 0) dawnSky(v, dawn, hz);
-    for (const sh of S.ships) { const k = io(seg(t, 0.2 + sh.d, 1.8 + sh.d)); if (k >= 1) continue; const y = hz + sh.s * 0.2 + k * sh.s * 1.8;
-      c.save(); c.beginPath(); c.rect(0, 0, W, hz + sh.s * 0.2); c.clip(); sail(c, sh.x, y, sh.s, sh.tilt * k); c.restore();
-      if (S.r() < 0.6) S.fire.push({ x: sh.x + (S.r() - 0.5) * sh.s, y: y - sh.s * (0.4 + S.r()), vx: (S.r() - 0.5) * 30 * D, vy: -(60 + S.r() * 90) * D, r: (8 + S.r() * 14) * D, life: 1.4, max: 1.4, col: "", g: 0 }); }
-    c.globalCompositeOperation = "lighter"; stepP(v, S.fire, (c2, p, k) => blob(c2, p.x, p.y, p.r * (1.8 - k), k > 0.5 ? "255,150,50" : "120,60,40", 0.5 * k)); c.globalCompositeOperation = "source-over";
-    dim(v, 0.55 * (1 - dawn), "4,4,8");
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+    dawnSky(v, Math.max(0.02, dawn), hz);
+    dim(v, 0.6 * (1 - dawn), "4,4,10");
+    const yAt = (z: number) => hz + (H - hz) * Math.pow(z, 1.3) * 0.95, ampAt = (z: number) => (3 + 34 * z) * B, lenAt = (z: number) => (40 + 160 * z) * B;
+    const water = (x: number, z: number) => yAt(z) + Math.sin(x / lenAt(z) + idle * (1 + z)) * ampAt(z) * 0.8;
+    // the wreckage drifting on the swell (more of it once the ships are gone)
+    for (const db of S.debris) { const vis = seg(t, 1.6, 3.0); if (vis <= 0) continue; const x = db.x * W + Math.sin(idle * 0.3 + db.ph) * 20 * B, y = water(x, db.z), sz = (8 + 26 * db.z) * B;
+      c.save(); c.translate(x, y); c.rotate(db.a + Math.sin(idle + db.ph) * 0.1); c.globalAlpha = vis; const lk = 0.3 + 0.7 * dawn;
+      if (db.k === 1) { c.fillStyle = `rgb(${Math.round(120 * lk)},${Math.round(30 * lk)},${Math.round(20 * lk)})`; c.beginPath(); c.ellipse(0, 0, sz, sz * 0.32, 0, 0, TAU); c.fill(); c.fillStyle = `rgba(200,190,160,${0.7 * lk})`; c.beginPath(); c.ellipse(0, -sz * 0.05, sz * 0.25, sz * 0.09, 0, 0, TAU); c.fill(); }
+      else { c.fillStyle = `rgb(${Math.round(80 * lk)},${Math.round(56 * lk)},${Math.round(36 * lk)})`; c.fillRect(-sz * (db.k ? 1.6 : 1), -sz * 0.12, sz * (db.k ? 3.2 : 2), sz * 0.24); }
+      c.restore(); }
+    // the ships: burning, then listing, lifting the prow and sliding under
+    for (const sh of S.ships) {
+      const x = sh.x * W, k = seg(t, sh.at, sh.at + 1.4), s = (40 + 170 * Math.pow(sh.z, 1.3)) * Math.max(B, 0.5), y0 = water(x, sh.z), sinkY = k * k * s * 1.4, tilt = sh.dir * (0.05 + k * 0.6);
+      if (k >= 1) { if (!sh.down) { sh.down = true; } continue; }
+      c.save(); c.beginPath(); c.rect(0, 0, W, y0 + s * 0.04); c.clip();   // nothing below the waterline
+      c.translate(x, y0 + sinkY); c.rotate(tilt); longship(c, s, idle * 1.3 + sh.ph, 0, seg(t, 0.2, sh.at + 0.8)); c.restore();
+      // fire along the sail and the hull, smoke pouring up
+      const fireK = (1 - k) * seg(t, 0, 0.4);
+      if (fireK > 0 && S.r() < 0.8) S.fire.push({ x: x + (S.r() - 0.5) * s * 1.2, y: y0 + sinkY - s * (0.2 + S.r() * 1.2), vx: (S.r() - 0.5) * 30 * B, vy: -(60 + S.r() * 90) * B, r: (8 + S.r() * 16) * B * (0.5 + sh.z), life: 0.9, max: 0.9, col: "", g: 0 });
+      if (S.r() < 0.5) S.smoke.push({ x: x + (S.r() - 0.5) * s * 0.6, y: y0 + sinkY - s * 1.4, vx: (12 + S.r() * 20) * B, vy: -(40 + S.r() * 50) * B, r: (24 + S.r() * 30) * B * (0.6 + sh.z), life: 3.2, max: 3.2, col: "", g: 0 });
+      if (k > 0.55 && S.r() < 0.7) S.spray.push({ x: x + (S.r() - 0.5) * s * 0.8, y: y0, vx: (S.r() - 0.5) * 120 * B, vy: -(80 + S.r() * 220) * B, r: (2 + S.r() * 4) * B, life: 0.9, max: 0.9, col: "220,230,240", g: 900 });
+    }
+    // the swell in front of everything, and the bubbles where ships went down
+    for (const sh of S.ships) if (sh.down) { const x = sh.x * W, y = water(x, sh.z), e = seg(t, sh.at + 1.4, sh.at + 3.5); if (e < 1) for (let q = 0; q < 6; q++) { const ph = (idle * 1.5 + q * 0.17) % 1; c.strokeStyle = `rgba(220,230,240,${0.5 * (1 - e) * (1 - ph)})`; c.lineWidth = 1 * D; c.beginPath(); c.ellipse(x + Math.sin(q * 2.1) * 20 * B, y, (4 + 20 * ph) * B, (1.5 + 6 * ph) * B, 0, 0, TAU); c.stroke(); } }
+    c.globalCompositeOperation = "lighter"; stepP(v, S.fire, (c2, p, k) => blob(c2, p.x, p.y, p.r * (1.8 - k), k > 0.55 ? "255,170,60" : "200,70,30", 0.55 * k)); c.globalCompositeOperation = "source-over";
+    stepP(v, S.smoke, (c2, p, k) => blob(c2, p.x, p.y, p.r * (2.4 - k * 1.2), `${Math.round(20 + 60 * dawn)},${Math.round(18 + 50 * dawn)},${Math.round(22 + 50 * dawn)}`, 0.4 * k));
+    stepP(v, S.spray, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${0.8 * k})`; c2.beginPath(); c2.arc(p.x, p.y, p.r, 0, TAU); c2.fill(); });
     c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 3.4, 3.9) * 0.75); victoryText(v, 3.6);
   },
-  sound(s) { s.fire(0.1, 2.2); s.tone(0.4, 70, 40, 2.4, "sawtooth", 0.05, 0.6); s.wind(1.6, 3, 0.18); s.dawn(2.6); s.chime(3.6, 1318); },
+  sound(s) { s.fire(0.1, 2.6); s.tone(0.4, 70, 40, 2.4, "sawtooth", 0.05, 0.6); for (let i = 0; i < 5; i++) { s.noise(1.5 + i * 0.35, 0.9, "lowpass", 900, 200, 0.25, 0.05); s.tone(1.6 + i * 0.35, 140, 50, 0.8, "sine", 0.06); } s.wind(1.6, 3, 0.18); s.dawn(2.6); s.chime(3.6, 1318); },
 };
 
-/** The dragon: embers circle and tighten, the great head lowers in a bow, warm light. */
+/** The dragon tamed: the high peaks of Caledor at a golden dawn. The dragon's neck arches down from the crag, embers circling
+ *  it and tightening into a ring; the great head lowers in a bow, the fire in its eye softening, smoke curling from its jaws. */
 const bow: Scene = {
   T: 5.8, hold: true, card: 3.2, html: victoryHtml,
-  init(v) { const r = rng(131); v.S.orb = [...Array(160)].map(() => ({ a: r() * TAU, r: 0.6 + r() * 0.6, s: (1.5 + r() * 2.5), sp: 1 + r() * 1.5 })); },
+  init(v) { const r = rng(131); v.S.orb = [...Array(160)].map(() => ({ a: r() * TAU, r: 0.6 + r() * 0.6, s: (1.5 + r() * 2.5), sp: 1 + r() * 1.5 })); v.S.B = Math.min(v.W / 1200, v.H / 750); },
   frame(v) {
-    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle, warm = io(seg(t, 2.2, 4.2));
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle, warm = io(seg(t, 1.6, 4.0)), B = S.B;
     react(v, 0.7 * (1 - seg(t, 3, 5)), 0.5 * (1 - seg(t, 2.4, 4.4)), 0.2 * pulse(t, 0.3, 0.2));
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
-    const g = c.createRadialGradient(W / 2, H * 0.55, 0, W / 2, H * 0.55, Math.max(W, H) * 0.8); g.addColorStop(0, `rgba(${lerp(60, 255, warm)},${lerp(20, 180, warm)},${lerp(10, 110, warm)},1)`); g.addColorStop(1, `rgba(${lerp(10, 80, warm)},${lerp(4, 40, warm)},${lerp(4, 30, warm)},1)`); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    dawnSky(v, 0.15 + 0.85 * warm, null);
+    mountains(c, W, H * 0.66, H * 0.42, [[0, 0.3], [0.1, 0.6], [0.2, 0.45], [0.3, 0.85], [0.4, 0.5], [0.5, 0.7], [0.62, 0.4], [0.75, 0.9], [0.85, 0.55], [1, 0.7]], `rgb(${Math.round(lerp(30, 110, warm))},${Math.round(lerp(18, 70, warm))},${Math.round(lerp(26, 80, warm))})`, `rgba(255,220,170,${0.3 + 0.6 * warm})`, 1);
+    crag(c, [[0.45, 0.62], [0.55, 0.55], [0.65, 0.5], [0.78, 0.46], [0.9, 0.5], [1, 0.48]], W, H, `rgb(${Math.round(lerp(14, 50, warm))},${Math.round(lerp(10, 32, warm))},${Math.round(lerp(12, 34, warm))})`, `rgba(255,200,140,${0.4 + 0.5 * warm})`);
+    crag(c, [[0, 0.86], [0.15, 0.82], [0.3, 0.88], [0.45, 0.9], [0.6, 0.94], [1, 0.96]], W, H, `rgb(${Math.round(lerp(8, 34, warm))},${Math.round(lerp(6, 24, warm))},${Math.round(lerp(8, 26, warm))})`, `rgba(255,190,130,${0.3 + 0.4 * warm})`);
     // embers circling, tightening into a ring
     const R = Math.min(W, H) * lerp(0.6, 0.28, io(seg(t, 0, 1.6))); c.globalCompositeOperation = "lighter";
-    for (const o of S.orb) { const a = o.a + idle * o.sp * 0.6, rr = R * o.r; c.fillStyle = `rgba(255,${160 + 60 * warm},80,${0.8})`; c.beginPath(); c.arc(W / 2 + Math.cos(a) * rr, H * 0.5 + Math.sin(a) * rr * 0.55, o.s * D, 0, TAU); c.fill(); }
+    for (const o of S.orb) { const a = o.a + idle * o.sp * 0.6, rr = R * o.r; c.fillStyle = `rgba(255,${160 + 60 * warm},80,${0.8 * (1 - 0.5 * warm)})`; c.beginPath(); c.arc(W / 2 + Math.cos(a) * rr, H * 0.5 + Math.sin(a) * rr * 0.55, o.s * D, 0, TAU); c.fill(); }
     c.globalCompositeOperation = "source-over";
-    // the head lowers
-    const k = io(seg(t, 1.1, 2.6)), s = H * 0.42, hx = lerp(W * 0.9, W * 0.62, k), hy = lerp(-s * 0.4, H * 0.4, k), rot = lerp(-0.5, 0.35, k);
-    c.save(); c.translate(hx, hy); c.rotate(rot); c.fillStyle = "#0b0605"; c.strokeStyle = "rgba(255,170,90,.5)"; c.lineWidth = 2 * D;
-    const Q = (pts: number[][]) => poly(c, pts.map(([x, y]) => [x * s, y * s]));
-    Q([[0.75, -2.2], [0.55, -0.9], [0.42, -0.32], [0.15, -0.3], [-0.2, -0.22], [-0.55, -0.14], [-0.82, -0.08], [-0.97, -0.01], [-0.96, 0.05], [-0.78, 0.07], [-0.66, 0.13], [-0.42, 0.2], [-0.12, 0.25], [0.18, 0.32], [0.45, 0.24], [0.78, -0.6], [1.0, -2.2]]); c.fill(); c.stroke();
-    Q([[0.12, -0.27], [0.8, -0.78], [0.3, -0.17]]); c.fill(); Q([[0.26, -0.24], [1.0, -0.5], [0.36, -0.12]]); c.fill();
-    for (let j = 0; j < 6; j++) { const y = -0.45 - j * 0.28, x = 0.56 + j * 0.03; Q([[x, y], [x - 0.16, y - 0.06], [x + 0.02, y - 0.14]]); c.fill(); }
-    c.fillStyle = "#e9dcc0"; for (let j = 0; j < 6; j++) { const x = -0.86 + j * 0.08; Q([[x, 0.06], [x + 0.03, 0.06], [x + 0.015, 0.12]]); c.fill(); }
-    blob(c, -s * 0.24, -s * 0.11, s * 0.08, "255,200,80", 0.9 * (1 - warm * 0.4)); c.fillStyle = "#ffd25a"; c.beginPath(); c.ellipse(-s * 0.24, -s * 0.11, s * 0.045, s * 0.014, -0.15, 0, TAU); c.fill();
-    for (let j = 0; j < 3; j++) { const ph = ((idle * 0.6 + j / 3) % 1); blob(c, -s * (0.95 + ph * 0.25), -s * (0.04 + ph * 0.3), s * (0.04 + ph * 0.1), "200,180,170", 0.25 * (1 - ph)); }
-    c.restore();
+    // the head lowers in a bow, the fire in its eye softening
+    const k = io(seg(t, 1.1, 2.6)), hs = Math.min(W * 0.5, H * 0.7), hx = lerp(W * 1.0, W * 0.74, k), hy = lerp(-hs * 0.3, H * 0.4, k), rot = lerp(0.3, -0.38, k);   // from head held high to the snout lowered: a bow
+    c.save(); c.translate(hx, hy); c.rotate(rot); dragonHead(c, hs, 0.08 * (1 - k) + 0.04, lerp(1, 0.45, warm), idle * 1.2); c.restore();
     c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 3.0, 3.5) * 0.75); victoryText(v, 3.2);
   },
   sound(s) { s.roar(0, 1.4, 0.3); s.fire(0, 1.2); s.whoosh(1.2, 1.2, 0.35); s.thud(2.55, 0.6); s.dawn(2.6); s.chime(3.2, 1046); },
