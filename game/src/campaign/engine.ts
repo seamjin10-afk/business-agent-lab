@@ -1143,7 +1143,9 @@ function countSlip(run: Run, region: string, fx: Fx | undefined) {
  * company, much easier when the hero is a High Elf.
  */
 const REGION_FOLK: Record<string, string> = { ulthuan: "High Elf", karaz: "Dwarf", empire: "Human" };
-export function canRecruit(run: Run, id: string): boolean {
+export function canRecruit(run: Run, id: string): boolean { return recruitInfo(run, id).ok; }
+/** What a quest companion needs to join for good, and where the company stands (shown on the party card). */
+export function recruitInfo(run: Run, id: string): { ok: boolean; bond: number; needBond: number; slips: number; maxSlips: number; eased: string } {
   const R = (COMP as any).recruit, d = (COMP as any).companions[id];
   const hero = run.members.find(m => m.hero);
   // the eased bars follow the companion's home people: High Elves in Ulthuan, Dwarfs in Karaz, Humans in the Empire
@@ -1151,8 +1153,14 @@ export function canRecruit(run: Run, id: string): boolean {
   const key = hero?.state.species === folk ? "elfHero"
     : run.members.some(m => !m.hero && !m.temp && m.companion !== id && m.state.species === folk) ? "elfParty" : "normal";
   const tier = d?.recruit?.[key] ?? R[key];   // a companion may set its own bar (Kaela, a Dragon Prince)
-  const slips = run.flags[`slip-${d?.region ?? "ulthuan"}`] || 0;
-  return (run.companions?.[id]?.bond ?? 0) >= tier.bond && slips <= tier.slips;
+  const slips = Number(run.flags[`slip-${d?.region ?? "ulthuan"}`] || 0), bond = run.companions?.[id]?.bond ?? 0;
+  return { ok: bond >= tier.bond && slips <= tier.slips, bond, needBond: tier.bond, slips, maxSlips: tier.slips, eased: key === "normal" ? "" : key === "elfHero" ? "같은 종족 주인공" : "같은 종족 단원" };
+}
+/** A member's affinity toward the hero, 0-100: a quest companion's bond, an ordinary member's trust (alignment). */
+export function affinityOf(run: Run, m: Member): { n: number; word: string; kind: "bond" | "trust" } | null {
+  if (m.hero) return null;
+  if (m.companion) { const n = run.companions?.[m.companion]?.bond ?? 0; return { n, word: bondWord(n), kind: "bond" }; }
+  const n = m.trust ?? 0; return { n, word: n >= 75 ? "깊은 신뢰" : n >= 50 ? "신뢰" : n >= 25 ? "불만" : "떠나기 직전", kind: "trust" };
 }
 
 function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): FightRequest | null {

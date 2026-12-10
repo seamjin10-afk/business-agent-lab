@@ -529,7 +529,7 @@ function endeavourLabel(m: G.Member) {
 /** One member in the party column: portrait, career and stats, the endeavour now, and the buttons to pick it. */
 function memberSlot(m: G.Member) {
   const s = m.state, run = ui.run!, job = run.runeJobs?.find(j => j.smith === m.id);
-  const sub = m.companion ? (m.support ? "임시 동행 · 뒤에서 지원" : m.temp ? "임시 동행" : `정식 동료 · ${G.bondWord(run.companions?.[m.companion]?.bond ?? 0)}`) : m.hero ? "주인공" : `신뢰 ${m.trust}`;
+  const sub = m.companion ? (m.support ? "임시 동행 · 뒤에서 지원" : m.temp ? "임시 동행" : `정식 동료 · ${G.bondWord(run.companions?.[m.companion]?.bond ?? 0)}`) : m.hero ? "주인공" : "단원";
   const stats = E.STATS.map((k: string) => `<span class="st"><i>${STAT_SHORT[k] ?? k}</i><b>${G.totalStat(s, k)}</b></span>`).join("");
   const btns = E.STATS.map((k: string) => `<button class="eb ${m.endeavour === k ? "on" : ""}" data-act="endv-${m.id}-${k}" title="${G.statName(k)} 단련 (지금 ${G.baseStat(s, k)})">${STAT_SHORT[k] ?? k}</button>`).join("");
   const careers = G.careerOptions(m);
@@ -539,6 +539,7 @@ function memberSlot(m: G.Member) {
       <div class="slot-id"><div class="name">${esc(G.nameOf(m))}</div><small>${esc(sub)}</small>
         <div class="career">${SPECIES_KO[s.species]} · ${esc(careerName(s))}</div>
         <div class="vit">운명 ${G.fateOf(s)} · 운드 ${E.derived(s).wounds} · 경험치 ${s.xp}${s.corruption ? ` · <span style="color:#c58bd8">오염 ${s.corruption}</span>` : ""}</div>
+        ${affinityLine(m)}
         ${(() => { const j = G.wornJewellery(m), bn = G.companyBanner(run); const bits = [j ? `${j.name}${j.runes.length ? ` (${j.runes.join(", ")})` : ""}` : "", bn?.member === m ? `깃발 ${bn.name}${bn.runes.length ? ` (${bn.runes.map(n => G.runeName(n)).join(", ")})` : ""}` : ""].filter(Boolean); return bits.length ? `<div class="vit muted" style="font-size:11px">${esc(bits.join(" · "))}</div>` : ""; })()}</div>
     </div>
     <div class="stgrid">${stats}</div>
@@ -550,6 +551,20 @@ function memberSlot(m: G.Member) {
     ${G.isRunesmith(m) ? runePanel(m, job) : ""}`}
     ${m.hero || m.temp ? "" : `<button class="quiet dismiss" data-act="dismiss-${m.id}">${ui.confirmDismiss === m.id ? "정말 내보내기 (한 번 더)" : "내보내기"}</button>`}
   </div>`;
+}
+
+/** Affinity toward the hero on the party card (user 2026-12-10): a bar with the number and its word; a quest
+ *  companion travelling for one quest also shows what joining for good needs. */
+function affinityLine(m: G.Member) {
+  const run = ui.run!, a = G.affinityOf(run, m);
+  if (!a) return "";
+  const tip = a.kind === "bond" ? "퀘스트 동료의 관계도: 사건의 선택으로 오르내린다" : "신뢰: 주인공의 성향이 이 단원과 맞을수록 오르고, 0이 되면 떠난다";
+  let join = "";
+  if (m.companion && m.temp) {
+    const r = G.recruitInfo(run, m.companion);
+    join = `<div class="aff-join ${r.ok ? "ok" : ""}">${r.ok ? "정식 합류 가능" : "정식 합류 조건"} · 호감도 ${r.needBond} 이상 (지금 ${r.bond}) · 그 지역 종족 평판을 깎은 본편 선택 ${r.maxSlips}회 이하 (지금 ${r.slips}회)${r.eased ? ` <small>(${r.eased}로 완화)</small>` : ""}</div>`;
+  }
+  return `<div class="aff" title="${tip}"><span>호감도</span><div class="meter"><i style="width:${Math.max(0, Math.min(100, a.n))}%"></i></div><b>${a.n}</b><small>${esc(a.word)}</small></div>${join}`;
 }
 
 /** A quest companion: how far they trust us, and whether they travel for this quest only or fight from the back. */

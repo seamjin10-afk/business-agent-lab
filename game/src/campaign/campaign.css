@@ -318,3 +318,9 @@ body[data-doom="2"] .bar,body[data-doom="3"] .bar{border-bottom-color:var(--bloo
 .gs-table select.locked{border-color:#d4a24a}
 .gearsheet .lock{font-size:11px;color:#d4a24a;border:1px solid #d4a24a;border-radius:3px;padding:0 4px;white-space:nowrap}
 .gearsheet .rune{color:#9fc6e8;font-size:11px}
+
+/* affinity toward the hero on the party card (2026-12-10) */
+.aff{display:flex;align-items:center;gap:6px;font-size:11px;margin-top:3px}
+.aff>span{opacity:.75;white-space:nowrap}.aff .meter{flex:1;min-width:40px}.aff .meter>i{background:#d97a8c}
+.aff>b{font-variant-numeric:tabular-nums}.aff>small{opacity:.75;white-space:nowrap}
+.aff-join{font-size:11px;opacity:.8;margin-top:2px}.aff-join.ok{color:#9fd88a;opacity:1}
