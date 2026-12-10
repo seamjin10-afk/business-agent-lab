@@ -4,7 +4,7 @@
 // greys, darkens and shakes, the text is staged letter by letter, a "속보" line gives the outcome, and the sound is
 // synthesized on the spot (no audio files). Click: skip to the last tableau; click again (or at the end): close.
 
-import { glow, blockWall, stoneFloor, FLOOR_SEWER, rat, warpstone, greenskinRank, warBanner, mountains, skull, bloodRun, FLOOR_ROT, plagueBell, fly, smoothPath } from "./fxart";
+import { glow, blockWall, stoneFloor, FLOOR_SEWER, rat, warpstone, greenskinRank, warBanner, mountains, skull, bloodRun, FLOOR_ROT, plagueBell, fly, smoothPath, FLOOR_ARCANE, flameTongue, feather, longship, lightning, swell, dragonFlying, dragonHead, crag } from "./fxart";
 type Ctx = CanvasRenderingContext2D;
 export interface V { c: Ctx; W: number; H: number; D: number; t: number; dt: number; idle: number; G: HTMLElement | null; o: HTMLElement; S: any; q: (s: string) => HTMLElement | null }
 export interface Scene { T: number; hold?: boolean; card: number; html: (d: any) => string; init?: (v: V, d: any) => void; frame: (v: V, d: any) => void; sound?: (s: Snd, d: any) => void }
@@ -702,24 +702,60 @@ const plague: Scene = {
     for (let i = 0; i < 12; i++) s.noise(1.3 + Math.random() * 3, 0.08, "lowpass", 600, 200, 0.12, 0.01); s.sting(2.6, 87); },
 };
 
-/** Lord of Change: blue and pink warpfire and falling feathers. */
+/** Lord of Change: a dark hall. A summoning circle on the flagstones lights up ring by ring, rune by rune, a nine-pointed star
+ *  at its heart; then warpfire erupts from it, a twisting column that never keeps one colour, blue to pink to violet, sparks
+ *  spiralling up. Feathers rise on the updraft, drift down rocking and settle on the floor while the fire burns low. */
 const warpfire: Scene = {
   T: 5.2, card: 2.6, html: entranceHtml,
-  init(v) { const r = rng(61), { W, H, D } = v; v.S.fl = [...Array(46)].map(() => ({ x: r(), h: 0.25 + r() * 0.45, w: 0.03 + r() * 0.05, p: r() * 9, v: 2 + r() * 3, blue: r() < 0.55 })); v.S.fe = [...Array(30)].map(() => ({ x: r() * W, y: -r() * H, s: (14 + r() * 18) * D, rot: r() * TAU, vr: (r() - 0.5) * 2, vy: (40 + r() * 70) * D, sw: r() * 9 })); },
+  init(v) {
+    const r = rng(61), { W, H } = v, B = Math.min(W / 1200, H / 750), FY = H * 0.55, cx = W / 2, cy = FY + (H - FY) * 0.42, rx = Math.min(W * 0.4, 430 * Math.max(B, 0.6)), ry = rx * 0.27;
+    Object.assign(v.S, { r, B, FY, cx, cy, rx, ry, sparks: [] as P[], feathers: [] as any[] });
+    v.S.runes = [...Array(18)].map((_, i) => ({ a: (i / 18) * TAU, pts: [...Array(4)].map(() => [(r() - 0.5) * 1.6, (r() - 0.5) * 1.6]) }));
+    v.S.tongues = [...Array(70)].map((_, i) => ({ ring: i < 44, a: r() * TAU, d: r() * 0.5, h: 0.35 + r() * 0.65, w: 0.6 + r() * 0.7, ph: r() * 9, v: 3 + r() * 4, hue: r() * 9 }));
+  },
   frame(v) {
-    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle;
-    react(v, 0.5 * seg(t, 0, 0.5), 0.4 * seg(t, 0, 0.5), 0, ` hue-rotate(${(40 * Math.sin(idle * 1.5)).toFixed(0)}deg)`);
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); dim(v, 0.72 * seg(t, 0, 0.5), "6,8,22");
-    c.globalCompositeOperation = "screen";
-    for (const f of S.fl) { const fx = f.x * W, fb = H + 10, fh = H * f.h * (0.8 + 0.2 * Math.sin(idle * f.v + f.p)) * oc(seg(t, 0.2, 1.4)), fw = W * f.w, sw = Math.sin(idle * f.v * 1.3 + f.p) * fw * 0.5;
-      c.beginPath(); c.moveTo(fx - fw, fb); c.bezierCurveTo(fx - fw * 0.8, fb - fh * 0.45, fx + sw - fw * 0.2, fb - fh * 0.7, fx + sw, fb - fh); c.bezierCurveTo(fx + sw + fw * 0.2, fb - fh * 0.7, fx + fw * 0.8, fb - fh * 0.45, fx + fw, fb); c.closePath();
-      const g = c.createLinearGradient(0, fb, 0, fb - fh); g.addColorStop(0, f.blue ? "rgba(60,120,255,.7)" : "rgba(230,80,220,.7)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fill(); }
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle, { B, FY, cx, cy, rx, ry } = S;
+    const erupt = oc(seg(t, 0.85, 1.5)) * (1 - 0.55 * seg(t, 3.0, 4.2)), burst = pulse(t, 0.9, 0.08);
+    react(v, 0.5 * seg(t, 0, 0.5), 0.4 * seg(t, 0, 0.5), 0.4 * burst, ` hue-rotate(${(40 * Math.sin(idle * 1.5)).toFixed(0)}deg)`);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.3 * burst);
+    const fa = seg(t, 0, 0.5), hueAt = (k: number) => 250 + 60 * Math.sin(idle * 1.6 + k);
+    blockWall(c, W, FY, B, fa, [40, 40, 70]);
+    const sc = stoneFloor(c, W, H, FY, B, fa, FLOOR_ARCANE);
+    glow(c, cx, cy - (H - FY) * 0.2, rx * 1.6 * (0.4 + erupt), `${Math.round(140 + 80 * Math.sin(idle * 1.6))},90,255`, 0.35 * erupt);   // the fire's light on the hall
+    // the circle lights up: rings traced round, runes kindling, the star at the heart
+    const lit = seg(t, 0.1, 0.85);
+    c.save(); c.lineCap = "round";
+    for (const [m, wdt] of [[1, 3], [0.88, 1.5], [0.62, 2]] as number[][]) {
+      const end = lit * TAU; c.strokeStyle = `hsla(${hueAt(m * 3)},90%,70%,${0.85 * fa})`; c.lineWidth = wdt * B * 1.6; c.shadowColor = `hsla(${hueAt(m * 3)},100%,60%,.9)`; c.shadowBlur = 12 * B;
+      c.beginPath(); c.ellipse(cx, cy, rx * m, ry * m, 0, -Math.PI / 2, -Math.PI / 2 + end); c.stroke(); }
+    for (const rn of S.runes) { const k = seg(lit * TAU, rn.a, rn.a + 0.5); if (k <= 0) continue; const x = cx + Math.cos(rn.a - Math.PI / 2) * rx * 0.94, y = cy + Math.sin(rn.a - Math.PI / 2) * ry * 0.94, gs = 10 * B;
+      c.strokeStyle = `hsla(${hueAt(rn.a)},90%,75%,${k * fa})`; c.lineWidth = 2 * B; c.beginPath(); rn.pts.forEach(([a, b]: number[], i: number) => (i ? c.lineTo(x + a * gs, y + b * gs * 0.45) : c.moveTo(x + a * gs, y + b * gs * 0.45))); c.stroke(); }
+    if (lit > 0.6) { const k = seg(t, 0.6, 0.9); c.strokeStyle = `hsla(${hueAt(1)},90%,72%,${0.8 * k * fa})`; c.lineWidth = 2 * B; c.beginPath();   // nine points, every fourth joined
+      for (let i = 0; i <= 9; i++) { const a = ((i * 4) % 9) / 9 * TAU - Math.PI / 2; const x = cx + Math.cos(a) * rx * 0.6, y = cy + Math.sin(a) * ry * 0.6; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
+    c.restore();
+    // the warpfire: tongues all round the ring and a twisting column at the heart, never one colour for long
+    c.globalCompositeOperation = "lighter";
+    const tg = S.tongues.map((tn: any) => { const a = tn.a + idle * 0.4 * (tn.ring ? 1 : 2), x = tn.ring ? cx + Math.cos(a) * rx * 0.9 : cx + Math.cos(a) * rx * 0.15 * tn.d, y = tn.ring ? cy + Math.sin(a) * ry * 0.9 : cy + Math.sin(a) * ry * 0.15 * tn.d; return { tn, x, y }; }).sort((p: any, q: any) => p.y - q.y);
+    for (const { tn, x, y } of tg) {
+      const fl = 0.75 + 0.25 * Math.sin(idle * tn.v + tn.ph), hh = (tn.ring ? H * 0.22 : H * 1.0) * tn.h * fl * erupt * sc(y), ww = (tn.ring ? 22 : 75) * Math.max(B, 0.5) * tn.w * sc(y) * (0.6 + 0.4 * erupt);
+      flameTongue(c, x, y, ww, hh, Math.sin(idle * tn.v * 0.7 + tn.ph) * ww * 2.2, hueAt(tn.hue), tn.ring ? 0.85 : 0.5);
+    }
+    if (erupt > 0.1 && S.sparks.length < 160) for (let i = 0; i < 3; i++) { const a = S.r() * TAU; S.sparks.push({ x: cx + Math.cos(a) * rx * 0.3, y: cy, vx: 0, vy: -(120 + S.r() * 240) * B, r: (1 + S.r() * 2.2) * B, life: 1.8, max: 1.8, col: S.r() < 0.5 ? "140,170,255" : "255,140,240", g: 0, rot: a, vr: 2 + S.r() * 2 }); }
+    stepP(v, S.sparks, (c2, p, k) => { p.rot! += p.vr! * v.dt; const sp = (1 - k) * rx * 0.5; c2.fillStyle = `rgba(${p.col},${k})`; c2.beginPath(); c2.arc(p.x + Math.cos(p.rot!) * sp, p.y + Math.sin(p.rot!) * sp * 0.3, p.r, 0, TAU); c2.fill(); });
     c.globalCompositeOperation = "source-over";
-    for (const f of S.fe) { f.y += f.vy * v.dt; f.rot += f.vr * v.dt; if (f.y > H + 40 * D) f.y = -40 * D; const x = f.x + Math.sin(idle + f.sw) * 40 * D;
-      c.save(); c.translate(x, f.y); c.rotate(f.rot); c.fillStyle = "rgba(120,170,255,.85)"; c.beginPath(); c.ellipse(0, 0, f.s * 0.28, f.s, 0, 0, TAU); c.fill(); c.strokeStyle = "rgba(255,200,250,.8)"; c.lineWidth = 1 * D; c.beginPath(); c.moveTo(0, -f.s); c.lineTo(0, f.s * 1.2); c.stroke(); c.restore(); }
+    // feathers ride the updraft, then drift down rocking and settle on the floor
+    if (t > 1.0 && t < 3.4 && S.feathers.length < 46 && S.r() < 0.5) { const land = FY + (H - FY) * (0.1 + S.r() * 0.85);
+      S.feathers.push({ x: cx + (S.r() - 0.5) * rx * 0.6, y: cy - 20 * B, vx: (S.r() - 0.5) * 220 * B, vy: -(260 + S.r() * 280) * B, rot: S.r() * TAU, vr: (S.r() - 0.5) * 4, s: (14 + S.r() * 16) * B, hue: 200 + S.r() * 60, land, rest: false }); }
+    for (const f of S.feathers) {
+      if (!f.rest) { f.vy += 260 * B * v.dt; f.vy = Math.min(f.vy, 70 * B); f.vx *= 1 - 0.8 * v.dt; f.x += (f.vx + Math.sin(idle * 2 + f.hue) * 60 * B) * v.dt; f.y += f.vy * v.dt; f.rot += (f.vr + Math.sin(idle * 3 + f.hue) * 1.5) * v.dt;
+        if (f.vy > 0 && f.y >= f.land) { f.rest = true; f.y = f.land; } }
+      const sz = f.s * (f.rest ? sc(f.y) : 1);
+      c.save(); c.translate(f.x, f.y); if (f.rest) c.scale(1, 0.4); c.rotate(f.rest ? f.rot % 1 + 1.2 : f.rot); feather(c, sz, f.hue); c.restore();
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0);
     cardBand(v, seg(t, 2.45, 2.85) * (1 - seg(t, 4.75, 5.2))); entranceText(v, 2.6, 5.2);
   },
-  sound(s) { s.shimmer(0.1, 4.6); s.whoosh(0.2, 1.8, 0.3); s.sting(2.6, 117); },
+  sound(s) { s.shimmer(0.1, 4.6); [0.2, 0.4, 0.6, 0.8].forEach((x, i) => s.tone(x, 880 * (1 + i * 0.25), 880 * (1 + i * 0.25), 0.5, "sine", 0.04)); s.whoosh(0.85, 1.6, 0.45); s.fire(0.9, 3.2); s.sting(2.6, 117); },
 };
 
 /** Asvar Blacksail: black sails rise over a grey sea, a war horn, ash blowing in the wind. */
@@ -738,55 +774,108 @@ function sea(v: V, hz: number, warm: number) {
   c.strokeStyle = `rgba(255,255,255,${0.06 + 0.06 * warm})`; c.lineWidth = 1 * D;
   for (let i = 0; i < 26; i++) { const y = hz + Math.pow(i / 26, 1.6) * (H - hz), x = ((i * 137 + idle * 30 * (1 + i * 0.05)) % (W + 200)) - 100; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (60 + i * 8) * D, y); c.stroke(); }
 }
+/** Asvar Blacksail: a night sea in a storm — heavy cloud, rain driving across, swells breaking white. Lightning shows a line of
+ *  longships on the horizon; a war horn; they come on, rising and falling over the swells, oars raking, shields along the
+ *  sides, until the lead ship looms close and a near strike lights the eight-pointed star on its sail. */
+const STRIKES = [0.55, 1.45, 2.05, 3.6];
 const sails: Scene = {
   T: 5.4, card: 2.7, html: entranceHtml,
-  init(v) { const r = rng(71), { W, H, D } = v; v.S.ships = [...Array(7)].map((_, i) => ({ x: W * (0.08 + i * 0.14 + (r() - 0.5) * 0.05), s: (40 + r() * 70) * D * (i % 2 ? 0.8 : 1.1), d: r() * 0.5 + i * 0.12 })); v.S.ash = [...Array(220)].map(() => ({ x: r() * W, y: r() * H, v: (300 + r() * 500) * D, s: (1 + r() * 2.5) * D })); },
+  init(v) {
+    const r = rng(71), { W, H, D } = v, B = Math.min(W / 1200, H / 750), hz = H * 0.5;
+    Object.assign(v.S, { r, B, hz });
+    v.S.ships = [...Array(7)].map((_, i) => ({ x: (0.08 + i * 0.14 + (r() - 0.5) * 0.04), z0: i === 4 ? 0.95 : 0.25 + r() * 0.45, ph: r() * 9 })).sort((a, b) => a.z0 - b.z0);
+    v.S.rain = [...Array(260)].map(() => ({ x: r(), y: r(), l: (14 + r() * 26) * D, v: 0.9 + r() * 0.8 }));
+    v.S.clouds = [...Array(16)].map(() => ({ x: r(), y: r() * 0.35, r: (180 + r() * 260) * B }));
+    v.S.bolts = STRIKES.map((at, i) => ({ at, x: [0.2, 0.75, 0.62, 0.35][i] * W, seed: 1000 + i * 77 }));
+  },
   frame(v) {
-    const { c, W, H, D, t } = v, S = v.S, hz = H * 0.6, horn = pulse(t, 0.6, 0.3) + pulse(t, 1.7, 0.3);
-    react(v, 0.8 * seg(t, 0, 0.5), 0.5 * seg(t, 0, 0.5), 0.25 * horn);
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle, { B, hz } = S, horn = pulse(t, 0.6, 0.3) + pulse(t, 1.7, 0.3);
+    const flash = Math.max(...STRIKES.map(a => (t >= a ? Math.exp(-(t - a) * 9) * (0.6 + 0.4 * Math.sin((t - a) * 80)) : 0)));
+    react(v, 0.8 * seg(t, 0, 0.5), 0.5 * seg(t, 0, 0.5), 0.25 * horn + 0.3 * flash);
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.2 * horn);
-    c.globalAlpha = seg(t, 0, 0.5); sea(v, hz, 0);
-    for (const sh of S.ships) { const k = oc(seg(t, 0.4 + sh.d, 1.7 + sh.d)); if (k <= 0) continue; sail(c, sh.x, hz + sh.s * 0.2 + (1 - k) * sh.s * 1.7, sh.s, Math.sin(t * 1.2 + sh.x) * 0.03); }
-    c.globalAlpha = 1; c.fillStyle = "rgba(200,200,210,.55)";
-    for (const a of S.ash) { a.x -= a.v * v.dt; if (a.x < -10) a.x = W + 10; c.fillRect(a.x, a.y + Math.sin(a.x * 0.01) * 10 * D, a.s * 3, a.s); }
+    const fa = seg(t, 0, 0.5);
+    // storm sky: black cloud, lit from inside by the lightning
+    const sky = c.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, `rgba(${Math.round(5 + 120 * flash)},${Math.round(6 + 125 * flash)},${Math.round(10 + 150 * flash)},${fa})`); sky.addColorStop(1, `rgba(${Math.round(20 + 140 * flash)},${Math.round(24 + 140 * flash)},${Math.round(34 + 150 * flash)},${fa})`);
+    c.fillStyle = sky; c.fillRect(0, 0, W, hz + 2);
+    for (const cl of S.clouds) glow(c, cl.x * W + Math.sin(idle * 0.15 + cl.x * 9) * 30 * B, cl.y * H, cl.r, flash > 0.1 ? "160,170,210" : "4,5,8", (flash > 0.1 ? 0.5 * flash : 0.6) * fa);
+    for (const bt of S.bolts) { const k = t - bt.at; if (k < 0 || k > 0.28) continue; lightning(c, bt.x, 0, hz + 10 * B, bt.seed, 2.2 * B, (1 - k / 0.28) * (0.6 + 0.4 * Math.sin(k * 90))); }
+    // the sea: swells from the horizon toward you, darker and higher as they come
+    const sea = (k: number) => `rgba(${Math.round(lerp(26, 6, k) + 90 * flash)},${Math.round(lerp(34, 9, k) + 95 * flash)},${Math.round(lerp(44, 14, k) + 105 * flash)},${fa})`;
+    c.fillStyle = sea(0); c.fillRect(0, hz, W, H - hz);
+    const L = [0, 0.12, 0.26, 0.45, 0.7, 1].map(k => ({ k, y: hz + (H - hz) * Math.pow(k, 1.3) * 0.95 + 4 * B, amp: (3 + 40 * k) * B, len: (40 + 160 * k) * B }));
+    const shipY = (z: number, x: number) => { const y = hz + (H - hz) * Math.pow(z, 1.3) * 0.95; return y + Math.sin(x / ((40 + 160 * z) * B) + idle * (1 + z)) * (3 + 40 * z) * B * 0.8; };
+    let li = 0;
+    for (const sh of S.ships) {
+      const z = sh.z0 * seg(t, 0.3, 2.6) * 0.55 + sh.z0 * 0.45, x = (sh.x - 0.5) * W * (0.6 + 0.6 * z) + W * 0.5;
+      while (li < L.length && L[li].k <= z) { const l = L[li]; swell(c, W, l.y, l.amp, l.len, idle * (1 + l.k), sea(l.k), 0.35 * l.k * fa, H); li++; }   // the swells behind this ship
+      const k = seg(t, 0.4 + sh.z0 * 0.4, 1.0 + sh.z0 * 0.4); if (k <= 0) continue;
+      const s = (30 + (sh.z0 > 0.9 ? 340 : 260) * Math.pow(z, 1.4)) * Math.max(B, 0.55), y = shipY(z, x), tilt = Math.cos(x / ((40 + 160 * z) * B) + idle * (1 + z)) * 0.08;
+      c.save(); c.globalAlpha = fa * k; c.translate(x, y); c.rotate(tilt); longship(c, s, idle * 1.3 + sh.ph, flash * (sh.z0 > 0.9 ? 1 : 0.6)); c.restore();
+      // the water in front of the hull, so it sits in the sea rather than on it; spray breaking at the prow
+      { const amp = (3 + 40 * z) * B * 0.5, len = (40 + 160 * z) * B; c.beginPath(); c.moveTo(x - s * 1.4, y + s * 0.5);
+        for (let q = -1.4; q <= 1.4; q += 0.1) c.lineTo(x + q * s, y + s * 0.06 + Math.sin((x + q * s) / len * 2.3 + idle * 2) * amp);
+        c.lineTo(x + s * 1.4, y + s * 0.5); c.closePath(); c.fillStyle = sea(Math.min(1, z + 0.05)); c.fill();
+        c.strokeStyle = `rgba(220,230,240,${0.4 * fa})`; c.lineWidth = Math.max(1, s * 0.012); c.beginPath(); for (let q = -1.2; q <= 1.2; q += 0.1) { const yy = y + s * 0.06 + Math.sin((x + q * s) / len * 2.3 + idle * 2) * amp; q > -1.2 ? c.lineTo(x + q * s, yy) : c.moveTo(x + q * s, yy); } c.stroke(); }
+      c.fillStyle = `rgba(220,230,240,${0.45 * fa})`; c.beginPath(); c.ellipse(x - s * 1.08, y + s * 0.02, s * 0.14, s * 0.05, 0, 0, TAU); c.fill();
+    }
+    while (li < L.length) { const l = L[li]; swell(c, W, l.y, l.amp, l.len, idle * (1 + l.k), sea(l.k), 0.35 * l.k * fa, H); li++; }
+    // rain driving across
+    c.strokeStyle = `rgba(190,200,220,${0.35 * fa})`; c.lineWidth = 1 * D; c.beginPath();
+    for (const rn of S.rain) { const y = ((rn.y + idle * rn.v) % 1) * H, x = ((rn.x - idle * 0.25 * rn.v) % 1 + 1) % 1 * W; c.moveTo(x, y); c.lineTo(x - rn.l * 0.35, y + rn.l); } c.stroke();
+    if (flash > 0.05) dim(v, 0.25 * flash, "220,225,255");
+    c.setTransform(1, 0, 0, 1, 0, 0);
     cardBand(v, seg(t, 2.55, 2.95) * (1 - seg(t, 4.95, 5.4))); entranceText(v, 2.7, 5.4);
   },
-  sound(s) { s.wind(0, 5.2, 0.25); s.horn(0.5, 1.6, 65); s.horn(1.6, 1.8, 58); s.sting(2.7, 73); },
+  sound(s) { s.wind(0, 5.2, 0.3); s.noise(0, 5.2, "highpass", 1800, 1800, 0.05, 0.5); s.horn(0.5, 1.6, 65); s.horn(1.6, 1.8, 58);
+    for (const a of STRIKES) { s.noise(a, 0.12, "highpass", 3000, 1500, 0.5, 0.002); s.boom(a + 0.12); } s.sting(2.7, 73); },
 };
 
-/** The Caledorian dragon: a vast wing shadow passes over, then fire sweeps the ground. */
-function wing(c: Ctx, x: number, y: number, s: number, flap: number) {
-  const P = (u: number, w: number) => [u * s, w * s];
-  const wr = P(0.42, -0.5 - flap * 0.1), tips = [P(1.4, -0.3 - flap * 0.15), P(1.18, 0.06), P(0.88, 0.26), P(0.52, 0.34)], body = P(0.04, 0.24);
-  c.save(); c.translate(x, y); c.fillStyle = "#040202";
-  c.beginPath(); c.moveTo(0, 0); c.lineTo(wr[0], wr[1]); c.lineTo(tips[0][0], tips[0][1]);
-  for (let i = 1; i < tips.length; i++) { const a = tips[i - 1], b = tips[i]; c.quadraticCurveTo((a[0] + b[0]) / 2 - s * 0.06, (a[1] + b[1]) / 2 - s * 0.1, b[0], b[1]); }
-  c.quadraticCurveTo(s * 0.3, s * 0.2, body[0], body[1]); c.closePath(); c.fill();
-  c.strokeStyle = "rgba(255,120,60,.55)"; c.lineWidth = s * 0.006; c.stroke();
-  c.strokeStyle = "#140806"; c.lineWidth = s * 0.012; for (const tp of tips) { c.beginPath(); c.moveTo(wr[0], wr[1]); c.lineTo(tp[0], tp[1]); c.stroke(); }
-  c.restore();
-}
+/** The Caledorian dragon: dusk over Caledor — volcanic peaks smoking, a sea of cloud. A dragon flies across the sky, sunlight
+ *  burning through its wings, its shadow sliding over the clouds; it wheels, and its head swoops in close, roars and breathes
+ *  fire across the crags below. When it stops, the rock glows where it struck, smoking, and the dragon watches you. */
+const CRAG = [[0, 0.78], [0.08, 0.72], [0.14, 0.76], [0.22, 0.68], [0.3, 0.74], [0.38, 0.8], [0.46, 0.77], [0.55, 0.84], [0.62, 0.81], [0.7, 0.88], [0.8, 0.86], [0.9, 0.92], [1, 0.9]];
 const wings: Scene = {
   T: 5.5, card: 2.95, html: entranceHtml,
-  init(v) { const r = rng(83); v.S.flame = [] as P[]; v.S.embers = [] as P[]; v.S.r = r; v.S.streak = [...Array(60)].map(() => ({ x: r() * v.W, y: r() * v.H, v: (900 + r() * 900) * v.D })); },
+  init(v) { const r = rng(83), { W, H } = v; Object.assign(v.S, { r, B: Math.min(W / 1200, H / 750), flame: [] as P[], embers: [] as P[], smoke: [] as P[], burns: [] as number[][] });
+    v.S.clouds = [...Array(18)].map(() => ({ x: r(), y: 0.56 + r() * 0.1, r: (120 + r() * 200) })); },
   frame(v) {
-    const { c, W, H, D, t } = v, S = v.S, beat = pulse(t, 0.75, 0.15) + pulse(t, 1.25, 0.15), fire = seg(t, 1.95, 2.1) * (1 - seg(t, 2.75, 2.95));
+    const { c, W, H, D, t } = v, S = v.S, B = S.B, idle = t + v.idle, beat = pulse(t, 0.75, 0.15) + pulse(t, 1.25, 0.15), fire = seg(t, 1.95, 2.1) * (1 - seg(t, 2.75, 2.95));
     react(v, 0.7 * seg(t, 0, 0.5), 0.45 * seg(t, 0, 0.5) + 0.3 * pulse(t, 1.1, 0.35), 0.3 * beat + 0.4 * fire);
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.25 * beat + 0.3 * fire);
-    dim(v, 0.62 * seg(t, 0, 0.5), "14,6,4");
-    c.strokeStyle = "rgba(255,230,200,.18)"; c.lineWidth = 1 * D; for (const s of S.streak) { s.x -= s.v * v.dt; if (s.x < -100) s.x = W + 100; c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x + 80 * D, s.y); c.stroke(); }
-    const wk = seg(t, 0.45, 1.85); if (wk > 0 && wk < 1) { const s = W * 0.9, sky = Math.sin(Math.PI * wk);
-      const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(120,20,10,${0.75 * sky})`); g.addColorStop(1, `rgba(255,140,50,${0.75 * sky})`); c.fillStyle = g; c.fillRect(0, 0, W, H);
-      wing(c, lerp(W * 1.25, -W * 1.5, wk), H * 0.62 + Math.sin(wk * 6) * 30 * D, s, Math.sin(wk * 9)); }
-    if (fire > 0) for (let i = 0; i < 26; i++) S.flame.push({ x: W + 20 * D, y: H * 0.72 + (S.r() - 0.5) * 90 * D, vx: -(1300 + S.r() * 900) * D, vy: (S.r() - 0.5) * 260 * D, r: (18 + S.r() * 34) * D, life: 1.1, max: 1.1, col: "", g: -60, drag: 0.4 });
+    const fa = seg(t, 0, 0.5), hz = H * 0.58;
+    // dusk over Caledor: a burning sky, smoking volcanoes, a sea of cloud below the peaks
+    const sky = c.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, `rgba(30,10,14,${fa})`); sky.addColorStop(0.55, `rgba(150,50,26,${fa})`); sky.addColorStop(1, `rgba(255,150,70,${fa})`);
+    c.fillStyle = sky; c.fillRect(0, 0, W, H);
+    glow(c, W * 0.3, hz * 0.95, 300 * B, "255,210,120", 0.5 * fa);
+    for (const [vx, vh] of [[0.16, 0.34], [0.72, 0.42]]) { for (let i = 0; i < 6; i++) glow(c, vx * W + Math.sin(idle * 0.3 + i) * 20 * B + i * 14 * B, hz - vh * H - i * 40 * B, (40 + i * 22) * B, "40,28,30", 0.45 * fa); glow(c, vx * W, hz - vh * H * 0.98, 30 * B, "255,120,40", 0.7 * fa); }
+    mountains(c, W, hz, H * 0.42, [[0, 0.3], [0.08, 0.55], [0.16, 0.8], [0.22, 0.5], [0.32, 0.6], [0.42, 0.4], [0.52, 0.65], [0.62, 0.55], [0.72, 1.0], [0.8, 0.6], [0.9, 0.7], [1, 0.45]], "rgb(70,26,22)", "rgba(255,190,140,.35)", fa);
+    for (const cl of S.clouds) glow(c, cl.x * W, cl.y * H, cl.r * B, "255,190,150", 0.45 * fa);
+    // the dragon crosses the sky, wings beating; its shadow slides over the cloud sea
+    const fk = seg(t, 0.3, 1.75);
+    if (fk > 0 && fk < 1) { const ds = W * 0.17, dx = lerp(W * 1.35, -W * 0.55, fk), dy = H * 0.26 + Math.sin(fk * 5) * 20 * B, flap = Math.sin(idle * 5.5);
+      glow(c, dx + W * 0.06, H * 0.6, ds * 2.2, "40,14,10", 0.35); c.save(); c.translate(dx, dy); c.rotate(Math.sin(fk * 5) * 0.06); dragonFlying(c, ds, flap); c.restore(); }
+    // the crags below
+    crag(c, CRAG, W, H, `rgba(34,14,10,${fa})`, `rgba(255,150,80,${0.6 * fa})`);
+    // where the fire struck: glowing scorch, then smoke
+    for (const [bx, by, br, at] of S.burns) { const k = 1 - 0.6 * seg(t, at + 0.5, at + 4); glow(c, bx, by, br, "255,120,30", 0.5 * k * (0.8 + 0.2 * Math.sin(idle * 9 + bx))); glow(c, bx, by, br * 0.4, "255,220,140", 0.5 * k); }
+    stepP(v, S.smoke, (c2, p, k) => blob(c2, p.x, p.y, p.r * (2 - k), "50,40,40", 0.35 * k));
+    // the head swoops in close and roars; fire pours from the jaws across the crags
+    const hk = oc(seg(t, 1.6, 2.0)), hs = Math.min(W * 0.42, H * 0.62), jaw = seg(t, 1.8, 1.95) * (1 - seg(t, 2.85, 3.1)) + 0.15 * seg(t, 3.1, 3.4);
+    const hx = lerp(W + hs * 0.2, W * 0.78, hk) + Math.sin(idle * 0.9) * 6 * B, hy = H * 0.34 + Math.sin(idle * 1.1) * 5 * B;
+    const mouth = [hx - hs * 0.95, hy + hs * 0.08];
+    if (fire > 0) for (let i = 0; i < 22; i++) { const sweep = lerp(0.35, 0.95, seg(t, 1.95, 2.8)), tx = W * (0.62 - sweep * 0.6), ty = H * 0.8; const a = Math.atan2(ty - mouth[1], tx - mouth[0]) + (S.r() - 0.5) * 0.25, sp = (900 + S.r() * 600) * Math.max(B, 0.6);
+      S.flame.push({ x: mouth[0], y: mouth[1], vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: (10 + S.r() * 26) * Math.max(B, 0.6), life: 0.75, max: 0.75, col: "", g: -80, drag: 0.6, land: ty }); }
     c.globalCompositeOperation = "lighter";
-    stepP(v, S.flame, (c2, p, k) => { const col = k > 0.7 ? "255,240,180" : k > 0.4 ? "255,150,40" : "200,50,20"; blob(c2, p.x, p.y, p.r * (1.6 - k * 0.6), col, 0.55 * k);
-      if (S.r() < 0.04) S.embers.push({ x: p.x, y: p.y, vx: (S.r() - 0.5) * 80 * D, vy: -(60 + S.r() * 140) * D, r: (1.5 + S.r() * 2) * D, life: 2.5, max: 2.5, col: "255,170,60", g: -20 }); });
+    stepP(v, S.flame, (c2, p, k) => { const col = k > 0.75 ? "255,245,200" : k > 0.45 ? "255,160,50" : "210,60,20"; blob(c2, p.x, p.y, p.r * (2.4 - k * 1.4), col, 0.5 * k);
+      if (p.y > p.land! - 30 * B && !p.kind) { p.kind = 1; if (S.r() < 0.12 && S.burns.length < 40) S.burns.push([p.x, p.y + 10 * B, (30 + S.r() * 40) * B, t]); if (S.r() < 0.3) S.smoke.push({ x: p.x, y: p.y, vx: (S.r() - 0.5) * 30 * B, vy: -(30 + S.r() * 50) * B, r: (20 + S.r() * 30) * B, life: 2.5, max: 2.5, col: "", g: -10 }); }
+      if (S.r() < 0.006) S.embers.push({ x: p.x, y: p.y, vx: (S.r() - 0.5) * 80 * D, vy: -(60 + S.r() * 140) * D, r: (1.5 + S.r() * 2) * D, life: 2.5, max: 2.5, col: "255,170,60", g: -20 }); });
     stepP(v, S.embers, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${k})`; c2.beginPath(); c2.arc(p.x, p.y, p.r, 0, TAU); c2.fill(); });
     c.globalCompositeOperation = "source-over";
+    if (hk > 0) { c.save(); c.translate(hx, hy); dragonHead(c, hs, jaw, 0.7 + 0.3 * Math.sin(idle * 3), idle * 1.5); c.restore(); }
+    c.setTransform(1, 0, 0, 1, 0, 0);
     cardBand(v, seg(t, 2.8, 3.2) * (1 - seg(t, 5.05, 5.5))); entranceText(v, 2.95, 5.5);
   },
-  sound(s) { s.wind(0, 5.3, 0.22); s.whoosh(0.6, 0.6, 0.55); s.whoosh(1.1, 0.6, 0.55); s.roar(1.85, 1.3, 0.38); s.fire(1.95, 1.0); s.sting(2.95, 98); },
+  sound(s) { s.wind(0, 5.3, 0.22); s.whoosh(0.6, 0.6, 0.55); s.whoosh(1.1, 0.6, 0.55); s.roar(1.8, 1.3, 0.42); s.fire(1.95, 1.0); s.rumble(2.0, 1.2, 0.3); s.sting(2.95, 98); },
 };
 
 // ================================================================ DEFEATS

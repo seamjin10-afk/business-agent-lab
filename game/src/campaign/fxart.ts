@@ -295,3 +295,172 @@ export function fly(c: Ctx, x: number, y: number, s: number, ph: number) {
   c.fillStyle = "#10140a"; c.beginPath(); c.ellipse(x, y, s * 0.5, s * 0.75, 0, 0, TAU); c.fill();
   if (s > 2.5) { c.fillStyle = "rgba(120,170,80,.5)"; c.beginPath(); c.ellipse(x - s * 0.15, y - s * 0.2, s * 0.15, s * 0.3, 0, 0, TAU); c.fill(); c.fillStyle = "#6a1010"; c.beginPath(); c.arc(x - s * 0.22, y - s * 0.65, s * 0.18, 0, TAU); c.arc(x + s * 0.22, y - s * 0.65, s * 0.18, 0, TAU); c.fill(); }
 }
+
+export const FLOOR_ARCANE: FloorTone = { far: "12,12,34", near: "30,28,60", lit: "200,210,255", dark: "2,2,10", joint: "2,2,8", edge: "160,170,255" };
+
+/** One tongue of fire: base w wide at (x, y), tip h above, swaying; white-hot at the root, colour, then gone. Use with "lighter". */
+export function flameTongue(c: Ctx, x: number, y: number, w: number, h: number, sway: number, hue: number, a = 1) {
+  if (h <= 1 || w <= 0.5) return;
+  c.beginPath(); c.moveTo(x - w, y);
+  c.bezierCurveTo(x - w * 1.1, y - h * 0.35, x + sway * 0.4 - w * 0.6, y - h * 0.65, x + sway, y - h);
+  c.bezierCurveTo(x + sway * 0.4 + w * 0.5, y - h * 0.6, x + w * 1.1, y - h * 0.35, x + w, y); c.closePath();
+  const g = c.createLinearGradient(0, y, 0, y - h); g.addColorStop(0, `hsla(${hue},100%,92%,${0.9 * a})`); g.addColorStop(0.3, `hsla(${hue},95%,65%,${0.75 * a})`); g.addColorStop(0.75, `hsla(${hue + 25},90%,50%,${0.35 * a})`); g.addColorStop(1, `hsla(${hue + 40},90%,50%,0)`);
+  c.fillStyle = g; c.fill();
+}
+
+/** A feather (Tzeentch's iridescent blue-violet): a shaft, two vanes with barbs and a split or two; s = half its length. */
+export function feather(c: Ctx, s: number, hue: number) {
+  const vane = (side: number) => { c.beginPath(); c.moveTo(0, -s); c.bezierCurveTo(side * s * 0.38, -s * 0.7, side * s * 0.34, s * 0.3, side * s * 0.12, s * 0.85); c.lineTo(0, s * 0.8); c.closePath(); };
+  for (const side of [-1, 1]) { vane(side); const g = c.createLinearGradient(0, -s, side * s * 0.3, s); g.addColorStop(0, `hsla(${hue},80%,72%,.95)`); g.addColorStop(0.5, `hsla(${hue + 40},75%,55%,.95)`); g.addColorStop(1, `hsla(${hue + 80},70%,45%,.9)`); c.fillStyle = g; c.fill(); }
+  c.strokeStyle = `hsla(${hue + 20},60%,30%,.5)`; c.lineWidth = Math.max(0.6, s * 0.012);   // barbs
+  for (let i = 1; i < 12; i++) { const y = -s + (i / 12) * s * 1.7, wv = Math.sin((i / 12) * Math.PI) * s * 0.33; c.beginPath(); c.moveTo(-wv, y - s * 0.08); c.lineTo(0, y); c.lineTo(wv, y - s * 0.08); c.stroke(); }
+  c.strokeStyle = "rgba(0,0,10,.6)"; c.lineWidth = Math.max(0.8, s * 0.03); c.beginPath(); c.moveTo(s * 0.06, -s * 0.1); c.lineTo(s * 0.3, -s * 0.18); c.moveTo(-s * 0.05, s * 0.35); c.lineTo(-s * 0.26, s * 0.3); c.stroke();   // splits in the vanes
+  c.strokeStyle = "rgba(240,235,255,.9)"; c.lineWidth = Math.max(0.8, s * 0.035); c.beginPath(); c.moveTo(0, -s); c.quadraticCurveTo(s * 0.04, 0, 0, s * 1.15); c.stroke();   // the shaft
+}
+
+/** A Norscan longship in side view, prow to the left, waterline at the origin; s = half its length. Dragon prow, curled stern,
+ *  clinker planks, a row of painted shields, oars, a striped square sail with the eight-pointed star of Chaos. flash 0..1
+ *  lights it up (lightning); burn 0..1 sets it alight (sinking scene). */
+export function longship(c: Ctx, s: number, ph: number, flash = 0, burn = 0) {
+  const wood = (k: number) => rgb([60 + 120 * flash, 40 + 100 * flash, 26 + 80 * flash], k);
+  // rigging behind the sail
+  c.strokeStyle = `rgba(20,16,12,.9)`; c.lineWidth = Math.max(1, s * 0.008);
+  c.beginPath(); c.moveTo(0, -s * 1.62); c.lineTo(-s * 1.05, -s * 0.3); c.moveTo(0, -s * 1.62); c.lineTo(s * 1.0, -s * 0.28); c.stroke();
+  // mast and yard
+  c.fillStyle = wood(0.7); c.fillRect(-s * 0.025, -s * 1.65, s * 0.05, s * 1.6); c.fillRect(-s * 0.62, -s * 1.5, s * 1.24, s * 0.035);
+  // the sail: billowing, red and black stripes, the star of Chaos; torn along the foot
+  const bil = Math.sin(ph) * s * 0.04;
+  c.save(); c.beginPath(); c.moveTo(-s * 0.6, -s * 1.47);
+  c.lineTo(s * 0.6, -s * 1.47); c.quadraticCurveTo(s * 0.7 + bil, -s * 0.95, s * 0.6, -s * 0.48);
+  for (let i = 0; i <= 8; i++) c.lineTo(s * (0.6 - i * 0.15), -s * (0.48 + (i % 2) * 0.05 + (i === 3 ? 0.12 : 0)));
+  c.quadraticCurveTo(-s * 0.7 + bil, -s * 0.95, -s * 0.6, -s * 1.47); c.closePath(); c.clip();
+  for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? rgb([20 + 200 * flash, 18 + 180 * flash, 18 + 180 * flash]) : rgb([110 + 140 * flash, 14 + 60 * flash, 12 + 60 * flash]); c.fillRect(-s * 0.7 + i * s * 0.235, -s * 1.5, s * 0.24, s * 1.1); }
+  const sg = c.createLinearGradient(-s * 0.6, 0, s * 0.6, 0); sg.addColorStop(0, "rgba(0,0,0,.45)"); sg.addColorStop(0.5, "rgba(255,255,255,.06)"); sg.addColorStop(1, "rgba(0,0,0,.5)"); c.fillStyle = sg; c.fillRect(-s * 0.7, -s * 1.5, s * 1.4, s * 1.1);
+  c.strokeStyle = flash > 0.3 ? `rgba(255,${Math.round(220 - 160 * flash)},${Math.round(200 - 170 * flash)},.95)` : "rgba(200,170,120,.8)"; c.lineWidth = Math.max(1, s * 0.03); c.lineCap = "round";
+  const sx = 0, sy = -s * 0.98, sr = s * 0.3;   // the eight-pointed star: eight arrows from a ring
+  c.beginPath(); c.arc(sx, sy, sr * 0.28, 0, TAU); c.stroke();
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, x1 = sx + Math.cos(a) * sr * 0.28, y1 = sy + Math.sin(a) * sr * 0.28, x2 = sx + Math.cos(a) * sr, y2 = sy + Math.sin(a) * sr;
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.moveTo(x2, y2); c.lineTo(x2 - Math.cos(a - 0.5) * sr * 0.2, y2 - Math.sin(a - 0.5) * sr * 0.2); c.moveTo(x2, y2); c.lineTo(x2 - Math.cos(a + 0.5) * sr * 0.2, y2 - Math.sin(a + 0.5) * sr * 0.2); c.stroke(); }
+  if (burn > 0) { c.fillStyle = `rgba(10,4,2,${0.8 * burn})`; c.fillRect(-s * 0.7, -s * 1.5, s * 1.4, s * 1.1 * burn); }
+  c.restore();
+  // oars, raking down into the water
+  c.strokeStyle = wood(0.55); c.lineWidth = Math.max(1, s * 0.012);
+  for (let i = 0; i < 8; i++) { const x = -s * 0.65 + i * s * 0.19, sw = Math.sin(ph * 1.3 + i * 0.2) * s * 0.06; c.beginPath(); c.moveTo(x, -s * 0.05); c.lineTo(x - s * 0.18 + sw, s * 0.2); c.stroke(); }
+  // the hull: a long crescent, dragon neck at the prow, a curl at the stern
+  c.beginPath(); c.moveTo(-s * 1.0, -s * 0.16);
+  c.quadraticCurveTo(-s * 0.7, s * 0.14, 0, s * 0.15); c.quadraticCurveTo(s * 0.7, s * 0.14, s * 1.0, -s * 0.14);
+  c.quadraticCurveTo(s * 1.12, -s * 0.32, s * 1.04, -s * 0.48); c.quadraticCurveTo(s * 0.96, -s * 0.56, s * 0.95, -s * 0.44); c.quadraticCurveTo(s * 1.0, -s * 0.36, s * 0.9, -s * 0.12);
+  c.quadraticCurveTo(0, -s * 0.06, -s * 0.9, -s * 0.12);
+  c.quadraticCurveTo(-s * 1.08, -s * 0.36, -s * 1.12, -s * 0.62); c.lineTo(-s * 1.24, -s * 0.66); c.lineTo(-s * 1.3, -s * 0.6); c.lineTo(-s * 1.2, -s * 0.56); c.quadraticCurveTo(-s * 1.12, -s * 0.36, -s * 1.0, -s * 0.16); c.closePath();
+  const hg = c.createLinearGradient(0, -s * 0.2, 0, s * 0.16); hg.addColorStop(0, wood(1.1)); hg.addColorStop(1, wood(0.45)); c.fillStyle = hg; c.fill();
+  c.strokeStyle = "rgba(0,0,0,.45)"; c.lineWidth = Math.max(1, s * 0.01); for (const k of [0.0, 0.07]) { c.beginPath(); c.moveTo(-s * 0.95, -s * 0.08 + k * s); c.quadraticCurveTo(0, s * 0.02 + k * s, s * 0.95, -s * 0.06 + k * s); c.stroke(); }   // planks
+  c.fillStyle = flash > 0.3 ? "rgba(255,240,200,.95)" : "rgba(230,40,20,.95)"; c.beginPath(); c.arc(-s * 1.22, -s * 0.62, Math.max(1, s * 0.02), 0, TAU); c.fill();   // the dragon's eye
+  // the shields along the side
+  const SH = [[20, 18, 18], [120, 20, 16], [180, 170, 140], [20, 18, 18], [120, 20, 16], [60, 50, 40], [120, 20, 16], [20, 18, 18]];
+  for (let i = 0; i < 8; i++) { const x = -s * 0.7 + i * s * 0.2, y = -s * 0.1, r = s * 0.085, col = SH[i];
+    const g = c.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r); g.addColorStop(0, rgb([col[0] + 80 * flash + 30, col[1] + 80 * flash + 25, col[2] + 80 * flash + 20])); g.addColorStop(1, rgb([col[0] * 0.6 + 60 * flash, col[1] * 0.6 + 60 * flash, col[2] * 0.6 + 60 * flash]));
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.fillStyle = "rgba(160,150,130,.8)"; c.beginPath(); c.arc(x, y, r * 0.25, 0, TAU); c.fill(); }
+}
+
+/** A branching lightning bolt from (x, y) down to about y1, seeded so it holds its shape while it flickers. */
+export function lightning(c: Ctx, x: number, y: number, y1: number, seed: number, w: number, a: number) {
+  let s = seed; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const branch = (x0: number, y0: number, len: number, ang: number, width: number, depth: number) => {
+    let px = x0, py = y0; const pts = [[px, py]];
+    for (let d = 0; d < len;) { const st = len / 10; ang += (rnd() - 0.5) * 0.9; px += Math.cos(ang) * st; py += Math.sin(ang) * st; d += st; pts.push([px, py]);
+      if (depth < 2 && rnd() < 0.22) branch(px, py, len * 0.4, ang + (rnd() < 0.5 ? -0.7 : 0.7), width * 0.5, depth + 1); }
+    for (const [lw, col] of [[width * 4, `rgba(150,170,255,${0.25 * a})`], [width, `rgba(245,245,255,${a})`]] as [number, string][]) {
+      c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); pts.forEach(([qx, qy], i) => (i ? c.lineTo(qx, qy) : c.moveTo(qx, qy))); c.stroke(); }
+  };
+  c.save(); c.lineJoin = "round"; c.lineCap = "round"; branch(x, y, y1 - y, Math.PI / 2, w, 0); c.restore();
+}
+
+/** One swell of a stormy sea across the width at baseline y: a dark wave band with whitecaps along its crest. */
+export function swell(c: Ctx, W: number, y: number, amp: number, len: number, ph: number, body: string, foam: number, bottom: number) {
+  const ys = (x: number) => y + Math.sin(x / len + ph) * amp + Math.sin(x / (len * 0.43) + ph * 1.7) * amp * 0.35;
+  c.beginPath(); c.moveTo(0, bottom); for (let x = 0; x <= W; x += 12) c.lineTo(x, ys(x)); c.lineTo(W, bottom); c.closePath(); c.fillStyle = body; c.fill();
+  if (foam > 0) { c.strokeStyle = `rgba(220,230,240,${foam})`; c.lineWidth = Math.max(1, amp * 0.12);
+    for (let x = 0; x <= W; x += 12) { const d = ys(x + 6) - ys(x); if (d < -amp * 0.12) { c.beginPath(); c.moveTo(x, ys(x) + 1); c.lineTo(x + 12, ys(x + 12) + 1); c.stroke(); } } }
+  return ys;
+}
+
+/** One dragon wing from the shoulder at the origin: an arm bone to the wrist, four finger bones fanning out, membrane between
+ *  them with a scalloped trailing edge, glowing where the low sun shines through. side 1 = reaching right; flap -1..1. */
+function dragonWing(c: Ctx, s: number, flap: number, side: number, near: boolean) {
+  const wx = side * s * 0.9, wy = -s * (0.55 + 0.45 * flap), tips = [[1.95, -0.55 - flap * 0.6], [1.75, 0.15 - flap * 0.2], [1.3, 0.55], [0.75, 0.62]].map(([a, b]) => [side * a * s, b * s]);
+  c.beginPath(); c.moveTo(0, -s * 0.08); c.lineTo(wx, wy); c.lineTo(tips[0][0], tips[0][1]);
+  for (let i = 1; i < tips.length; i++) { const a = tips[i - 1], b = tips[i]; c.quadraticCurveTo((a[0] + b[0]) / 2 - side * s * 0.05, (a[1] + b[1]) / 2 - s * 0.12, b[0], b[1]); }
+  c.quadraticCurveTo(side * s * 0.35, s * 0.42, side * s * 0.1, s * 0.18); c.closePath();
+  const g = c.createRadialGradient(wx, wy + s * 0.4, 0, wx, wy + s * 0.4, s * 1.6); g.addColorStop(0, near ? "rgba(255,120,60,.92)" : "rgba(200,80,40,.9)"); g.addColorStop(0.5, near ? "rgba(140,30,18,.95)" : "rgba(90,20,14,.95)"); g.addColorStop(1, "rgba(40,8,6,.98)");
+  c.fillStyle = g; c.fill();
+  c.strokeStyle = "rgba(255,170,90,.5)"; c.lineWidth = Math.max(1, s * 0.012); c.stroke();
+  c.strokeStyle = near ? "#2a0c06" : "#1c0804"; c.lineCap = "round";
+  c.lineWidth = Math.max(1.5, s * 0.06); c.beginPath(); c.moveTo(0, -s * 0.08); c.lineTo(wx, wy); c.stroke();   // the arm
+  c.lineWidth = Math.max(1, s * 0.028); for (const [tx, ty] of tips) { c.beginPath(); c.moveTo(wx, wy); c.quadraticCurveTo((wx + tx) / 2, (wy + ty) / 2 - s * 0.08, tx, ty); c.stroke(); }   // the fingers
+  c.fillStyle = "#e8d8b8"; c.beginPath(); c.moveTo(wx, wy); c.lineTo(wx + side * s * 0.05, wy - s * 0.16); c.lineTo(wx + side * s * 0.1, wy - s * 0.02); c.closePath(); c.fill();   // the wrist claw
+}
+/** A dragon in flight seen from below and to the side, heading left; s = half its body length. */
+export function dragonFlying(c: Ctx, s: number, flap: number) {
+  dragonWing(c, s, flap * 0.9, 1, false);   // the far wing behind the body
+  // tail: long, tapering, a spade at the end
+  c.beginPath(); c.moveTo(s * 0.5, -s * 0.12); c.bezierCurveTo(s * 1.4, -s * 0.05, s * 2.0, s * 0.4, s * 2.7, s * 0.25); c.lineTo(s * 2.95, s * 0.12); c.lineTo(s * 2.85, s * 0.38); c.lineTo(s * 2.65, s * 0.33);
+  c.bezierCurveTo(s * 1.9, s * 0.5, s * 1.3, s * 0.12, s * 0.5, s * 0.12); c.closePath();
+  const tg = c.createLinearGradient(0, -s * 0.2, 0, s * 0.4); tg.addColorStop(0, "#6a1a10"); tg.addColorStop(1, "#1a0604"); c.fillStyle = tg; c.fill();
+  // body and neck, head pointing forward
+  c.beginPath(); c.moveTo(s * 0.6, -s * 0.15); c.bezierCurveTo(s * 0.2, -s * 0.32, -s * 0.5, -s * 0.3, -s * 0.85, -s * 0.2);
+  c.bezierCurveTo(-s * 1.2, -s * 0.12, -s * 1.45, -s * 0.28, -s * 1.7, -s * 0.3); c.lineTo(-s * 2.05, -s * 0.22); c.lineTo(-s * 1.75, -s * 0.12);
+  c.bezierCurveTo(-s * 1.4, -s * 0.02, -s * 1.1, s * 0.1, -s * 0.7, s * 0.14); c.bezierCurveTo(-s * 0.2, s * 0.25, s * 0.3, s * 0.2, s * 0.6, s * 0.12); c.closePath();
+  const bg = c.createLinearGradient(0, -s * 0.35, 0, s * 0.25); bg.addColorStop(0, "#8a2a16"); bg.addColorStop(0.5, "#4a120a"); bg.addColorStop(1, "#c86a3a"); c.fillStyle = bg; c.fill();   // the pale belly catches the light from below
+  c.strokeStyle = "rgba(255,180,110,.45)"; c.lineWidth = Math.max(1, s * 0.01); c.stroke();
+  c.fillStyle = "#e8d8b8"; for (let i = 0; i < 4; i++) { const x = -s * (1.6 - i * 0.1); c.beginPath(); c.moveTo(x, -s * 0.29); c.lineTo(x + s * 0.06, -s * 0.42); c.lineTo(x + s * 0.09, -s * 0.28); c.closePath(); c.fill(); }   // horns and the crest
+  c.fillStyle = "#ffd060"; c.beginPath(); c.arc(-s * 1.78, -s * 0.22, Math.max(1, s * 0.022), 0, TAU); c.fill();
+  // legs tucked under
+  c.fillStyle = "#3a0e08"; c.beginPath(); c.ellipse(-s * 0.35, s * 0.2, s * 0.16, s * 0.07, 0.4, 0, TAU); c.ellipse(s * 0.35, s * 0.18, s * 0.18, s * 0.08, -0.3, 0, TAU); c.fill();
+  dragonWing(c, s, flap, -1, true);   // the near wing in front
+}
+
+/** A dragon's head in profile facing left, s = its length: a long armoured snout, brow ridge, swept horns, frills, a jaw that
+ *  opens (0..1), teeth, a burning slit eye, smoke from the nostrils. Origin at the back of the skull. */
+export function dragonHead(c: Ctx, s: number, jaw: number, eye: number, ph: number) {
+  const j = jaw * 0.32;
+  // neck behind
+  c.beginPath(); c.moveTo(s * 0.05, -s * 0.18); c.bezierCurveTo(s * 0.5, -s * 0.2, s * 0.9, s * 0.1, s * 1.3, s * 0.6); c.lineTo(s * 0.9, s * 0.9); c.bezierCurveTo(s * 0.6, s * 0.4, s * 0.3, s * 0.25, s * 0.0, s * 0.2); c.closePath();
+  const ng = c.createLinearGradient(0, -s * 0.2, 0, s * 0.8); ng.addColorStop(0, "#7a2412"); ng.addColorStop(1, "#200604"); c.fillStyle = ng; c.fill();
+  for (let i = 0; i < 6; i++) { const u = i / 6, x = s * (0.15 + u * 0.95), y = -s * 0.18 + u * u * s * 0.75; c.fillStyle = "#d8c4a0"; c.beginPath(); c.moveTo(x, y); c.lineTo(x + s * 0.08, y - s * 0.14); c.lineTo(x + s * 0.12, y + s * 0.02); c.closePath(); c.fill(); }   // spines down the neck
+  // lower jaw, swung open
+  c.save(); c.translate(-s * 0.05, s * 0.08); c.rotate(j);
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(-s * 0.95, -s * 0.02); c.quadraticCurveTo(-s * 1.0, s * 0.05, -s * 0.9, s * 0.09); c.quadraticCurveTo(-s * 0.4, s * 0.16, s * 0.05, s * 0.16); c.closePath();
+  const jg = c.createLinearGradient(0, 0, 0, s * 0.16); jg.addColorStop(0, "#5a1a0e"); jg.addColorStop(1, "#c07040"); c.fillStyle = jg; c.fill();
+  c.fillStyle = "#f0e6cc"; for (let i = 0; i < 7; i++) { const x = -s * (0.85 - i * 0.11); c.beginPath(); c.moveTo(x, -s * 0.01); c.lineTo(x + s * 0.025, -s * (0.07 + (i % 2) * 0.02)); c.lineTo(x + s * 0.05, -s * 0.01); c.closePath(); c.fill(); }
+  c.restore();
+  if (jaw > 0.05) { c.fillStyle = "rgba(255,140,40,.85)"; c.beginPath(); c.moveTo(-s * 0.05, s * 0.06); c.lineTo(-s * 0.9, s * 0.02); c.lineTo(-s * 0.85 * Math.cos(j), s * 0.02 + s * 0.85 * Math.sin(j)); c.closePath(); c.fill(); }   // the furnace glow inside
+  // skull and upper jaw
+  c.beginPath(); c.moveTo(s * 0.08, -s * 0.2); c.quadraticCurveTo(-s * 0.2, -s * 0.34, -s * 0.42, -s * 0.22); c.quadraticCurveTo(-s * 0.7, -s * 0.16, -s * 1.02, -s * 0.06);
+  c.quadraticCurveTo(-s * 1.08, 0, -s * 1.0, s * 0.06); c.lineTo(-s * 0.05, s * 0.1); c.quadraticCurveTo(s * 0.12, s * 0.02, s * 0.08, -s * 0.2); c.closePath();
+  const hg = c.createLinearGradient(0, -s * 0.34, 0, s * 0.1); hg.addColorStop(0, "#a8361c"); hg.addColorStop(0.6, "#5a160a"); hg.addColorStop(1, "#2a0804"); c.fillStyle = hg; c.fill();
+  c.strokeStyle = "rgba(255,190,120,.5)"; c.lineWidth = Math.max(1, s * 0.008); c.stroke();
+  c.save(); c.beginPath(); c.moveTo(s * 0.08, -s * 0.2); c.quadraticCurveTo(-s * 0.2, -s * 0.34, -s * 0.42, -s * 0.22); c.quadraticCurveTo(-s * 0.7, -s * 0.16, -s * 1.02, -s * 0.06); c.lineTo(-s * 1.0, s * 0.06); c.lineTo(-s * 0.05, s * 0.1); c.closePath(); c.clip();
+  c.strokeStyle = "rgba(20,4,2,.22)"; c.lineWidth = Math.max(0.6, s * 0.003);   // fine overlapping scales, staggered
+  for (let k = 0; k < 6; k++) for (let i = 0; i < 26; i++) { const x = -s * (1.0 - i * 0.042) + (k % 2) * s * 0.021, y = -s * (0.24 - k * 0.055); c.beginPath(); c.arc(x, y, s * 0.022, 0.25, Math.PI - 0.25); c.stroke(); }
+  const shine = c.createLinearGradient(0, -s * 0.3, 0, -s * 0.1); shine.addColorStop(0, "rgba(255,200,150,.18)"); shine.addColorStop(1, "rgba(255,200,150,0)"); c.fillStyle = shine; c.fillRect(-s * 1.1, -s * 0.35, s * 1.3, s * 0.25);
+  c.restore();
+  c.fillStyle = "#f0e6cc"; for (let i = 0; i < 6; i++) { const x = -s * (0.95 - i * 0.12); c.beginPath(); c.moveTo(x, s * 0.06); c.lineTo(x + s * 0.025, s * (0.13 + (i % 2) * 0.03)); c.lineTo(x + s * 0.05, s * 0.07); c.closePath(); c.fill(); }   // upper teeth
+  // brow ridge, horns sweeping back, cheek frill
+  c.fillStyle = "#3a0e06"; c.beginPath(); c.moveTo(-s * 0.55, -s * 0.2); c.quadraticCurveTo(-s * 0.4, -s * 0.3, -s * 0.2, -s * 0.28); c.lineTo(-s * 0.3, -s * 0.2); c.closePath(); c.fill();
+  for (const [x, y, l, a] of [[-0.15, -0.3, 0.7, -0.35], [0.0, -0.22, 0.55, -0.15], [-0.05, -0.05, 0.35, 0.25]]) {
+    const hgr = c.createLinearGradient(x * s, y * s, (x + l) * s, (y + a * l) * s); hgr.addColorStop(0, "#e8d8b8"); hgr.addColorStop(1, "#5a4a30");
+    c.fillStyle = hgr; c.beginPath(); c.moveTo(x * s, y * s - s * 0.04); c.quadraticCurveTo((x + l * 0.6) * s, (y + a * l * 0.4 - 0.08) * s, (x + l) * s, (y + a * l) * s); c.quadraticCurveTo((x + l * 0.5) * s, (y + a * l * 0.5 + 0.03) * s, x * s, y * s + s * 0.04); c.closePath(); c.fill(); }
+  // the eye: gold, a black slit, glowing
+  glow(c, -s * 0.42, -s * 0.16, s * 0.12, "255,200,60", 0.6 * eye);
+  c.fillStyle = "#ffcc40"; c.beginPath(); c.ellipse(-s * 0.42, -s * 0.16, s * 0.045, s * 0.025, -0.15, 0, TAU); c.fill();
+  c.fillStyle = "#1a0602"; c.beginPath(); c.ellipse(-s * 0.42, -s * 0.16, s * 0.008, s * 0.024, 0, 0, TAU); c.fill();
+  // nostril with a curl of smoke
+  c.fillStyle = "#140402"; c.beginPath(); c.ellipse(-s * 0.95, -s * 0.03, s * 0.025, s * 0.012, 0.3, 0, TAU); c.fill();
+  for (let i = 0; i < 4; i++) glow(c, -s * (0.98 + i * 0.05) + Math.sin(ph + i) * s * 0.03, -s * (0.06 + i * 0.07), s * (0.04 + i * 0.025), "120,110,100", 0.35 * (1 - i / 4) * (1 - jaw));
+}
+
+/** A rocky crag silhouette rising from the bottom edge: jagged top, lit edge along the top from the given colour. */
+export function crag(c: Ctx, pts: number[][], W: number, H: number, body: string, lit: string) {
+  c.beginPath(); c.moveTo(pts[0][0] * W, H); for (const [x, y] of pts) c.lineTo(x * W, y * H); c.lineTo(pts[pts.length - 1][0] * W, H); c.closePath(); c.fillStyle = body; c.fill();
+  c.strokeStyle = lit; c.lineWidth = 2; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x * W, y * H) : c.moveTo(x * W, y * H))); c.stroke();
+}
