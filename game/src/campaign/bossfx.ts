@@ -4,7 +4,7 @@
 // greys, darkens and shakes, the text is staged letter by letter, a "속보" line gives the outcome, and the sound is
 // synthesized on the spot (no audio files). Click: skip to the last tableau; click again (or at the end): close.
 
-import { glow, blockWall, stoneFloor, FLOOR_SEWER, rat, warpstone, greenskinRank, warBanner, mountains, skull, bloodRun, FLOOR_ROT, plagueBell, fly, smoothPath, FLOOR_ARCANE, flameTongue, feather, longship, lightning, swell, dragonFlying, dragonHead, crag } from "./fxart";
+import { glow, blockWall, stoneFloor, FLOOR_SEWER, rat, warpstone, greenskinRank, warBanner, mountains, skull, bloodRun, FLOOR_ROT, plagueBell, fly, smoothPath, FLOOR_ARCANE, flameTongue, feather, longship, lightning, swell, dragonFlying, dragonHead, crag, stoneBlock, lantern, dwarfRune, dwarfShieldman } from "./fxart";
 type Ctx = CanvasRenderingContext2D;
 export interface V { c: Ctx; W: number; H: number; D: number; t: number; dt: number; idle: number; G: HTMLElement | null; o: HTMLElement; S: any; q: (s: string) => HTMLElement | null }
 export interface Scene { T: number; hold?: boolean; card: number; html: (d: any) => string; init?: (v: V, d: any) => void; frame: (v: V, d: any) => void; sound?: (s: Snd, d: any) => void }
@@ -880,100 +880,176 @@ const wings: Scene = {
 
 // ================================================================ DEFEATS
 
-/** Dawn sky (land or sea), parting clouds and a rising sun with slow rays. */
+/** Dawn (land or sea): the night sky going blue to rose to gold, the last stars fading, long clouds lit from beneath, the sun
+ *  rising with a glare. Over land: three ranges of hills with mist lying in the valleys, a fringe of trees on the nearest.
+ *  Over the sea: a far headland, waves, and the sun's glitter laid across the water. A few birds once it is light. */
 function dawnSky(v: V, k: number, seaHz: number | null) {
-  const { c, W, H, D } = v, idle = v.t + v.idle, hz = seaHz ?? H * 0.82;
-  if (seaHz) sea(v, hz, k);
-  else { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgb(${lerp(10, 58, k)},${lerp(6, 92, k)},${lerp(14, 150, k)})`); g.addColorStop(0.6, `rgb(${lerp(14, 205, k)},${lerp(8, 130, k)},${lerp(16, 120, k)})`); g.addColorStop(1, `rgb(${lerp(18, 250, k)},${lerp(10, 200, k)},${lerp(18, 140, k)})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
-  const sy = lerp(hz + 60 * D, hz - H * 0.12, k), R = Math.min(W, H) * 0.09;
+  const { c, W, H, D } = v, idle = v.t + v.idle, hz = seaHz ?? H * 0.6, B = Math.min(W / 1200, H / 750), sun = lerp(hz + 60 * D, hz - H * 0.12, k), R = Math.min(W, H) * 0.075;
+  const g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, `rgb(${lerp(8, 50, k)},${lerp(6, 86, k)},${lerp(18, 150, k)})`); g.addColorStop(0.6, `rgb(${lerp(14, 210, k)},${lerp(10, 130, k)},${lerp(24, 130, k)})`); g.addColorStop(1, `rgb(${lerp(20, 255, k)},${lerp(12, 200, k)},${lerp(22, 140, k)})`);
+  c.fillStyle = g; c.fillRect(0, 0, W, hz + 2);
+  for (let i = 0; i < 40; i++) { const sx = ((i * 211) % 997) / 997 * W, sy = ((i * 389) % 613) / 613 * hz * 0.6; c.fillStyle = `rgba(255,255,255,${0.7 * (1 - k * 1.6) * (0.6 + 0.4 * Math.sin(idle * 2 + i))})`; if (k < 0.6) c.fillRect(sx, sy, 1.5 * D, 1.5 * D); }
+  // long clouds, lit from beneath as the sun comes up
+  for (let i = 0; i < 5; i++) { const cy = hz * (0.12 + i * 0.13), cx = ((i * 0.37 + idle * 0.004 * (i % 2 ? 1 : -1)) % 1.3 - 0.15) * W, len = (260 + (i * 97) % 220) * B * 1.6;
+    for (let j = 0; j < 6; j++) { const x = cx + (j - 2.5) * len * 0.22, y = cy + Math.sin(j * 1.3 + i) * 8 * B;
+      blob(c, x, y, len * 0.18, `${Math.round(lerp(20, 120, k))},${Math.round(lerp(16, 70, k))},${Math.round(lerp(30, 90, k))}`, 0.35);
+      blob(c, x, y + len * 0.05, len * 0.16, `${Math.round(lerp(30, 255, k))},${Math.round(lerp(20, 170, k))},${Math.round(lerp(40, 130, k))}`, 0.35 * k); } }
+  // the sun and its glare
   c.save(); c.globalCompositeOperation = "lighter";
-  for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.27 + Math.sin(idle * 0.25 + i * 1.7) * 0.05, w = 0.02 + ((i * 37) % 5) * 0.012, L = H * 1.2; c.beginPath(); c.moveTo(W / 2, sy); c.lineTo(W / 2 + Math.cos(a - w) * L, sy + Math.sin(a - w) * L); c.lineTo(W / 2 + Math.cos(a + w) * L, sy + Math.sin(a + w) * L); c.closePath(); c.fillStyle = `rgba(255,220,150,${(0.025 + 0.02 * Math.sin(idle * 0.7 + i)) * k})`; c.fill(); }
-  blob(c, W / 2, sy, R * 4, "255,200,120", 0.5 * k); blob(c, W / 2, sy, R, "255,250,225", k);
-  if (seaHz) for (let i = 0; i < 18; i++) { const y = hz + 4 * D + i * i * 1.6 * D, w = (R * 1.6) * (1 - i / 22) * (0.7 + 0.3 * Math.sin(idle * 3 + i)); c.fillStyle = `rgba(255,220,160,${0.35 * k * (1 - i / 18)})`; c.fillRect(W / 2 - w / 2, y, w, 2 * D); }
-  c.restore();
-  if (!seaHz) { c.fillStyle = `rgb(${lerp(4, 30, k)},${lerp(3, 22, k)},${lerp(6, 34, k)})`; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 20 * D) c.lineTo(x, hz + Math.sin(x / (90 * D)) * 18 * D + Math.sin(x / (37 * D)) * 6 * D); c.lineTo(W, H); c.closePath(); c.fill(); }
+  for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.27 + Math.sin(idle * 0.25 + i * 1.7) * 0.05, w = 0.015 + ((i * 37) % 5) * 0.01, L = H * 1.2; c.beginPath(); c.moveTo(W / 2, sun); c.lineTo(W / 2 + Math.cos(a - w) * L, sun + Math.sin(a - w) * L); c.lineTo(W / 2 + Math.cos(a + w) * L, sun + Math.sin(a + w) * L); c.closePath(); c.fillStyle = `rgba(255,220,170,${0.05 * k})`; c.fill(); }
+  blob(c, W / 2, sun, R * 6, "255,190,110", 0.45 * k); blob(c, W / 2, sun, R * 1.6, "255,240,200", 0.8 * k); c.restore();
+  c.fillStyle = `rgba(255,250,230,${k})`; c.beginPath(); c.arc(W / 2, sun, R, 0, TAU); c.fill();
+  if (seaHz) {   // the sea: a far headland, waves, the sun's glitter on the water
+    c.fillStyle = `rgb(${lerp(10, 70, k)},${lerp(10, 54, k)},${lerp(20, 80, k)})`; c.beginPath(); c.moveTo(0, hz); for (let x = 0; x <= W * 0.35; x += 10 * D) c.lineTo(x, hz - Math.sin((x / (W * 0.35)) * Math.PI) * 40 * B - Math.sin(x / 23) * 3 * B); c.closePath(); c.fill();
+    const sg = c.createLinearGradient(0, hz, 0, H); sg.addColorStop(0, `rgb(${lerp(20, 170, k)},${lerp(22, 120, k)},${lerp(36, 120, k)})`); sg.addColorStop(1, `rgb(${lerp(6, 30, k)},${lerp(8, 40, k)},${lerp(14, 70, k)})`); c.fillStyle = sg; c.fillRect(0, hz, W, H - hz);
+    c.strokeStyle = `rgba(255,255,255,${0.05 + 0.08 * k})`; c.lineWidth = 1 * D;
+    for (let i = 0; i < 30; i++) { const y = hz + Math.pow(i / 30, 1.6) * (H - hz), x = ((i * 137 + idle * 30 * (1 + i * 0.05)) % (W + 200)) - 100; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (60 + i * 8) * D, y); c.stroke(); }
+    c.save(); c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 70; i++) { const u = i / 70, y = hz + 3 * D + Math.pow(u, 1.4) * (H - hz), w = R * (0.4 + 2.6 * u) * (0.4 + 0.6 * Math.abs(Math.sin(idle * 3 + i * 1.7))), x = W / 2 + Math.sin(i * 2.3 + idle) * R * (0.3 + 1.2 * u);
+      c.fillStyle = `rgba(255,225,170,${0.5 * k * (1 - u * 0.6)})`; c.fillRect(x - w / 2, y, w, (1 + 2 * u) * D); }
+    c.restore();
+  } else {   // three ranges of hills with mist in the valleys, trees along the nearest
+    const range = (base: number, amp: number, f: number, ph: number, col: number[], dk: number) => {
+      c.fillStyle = `rgb(${Math.round(lerp(col[0] * 0.2, col[0], k * dk))},${Math.round(lerp(col[1] * 0.2, col[1], k * dk))},${Math.round(lerp(col[2] * 0.25, col[2], k * dk))})`;
+      c.beginPath(); c.moveTo(0, H); const ys: number[] = [];
+      for (let x = 0; x <= W; x += 8 * D) { const y = base - (Math.sin(x / (f * B) + ph) * 0.6 + Math.sin(x / (f * 0.37 * B) + ph * 2) * 0.3 + 0.5) * amp; ys.push(y); c.lineTo(x, y); }
+      c.lineTo(W, H); c.closePath(); c.fill(); return ys; };
+    range(hz, 60 * B, 160, 1, [120, 100, 150], 1); blob(c, W * 0.3, hz + 10 * B, 300 * B, "255,230,220", 0.25 * k); blob(c, W * 0.75, hz + 20 * B, 340 * B, "255,230,220", 0.25 * k);
+    range(hz + 50 * B, 70 * B, 230, 3, [80, 64, 96], 0.9); blob(c, W * 0.55, hz + 70 * B, 420 * B, "255,225,210", 0.22 * k);
+    const ys = range(hz + 120 * B, 60 * B, 300, 5, [44, 36, 50], 0.8);
+    c.fillStyle = `rgb(${Math.round(lerp(6, 34, k))},${Math.round(lerp(5, 28, k))},${Math.round(lerp(8, 38, k))})`;
+    for (let i = 0; i < ys.length; i += 2) { const x = i * 8 * D, y = ys[i], th = (10 + ((i * 53) % 9) * 3) * B; c.beginPath(); c.moveTo(x - th * 0.3, y + 2 * B); c.lineTo(x, y - th); c.lineTo(x + th * 0.3, y + 2 * B); c.closePath(); c.fill(); }
+  }
+  if (k > 0.5) { c.strokeStyle = `rgba(30,20,30,${(k - 0.5) * 1.6})`; c.lineWidth = 1.5 * D;   // a few birds
+    for (let i = 0; i < 6; i++) { const bx = ((i * 0.17 + idle * 0.03) % 1.2 - 0.1) * W, by = hz * (0.3 + (i % 3) * 0.08) + Math.sin(idle * 2 + i) * 6 * B, w = (6 + (i % 3) * 3) * B, f = Math.sin(idle * 9 + i) * 0.5;
+      c.beginPath(); c.moveTo(bx - w, by - w * (0.3 + f)); c.quadraticCurveTo(bx - w * 0.4, by - w * 0.2, bx, by); c.quadraticCurveTo(bx + w * 0.4, by - w * 0.2, bx + w, by - w * (0.3 + f)); c.stroke(); } }
 }
 const POWER: Record<string, string> = { khorne: "230,40,50", slaanesh: "240,110,210", nurgle: "150,190,60", tzeentch: "80,140,255", chaos: "220,210,190", dragon: "255,150,50", skaven: "120,230,80", greenskin: "200,170,60" };
 
-/** Daemons: cracks engraved one by one with light leaking, a held breath of white heat, the burst, then dawn. */
+/** Daemons: the daemon's heart, an obsidian orb veined with its god's light, hangs over a scorched crater ringed with runes.
+ *  Cracks run across it one by one, light leaking from each; a held breath of white heat; it bursts. The shards rain down and
+ *  lie glinting on the scorched ground while ash falls, then dawn comes up over the hills (or the sea at Cothique), and the
+ *  shards melt into motes of light rising into it. */
 const shatter = (seaView: boolean): Scene => ({
   T: 6.2, hold: true, card: 3.5, html: victoryHtml,
   init(v, d) {
-    const r = rng(91), { W, H, D } = v, R = Math.min(W, H) * 0.15;
+    const r = rng(91), { W, H, D } = v, R = Math.min(W, H) * 0.13, B = Math.min(W / 1200, H / 750);
     v.S.cracks = [0.55, 1.0, 1.35, 1.6, 1.8, 1.95, 2.06].map(at => { const a = r() * TAU, pts = [[0, 0]]; let x = 0, y = 0, ang = a; const n = 7 + Math.floor(r() * 3);
       for (let i = 0; i < n; i++) { ang += (r() - 0.5) * 0.9; const l = R * (0.22 + r() * 0.22); x += Math.cos(ang) * l; y += Math.sin(ang) * l; pts.push([x, y]); } return { at, a, pts }; });
-    v.S.shards = [] as P[]; v.S.ash = [] as P[]; v.S.burst = false; v.S.r = r; v.S.R = R; v.S.col = POWER[d.power] ?? "230,40,50";
+    v.S.veins = [...Array(9)].map(() => { const pts = [[(r() - 0.5) * 0.4, (r() - 0.5) * 0.4]]; for (let i = 0; i < 5; i++) { const [x, y] = pts[pts.length - 1]; pts.push([x + (r() - 0.5) * 0.6, y + (r() - 0.5) * 0.6]); } return pts; });
+    Object.assign(v.S, { shards: [] as P[], ash: [] as P[], motes: [] as P[], burst: false, r, R, B, col: POWER[d.power] ?? "230,40,50", FY: H * (seaView ? 0.8 : 0.76) });
     v.S.clouds = [...Array(10)].map((_, i) => ({ x: (i / 9) * W, y: H * (0.1 + r() * 0.4), r: (160 + r() * 200) * D, s: i < 5 ? -1 : 1 }));
+    v.S.runes = [...Array(16)].map((_, i) => ({ a: (i / 16) * TAU, pts: [...Array(3)].map(() => [(r() - 0.5) * 1.6, (r() - 0.5) * 1.6]) }));
   },
   frame(v) {
-    const { c, W, H, D, t } = v, S = v.S, cx = W / 2, cy = H * 0.42, R = S.R, col = S.col;
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle, R = S.R, B = S.B, col = S.col, FY = S.FY, cx = W / 2, cy = H * 0.4;
     const crackHit = Math.max(...S.cracks.map((k: any) => pulse(t, k.at + 0.04, 0.06))), boom = pulse(t, 2.5, 0.15);
     react(v, 0.9 * (1 - seg(t, 3.0, 5.0)), 0.6 * (1 - seg(t, 2.6, 4.5)), 0.35 * crackHit + boom);
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.3 * crackHit + 0.9 * boom);
     const dawn = io(seg(t, 2.55, 4.8));
-    if (dawn > 0) dawnSky(v, dawn, seaView ? H * 0.66 : null);
+    if (dawn > 0) dawnSky(v, dawn, seaView ? H * 0.62 : null);
     dim(v, 0.94 * (1 - dawn), "5,2,8");
-    // the clouds part
     if (dawn > 0) for (const cl2 of S.clouds) blob(c, cl2.x + cl2.s * W * 0.6 * io(seg(t, 2.6, 4.6)), cl2.y, cl2.r, "12,8,16", 0.85 * (1 - seg(t, 3.0, 5.0)));
+    // the scorched ground in front (rocks at Cothique's shore), lightening with the dawn
+    const gk = 0.15 + 0.85 * dawn, gg = c.createLinearGradient(0, FY - 20 * B, 0, H);
+    gg.addColorStop(0, `rgba(${Math.round(30 * gk)},${Math.round(22 * gk)},${Math.round(26 * gk)},0)`); gg.addColorStop(0.1, `rgb(${Math.round(36 * gk + 4)},${Math.round(26 * gk + 3)},${Math.round(30 * gk + 4)})`); gg.addColorStop(1, `rgb(${Math.round(16 * gk + 2)},${Math.round(12 * gk + 2)},${Math.round(14 * gk + 2)})`);
+    c.fillStyle = gg; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 10 * D) c.lineTo(x, FY + Math.sin(x / (60 * B)) * 6 * B + Math.sin(x / (21 * B)) * 3 * B - (seaView ? Math.max(0, 1 - Math.abs(x / W - 0.5) * 3) * 0 : 0)); c.lineTo(W, H); c.closePath(); c.fill();
+    // the crater under the heart, its runes dying out once it bursts
+    const ccx = cx, ccy = FY + (H - FY) * 0.35, crx = R * 2.4, cry = R * 0.5, rl = (1 - seg(t, 2.47, 3.2));
+    c.fillStyle = `rgba(4,2,4,${0.75})`; c.beginPath(); c.ellipse(ccx, ccy, crx, cry, 0, 0, TAU); c.fill();
+    c.strokeStyle = `rgba(${col},${0.6 * rl})`; c.lineWidth = 2 * B; c.beginPath(); c.ellipse(ccx, ccy, crx * 0.92, cry * 0.92, 0, 0, TAU); c.stroke();
+    for (const rn of S.runes) { const x = ccx + Math.cos(rn.a) * crx * 0.8, y = ccy + Math.sin(rn.a) * cry * 0.8; c.strokeStyle = `rgba(${col},${0.8 * rl * (0.6 + 0.4 * Math.sin(idle * 4 + rn.a))})`; c.lineWidth = 1.6 * B; c.beginPath(); rn.pts.forEach(([a, b]: number[], i: number) => (i ? c.lineTo(x + a * 7 * B, y + b * 3 * B) : c.moveTo(x + a * 7 * B, y + b * 3 * B))); c.stroke(); }
     if (t < 2.47) {
-      // the daemon's heart: heavier with every crack, white hot before it bursts
       const held = seg(t, 2.06, 2.42), n = S.cracks.filter((k: any) => t >= k.at).length;
       const rgb = held > 0 ? `${Math.round(lerp(+col.split(",")[0], 255, held))},${Math.round(lerp(+col.split(",")[1], 250, held))},${Math.round(lerp(+col.split(",")[2], 240, held))}` : col;
-      blob(c, cx, cy, R * (2.4 + held * 1.2), rgb, (0.25 + n * 0.06) * (0.85 + 0.15 * Math.sin(t * (6 + n * 2))) + held * 0.4);
-      c.fillStyle = "#0a0408"; c.beginPath(); c.arc(cx, cy, R * (1 + held * 0.08), 0, TAU); c.fill();
-      c.save(); c.strokeStyle = `rgba(${rgb},.6)`; c.lineWidth = 2 * D; c.shadowColor = `rgba(${rgb},.9)`; c.shadowBlur = 20 * D; c.stroke(); c.restore();
+      const bob = Math.sin(idle * 2) * 6 * B, oy = cy + bob, beatk = 0.85 + 0.15 * Math.sin(t * (6 + n * 2));
+      blob(c, cx, oy, R * (2.6 + held * 1.2), rgb, (0.25 + n * 0.06) * beatk + held * 0.4);
+      c.fillStyle = "rgba(0,0,0,.45)"; c.beginPath(); c.ellipse(ccx, ccy, R * 0.9, R * 0.18, 0, 0, TAU); c.fill();   // its shadow in the crater
+      // the orb: obsidian, a rim of light, veins of its god's colour throbbing inside
+      const og = c.createRadialGradient(cx - R * 0.35, oy - R * 0.4, R * 0.1, cx, oy, R); og.addColorStop(0, "#3a2a36"); og.addColorStop(0.5, "#120a10"); og.addColorStop(1, "#050205");
+      c.fillStyle = og; c.beginPath(); c.arc(cx, oy, R * (1 + held * 0.08), 0, TAU); c.fill();
+      c.save(); c.beginPath(); c.arc(cx, oy, R, 0, TAU); c.clip(); c.globalCompositeOperation = "lighter";
+      c.strokeStyle = `rgba(${rgb},${(0.35 + 0.25 * n / 7) * beatk})`; c.lineWidth = 2.2 * B; c.shadowColor = `rgba(${rgb},1)`; c.shadowBlur = 10 * B;
+      for (const vn of S.veins) { c.beginPath(); vn.forEach(([a, b]: number[], i: number) => (i ? c.lineTo(cx + a * R, oy + b * R) : c.moveTo(cx + a * R, oy + b * R))); c.stroke(); }
+      c.restore();
+      c.save(); c.strokeStyle = `rgba(${rgb},.65)`; c.lineWidth = 2 * D; c.shadowColor = `rgba(${rgb},.9)`; c.shadowBlur = 20 * D; c.beginPath(); c.arc(cx, oy, R, 0, TAU); c.stroke(); c.restore();
+      c.fillStyle = "rgba(255,255,255,.2)"; c.beginPath(); c.ellipse(cx - R * 0.38, oy - R * 0.42, R * 0.28, R * 0.14, -0.6, 0, TAU); c.fill();   // the glassy shine
       for (const k of S.cracks) { if (t < k.at) continue; const p = seg(t, k.at, k.at + 0.12), m = Math.max(1, Math.round(p * (k.pts.length - 1)));
-        c.save(); c.globalCompositeOperation = "lighter"; // light leaking from the crack
-        const lx = Math.cos(k.a), ly = Math.sin(k.a); c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(k.a - 0.08) * W, cy + Math.sin(k.a - 0.08) * W); c.lineTo(cx + Math.cos(k.a + 0.08) * W, cy + Math.sin(k.a + 0.08) * W); c.closePath();
-        c.fillStyle = `rgba(255,230,190,${0.06 + 0.1 * pulse(t, k.at + 0.05, 0.1) + held * 0.1})`; c.fill(); void lx; void ly;
+        c.save(); c.globalCompositeOperation = "lighter";
+        c.beginPath(); c.moveTo(cx, oy); c.lineTo(cx + Math.cos(k.a - 0.08) * W, oy + Math.sin(k.a - 0.08) * W); c.lineTo(cx + Math.cos(k.a + 0.08) * W, oy + Math.sin(k.a + 0.08) * W); c.closePath();
+        c.fillStyle = `rgba(255,230,190,${0.06 + 0.1 * pulse(t, k.at + 0.05, 0.1) + held * 0.1})`; c.fill();
         c.strokeStyle = "rgba(255,245,220,.95)"; c.lineWidth = 2.2 * D; c.shadowColor = "rgba(255,220,160,1)"; c.shadowBlur = 14 * D; c.beginPath();
-        for (let i = 0; i <= m; i++) { const [x, y] = k.pts[i]; i ? c.lineTo(cx + x, cy + y) : c.moveTo(cx + x, cy + y); } c.stroke(); c.restore(); }
+        for (let i = 0; i <= m; i++) { const [x, y] = k.pts[i]; i ? c.lineTo(cx + x, oy + y) : c.moveTo(cx + x, oy + y); } c.stroke(); c.restore(); }
       if (held > 0) dim(v, 0.25 * held, "255,250,240");
     }
     if (t >= 2.47 && !S.burst) { S.burst = true;
-      for (let i = 0; i < 240; i++) { const a = S.r() * TAU, sp = (300 + S.r() * 1100) * D; S.shards.push({ x: cx + Math.cos(a) * R * 0.6, y: cy + Math.sin(a) * R * 0.6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 200 * D, r: (3 + S.r() * 12) * D, life: 1.6 + S.r() * 1.4, max: 3, col: S.r() < 0.4 ? col : "20,8,16", g: 900, rot: S.r() * TAU, vr: (S.r() - 0.5) * 14 }); }
+      for (let i = 0; i < 220; i++) { const a = S.r() * TAU, sp = (300 + S.r() * 1100) * D; S.shards.push({ x: cx + Math.cos(a) * R * 0.6, y: cy + Math.sin(a) * R * 0.6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 200 * D, r: (3 + S.r() * 12) * D, life: 9, max: 9, col: S.r() < 0.4 ? col : "26,12,22", g: 1100, rot: S.r() * TAU, vr: (S.r() - 0.5) * 14, land: FY + (H - FY) * (0.05 + S.r() * 0.9) }); }
       for (let i = 0; i < 140; i++) S.ash.push({ x: S.r() * W, y: S.r() * H * 0.8, vx: (S.r() - 0.5) * 30 * D, vy: (20 + S.r() * 40) * D, r: (1 + S.r() * 2.5) * D, life: 3 + S.r() * 3, max: 6, col: "40,30,40", g: 0 }); }
     if (t >= 2.47) dim(v, pulse(t, 2.5, 0.09), "255,252,245");
-    stepP(v, S.shards, (c2, p, k) => { c2.save(); c2.translate(p.x, p.y); c2.rotate(p.rot!); c2.fillStyle = `rgba(${p.col},${Math.min(1, k * 1.5)})`; poly(c2, [[-p.r, -p.r * 0.3], [p.r, 0], [-p.r * 0.2, p.r * 0.6]]); c2.fill(); c2.restore(); });
+    // the shards: they rain down, lie glinting on the ground, then melt into light rising into the dawn
+    const melt = seg(t, 3.6, 5.6);
+    stepP(v, S.shards, (c2, p, k) => {
+      if (!p.kind && p.vy > 0 && p.y >= p.land!) { p.kind = 1; p.y = p.land!; p.vy = 0; p.g = 0; p.vx *= 0.2; p.drag = 7; p.vr = 0; }
+      if (p.kind && melt > 0 && S.r() < 0.006 * melt) S.motes.push({ x: p.x, y: p.y, vx: (S.r() - 0.5) * 20 * D, vy: -(40 + S.r() * 60) * D, r: (1.5 + S.r() * 2) * D, life: 2, max: 2, col: "255,230,180", g: 0 });
+      const a = p.kind ? (1 - melt) : 1; if (a <= 0) return;
+      c2.save(); c2.translate(p.x, p.y); if (p.kind) c2.scale(1, 0.45); c2.rotate(p.rot!); const tw = p.kind ? 0.6 + 0.4 * Math.sin(idle * 6 + p.rot! * 9) : 1;
+      c2.fillStyle = `rgba(${p.col},${a})`; poly(c2, [[-p.r, -p.r * 0.3], [p.r, 0], [-p.r * 0.2, p.r * 0.6]]); c2.fill();
+      c2.strokeStyle = `rgba(255,240,220,${0.6 * tw * a * (0.3 + dawn)})`; c2.lineWidth = 1 * D; c2.stroke(); c2.restore(); });
     stepP(v, S.ash, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${0.6 * Math.min(1, k * 2)})`; c2.fillRect(p.x + Math.sin(p.life * 2) * 8 * D, p.y, p.r * 2, p.r); });
+    c.globalCompositeOperation = "lighter"; stepP(v, S.motes, (c2, p, k) => blob(c2, p.x, p.y, p.r * 3, p.col, 0.6 * k)); c.globalCompositeOperation = "source-over";
     c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 3.3, 3.8) * 0.75); victoryText(v, 3.5);
   },
-  sound(s) { s.drone(0, 2.5, 49); [0.55, 1.0, 1.35, 1.6, 1.8, 1.95, 2.06].forEach(x => s.crack(x)); s.whine(2.06, 0.38); s.boom(2.47); s.dawn(2.9); s.chime(3.5, 1568); },
+  sound(s) { s.drone(0, 2.5, 49); [0.55, 1.0, 1.35, 1.6, 1.8, 1.95, 2.06].forEach(x => s.crack(x)); s.whine(2.06, 0.38); s.boom(2.47); for (let i = 0; i < 16; i++) s.tone(2.6 + Math.random() * 1.0, 2500 + Math.random() * 3000, 2200, 0.06, "sine", 0.03); s.dawn(2.9); s.chime(3.5, 1568); },
 });
 
-/** Queek: the rats flee into cracks, the tunnel comes down, silence, then dwarf lanterns are lit one by one. */
+/** Queek: the same sewer as his coming. The rats turn and flee back into the tunnels; a rumble, cracks race up the wall, and
+ *  the arches come down — dressed blocks fall, tumble and pile until both mouths are sealed, dust boiling out and slowly
+ *  settling. Silence; then the dwarfs' lanterns are lit one by one along the wall, and a rune of sealing glows on the rubble. */
 const tunnel: Scene = {
   T: 6.2, hold: true, card: 4.0, html: victoryHtml,
   init(v) {
-    const r = rng(101), { W, H, D } = v;
-    v.S.rats = [...Array(160)].map(() => ({ x: r() * W, y: r() * H, s: (8 + r() * 14) * D, v: (0.9 + r() * 0.8) * W, ph: r() * 9 }));
-    v.S.rocks = [...Array(90)].map(() => ({ at: 0.9 + r() * 1.1, x: r() * W, s: (10 + r() * 50) * D, pts: [...Array(7)].map((_, i) => { const a = (i / 7) * TAU; return [Math.cos(a) * (0.7 + r() * 0.5), Math.sin(a) * (0.7 + r() * 0.5)]; }), y: 0, vy: 0, rot: r() * TAU, vr: (r() - 0.5) * 6, rest: false, live: false }));
-    v.S.dust = [] as P[]; v.S.r = r;
+    const r = rng(101), { W, H } = v, B = Math.min(W / 1200, H / 750), FY = H * 0.5, aw = Math.min(W * 0.4, Math.max(W * 0.22, 250 * B));
+    const arches = [W * 0.29, W * 0.71].map(x => ({ x, w: aw, h: Math.min(aw * 0.95, FY * 0.75) }));
+    Object.assign(v.S, { r, B, FY, arches, dust: [] as P[] });
+    const FUR = [[92, 80, 70], [70, 64, 58], [110, 96, 82], [58, 52, 50]];
+    v.S.rats = [...Array(220)].map(() => ({ a: r() < 0.5 ? 0 : 1, x0: -0.2 + r() * 1.4, u0: 0.4 + r() * 0.7, sp: 0.5 + r() * 0.5, s: 7 + r() * 5, fur: FUR[Math.floor(r() * 4)], ph: r() * 9 }));
+    // the blocks that come down from each arch and the wall over it, and where each comes to rest in the pile
+    v.S.blocks = arches.flatMap((ar, ai) => [...Array(Math.max(30, Math.ceil(ar.h / (30 * B)) * 6))].map((_, i) => { const row = Math.floor(i / 6), col = i % 6;
+      return { ai, x: ar.x + (col / 5 - 0.5) * ar.w * 0.95 + (r() - 0.5) * 20 * B, y0: FY - ar.h - (row + 0.5) * 40 * B - r() * 30 * B, at: 1.05 + r() * 0.9 + row * 0.08,
+        w: (60 + r() * 50) * B, h: (34 + r() * 18) * B, rest: FY - (row * 0.8 + 0.5) * 38 * B - r() * 10 * B + Math.abs(col - 2.5) * 6 * B * (row / 4), rot: (r() - 0.5) * 0.5, vr: (r() - 0.5) * 5, seed: Math.floor(r() * 9999), y: 0, vy: 0, live: false, done: false }; }));
+    v.S.cracks = arches.flatMap(ar => [...Array(4)].map(() => { let x = ar.x + (r() - 0.5) * ar.w, y = FY - ar.h; const pts = [[x, y]]; for (let i = 0; i < 7; i++) { x += (r() - 0.5) * 40 * B; y -= (15 + r() * 25) * B; pts.push([x, y]); } return pts; }));
+    v.S.lamps = [0.06, 0.5, 0.94, 0.17, 0.83].map((x, i) => ({ x, at: 2.75 + i * 0.25 }));
   },
   frame(v) {
-    const { c, W, H, D, t } = v, S = v.S, floor = H * 0.86, quake = seg(t, 0.9, 1.1) * (1 - seg(t, 2.0, 2.3));
+    const { c, W, H, D, t } = v, S = v.S, idle = t + v.idle, { B, FY } = S, quake = seg(t, 0.9, 1.1) * (1 - seg(t, 2.1, 2.4));
     react(v, 0.85, 0.55 * (1 - seg(t, 3.5, 5)), 0.6 * quake);
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); shakeCanvas(v, 0.5 * quake);
-    dim(v, 0.9, "8,6,5");
-    // the tide turns and runs, diving into the cracks
-    c.lineCap = "round";
-    for (const r of S.rats) { const k = seg(t, 0, 1.2), x = r.x + r.v * k * 1.3, y = r.y + (floor - r.y) * k * k; if (k >= 1 || x > W + 40 * D) continue;
-      c.save(); c.translate(x, y); c.scale(-1, 1); c.globalAlpha = 1 - k * 0.6; rat(c, r.s, t * 18 + r.ph, [44, 40, 38]); c.restore(); }
-    // the collapse
-    for (const k of S.rocks) { if (t < k.at) continue; if (!k.live) { k.live = true; k.y = -k.s * 2; }
-      if (!k.rest) { k.vy += 2400 * D * v.dt; k.y += k.vy * v.dt; k.rot += k.vr * v.dt; if (k.y > floor - k.s * 0.5) { k.y = floor - k.s * 0.5; if (Math.abs(k.vy) > 300 * D) { k.vy = -k.vy * 0.25; for (let i = 0; i < 4; i++) S.dust.push({ x: k.x, y: floor, vx: (S.r() - 0.5) * 400 * D, vy: -(60 + S.r() * 160) * D, r: (30 + S.r() * 50) * D, life: 2.2, max: 2.2, col: "70,60,50", g: 0, drag: 1.5 }); } else { k.vy = 0; k.rest = true; } } }
-      c.save(); c.translate(k.x, k.y); c.rotate(k.rot); c.fillStyle = "#1d1814"; poly(c, k.pts.map(([x, y]: number[]) => [x * k.s, y * k.s])); c.fill(); c.strokeStyle = "rgba(120,100,80,.35)"; c.lineWidth = 1.5 * D; c.stroke(); c.restore(); }
-    stepP(v, S.dust, (c2, p, k) => blob(c2, p.x, p.y, p.r * (2 - k), p.col, 0.3 * k));
-    // the lanterns come back down the tunnel
-    const vx = W / 2, vy = H * 0.42;
-    for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 7; i++) {
-      const z = i / 7, at = 2.75 + i * 0.17 + (side > 0 ? 0.06 : 0), k = seg(t, at, at + 0.25); if (k <= 0) continue;
-      const x = vx + side * W * 0.44 * (1 - z * 0.88), y = vy + H * 0.2 * (1 - z * 0.88), s = (1 - z * 0.8), fl = 0.85 + 0.15 * Math.sin((t + v.idle) * 13 + i * 3);
-      c.globalCompositeOperation = "lighter"; blob(c, x, y, 160 * D * s, "255,170,80", 0.28 * k * fl); blob(c, x, y + 120 * D * s, 120 * D * s, "255,150,60", 0.12 * k); blob(c, x, y, 10 * D * s, "255,240,200", k); c.globalCompositeOperation = "source-over";
-    }
+    const lampK = S.lamps.reduce((m: number, l: any) => m + seg(t, l.at, l.at + 0.3), 0) / S.lamps.length, warm = 0.35 + 0.65 * lampK;
+    blockWall(c, W, FY, B, 1, [Math.round(60 + 50 * lampK), Math.round(64 + 36 * lampK), Math.round(58 + 16 * lampK)]);
+    // the tunnel mouths, dark; cracks run up the wall over them as the vault gives
+    for (const ar of S.arches) { const { x, w, h } = ar, top = FY - h, rr = w / 2;
+      c.fillStyle = "rgba(2,3,2,1)"; c.beginPath(); c.moveTo(x - rr, FY); c.lineTo(x - rr, top + rr); c.arc(x, top + rr, rr, Math.PI, 0); c.lineTo(x + rr, FY); c.closePath(); c.fill();
+      c.strokeStyle = `rgba(${Math.round(150 * warm)},${Math.round(150 * warm)},${Math.round(120 * warm)},.5)`; c.lineWidth = 9 * B; c.beginPath(); c.moveTo(x - rr - 5 * B, FY); c.lineTo(x - rr - 5 * B, top + rr); c.arc(x, top + rr, rr + 5 * B, Math.PI, 0); c.lineTo(x + rr + 5 * B, FY); c.stroke(); }
+    const ck = seg(t, 0.9, 1.3); if (ck > 0) { c.strokeStyle = "rgba(0,0,0,.8)"; c.lineWidth = 2.5 * B; for (const cr of S.cracks) { const n = Math.max(1, Math.round(ck * (cr.length - 1))); c.beginPath(); cr.slice(0, n + 1).forEach(([x, y]: number[], i: number) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); } }
+    const sc = stoneFloor(c, W, H, FY, B, 1, FLOOR_SEWER);
+    if (lampK > 0) { c.save(); c.globalCompositeOperation = "lighter"; glow(c, W / 2, FY + (H - FY) * 0.3, W * 0.6, "255,160,80", 0.14 * lampK); c.restore(); }
+    // the rats turn and flee back into the dark, shrinking as they go
+    for (const rt of S.rats) { const u = rt.u0 - rt.sp * t; if (u <= 0) continue; const ar = S.arches[rt.a], tx = ar.x, x = lerp(tx, rt.x0 * W, Math.pow(u, 1.2)), y = FY + (H - FY) * Math.pow(u, 1.5) * 1.05, sz = rt.s * B * lerp(0.4, 5, Math.pow(u, 1.6));
+      c.save(); c.translate(x, y); c.scale(x > tx ? -1 : 1, 1); rat(c, sz, idle * 22 + rt.ph, rt.fur); c.restore(); }
+    // the blocks come down, tumble, and pile against the mouths
+    for (const bl of S.blocks) { if (t < bl.at) continue; if (!bl.live) { bl.live = true; bl.y = bl.y0; }
+      if (!bl.done) { bl.vy += 2600 * B * v.dt; bl.y += bl.vy * v.dt; bl.rot += bl.vr * v.dt;
+        if (bl.y >= bl.rest) { bl.y = bl.rest; if (bl.vy > 400 * B) { bl.vy *= -0.25; bl.vr *= 0.4; for (let i = 0; i < 4; i++) S.dust.push({ x: bl.x, y: bl.rest + bl.h * 0.4, vx: (S.r() - 0.5) * 300 * B, vy: -(30 + S.r() * 120) * B, r: (30 + S.r() * 50) * B, life: 2.4, max: 2.4, col: "140,130,110", g: -10, drag: 1.2 }); } else { bl.done = true; bl.rot = bl.rot % 0.4; } } }
+      c.save(); c.translate(bl.x, bl.y); c.rotate(bl.rot); stoneBlock(c, bl.w, bl.h, [Math.round(70 * warm + 20), Math.round(72 * warm + 18), Math.round(62 * warm + 14)], bl.seed); c.restore(); }
+    // the runes of sealing on the rubble once the lanterns are lit
+    for (const [i, ar] of S.arches.entries()) dwarfRune(c, ar.x, FY - 60 * B, 46 * B, seg(t, 3.3 + i * 0.25, 3.8 + i * 0.25) * (0.85 + 0.15 * Math.sin(idle * 3 + i)), i);
+    // the dust, filling the air and settling
+    stepP(v, S.dust, (c2, p, k) => blob(c2, p.x, p.y, p.r * (2.2 - k), p.col, 0.3 * k));
+    if (t > 1.2) { const d = seg(t, 1.2, 1.8) * (1 - seg(t, 2.2, 3.6)); dim(v, 0.55 * d, "70,64,54"); }
+    // the lanterns, lit one by one along the wall
+    for (const l of S.lamps) { const k = seg(t, l.at, l.at + 0.3); lantern(c, l.x * W, FY * 0.42, 22 * Math.max(B, 0.6), k, 0.85 + 0.15 * Math.sin(idle * 13 + l.x * 30)); }
     c.setTransform(1, 0, 0, 1, 0, 0); cardBand(v, seg(t, 3.8, 4.3) * 0.75); victoryText(v, 4.0);
   },
-  sound(s) { s.skitter(0, 1.2, 120, 0.1); s.rumble(0.9, 1.6, 0.6); for (let i = 0; i < 9; i++) s.noise(0.95 + i * 0.13, 0.25, "lowpass", 700, 120, 0.35); for (let i = 0; i < 7; i++) s.chime(2.75 + i * 0.17, 660 * Math.pow(1.122, i)); s.dawn(3.6); },
+  sound(s) { s.skitter(0, 1.2, 120, 0.1); s.rumble(0.9, 1.8, 0.6); for (let i = 0; i < 14; i++) s.noise(1.05 + i * 0.09, 0.25, "lowpass", 700, 120, 0.35); for (let i = 0; i < 5; i++) s.chime(2.75 + i * 0.25, 660 * Math.pow(1.122, i)); s.chime(3.3, 990); s.dawn(3.6); },
 };
 
 /** Skarsnik: the green wave breaks on a dwarf shield wall, the prodder's light dies, dawn over the Eight Peaks and the banner. */
@@ -989,20 +1065,9 @@ const banner: Scene = {
     const dawn = io(seg(t, 2.3, 4.6)); dawnSky(v, dawn, null); dim(v, 0.92 * (1 - dawn), "5,4,3");
     // the Eight Peaks, lit from the top as the sun comes
     const pk = (u: number) => { for (let i = 1; i < PEAKS.length; i++) if (u <= PEAKS[i][0]) { const [a0, h0] = PEAKS[i - 1], [a1, h1] = PEAKS[i]; return lerp(h0, h1, (u - a0) / (a1 - a0)); } return 0.6; };
+    mountains(c, W, H * 0.66, H * 0.36, PEAKS.map(([u, h]) => [u, 1 - (h - 0.36) / 0.3]), `rgb(${Math.round(lerp(10, 70, dawn))},${Math.round(lerp(8, 56, dawn))},${Math.round(lerp(14, 74, dawn))})`, `rgba(255,${Math.round(lerp(200, 225, dawn))},${Math.round(lerp(200, 180, dawn))},${0.25 + 0.6 * dawn})`, 1);
     c.fillStyle = `rgb(${lerp(6, 34, dawn)},${lerp(5, 26, dawn)},${lerp(8, 38, dawn)})`; c.beginPath(); c.moveTo(0, H); PEAKS.forEach(([u, h]) => c.lineTo(u * W, h * H + H * 0.1)); c.lineTo(W, H); c.closePath(); c.fill();
     if (dawn > 0) { c.save(); c.strokeStyle = `rgba(255,205,120,${0.8 * dawn})`; c.lineWidth = 2.5 * D; c.shadowColor = "rgba(255,190,100,.9)"; c.shadowBlur = 10 * D; c.beginPath(); PEAKS.forEach(([u, h], i) => { const y = h * H + H * 0.1; i ? c.lineTo(u * W, y) : c.moveTo(u * W, y); }); c.stroke(); c.restore(); }
-    // the shield wall holds; the horde breaks against it and runs back to the horizon
-    const wall = oc(seg(t, 0, 0.35)) * (1 - seg(t, 2.0, 2.4)), hz = H * 0.5;
-    if (t < 2.3) {
-      c.globalAlpha = 1 - seg(t, 1.9, 2.3);
-      horde(v, S.horde, hz, h => t < hitT ? lerp(9 + h.z0, 1.6 + h.z0 * 0.3, io(seg(t, 0, hitT))) : 1.6 + h.z0 * 0.3 + h.back * Math.pow(Math.max(0, t - hitT - 0.1), 1.6) * 10, "rgba(255,190,110,.5)");
-      c.globalAlpha = 1;
-    }
-    if (t >= hitT && t - v.dt < hitT) for (let i = 0; i < 90; i++) S.spray.push({ x: W * (0.15 + S.r() * 0.7), y: H * (0.55 + S.r() * 0.2), vx: (S.r() - 0.5) * 500 * D, vy: -(200 + S.r() * 600) * D, r: (2 + S.r() * 5) * D, life: 1.3, max: 1.3, col: S.r() < 0.6 ? "255,220,150" : "200,200,210", g: 1500 });
-    if (wall > 0) for (let i = 0; i < 9; i++) { const x = W * (0.06 + i * 0.11), y = H - H * 0.13 * wall + (i % 2) * 8 * D, r = H * 0.12; c.save(); c.globalAlpha = wall; c.fillStyle = "#2a1c10"; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.strokeStyle = "#c9a14a"; c.lineWidth = 4 * D; c.stroke(); c.fillStyle = "#c9a14a"; c.beginPath(); c.arc(x, y, r * 0.18, 0, TAU); c.fill(); c.strokeStyle = "rgba(201,161,74,.6)"; c.lineWidth = 2 * D; c.beginPath(); c.moveTo(x - r * 0.6, y); c.lineTo(x + r * 0.6, y); c.stroke(); c.restore(); }
-    stepP(v, S.spray, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${k})`; c2.beginPath(); c2.arc(p.x, p.y, p.r, 0, TAU); c2.fill(); });
-    // the prodder sputters out
-    const pa = seg(t, 1.2, 1.3) * (1 - seg(t, 1.95, 2.0)); if (pa > 0 && Math.sin(t * 47) > -0.3) { blob(c, W * 0.2, H * 0.24, 70 * D, "110,255,90", 0.35 * pa); blob(c, W * 0.2, H * 0.24, 10 * D, "220,255,200", pa); }
     // the hold's great gate at the foot of the peaks: two bearded ancestor faces cut in the rock, light behind the doors
     const gx = W * 0.5, gb = H * 0.68, gw = Math.min(W * 0.3, H * 0.46), gh = gw * 0.42, stone = `rgb(${Math.round(lerp(14, 70, dawn))},${Math.round(lerp(12, 60, dawn))},${Math.round(lerp(14, 58, dawn))})`;
     // the rock the gate is cut into: a shoulder of the middle peak, and the ground before it
@@ -1026,6 +1091,26 @@ const banner: Scene = {
     const dw = gw * 0.22, dh = gh * 0.78;
     c.fillStyle = "#050404"; c.beginPath(); c.moveTo(gx - dw / 2, gb); c.lineTo(gx - dw / 2, gb - dh * 0.65); c.arc(gx, gb - dh * 0.65, dw / 2, Math.PI, 0); c.lineTo(gx + dw / 2, gb); c.closePath(); c.fill();
     if (door > 0) { c.save(); c.clip(); c.globalCompositeOperation = "lighter"; blob(c, gx, gb - dh * 0.3, dh, "255,190,100", 0.9 * door); c.restore(); blob(c, gx, gb, dw * 2.2, "255,170,80", 0.35 * door); }
+    // the shield wall holds; the horde breaks against it and runs back to the horizon
+    const wall = oc(seg(t, 0, 0.35)) * (1 - seg(t, 2.0, 2.4)), hz = H * 0.5;
+    if (t < 2.3) {
+      c.globalAlpha = 1 - seg(t, 1.9, 2.3);
+      horde(v, S.horde, hz, h => t < hitT ? lerp(9 + h.z0, 1.6 + h.z0 * 0.3, io(seg(t, 0, hitT))) : 1.6 + h.z0 * 0.3 + h.back * Math.pow(Math.max(0, t - hitT - 0.1), 1.6) * 10, "rgba(255,190,110,.5)");
+      c.globalAlpha = 1;
+    }
+    if (t >= hitT && t - v.dt < hitT) for (let i = 0; i < 90; i++) S.spray.push({ x: W * (0.15 + S.r() * 0.7), y: H * (0.55 + S.r() * 0.2), vx: (S.r() - 0.5) * 500 * D, vy: -(200 + S.r() * 600) * D, r: (2 + S.r() * 5) * D, life: 1.3, max: 1.3, col: S.r() < 0.6 ? "255,220,150" : "200,200,210", g: 1500 });
+    // what the horde dropped as it broke: spears, cleavers and shields lying on the ground
+    if (t > hitT) for (const db of S.debris ??= [...Array(26)].map(() => ({ x: S.r() * W, y: H * (0.72 + S.r() * 0.22), a: (S.r() - 0.5) * 2.4, k: Math.floor(S.r() * 3), s: (14 + S.r() * 18) * Math.min(W / 1200, H / 750) }))) {
+      c.save(); c.translate(db.x, db.y); c.rotate(db.a); c.globalAlpha = seg(t, hitT, hitT + 0.4); const lk = 0.3 + 0.7 * dawn;
+      if (db.k === 0) { c.strokeStyle = `rgb(${Math.round(70 * lk)},${Math.round(50 * lk)},${Math.round(30 * lk)})`; c.lineWidth = db.s * 0.12; c.beginPath(); c.moveTo(-db.s * 2.4, 0); c.lineTo(db.s * 2.4, 0); c.stroke(); c.fillStyle = `rgb(${Math.round(150 * lk)},${Math.round(150 * lk)},${Math.round(140 * lk)})`; poly(c, [[db.s * 2.4, -db.s * 0.2], [db.s * 3.1, 0], [db.s * 2.4, db.s * 0.2]]); c.fill(); }
+      else if (db.k === 1) { c.fillStyle = `rgb(${Math.round(90 * lk)},${Math.round(60 * lk)},${Math.round(34 * lk)})`; c.beginPath(); c.ellipse(0, 0, db.s, db.s * 0.45, 0, 0, TAU); c.fill(); c.fillStyle = `rgb(${Math.round(150 * lk)},${Math.round(30 * lk)},${Math.round(20 * lk)})`; poly(c, [[-db.s * 0.5, -db.s * 0.12], [db.s * 0.5, -db.s * 0.12], [0, db.s * 0.25]]); c.fill(); }
+      else { c.fillStyle = `rgb(${Math.round(160 * lk)},${Math.round(160 * lk)},${Math.round(150 * lk)})`; poly(c, [[-db.s * 0.3, -db.s * 0.4], [db.s * 0.8, -db.s * 0.3], [db.s * 0.7, db.s * 0.3], [-db.s * 0.3, db.s * 0.2]]); c.fill(); c.strokeStyle = `rgb(${Math.round(70 * lk)},${Math.round(50 * lk)},${Math.round(30 * lk)})`; c.lineWidth = db.s * 0.15; c.beginPath(); c.moveTo(-db.s * 0.3, 0); c.lineTo(-db.s * 1.4, db.s * 0.1); c.stroke(); }
+      c.restore(); }
+    // the shield wall of dwarfs along the bottom: it held
+    if (wall > 0) for (let i = 0; i < 9; i++) { const x = W * (0.06 + i * 0.11), y = H - H * 0.11 * wall + (i % 2) * 8 * D, r = Math.min(H * 0.12, W * 0.07); c.save(); c.globalAlpha = wall; c.translate(x, y + Math.sin(idle * 3 + i) * 2 * D - (t > hitT ? pulse(t, hitT, 0.1) * 10 * D : 0)); dwarfShieldman(c, r, idle * 2 + i, 0.5 + 0.5 * dawn); c.restore(); }
+    stepP(v, S.spray, (c2, p, k) => { c2.fillStyle = `rgba(${p.col},${k})`; c2.beginPath(); c2.arc(p.x, p.y, p.r, 0, TAU); c2.fill(); });
+    // the prodder sputters out
+    const pa = seg(t, 1.2, 1.3) * (1 - seg(t, 1.95, 2.0)); if (pa > 0 && Math.sin(t * 47) > -0.3) { blob(c, W * 0.2, H * 0.24, 70 * D, "110,255,90", 0.35 * pa); blob(c, W * 0.2, H * 0.24, 10 * D, "220,255,200", pa); }
     // Belegar's standard rises over the gate: a golden ancestor face between curling horns, a red rune banner below
     const px = gx, py = gb - gh * 1.2, pole = oc(seg(t, 2.8, 3.4)) * H * 0.12, up = oc(seg(t, 3.2, 3.8));
     if (pole > 0) { const g = c.createLinearGradient(px - 3 * D, 0, px + 3 * D, 0); g.addColorStop(0, "#7a5418"); g.addColorStop(0.5, "#f0c868"); g.addColorStop(1, "#7a5418"); c.fillStyle = g; c.fillRect(px - 3 * D, py - pole, 6 * D, pole); }

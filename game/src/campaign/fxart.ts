@@ -464,3 +464,55 @@ export function crag(c: Ctx, pts: number[][], W: number, H: number, body: string
   c.beginPath(); c.moveTo(pts[0][0] * W, H); for (const [x, y] of pts) c.lineTo(x * W, y * H); c.lineTo(pts[pts.length - 1][0] * W, H); c.closePath(); c.fillStyle = body; c.fill();
   c.strokeStyle = lit; c.lineWidth = 2; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x * W, y * H) : c.moveTo(x * W, y * H))); c.stroke();
 }
+
+/** A dressed stone block (falling, tumbling, piled): bevelled, lit from the upper left. w×h centred at the origin. */
+export function stoneBlock(c: Ctx, w: number, h: number, stone: number[], seed: number) {
+  const j = (k: number) => (((seed * 9301 + k * 49297) % 233280) / 233280 - 0.5) * 0.12;
+  const p = [[-w / 2 * (1 + j(1)), -h / 2 * (1 + j(2))], [w / 2 * (1 + j(3)), -h / 2 * (1 + j(4))], [w / 2 * (1 + j(5)), h / 2 * (1 + j(6))], [-w / 2 * (1 + j(7)), h / 2 * (1 + j(8))]];
+  const g = c.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2); g.addColorStop(0, rgb(stone, 1.25)); g.addColorStop(1, rgb(stone, 0.55));
+  c.fillStyle = g; polyPath(c, p); c.fill();
+  c.strokeStyle = rgb(stone, 1.6, 0.5); c.lineWidth = Math.max(1, Math.min(w, h) * 0.06); c.beginPath(); c.moveTo(p[3][0], p[3][1]); c.lineTo(p[0][0], p[0][1]); c.lineTo(p[1][0], p[1][1]); c.stroke();
+  c.strokeStyle = "rgba(0,0,0,.55)"; c.beginPath(); c.moveTo(p[1][0], p[1][1]); c.lineTo(p[2][0], p[2][1]); c.lineTo(p[3][0], p[3][1]); c.stroke();
+}
+
+/** A dwarf iron lantern on a wall bracket, lit (k 0..1) with a flickering flame and its warm glow. */
+export function lantern(c: Ctx, x: number, y: number, s: number, k: number, fl: number) {
+  c.strokeStyle = "#1c1814"; c.lineWidth = Math.max(1, s * 0.12); c.beginPath(); c.moveTo(x - s * 1.2, y - s * 1.4); c.lineTo(x, y - s * 1.4); c.lineTo(x, y - s * 1.05); c.stroke();   // bracket
+  if (k > 0) { c.save(); c.globalCompositeOperation = "lighter"; glow(c, x, y, s * 14, "255,170,80", 0.28 * k * fl); glow(c, x, y + s * 10, s * 10, "255,150,60", 0.12 * k); c.restore(); }
+  c.fillStyle = "#2a241c"; polyPath(c, [[x - s * 0.55, y - s * 1.05], [x + s * 0.55, y - s * 1.05], [x + s * 0.4, y - s * 0.9], [x - s * 0.4, y - s * 0.9]]); c.fill();   // cap
+  const g = c.createLinearGradient(0, y - s * 0.9, 0, y + s * 0.8); g.addColorStop(0, `rgba(255,${Math.round(180 + 60 * k)},${Math.round(90 + 80 * k)},${0.15 + 0.75 * k})`); g.addColorStop(1, `rgba(255,140,50,${0.1 + 0.6 * k})`);
+  c.fillStyle = g; polyPath(c, [[x - s * 0.4, y - s * 0.9], [x + s * 0.4, y - s * 0.9], [x + s * 0.5, y + s * 0.8], [x - s * 0.5, y + s * 0.8]]); c.fill();
+  if (k > 0) { c.fillStyle = `rgba(255,250,220,${k})`; c.beginPath(); c.ellipse(x, y + s * 0.15, s * 0.14, s * 0.32 * fl, 0, 0, TAU); c.fill(); }
+  c.strokeStyle = "#1c1814"; c.lineWidth = Math.max(1, s * 0.08); for (const d of [-0.42, 0, 0.42]) { c.beginPath(); c.moveTo(x + d * s * 0.9, y - s * 0.9); c.lineTo(x + d * s * 1.15, y + s * 0.8); c.stroke(); }   // cage bars
+  c.fillStyle = "#2a241c"; c.fillRect(x - s * 0.6, y + s * 0.8, s * 1.2, s * 0.18);
+}
+
+/** A dwarf rune (one of a few simple straight-line forms), glowing gold; s = its height. */
+export function dwarfRune(c: Ctx, x: number, y: number, s: number, k: number, form = 0) {
+  const F = [[[0, -0.5, 0, 0.5], [-0.3, -0.2, 0.3, 0.2], [0.3, -0.2, -0.3, 0.2]], [[0, -0.5, 0, 0.5], [0, -0.5, 0.35, -0.15], [0, 0, 0.35, 0.35]], [[-0.3, -0.5, -0.3, 0.5], [0.3, -0.5, 0.3, 0.5], [-0.3, 0, 0.3, 0]]][form % 3];
+  c.save(); c.globalCompositeOperation = "lighter"; glow(c, x, y, s * 1.2, "255,190,80", 0.35 * k); c.restore();
+  c.save(); c.strokeStyle = `rgba(255,${Math.round(200 + 40 * k)},${Math.round(110 + 80 * k)},${k})`; c.lineWidth = Math.max(1.5, s * 0.09); c.lineCap = "round"; c.shadowColor = "rgba(255,170,60,.9)"; c.shadowBlur = s * 0.3;
+  c.beginPath(); for (const [a, b, d, e] of F) { c.moveTo(x + a * s, y + b * s); c.lineTo(x + d * s, y + e * s); } c.stroke(); c.restore();
+}
+
+/** A dwarf of the shield wall from behind (bottom of the screen): a round shield with a bronze rim, boss and rune, a crested
+ *  helm over it, an axe raised beside. Origin at the shield's centre, r its radius. */
+export function dwarfShieldman(c: Ctx, r: number, ph: number, lit: number) {
+  const l = (k: number) => Math.round(k * (0.4 + 0.6 * lit));
+  c.strokeStyle = `rgb(${l(70)},${l(50)},${l(30)})`; c.lineWidth = Math.max(1.5, r * 0.07); c.lineCap = "round";   // axe haft and head, raised
+  const ax = r * 0.75, ay = -r * 0.6 + Math.sin(ph) * r * 0.08; c.beginPath(); c.moveTo(ax, r * 0.4); c.lineTo(ax + r * 0.25, ay - r * 0.9); c.stroke();
+  const bg = c.createLinearGradient(ax, ay - r * 1.2, ax + r * 0.7, ay - r * 0.6); bg.addColorStop(0, `rgb(${l(220)},${l(220)},${l(210)})`); bg.addColorStop(1, `rgb(${l(90)},${l(90)},${l(95)})`);
+  c.fillStyle = bg; c.beginPath(); c.moveTo(ax + r * 0.22, ay - r * 0.75); c.quadraticCurveTo(ax + r * 0.75, ay - r * 1.15, ax + r * 0.7, ay - r * 0.55); c.quadraticCurveTo(ax + r * 0.5, ay - r * 0.62, ax + r * 0.28, ay - r * 0.55); c.closePath(); c.fill();
+  // helm over the rim: a domed cap, a crest, cheek guards
+  const hg = c.createRadialGradient(-r * 0.15, -r * 1.05, 0, 0, -r * 0.9, r * 0.5); hg.addColorStop(0, `rgb(${l(230)},${l(200)},${l(130)})`); hg.addColorStop(1, `rgb(${l(90)},${l(70)},${l(40)})`);
+  c.fillStyle = hg; c.beginPath(); c.arc(0, -r * 0.82, r * 0.38, Math.PI, 0); c.fill();
+  c.fillStyle = `rgb(${l(160)},${l(40)},${l(30)})`; c.beginPath(); c.moveTo(-r * 0.05, -r * 1.2); c.quadraticCurveTo(0, -r * 1.45, r * 0.12, -r * 1.2); c.closePath(); c.fill();
+  // the shield: wood, a bronze rim and boss, a rune
+  const sg = c.createRadialGradient(-r * 0.3, -r * 0.3, 0, 0, 0, r); sg.addColorStop(0, `rgb(${l(130)},${l(80)},${l(46)})`); sg.addColorStop(1, `rgb(${l(60)},${l(36)},${l(20)})`);
+  c.fillStyle = sg; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
+  c.strokeStyle = `rgb(${l(210)},${l(160)},${l(80)})`; c.lineWidth = Math.max(2, r * 0.1); c.stroke();
+  c.strokeStyle = `rgba(255,230,170,${0.35 * lit})`; c.lineWidth = Math.max(1, r * 0.03); c.beginPath(); c.arc(0, 0, r * 0.95, Math.PI * 1.05, Math.PI * 1.6); c.stroke();
+  const bb = c.createRadialGradient(-r * 0.06, -r * 0.06, 0, 0, 0, r * 0.2); bb.addColorStop(0, `rgb(${l(250)},${l(220)},${l(150)})`); bb.addColorStop(1, `rgb(${l(120)},${l(80)},${l(30)})`);
+  c.fillStyle = bb; c.beginPath(); c.arc(0, 0, r * 0.18, 0, TAU); c.fill();
+  c.strokeStyle = `rgb(${l(220)},${l(170)},${l(80)})`; c.lineWidth = Math.max(1.5, r * 0.06); c.beginPath(); c.moveTo(-r * 0.6, -r * 0.1); c.lineTo(-r * 0.3, -r * 0.45); c.moveTo(-r * 0.6, r * 0.1); c.lineTo(-r * 0.3, r * 0.45); c.moveTo(r * 0.6, -r * 0.1); c.lineTo(r * 0.3, -r * 0.45); c.moveTo(r * 0.6, r * 0.1); c.lineTo(r * 0.3, r * 0.45); c.stroke();
+}
