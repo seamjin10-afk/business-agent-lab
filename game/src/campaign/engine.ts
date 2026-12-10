@@ -270,17 +270,24 @@ export function randomCharacter(opts: { species?: string; careerId?: string; nam
 }
 
 /** Spends XP on the cheapest legal characteristic/skill advances of the current career level. */
+/** Skills a member of that career leans on to fight or cast; they are bought alongside the main characteristics. */
+const MAIN_SKILL = /^(Melee|Ranged|Dodge|Channelling|Language \(Magick\)|Pray|Endurance|Cool)\b/;
+/** Spends a member's XP the way a player building the role would (user 2026-12-10), instead of the cheapest thing first:
+ *  the career's characteristics — the main ones, bought at the career's half price — cheapest first, with the fighting /
+ *  casting skills as their equals; other career skills only while they cost under half the next main step; the rest is
+ *  saved for the next step. Talents are not bought automatically yet (the user wants to settle that after the rest). */
 export function autoSpend(run: Run | null, s: any, keep = 0) {
-  for (let guard = 0; guard < 200; guard++) {
-    const opts: { type: string; key: string; cost: number }[] = [];
-    for (const k of E.availableStats(R, s)) { const c = E.advancementCost(R, s, "stat", k); if (c != null) opts.push({ type: "stat", key: k, cost: c }); }
-    for (const k of E.availableSkills(R, s)) { const key = E.resolve(s, k); const c = E.advancementCost(R, s, "skill", key); if (c != null) opts.push({ type: "skill", key, cost: c }); }
-    const ok = opts.filter(o => o.cost <= s.xp - keep);
-    if (!ok.length) return;
-    const min = Math.min(...ok.map(o => o.cost));
-    const cheapest = ok.filter(o => o.cost === min);
+  const failed = new Set<string>();
+  for (let guard = 0; guard < 400; guard++) {
+    const xp = s.xp - keep, main: { type: string; key: string; cost: number }[] = [], side: typeof main = [];
+    for (const k of E.availableStats(R, s)) { const c = E.advancementCost(R, s, "stat", k); if (c != null) main.push({ type: "stat", key: k, cost: c }); }
+    for (const k of E.availableSkills(R, s)) { const key = E.resolve(s, k); if (/\bAny\b/.test(key) || failed.has(key)) continue; const c = E.advancementCost(R, s, "skill", key); if (c == null) continue; (MAIN_SKILL.test(key) ? main : side).push({ type: "skill", key, cost: c }); }
+    const nextMain = main.length ? Math.min(...main.map(o => o.cost)) : Infinity;
+    const pool = [...main.filter(o => o.cost === nextMain), ...side.filter(o => o.cost <= nextMain * 0.5)].filter(o => o.cost <= xp);
+    if (!pool.length) return;
+    const min = Math.min(...pool.map(o => o.cost)), cheapest = pool.filter(o => o.cost === min);
     const o = run ? pick(run, cheapest) : cheapest[0];
-    try { E.buy(R, s, o.type, o.key); } catch { return; }
+    try { E.buy(R, s, o.type, o.key); } catch { if (o.type === "stat") return; failed.add(o.key); }
   }
 }
 
@@ -1210,6 +1217,18 @@ function fightRequest(run: Run, f: FightDef, kind: string): FightRequest {
   };
 }
 
+/** Winning a fight hardens those who fought it (user 2026-12-10): each member still standing gains +1 (boss or major fight:
+ *  +2) in one of their career's main characteristics — the ones the career buys at half price — so a company that seeks out
+ *  fights snowballs. Up to config.endeavour.cap, like training. */
+function winGrowth(run: Run, f: FightRequest, r: FightResult): string[] {
+  const W = config.fight.winStat, boss = f.eventKind === "major" || f.enemies.some(id => config.bosses?.[id] || GREATER_DAEMONS.includes(id)), gain = boss ? W.boss : W.normal, out: string[] = [];
+  for (const a of r.allies) { if (a.dead) continue; const m = run.members.find(x => x.id === a.memberId); if (!m) continue; const s = m.state;
+    const keys = (E.availableStats(R, s) as string[]).filter(k => baseStat(s, k) < config.endeavour.cap); if (!keys.length) continue;
+    const key = keys[Math.floor(next(run) * keys.length)]; s.trained = s.trained || {}; s.trained[key] = (s.trained[key] || 0) + Math.min(gain, config.endeavour.cap - baseStat(s, key));
+    out.push(`${nameOf(m)} · ${statName(key)} +${gain} (${baseStat(s, key)})`); }
+  return out;
+}
+
 /** What beating these enemies is worth (config.rewards): XP and gold by each enemy's threat — wounds × (WS+S+T+I)/4. */
 export function fightReward(f: { enemies: string[]; doomTier: number }): { xp: number; gold: number } {
   const R = config.rewards; let xp = R.fightBase, gold = R.fightGoldBase;
@@ -1260,6 +1279,7 @@ export function finishFight(run: Run, r: FightResult): Outcome {
   let text = "";
   if (!wipe) {
     const pay = fightReward(f);
+    chips.push(...winGrowth(run, f, r));
     const fx: Fx = { ...(f.win?.fx || {}), xp: pay.xp + (f.win?.fx?.xp || 0) + (f.eventXp || 0), gold: pay.gold + (f.win?.fx?.gold || 0) };
     text = f.win?.text ?? "";
     const again = applyFx(run, fx, f.eventKind, chips);
