@@ -125,6 +125,9 @@
     "_note": "user 2026-12-10: XP buys only the career's main characteristics; every such purchase also grants one random talent of the career (levels reached so far), free. talentRanks: a talent already held can come again while the rules allow another rank (Strike Mighty Blow up to SB, etc.). any: the choices for career talents written as (Any One)",
     "talentPerStat": true,
     "talentRanks": true,
+    "perBuy": [1, 1, 1, 1],
+    "order": "random",
+    "ahead": 0,
     "any": {
       "Etiquette": ["Criminals", "Cultists", "Guilders", "Nobles", "Scholars", "Servants", "Soldiers"],
       "Fearless": ["Beasts", "Criminals", "Outlaws", "Undead", "Witches", "Greenskins"],

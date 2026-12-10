@@ -297,31 +297,50 @@ function careerTalentKey(s: any, entry: string, rnd: () => number): string | nul
   return opts.length ? `${b} (${opts[Math.floor(rnd() * opts.length)]})` : null;
 }
 
-/** One random talent of the career (levels reached so far), free, for a main characteristic just bought (user 2026-12-10).
- *  A talent already held comes again only while the rules allow another rank (config.growth.talentRanks). */
-function careerTalentGift(s: any, rnd: () => number): string | null {
-  if (!config.growth?.talentPerStat) return null;
-  const pool: { entry: string; key: string }[] = [];
-  for (const entry of E.availableTalents(R, s) as string[]) {
-    const key = careerTalentKey(s, entry, rnd);
-    if (!key || !E.canTalent(R, s, key) || (!config.growth.talentRanks && E.rank(s, key) > 0)) continue;
-    pool.push({ entry, key });
-  }
-  if (!pool.length) return null;
-  const { entry, key } = pool[Math.floor(rnd() * pool.length)];
+/** One career talent, free, for a main characteristic just bought (user 2026-12-10). A talent not held yet comes first:
+ *  from the levels reached (config.growth.order "newest": the current level before the lower ones; "random": all alike),
+ *  then from up to `ahead` levels above; only when none is left does a held talent take its next rank, while the rules
+ *  allow one (config.growth.talentRanks). */
+function careerTalentOnce(s: any, rnd: () => number): string | null {
+  const Gr = config.growth, c = E.career(R, s); if (!c) return null;
+  const tiers: string[][] = [];
+  if (Gr.order === "newest") for (let l = s.level; l >= 1; l--) tiers.push(c.levels[l - 1]?.talents ?? []);
+  else tiers.push(c.levels.slice(0, s.level).flatMap((l: any) => l.talents));
+  for (let k = 1; k <= (Gr.ahead ?? 0); k++) if (c.levels[s.level - 1 + k]) tiers.push(c.levels[s.level - 1 + k].talents);
+  const reached = new Set<string>(c.levels.slice(0, s.level).flatMap((l: any) => l.talents));
+  const pick = (entries: string[], fresh: boolean) => {
+    const pool: { entry: string; key: string }[] = [];
+    for (const entry of [...new Set(entries)]) {
+      const key = careerTalentKey(s, entry, rnd);
+      if (!key || !E.canTalent(R, s, key) || (E.rank(s, key) > 0) === fresh) continue;
+      pool.push({ entry, key });
+    }
+    return pool.length ? pool[Math.floor(rnd() * pool.length)] : null;
+  };
+  let got: { entry: string; key: string } | null = null;
+  for (const t of tiers) if ((got = pick(t, true))) break;
+  if (!got && Gr.talentRanks) got = pick([...reached], false);
+  if (!got) return null;
+  const { entry, key } = got;
   if (key !== entry) { s.specials = s.specials || {}; s.specials[entry] = key; }
   s.boughtTalents[key] = (s.boughtTalents[key] || 0) + 1;
   E.initializeMagicGrants(s);
   s.history.push({ kind: "talent", key, cost: 0, amount: 0, trackerDelta: 0, gift: true, career: s.career, level: s.level, at: new Date().toISOString() });
   return key;
 }
+/** The talents a main characteristic step brings: config.growth.perBuy[level - 1] of them (the last entry for higher levels). */
+function careerTalentGift(s: any, rnd: () => number): string[] {
+  const Gr = config.growth; if (!Gr?.talentPerStat) return [];
+  const per = Gr.perBuy ?? [1], n = per[Math.min(s.level, per.length) - 1] ?? 1, out: string[] = [];
+  for (let i = 0; i < n; i++) { const t = careerTalentOnce(s, rnd); if (!t) break; out.push(t); }
+  return out;
+}
 
 /** Buys the member's next main characteristic step if `budget` XP covers it; returns what was gained (labels), or null. */
 function buyMainStat(s: any, budget: number, rnd: () => number): string[] | null {
   const o = nextMainStat(s); if (!o || o.cost > budget) return null;
   try { E.buy(R, s, "stat", o.key); } catch { return null; }
-  const t = careerTalentGift(s, rnd);
-  return [statName(o.key), ...(t ? [`재능 ${talentName(t)}`] : [])];
+  return [statName(o.key), ...careerTalentGift(s, rnd).map(t => `재능 ${talentName(t)}`)];
 }
 
 /** Spends a member's XP on the career's main characteristics only (user 2026-12-10): the cheapest step first, the lower
