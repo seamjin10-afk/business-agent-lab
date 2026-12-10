@@ -334,3 +334,15 @@ select.g1,option.g1{color:#5fd16b}select.g2,option.g2{color:#4fa8ff}select.g3,op
 
 /* the late crisis line in the journal (2026-12-10) */
 .crisis{margin:6px 0 8px;padding:6px 10px;border:1px solid #4a2a30;border-radius:4px;font-size:13px;color:#e0b0a8;background:#24161a}.crisis.on{border-color:#8e2f3a;color:#ffb4a8;background:#2e1418}
+
+/* character sheet over the gear (2026-12-10) */
+.cs-box{margin-bottom:12px}
+.cs-top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.cs-stats{border-collapse:collapse}.cs-stats th,.cs-stats td{border:1px solid var(--line);padding:3px 8px;text-align:center;min-width:34px}
+.cs-stats th{font-size:12px;color:var(--muted);font-weight:normal}.cs-stats td b{font-size:16px}.cs-stats td small{display:block;font-size:10px;color:var(--muted)}
+.cs-derived{display:flex;flex-wrap:wrap;gap:6px 14px;max-width:420px}.cs-derived span,.cs-sk{display:inline-flex;gap:6px;align-items:baseline}
+.cs-derived i,.cs-sk i{font-style:normal;color:var(--muted);font-size:13px}
+.cs-skills{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:6px}
+.cs-talents th{white-space:nowrap;text-align:left;vertical-align:top;padding-right:8px}.cs-talents td{vertical-align:top;font-size:13px}
+.cs-battle{font-size:12px;color:#9fc7a0;margin-top:2px}
+.cs-talents td.cs-tn{white-space:nowrap;font-weight:600;font-size:14px;color:var(--text);padding-right:10px}.cs-talents td.cs-rank{white-space:nowrap;text-align:center;width:52px;color:var(--gold)}

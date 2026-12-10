@@ -188,13 +188,17 @@ function cannotShoot(a: any, w: any): boolean {
 }
 
 /** Enemy ids this action can hit right now (rank of the user and of the targets checked). */
+/** Furious Assault is open right after a melee hit while momentum (or the move) and the extra attack are left. */
+const furiousOpen = (b: any, a: any) => !!a.furiousAvailable && !a.furiousUsed && !a.extraAttackUsed && (a.advantage > 0 || !a.moveUsed) && C.active(actor(b, a.furiousAvailable));
 export function legalTargets(b: any, f: Formation, a: any, act: RankAction): string[] {
+  if (act.kind === "skill" && act.action === "furious") return furiousOpen(b, a) ? [a.furiousAvailable] : [];
   if (!overlaps(ranksOf(f, a.id), act.from) || !act.to.length) return [];
   if (a.actionUsed) return [];
   return targetsIn(b, f, a, act.to);
 }
 
 export function usable(b: any, f: Formation, a: any, act: RankAction): boolean {
+  if (act.kind === "skill" && act.action === "furious") return furiousOpen(b, a);   // after the action, not instead of it
   if (a.actionUsed || !overlaps(ranksOf(f, a.id), act.from)) return false;
   // bite and tail are extra attacks: they need momentum and an unused extra attack (engine rule)
   if (act.kind === "skill" && (act.action === "bite" || act.action === "tail") && (!a.advantage || a.extraAttackUsed)) return false;
@@ -232,6 +236,9 @@ function activeSkills(a: any): RankAction[] {
     out.push({ kind: "skill", action: "technique", techniqueId: id, label: `검무 · ${t.name}`, weaponId: dancer.id, from: r, to: hits ? MELEE_TARGETS : [] });
   }
   for (const [id, talent] of [["disarm", "Disarm"], ["feint", "Feint"], ["beat", "Beat Blade"]]) if (C.talent(a, talent)) add(id, actionName(id), "melee");
+  // Furious Assault (4e): after a melee hit, momentum (or the unspent move) buys one more blow at the same foe — an extra
+  // attack after the action, so it is offered once the attack has landed (user 2026-12-10: the talent never fired)
+  if (C.talent(a, "Furious Assault")) add("furious", "맹렬한 공격", "melee");
   for (const [id, t] of [["distract", "Distract"], ["frenzy", "Frenzy"]]) if (C.talent(a, t) || C.trait(a, t)) add(id, actionName(id), "self");
   if (C.trait(a, "Bite")) add("bite", actionName("bite"), "melee", { from: [1, 2] });
   if (C.trait(a, "Tail")) add("tail", actionName("tail"), "melee", { from: [1, 2] });
@@ -346,7 +353,11 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
   const unshield = lendShield(b, f, t);
   const restore = project(b, a, t, act.kind, act.kind === "cast" ? !/touch/i.test(C.spellFor(a, act.spellId)?.range || "") : act.kind === "skill" ? ["throw-rune", "rune-fire"].includes(act.action!) : !!w?.ranged, f, act.techniqueId === "phoenix" || act.kind === "charge");
   try {
-    if (act.kind === "attack") result = C.perform(b, a.id, C.fastShotPhase(b, a) ? "fast-shot" : "attack", { target: t.id, weaponId: act.weaponId, fortuneAdvantage: opts.fortune });
+    if (act.kind === "attack") {
+      // Dual Wielder (4e): a hit with the main weapon lets the second one strike too (engine option dual; bare hands do not count)
+      const off = !w?.ranged && (C.talent(a, "Dual Wielder") || C.rune(a, 6, w)) ? a.weapons.find((x: any) => x.id !== w?.id && !x.ranged && !x.dropped && !x.broken && !x.natural && !/맨손|unarmed/i.test(String(x.name) + String(x.id))) : null;
+      result = C.perform(b, a.id, C.fastShotPhase(b, a) ? "fast-shot" : "attack", { target: t.id, weaponId: act.weaponId, fortuneAdvantage: opts.fortune, ...(off && !a.extraAttackUsed ? { dual: true, offhandId: off.id } : {}) });
+    }
     else if (act.kind === "charge") result = C.perform(b, a.id, "charge", { target: t.id, weaponId: act.weaponId, fortuneAdvantage: opts.fortune });
     else if (act.kind === "skill") result = C.perform(b, a.id, act.action, { target: t.id, weaponId: act.weaponId, techniqueId: act.techniqueId, fortuneAdvantage: opts.fortune });
     else C.perform(b, a.id, "cast", { target: t.id, spellId: act.spellId, fortuneAdvantage: opts.fortune });
@@ -364,6 +375,8 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
     if (live && C.conscious(live) && i > 0) { side.splice(i, 1); side.unshift(a.id); }
   }
   compact(b, f);
+  // a hit that opens Furious Assault keeps the turn for the follow-up blow (or the player's "턴 넘기기")
+  if (!(act.kind === "skill" && act.action === "furious") && furiousOpen(b, actor(b, a.id))) return null;
   endTurn(b, a);
   return null;
 }
@@ -385,6 +398,7 @@ export function aiChoose(b: any, f: Formation, a: any, opts: { noSkills?: boolea
       if (prefersRanged && (act.kind === "cast" || w?.ranged)) score += 3;
       if (act.kind === "skill") score += 1; // use special moves when they reach
       // 4th edition Feint, Beat Blade and Disarm deal no damage (user 2026-12-10: talents follow 4e): use each only when it pays
+      if (act.action === "furious") score += 3;   // a free extra blow
       if (act.action === "feint") { if (a.feintOn?.target === id) continue; score -= 1; }
       if (act.action === "beat") { if (!t.advantage) continue; score -= 2; }
       if (act.action === "disarm") { const tw = t.weapons?.[t.weaponIndex ?? 0]; if (!tw || tw.dropped || tw.natural || tw.ranged || /unarmed|맨손/i.test(String(tw.id) + tw.name)) continue; score += 1; }
@@ -415,7 +429,8 @@ export const swarmSize = (a: any) => (C.trait(a, "Swarm") ? 3 : 1);
 export const actionName = (k: string) => D.ACTION_NAMES[k] || k;
 
 /** True when the engine already spent this actor's turn (unconscious, stunned, fast-shot, …). */
-export const cannotAct = (a: any) => !C.conscious(a) || a.actionUsed || !!stuckReason(a);
+/** Out of the turn: unconscious, held, or the action spent — unless a Furious Assault follow-up is still open. */
+export const cannotAct = (a: any, b?: any) => !C.conscious(a) || (a.actionUsed && !(b && furiousOpen(b, a))) || !!stuckReason(a);
 
 /** Engine conditions that forbid acting this turn (WFRP: Broken flees, Surprised loses the turn). */
 export function stuckReason(a: any): string {

@@ -113,7 +113,7 @@ export function autoBattle(run: Run, f: FightRequest, seed: number): FightResult
     const key = `${b.round}:${b.turn}:${cur?.id}`;
     let spent = "";
     if (cur && key !== lastKey) { K.startTurn(form, cur); lastKey = key; spent = K.bossTurn(b, form, cur); }
-    if (!cur || K.cannotAct(cur) || spent) { K.skipTurn(b, cur); continue; }
+    if (!cur || K.cannotAct(cur, b) || spent) { K.skipTurn(b, cur); continue; }
     let err: string | null = null;
     for (const noSkills of [false, true]) {
       const live = b.actors.find((x: any) => x.id === cur.id);

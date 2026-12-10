@@ -2374,6 +2374,23 @@ export function rangedTraining(s: any): (row: any) => boolean {
 setRangedCheck(rangedTraining);
 const RANGED_KO: Record<string, string> = { Bow: "활", Blackpowder: "화약", Sling: "투석", Engineering: "공학", Explosives: "폭발물", Entangling: "얽기" };
 const gf = (r: any, k: string) => String(r.item?.fields?.[k] ?? "").trim();
+/** The character sheet above the equipment (user 2026-12-10: talents and specs together with the gear): characteristics,
+ *  derived values, trained skills and learned talents as the battle profile has them (what a fight actually uses), with the
+ *  Korean summary of each talent and its battle effect where the engine implements one. */
+export interface SheetTalent { key: string; name: string; rank: number; max: number; summary: string; battle: string }
+export function characterSheet(m: Member) {
+  const s = m.state, d = E.derived(s);
+  let a: any = {}; try { a = C.fromBuilder(R, s, ownedItems(s)); } catch { /* an odd save: the sheet shows what it can */ }
+  const TI = (I18N as any).talentInfo || {}, EFF = (D as any).TALENT_EFFECTS || {};
+  const stats: { key: string; name: string; base: number; total: number }[] = E.STATS.map((k: string) => ({ key: k, name: statName(k), base: baseStat(s, k), total: totalStat(s, k) }));
+  const skills = Object.entries<number>(a.skills || {}).map(([k, v]) => ({ key: k, name: skillName(k), value: v })).sort((x, y) => y.value - x.value);
+  const talents: SheetTalent[] = Object.entries<number>(a.talents || {}).filter(([, n]) => n > 0).map(([k, n]) => {
+    let max = 0; try { max = E.talentLimit(E.talentInfo(R, k), s); } catch { /* unknown talent */ }
+    return { key: k, name: talentName(k), rank: n, max: Math.max(max, n), summary: TI[k]?.summary ?? "", battle: EFF[k] ?? "" };
+  }).sort((x, y) => Number(!!y.battle) - Number(!!x.battle) || x.name.localeCompare(y.name, "ko"));
+  const spells = (a.spells || []).map((sp: any) => sp.koName ?? sp.name);
+  return { stats, skills, talents, spells, wounds: d.wounds, movement: d.movement, fate: fateOf(s), fortune: d.fortune, corruption: s.corruption || 0, xp: s.xp, xpEarned: s.xpEarned, mount: s.mount?.mounted ? s.mount.name : "" };
+}
 /** An owned item as one line of the sheet. */
 export function gearRow(r: any): GearRow {
   const core = gf(r, "핵심 수치"), sub = gf(r, "하위분류");

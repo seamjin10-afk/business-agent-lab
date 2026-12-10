@@ -259,7 +259,7 @@ function bar() {
     <button class="quiet" data-act="map">지도</button>
     <button class="quiet" data-act="play">모험</button>
     <button class="quiet" data-act="shop">상점</button>
-    <button class="quiet" data-act="gear">장비</button>
+    <button class="quiet" data-act="gear" title="능력치 · 기술 · 재능 · 장비">캐릭터 시트</button>
     <button class="quiet" data-act="export">저장 파일</button>
     <button class="quiet" data-act="title">타이틀</button>
   </div>`;
@@ -689,9 +689,25 @@ function gearView() {
   const armourRows = ["head", "body", "arms", "legs"].map(k => { const r = g.slot[k]; return `<tr><th>${SLOT_NAME[k]}</th><td>${pickFor(k)}</td><td class="num">${r?.ap ?? 0}</td><td class="muted">${esc(r?.locations || "-")}</td><td class="muted">${esc(r?.qualities || "-")}</td><td class="num">${esc(r?.enc || "-")}</td></tr>`; }).join("");
   const weaponRows = ["main", "off", "ranged"].map(k => { const r = g.slot[k]; return `<tr><th>${SLOT_NAME[k]}</th><td>${pickFor(k)}${r?.runes.length ? `<div class="rune">${esc(r.runes.join(" · "))}</div>` : ""}${r?.untrained ? `<div class="err" style="font-size:12px" title="WFRP 4판: 원거리는 배워야 쓰는 기술이다. 석궁과 투척 무기만 누구나 쏜다.">${esc(r.untrained)} — 전투에서 쏠 수 없다</div>` : ""}</td><td>${esc(r?.group || "-")}</td><td>${esc(r?.reach || "-")}</td><td class="num">${esc(r?.damage || "-")}</td><td class="muted">${esc(r?.qualities || "-")}</td><td class="num">${esc(r?.enc || "-")}</td></tr>`; }).join("");
   const jewel = g.slot.jewel;
+  // the character sheet over the gear (user 2026-12-10): characteristics, derived values, skills, talents
+  const cs = G.characterSheet(who), st = who.state;
+  const statBox = `<table class="cs-stats"><tr>${cs.stats.map(x => `<th title="${esc(x.name)}">${STAT_SHORT[x.key] ?? x.key}</th>`).join("")}</tr>
+    <tr>${cs.stats.map(x => `<td><b>${x.total}</b>${x.total !== x.base ? `<small title="기본 ${x.base}">${x.base}</small>` : ""}</td>`).join("")}</tr></table>`;
+  const derived = [["운드", cs.wounds], ["이동", cs.movement], ["운명", cs.fate], ["행운", cs.fortune], ["오염", cs.corruption], ["경험치", `${cs.xp} / 누적 ${cs.xpEarned}`]]
+    .map(([k, v]) => `<span><i>${k}</i><b>${esc(String(v))}</b></span>`).join("");
+  const skills = cs.skills.length ? cs.skills.map(x => `<span class="cs-sk"><i>${esc(x.name)}</i><b>${x.value}</b></span>`).join("") : `<span class="muted">익힌 기술 없음</span>`;
+  const talents = cs.talents.length ? cs.talents.map(x => `<tr><td class="cs-tn">${esc(x.name)}</td><td class="cs-rank">${x.rank}${x.max > 1 ? ` / ${x.max}` : ""}</td><td>${esc(x.summary || "-")}${x.battle ? `<div class="cs-battle">전투: ${esc(x.battle)}</div>` : ""}</td></tr>`).join("") : `<tr><td class="muted">익힌 재능 없음</td></tr>`;
+  const charSheet = `<section class="gs-box cs-box">
+      <h3>${esc(G.nameOf(who))} <small class="muted">${esc(SPECIES_KO[st.species] ?? st.species)} · ${esc(careerName(st))}${cs.mount ? ` · 탈것 ${esc(cs.mount)}` : ""}</small></h3>
+      <div class="cs-top">${statBox}<div class="cs-derived">${derived}</div></div>
+      <h3>기술 <small class="muted">익힌 기술과 판정 목표치 (전투에서 쓰는 값)</small></h3><div class="cs-skills">${skills}</div>
+      <h3>재능 <small class="muted">등급 / 최대 등급 · 전투 효과가 있는 재능이 먼저</small></h3><table class="gs-table cs-talents">${talents}</table>
+      ${cs.spells.length ? `<h3>주문</h3><div class="cs-skills">${cs.spells.map((n: string) => `<span class="cs-sk"><i>${esc(n)}</i></span>`).join("")}</div>` : ""}
+    </section>`;
   return `<div class="sheet gearsheet">
     <div class="row">${run.members.map(x => `<button class="${x.id === who.id ? "primary" : ""}" data-act="gearfor-${x.id}">${esc(G.nameOf(x))}</button>`).join("")}</div>
     ${ui.error ? `<p class="err">${esc(ui.error)}</p>` : ""}
+    ${charSheet}
     <div class="gs-grid">
       <section class="gs-box gs-armour">
         <h3>방어구 <small class="muted">강인함 보너스 ${g.tb} · 맞은 부위의 AP와 강인함 보너스만큼 피해가 줄어든다</small></h3>

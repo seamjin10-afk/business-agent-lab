@@ -301,7 +301,7 @@ export class BattleScene extends Phaser.Scene {
       if (cur && `${this.b.round}:${this.b.turn}:${cur.id}` !== this.turnKey) await this.beginTurn(cur);
       if (this.b.status !== "running") break;
       this.hud.order(this.b, this.view, cur?.id, this.stress);
-      if (!cur || K.cannotAct(cur)) {
+      if (!cur || K.cannotAct(cur, this.b)) {
         const why = cur && C.conscious(cur) ? K.stuckReason(cur) : "";
         if (why) this.hud.log(`${cur.name} · ${why}로 행동하지 못함`, cur.team);
         await this.resolve(() => K.skipTurn(this.b, cur));
