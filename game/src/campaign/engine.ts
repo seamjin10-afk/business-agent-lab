@@ -507,6 +507,7 @@ export function advance(run: Run): Step {
   if (!ev) {
     if (run.turn >= maxTurns()) return finish(run, pickEnding(run));
     run.turn++;
+    joinOffers(run);   // a bond that already meets the bar (old saves, eased bars) asks at once
     notes.push(...deliverOrders(run));
     notes.push(...endeavours(run));
     notes.push(...autoGrowth(run));
@@ -644,6 +645,34 @@ function moveEvent(run: Run): EventDef {
       { label: `${regionName(run.region)}에 남는다`, act: { kind: "stay" } },
     ],
   };
+}
+
+/** Why the company cannot set off now ("" when it can): a story choice, a fight or a same-night chain is waiting. */
+export function travelBlock(run: Run): string {
+  if (run.ended) return "모험이 끝났습니다.";
+  if (run.pending?.kind === "fight") return "전투를 마친 뒤 떠날 수 있습니다.";
+  const ev = run.pending?.kind === "event" ? run.pending.ev : null;
+  if (ev && ["main", "major", "scenario", "payoff", "doom", "grudge"].includes(ev.kind)) return `「${ev.title}」을(를) 마친 뒤 떠날 수 있습니다.`;
+  if (run.queue.length) return "이어지는 이야기를 마친 뒤 떠날 수 있습니다.";
+  return "";
+}
+/** Travels to another region from the map (user 2026-12-10): six months on the road (config.travel.turns turns) with no
+ *  events — training, growth and orders go on — then the company arrives. A small event left waiting is let go. */
+export function travel(run: Run, to: string): string[] {
+  if (!REGIONS[to] || to === run.region) throw Error("갈 수 없는 곳입니다.");
+  const why = travelBlock(run); if (why) throw Error(why);
+  run.pending = null;
+  const notes: string[] = [`${regionName(run.region)}에서 ${regionName(to)}(으)로 떠난다 (길 위에서 ${(config as any).travel.turns * 2}개월)`];
+  for (let i = 0; i < (config as any).travel.turns; i++) {
+    if (run.turn >= maxTurns()) break;
+    run.turn++;
+    notes.push(...deliverOrders(run), ...endeavours(run), ...autoGrowth(run));
+  }
+  run.region = to; run.lastMove = run.turn;
+  if (!run.visited.includes(to)) run.visited.push(to);
+  notes.push(`${regionName(to)}에 도착했다`, ...regionTemps(run));
+  log(run, `${regionName(to)}(으)로 이동했다.`, "move");
+  return notes;
 }
 
 function pursuitEvent(run: Run, race: Race): EventDef {
@@ -1226,6 +1255,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   if (fx.bless) { const s = hero(run).state; s.blessed = [...(s.blessed || []).filter((b: any) => b.key !== fx.bless!.key), fx.bless]; chips.push(`지그마의 축복 · ${fx.bless.name} (마법 무기)`); }
   for (const x of [fx.companion ?? []].flat()) chips.push(...companionStep(run, x.id, x.do));
   for (const b of [fx.bond ?? []].flat()) chips.push(...bondChange(run, b.id, b.n, b.key, b.why));
+  if (fx.bond) joinOffers(run);
   if (fx.barding) {
     const s = hero(run).state;
     if (s.mount) { s.mount.barding = fx.barding; chips.push(`${nameOf(hero(run))}의 탈것에 ${MOUNTS.profile(s)?.barding ?? "마갑"}`); }
@@ -1233,7 +1263,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   }
   if (fx.fate) for (const m of run.members) { setFate(m.state, fateOf(m.state) + fx.fate); chips.push(`${nameOf(m)} 운명점 ${sign(fx.fate)}`); }
   if (fx.next) run.queue.push(fx.next);
-  for (const n of fx.nextAll ?? []) if (test(run, n.req)) run.queue.push(n.id);
+  for (const n of fx.nextAll ?? []) if (test(run, n.req) && !offerSettled(run, n.id)) run.queue.push(n.id);
   if (fx.nextBy) { const n = fx.nextBy.find(x => test(run, x.req)); if (n) run.queue.push(n.id); /* no match: nothing follows */ }
   if (fx.corruption) chips.push(...corruptionTest(run, fx.corruption));
   if (fx.careerChange) chips.push(...changeCareer(run, fx.careerChange));
@@ -1961,6 +1991,22 @@ function regionTemps(run: Run): string[] {
   const out: string[] = [];
   for (const m of [...run.members]) if (m.temp && m.companion && CDEF[m.companion]?.region && CDEF[m.companion].region !== run.region) out.push(...companionStep(run, m.companion, "leave"));
   return out;
+}
+
+/** A join offer that no longer applies: the companion already joined, parted, died, or the offer is already waiting. */
+function offerSettled(run: Run, id: string): boolean {
+  if (!id.startsWith("offer-")) return false;
+  const st = run.companions?.[id.slice(6)]?.stage;
+  return st === "joined" || st === "parted" || st === "dead" || run.queue.includes(id);
+}
+/** User 2026-12-10: a quest companion asks to join for good as soon as the bond reaches the joining bar
+ *  (recruitInfo), whatever the story's own offer scene would wait for. Once per companion. */
+function joinOffers(run: Run) {
+  for (const [id, c] of Object.entries(run.companions || {}) as [string, CompanionState][]) {
+    if (!["temp", "away", "met"].includes(c.stage) || run.flags[`offered-${id}`] || offerSettled(run, `offer-${id}`)) continue;
+    if (!EVENTS.some(e => e.id === `offer-${id}`) || !recruitInfo(run, id).ok) continue;
+    run.flags[`offered-${id}`] = 1; run.queue.push(`offer-${id}`);
+  }
 }
 
 /** A bond change tied to one concrete deed; the same deed never counts twice. */

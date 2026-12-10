@@ -19,8 +19,9 @@
   "events": {
     "scenarioShare": 0.6,
     "moveOffer": {
+      "_note": "the random crossroads offer is off (user 2026-12-10): the company travels from the map instead (travel.turns)",
       "every": 6,
-      "chance": 0.5
+      "chance": 0
     },
     "grudgeChance": 0.25,
     "doomChance": [
@@ -143,6 +144,10 @@
       "Bless": ["Sigmar", "Ulric", "Taal", "Rhya", "Manann", "Morr", "Myrmidia", "Shallya", "Verena", "Ranald"],
       "Invoke": ["Sigmar", "Ulric", "Taal", "Rhya", "Manann", "Morr", "Myrmidia", "Shallya", "Verena", "Ranald"]
     }
+  },
+  "travel": {
+    "_note": "user 2026-12-10: the map's travel buttons move the company to another region at any time; the road takes six months (3 turns of 2 months) with no events, while training, growth and orders go on",
+    "turns": 3
   },
   "endeavour": {
     "gain": 1,
