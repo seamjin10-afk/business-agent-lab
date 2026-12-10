@@ -121,6 +121,25 @@
       }
     ]
   },
+  "growth": {
+    "_note": "user 2026-12-10: XP buys only the career's main characteristics; every such purchase also grants one random talent of the career (levels reached so far), free. talentRanks: a talent already held can come again while the rules allow another rank (Strike Mighty Blow up to SB, etc.). any: the choices for career talents written as (Any One)",
+    "talentPerStat": true,
+    "talentRanks": true,
+    "any": {
+      "Etiquette": ["Criminals", "Cultists", "Guilders", "Nobles", "Scholars", "Servants", "Soldiers"],
+      "Fearless": ["Beasts", "Criminals", "Outlaws", "Undead", "Witches", "Greenskins"],
+      "Hatred": ["Greenskins", "Undead", "Beastmen", "Skaven", "Outlaws", "Heretics"],
+      "Craftsman": ["Smith", "Carpenter", "Brewer", "Herbalist", "Engineer", "Apothecary"],
+      "Master Tradesman": ["Smith", "Carpenter", "Brewer", "Herbalist", "Engineer", "Apothecary"],
+      "Acute Sense": ["Sight", "Hearing", "Smell", "Taste", "Touch"],
+      "Resistant": ["Disease", "Poison", "Chaos", "Mutation"],
+      "Striding Gait": ["Woodlands", "Rocky", "Wetland", "Coastal"],
+      "Artistic": ["Painting", "Sculpture", "Calligraphy"],
+      "Arcane Magic": ["Beasts", "Death", "Fire", "Heavens", "Life", "Light", "Metal", "Shadows"],
+      "Bless": ["Sigmar", "Ulric", "Taal", "Rhya", "Manann", "Morr", "Myrmidia", "Shallya", "Verena", "Ranald"],
+      "Invoke": ["Sigmar", "Ulric", "Taal", "Rhya", "Manann", "Morr", "Myrmidia", "Shallya", "Verena", "Ranald"]
+    }
+  },
   "endeavour": {
     "gain": 1,
     "cap": 100,

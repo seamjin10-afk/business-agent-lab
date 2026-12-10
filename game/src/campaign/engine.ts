@@ -268,7 +268,6 @@ export function randomCharacter(opts: { species?: string; careerId?: string; nam
   return s;
 }
 
-/** Spends XP on the cheapest legal characteristic/skill advances of the current career level. */
 /** The career's main characteristic a member would raise next: the cheapest of those the career buys at half price. */
 function nextMainStat(s: any): { key: string; cost: number } | null {
   const opts = (E.availableStats(R, s) as string[]).map(k => ({ key: k, cost: E.advancementCost(R, s, "stat", k) as number | null })).filter(o => o.cost != null) as { key: string; cost: number }[];
@@ -276,13 +275,60 @@ function nextMainStat(s: any): { key: string; cost: number } | null {
   const min = Math.min(...opts.map(o => o.cost));
   return opts.filter(o => o.cost === min).sort((a, b) => baseStat(s, a.key) - baseStat(s, b.key))[0];
 }
-/** Spends a member's XP on the career's main characteristics only (user 2026-12-10): the cheapest step first, the lower
- *  characteristic on a tie; what does not reach the next step is saved. No skills; talents are still to be settled. */
-export function autoSpend(_run: Run | null, s: any, keep = 0) {
-  for (let guard = 0; guard < 200; guard++) {
-    const o = nextMainStat(s); if (!o || o.cost > s.xp - keep) return;
-    try { E.buy(R, s, "stat", o.key); } catch { return; }
+
+/** The talent a career entry stands for on this member: the entry itself, the choice made for it before (state.specials),
+ *  or, for an open entry ("(Any One)", "(Nobles, or Soldiers)"), one choice drawn from config.growth.any. Null: no choice fits. */
+function careerTalentKey(s: any, entry: string, rnd: () => number): string | null {
+  const done = s.specials?.[entry]; if (done) return done;
+  const m = entry.match(/^(.*?) \((.*)\)$/); if (!m) return entry;
+  const [, b, inner] = m, ranks = E.skillRanks(s) as Record<string, number>;
+  let opts: string[];
+  if (/^(Any|Any One|Any Colour Lore|Any Arcane Lore|as Trade)$/.test(inner)) {
+    const held = (E.selectedTalents(s) as string[]).filter(t => t.startsWith(b + " (")).map(t => t.slice(b.length + 2, -1)).filter(x => !/^Any|as Trade/.test(x));
+    if (b === "Savant") opts = Object.keys(ranks).filter(k => /^Lore \(/.test(k) && ranks[k] > 0).map(k => k.slice(6, -1));
+    else if (b === "Arcane Magic" && held.length) opts = held.slice(0, 1);                       // one lore of magic only
+    else if ((b === "Bless" || b === "Invoke") && (E.selectedTalents(s) as string[]).some(t => /^(Bless|Invoke) \(/.test(t)))   // one god
+      opts = (E.selectedTalents(s) as string[]).filter(t => /^(Bless|Invoke) \(/.test(t)).map(t => t.replace(/^\w+ \((.*)\)$/, "$1")).filter(x => !/^Any/.test(x)).slice(0, 1);
+    else if ((b === "Craftsman" || b === "Master Tradesman") && Object.keys(ranks).some(k => /^Trade \(/.test(k) && ranks[k] > 0))
+      opts = Object.keys(ranks).filter(k => /^Trade \(/.test(k) && ranks[k] > 0).map(k => k.slice(7, -1));
+    else opts = config.growth.any[b] ?? [];
+  } else if (/ or |, /.test(inner)) opts = inner.split(/,? or |, /).map(x => x.trim()).filter(Boolean);
+  else return entry;
+  return opts.length ? `${b} (${opts[Math.floor(rnd() * opts.length)]})` : null;
+}
+
+/** One random talent of the career (levels reached so far), free, for a main characteristic just bought (user 2026-12-10).
+ *  A talent already held comes again only while the rules allow another rank (config.growth.talentRanks). */
+function careerTalentGift(s: any, rnd: () => number): string | null {
+  if (!config.growth?.talentPerStat) return null;
+  const pool: { entry: string; key: string }[] = [];
+  for (const entry of E.availableTalents(R, s) as string[]) {
+    const key = careerTalentKey(s, entry, rnd);
+    if (!key || !E.canTalent(R, s, key) || (!config.growth.talentRanks && E.rank(s, key) > 0)) continue;
+    pool.push({ entry, key });
   }
+  if (!pool.length) return null;
+  const { entry, key } = pool[Math.floor(rnd() * pool.length)];
+  if (key !== entry) { s.specials = s.specials || {}; s.specials[entry] = key; }
+  s.boughtTalents[key] = (s.boughtTalents[key] || 0) + 1;
+  E.initializeMagicGrants(s);
+  s.history.push({ kind: "talent", key, cost: 0, amount: 0, trackerDelta: 0, gift: true, career: s.career, level: s.level, at: new Date().toISOString() });
+  return key;
+}
+
+/** Buys the member's next main characteristic step if `budget` XP covers it; returns what was gained (labels), or null. */
+function buyMainStat(s: any, budget: number, rnd: () => number): string[] | null {
+  const o = nextMainStat(s); if (!o || o.cost > budget) return null;
+  try { E.buy(R, s, "stat", o.key); } catch { return null; }
+  const t = careerTalentGift(s, rnd);
+  return [statName(o.key), ...(t ? [`재능 ${talentName(t)}`] : [])];
+}
+
+/** Spends a member's XP on the career's main characteristics only (user 2026-12-10): the cheapest step first, the lower
+ *  characteristic on a tie; what does not reach the next step is saved. Each step also brings one career talent. */
+export function autoSpend(run: Run | null, s: any, keep = 0) {
+  const rnd = run ? () => next(run) : Math.random;
+  for (let guard = 0; guard < 200; guard++) if (!buyMainStat(s, s.xp - keep, rnd)) return;
 }
 
 function randomAlign(run: Run): Align {
@@ -1904,21 +1950,24 @@ function bondChange(run: Run, id: string, n: number, key: string, why?: string):
 
 /**
  * Every member spends XP every turn on the career's main characteristics only (cheapest step
- * first) and steps up a career level when the tracker is full. There is no manual buying
+ * first; each step brings one random career talent) and steps up a career level when the tracker
+ * is full. A career change waiting in the endeavour slot keeps its XP. There is no manual buying
  * (user 2026-12-10: the growth screen was removed).
  */
 function autoGrowth(run: Run): string[] {
   const notes: string[] = [];
   for (const m of run.members) {
     const s = m.state, bought: string[] = [];
+    // a career change waiting in the endeavour slot keeps its XP (it is paid at the next turn's endeavours)
+    const keep = m.endeavour?.startsWith("career:") ? careerChangeCost(s, m.endeavour.slice(7)) : 0;
     for (let guard = 0; guard < 50; guard++) {
       const need = E.promotionNeed(s);
-      if (need && s.tracker >= need && s.xp >= 100 && s.level < E.maxLevel(R, s) && !promoteBlock(s)) {
+      if (need && s.tracker >= need && s.xp - keep >= 100 && s.level < E.maxLevel(R, s) && !promoteBlock(s)) {
         try { E.promote(s, R); ensureMount(s); bought.push(`승급 → ${careerLevelName(s)}`); continue; } catch { /* not allowed yet */ }
       }
-      // the career's main characteristics only, the cheapest step first (user 2026-12-10: no skills; talents to be settled)
-      const o = nextMainStat(s); if (!o || o.cost > s.xp) break;
-      try { E.buy(R, s, "stat", o.key); bought.push(statName(o.key)); } catch { break; }
+      // the career's main characteristics only, the cheapest step first, each with one career talent (user 2026-12-10)
+      const got = buyMainStat(s, s.xp - keep, () => next(run)); if (!got) break;
+      bought.push(...got);
     }
     if (bought.length) notes.push(`${nameOf(m)} · 자동 성장: ${bought.join(", ")}`);
   }
