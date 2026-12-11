@@ -530,6 +530,8 @@ def main():
     from main_dilemma import apply as apply_main_dilemma, apply_replies   # last: the 72 main events' choices replaced whole
     apply_main_dilemma(data["events"])
     apply_replies()
+    from mutation_exposure import apply as apply_exposure   # corruption exposure on Chaos events (2026-12-11)
+    apply_exposure(data["events"])
     EVP.write_text(normalize(json.dumps(data, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
 
     rd = json.loads(REGP.read_text(encoding="utf-8"))

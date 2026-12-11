@@ -1,0 +1,5533 @@
+[
+  {
+    "id": "eis-physical-animalistic-legs",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        1,
+        3
+      ],
+      "khorne": [
+        1,
+        4
+      ],
+      "nurgle": [
+        1,
+        3
+      ],
+      "slaanesh": [
+        1,
+        5
+      ],
+      "tzeentch": [
+        1,
+        7
+      ]
+    },
+    "name_en": "Animalistic Legs",
+    "name_ko": "짐승 다리",
+    "text_ko": "M +1.",
+    "visible": true,
+    "effects": [
+      {
+        "move": 1
+      },
+      {
+        "narrative": "M +1."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-acid-blood",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        4,
+        4
+      ],
+      "khorne": [
+        5,
+        8
+      ],
+      "nurgle": [
+        4,
+        4
+      ],
+      "slaanesh": [
+        6,
+        6
+      ],
+      "tzeentch": [
+        8,
+        9
+      ]
+    },
+    "name_en": "Acid Blood",
+    "name_ko": "산성 피",
+    "text_ko": "Corrosive Blood 크리처 특성.",
+    "visible": false,
+    "effects": [
+      {
+        "trait": "Corrosive Blood"
+      },
+      {
+        "narrative": "Corrosive Blood 크리처 특성."
+      }
+    ],
+    "battle": "trait-missing",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-beaked-face",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        5,
+        6
+      ],
+      "khorne": [
+        9,
+        9
+      ],
+      "slaanesh": [
+        7,
+        7
+      ],
+      "tzeentch": [
+        10,
+        12
+      ]
+    },
+    "name_en": "Beaked Face",
+    "name_ko": "부리 얼굴",
+    "text_ko": "Bite +3 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Bite",
+        "rating": 3
+      },
+      {
+        "narrative": "Bite +3 크리처 특성."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-beast-head",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        7,
+        10
+      ],
+      "khorne": [
+        10,
+        15
+      ],
+      "nurgle": [
+        5,
+        7
+      ],
+      "slaanesh": [
+        8,
+        10
+      ],
+      "tzeentch": [
+        13,
+        13
+      ]
+    },
+    "name_en": "Beast Head",
+    "name_ko": "짐승 머리",
+    "text_ko": "짐승 머리 하위표를 같은 카오스 신 열로 추가 굴림.",
+    "visible": true,
+    "effects": [
+      {
+        "roll": "beast-head"
+      },
+      {
+        "narrative": "짐승 머리 하위표를 같은 카오스 신 열로 추가 굴림."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-beweaponed-extremities",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        11,
+        11
+      ],
+      "khorne": [
+        16,
+        19
+      ],
+      "nurgle": [
+        8,
+        8
+      ],
+      "slaanesh": [
+        11,
+        12
+      ],
+      "tzeentch": [
+        14,
+        15
+      ]
+    },
+    "name_en": "Beweaponed Extremities",
+    "name_ko": "무기로 변한 말단",
+    "text_ko": "Dex가 영구적으로 0. 무장 해제당하지 않음.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "Dex가 영구적으로 0. 무장 해제당하지 않음."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-big-ears",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        12,
+        13
+      ],
+      "khorne": [
+        20,
+        20
+      ],
+      "nurgle": [
+        9,
+        10
+      ],
+      "slaanesh": [
+        13,
+        13
+      ],
+      "tzeentch": [
+        16,
+        16
+      ]
+    },
+    "name_en": "Big Ears",
+    "name_ko": "큰 귀",
+    "text_ko": "Acute Sense (Hearing) 재능.",
+    "visible": true,
+    "effects": [
+      {
+        "talent": "Acute Sense (Hearing)"
+      },
+      {
+        "narrative": "Acute Sense (Hearing) 재능."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-bird-s-feet",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        14,
+        15
+      ],
+      "nurgle": [
+        11,
+        11
+      ],
+      "tzeentch": [
+        17,
+        19
+      ]
+    },
+    "name_en": "Bird’s Feet",
+    "name_ko": "새의 발",
+    "text_ko": "Arboreal 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Arboreal"
+      },
+      {
+        "narrative": "Arboreal 크리처 특성."
+      }
+    ],
+    "battle": "trait-missing",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-blank-face",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        16,
+        16
+      ],
+      "nurgle": [
+        12,
+        12
+      ],
+      "tzeentch": [
+        20,
+        21
+      ]
+    },
+    "name_en": "Blank Face",
+    "name_ko": "빈 얼굴",
+    "text_ko": "Fear 2 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Fear",
+        "rating": 2
+      },
+      {
+        "narrative": "Fear 2 크리처 특성."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-breathe-fire",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        17,
+        17
+      ],
+      "khorne": [
+        21,
+        22
+      ],
+      "nurgle": [
+        13,
+        13
+      ],
+      "slaanesh": [
+        14,
+        15
+      ],
+      "tzeentch": [
+        22,
+        22
+      ]
+    },
+    "name_en": "Breathe Fire",
+    "name_ko": "불 뿜기",
+    "text_ko": "Breath 5 (Fire) 크리처 특성.",
+    "visible": false,
+    "effects": [
+      {
+        "trait": "Breath",
+        "rating": 5
+      },
+      {
+        "narrative": "Breath 5 (Fire) 크리처 특성."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-bulging-eyes",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        18,
+        19
+      ],
+      "khorne": [
+        23,
+        23
+      ],
+      "nurgle": [
+        14,
+        16
+      ],
+      "tzeentch": [
+        23,
+        23
+      ]
+    },
+    "name_en": "Bulging Eyes",
+    "name_ko": "돌출된 눈",
+    "text_ko": "I +10.",
+    "visible": true,
+    "effects": [
+      {
+        "stat": "I",
+        "delta": 10
+      },
+      {
+        "narrative": "I +10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-burning-skin",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        20,
+        20
+      ],
+      "khorne": [
+        24,
+        25
+      ],
+      "tzeentch": [
+        24,
+        24
+      ]
+    },
+    "name_en": "Burning Skin",
+    "name_ko": "불타는 피부",
+    "text_ko": "직접 접촉한 생물·물건은 Athletics 판정 실패 시 Ablaze 1.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "직접 접촉한 생물·물건은 Athletics 판정 실패 시 Ablaze 1."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-carapace",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        21,
+        22
+      ],
+      "khorne": [
+        26,
+        27
+      ],
+      "nurgle": [
+        17,
+        19
+      ],
+      "slaanesh": [
+        16,
+        17
+      ],
+      "tzeentch": [
+        25,
+        26
+      ]
+    },
+    "name_en": "Carapace",
+    "name_ko": "갑각",
+    "text_ko": "무작위 명중 부위 두 곳에 AP +1.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "무작위 명중 부위 두 곳에 AP +1."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-claws",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        23,
+        24
+      ],
+      "khorne": [
+        28,
+        31
+      ],
+      "nurgle": [
+        20,
+        21
+      ],
+      "slaanesh": [
+        18,
+        20
+      ],
+      "tzeentch": [
+        27,
+        28
+      ]
+    },
+    "name_en": "Claws",
+    "name_ko": "발톱",
+    "text_ko": "손이 피해 SB의 크리처 무기가 됨.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "손이 피해 SB의 크리처 무기가 됨."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-cloud-of-flies",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        25,
+        25
+      ],
+      "nurgle": [
+        22,
+        25
+      ]
+    },
+    "name_en": "Cloud of Flies",
+    "name_ko": "파리 떼",
+    "text_ko": "Distracting 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Distracting"
+      },
+      {
+        "narrative": "Distracting 크리처 특성."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-corpulent",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        26,
+        26
+      ],
+      "nurgle": [
+        26,
+        29
+      ],
+      "slaanesh": [
+        21,
+        22
+      ]
+    },
+    "name_en": "Corpulent",
+    "name_ko": "비대",
+    "text_ko": "M -1, S +5, T +5.",
+    "visible": true,
+    "effects": [
+      {
+        "move": -1
+      },
+      {
+        "stat": "S",
+        "delta": 5
+      },
+      {
+        "stat": "T",
+        "delta": 5
+      },
+      {
+        "narrative": "M -1, S +5, T +5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-crested-head",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        27,
+        28
+      ],
+      "khorne": [
+        32,
+        32
+      ],
+      "nurgle": [
+        30,
+        31
+      ],
+      "slaanesh": [
+        23,
+        24
+      ],
+      "tzeentch": [
+        29,
+        30
+      ]
+    },
+    "name_en": "Crested Head",
+    "name_ko": "볏 달린 머리",
+    "text_ko": "돌연변이·비스트맨 상대에게 Attractive 재능 적용.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "돌연변이·비스트맨 상대에게 Attractive 재능 적용."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-deafening-cry",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        29,
+        30
+      ],
+      "khorne": [
+        33,
+        35
+      ],
+      "nurgle": [
+        32,
+        32
+      ],
+      "slaanesh": [
+        25,
+        27
+      ],
+      "tzeentch": [
+        31,
+        32
+      ]
+    },
+    "name_en": "Deafening Cry",
+    "name_ko": "귀를 찢는 울음",
+    "text_ko": "Distracting 크리처 특성.",
+    "visible": false,
+    "effects": [
+      {
+        "trait": "Distracting"
+      },
+      {
+        "narrative": "Distracting 크리처 특성."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-distended-digits",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        31,
+        31
+      ],
+      "khorne": [
+        36,
+        36
+      ],
+      "slaanesh": [
+        28,
+        29
+      ],
+      "tzeentch": [
+        33,
+        34
+      ]
+    },
+    "name_en": "Distended Digits",
+    "name_ko": "늘어난 손가락",
+    "text_ko": "Dex +10.",
+    "visible": true,
+    "effects": [
+      {
+        "stat": "Dex",
+        "delta": 10
+      },
+      {
+        "narrative": "Dex +10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-elastic-arms",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        32,
+        33
+      ],
+      "nurgle": [
+        33,
+        34
+      ],
+      "slaanesh": [
+        30,
+        32
+      ],
+      "tzeentch": [
+        35,
+        36
+      ]
+    },
+    "name_en": "Elastic Arms",
+    "name_ko": "탄력 있는 팔",
+    "text_ko": "근접 무기의 Reach를 최대 두 단계 길게 취급할 수 있음.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "근접 무기의 Reach를 최대 두 단계 길게 취급할 수 있음."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-emaciated",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        34,
+        34
+      ],
+      "khorne": [
+        37,
+        39
+      ],
+      "nurgle": [
+        35,
+        37
+      ],
+      "slaanesh": [
+        33,
+        33
+      ],
+      "tzeentch": [
+        37,
+        37
+      ]
+    },
+    "name_en": "Emaciated",
+    "name_ko": "수척",
+    "text_ko": "S -10, Ag +5.",
+    "visible": true,
+    "effects": [
+      {
+        "stat": "S",
+        "delta": -10
+      },
+      {
+        "stat": "Ag",
+        "delta": 5
+      },
+      {
+        "narrative": "S -10, Ag +5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-evil-eye",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        35,
+        35
+      ],
+      "nurgle": [
+        38,
+        39
+      ],
+      "slaanesh": [
+        34,
+        36
+      ],
+      "tzeentch": [
+        38,
+        39
+      ]
+    },
+    "name_en": "Evil Eye",
+    "name_ko": "사악한 눈",
+    "text_ko": "행운점(Fortune) 1을 써 Evil Eye를 판정 없이 시전하고 즉시 소규모 오시전. 운명점(Fate) 소비가 아님.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "행운점(Fortune) 1을 써 Evil Eye를 판정 없이 시전하고 즉시 소규모 오시전. 운명점(Fate) 소비가 아님."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-extra-leg-joints",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        36,
+        36
+      ],
+      "khorne": [
+        40,
+        41
+      ],
+      "slaanesh": [
+        37,
+        37
+      ],
+      "tzeentch": [
+        40,
+        41
+      ]
+    },
+    "name_en": "Extra Leg Joints",
+    "name_ko": "추가 다리 관절",
+    "text_ko": "Ag +5.",
+    "visible": true,
+    "effects": [
+      {
+        "stat": "Ag",
+        "delta": 5
+      },
+      {
+        "narrative": "Ag +5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-extra-mouth",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        37,
+        37
+      ],
+      "khorne": [
+        42,
+        43
+      ],
+      "nurgle": [
+        40,
+        40
+      ],
+      "slaanesh": [
+        38,
+        40
+      ],
+      "tzeentch": [
+        42,
+        44
+      ]
+    },
+    "name_en": "Extra Mouth",
+    "name_ko": "추가 입",
+    "text_ko": "명중 부위 표로 입의 위치 결정.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "명중 부위 표로 입의 위치 결정."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-eyestalks",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        38,
+        39
+      ],
+      "nurgle": [
+        41,
+        43
+      ],
+      "slaanesh": [
+        41,
+        41
+      ],
+      "tzeentch": [
+        45,
+        45
+      ]
+    },
+    "name_en": "Eyestalks",
+    "name_ko": "눈자루",
+    "text_ko": "장애물 너머·주위를 볼 수 있음.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "장애물 너머·주위를 볼 수 있음."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-fleshy-tentacle",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        40,
+        40
+      ],
+      "nurgle": [
+        44,
+        46
+      ],
+      "slaanesh": [
+        42,
+        44
+      ],
+      "tzeentch": [
+        46,
+        47
+      ]
+    },
+    "name_en": "Fleshy Tentacle",
+    "name_ko": "살덩이 촉수",
+    "text_ko": "Tentacles 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Tentacles"
+      },
+      {
+        "narrative": "Tentacles 크리처 특성."
+      }
+    ],
+    "battle": "trait-missing",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-foul-odour",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        41,
+        43
+      ],
+      "nurgle": [
+        47,
+        51
+      ],
+      "tzeentch": [
+        48,
+        48
+      ]
+    },
+    "name_en": "Foul Odour",
+    "name_ko": "악취",
+    "text_ko": "Distracting 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Distracting"
+      },
+      {
+        "narrative": "Distracting 크리처 특성."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p66"
+  },
+  {
+    "id": "eis-physical-furred-skin",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        44,
+        44
+      ],
+      "khorne": [
+        44,
+        44
+      ],
+      "nurgle": [
+        52,
+        52
+      ],
+      "slaanesh": [
+        45,
+        46
+      ],
+      "tzeentch": [
+        49,
+        49
+      ]
+    },
+    "name_en": "Furred Skin",
+    "name_ko": "털가죽",
+    "text_ko": "추운 기후의 노출 효과를 받지 않지만 더운 기후의 노출 효과는 두 배.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "추운 기후의 노출 효과를 받지 않지만 더운 기후의 노출 효과는 두 배."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-gills",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        45,
+        47
+      ],
+      "nurgle": [
+        53,
+        54
+      ],
+      "slaanesh": [
+        47,
+        48
+      ],
+      "tzeentch": [
+        50,
+        50
+      ]
+    },
+    "name_en": "Gills",
+    "name_ko": "아가미",
+    "text_ko": "물속에서 호흡 가능.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "물속에서 호흡 가능."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-glowing-skin",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        48,
+        48
+      ],
+      "khorne": [
+        45,
+        47
+      ],
+      "slaanesh": [
+        49,
+        50
+      ],
+      "tzeentch": [
+        51,
+        52
+      ]
+    },
+    "name_en": "Glowing Skin",
+    "name_ko": "빛나는 피부",
+    "text_ko": "촛불 수준의 빛을 냄.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "촛불 수준의 빛을 냄."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-headless",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        49,
+        49
+      ],
+      "khorne": [
+        48,
+        50
+      ],
+      "nurgle": [
+        55,
+        56
+      ],
+      "tzeentch": [
+        53,
+        53
+      ]
+    },
+    "name_en": "Headless",
+    "name_ko": "머리 없음",
+    "text_ko": "Fear 2. 머리 명중은 빗나감으로 취급.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Fear",
+        "rating": 2
+      },
+      {
+        "narrative": "Fear 2. 머리 명중은 빗나감으로 취급."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-hopper",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        50,
+        51
+      ],
+      "khorne": [
+        51,
+        51
+      ],
+      "nurgle": [
+        57,
+        58
+      ],
+      "slaanesh": [
+        51,
+        51
+      ],
+      "tzeentch": [
+        54,
+        54
+      ]
+    },
+    "name_en": "Hopper",
+    "name_ko": "뜀뛰는 몸",
+    "text_ko": "M이 2로 고정되고 증가 불가. Bounce 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Bounce"
+      },
+      {
+        "narrative": "M이 2로 고정되고 증가 불가. Bounce 크리처 특성."
+      }
+    ],
+    "battle": "trait-missing",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-inhuman-beauty",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        52,
+        52
+      ],
+      "slaanesh": [
+        52,
+        57
+      ],
+      "tzeentch": [
+        55,
+        55
+      ]
+    },
+    "name_en": "Inhuman Beauty",
+    "name_ko": "비인간적 아름다움",
+    "text_ko": "Fel +10. 흉터가 남지 않음.",
+    "visible": true,
+    "effects": [
+      {
+        "stat": "Fel",
+        "delta": 10
+      },
+      {
+        "narrative": "Fel +10. 흉터가 남지 않음."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-iron-skin",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        53,
+        54
+      ],
+      "khorne": [
+        52,
+        55
+      ],
+      "slaanesh": [
+        58,
+        59
+      ],
+      "tzeentch": [
+        56,
+        56
+      ]
+    },
+    "name_en": "Iron Skin",
+    "name_ko": "철 피부",
+    "text_ko": "모든 부위 AP +2, Ag -10.",
+    "visible": true,
+    "effects": [
+      {
+        "stat": "Ag",
+        "delta": -10
+      },
+      {
+        "narrative": "모든 부위 AP +2, Ag -10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-lolling-tongue",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        55,
+        55
+      ],
+      "khorne": [
+        56,
+        58
+      ],
+      "nurgle": [
+        59,
+        59
+      ],
+      "slaanesh": [
+        60,
+        61
+      ]
+    },
+    "name_en": "Lolling Tongue",
+    "name_ko": "늘어진 혀",
+    "text_ko": "말하는 모든 Language 판정 -10.",
+    "visible": true,
+    "effects": [
+      {
+        "test": "Language",
+        "delta": -10,
+        "when": "말할 때"
+      },
+      {
+        "narrative": "말하는 모든 Language 판정 -10."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-long-arms",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        56,
+        57
+      ],
+      "khorne": [
+        59,
+        59
+      ],
+      "slaanesh": [
+        62,
+        63
+      ],
+      "tzeentch": [
+        57,
+        58
+      ]
+    },
+    "name_en": "Long Arms",
+    "name_ko": "긴 팔",
+    "text_ko": "상대와 무기의 Reach가 같으면 자신의 것을 더 길게 취급.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "상대와 무기의 Reach가 같으면 자신의 것을 더 길게 취급."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-long-legs",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        58,
+        59
+      ],
+      "khorne": [
+        60,
+        60
+      ],
+      "slaanesh": [
+        64,
+        64
+      ],
+      "tzeentch": [
+        59,
+        60
+      ]
+    },
+    "name_en": "Long Legs",
+    "name_ko": "긴 다리",
+    "text_ko": "M +2.",
+    "visible": true,
+    "effects": [
+      {
+        "move": 2
+      },
+      {
+        "narrative": "M +2."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-long-neck",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        60,
+        61
+      ],
+      "slaanesh": [
+        65,
+        65
+      ],
+      "tzeentch": [
+        61,
+        62
+      ]
+    },
+    "name_en": "Long Neck",
+    "name_ko": "긴 목",
+    "text_ko": "몸통 명중의 절반이 머리 명중이 됨.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "몸통 명중의 절반이 머리 명중이 됨."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-multiple-arms",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        62,
+        62
+      ],
+      "khorne": [
+        61,
+        63
+      ],
+      "nurgle": [
+        60,
+        61
+      ],
+      "slaanesh": [
+        66,
+        67
+      ],
+      "tzeentch": [
+        63,
+        64
+      ]
+    },
+    "name_en": "Multiple Arms",
+    "name_ko": "여러 팔",
+    "text_ko": "Free Attack 1회 획득. 자유 행동 전체를 무제한 추가하지 않음.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "Free Attack 1회 획득. 자유 행동 전체를 무제한 추가하지 않음."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-multiple-legs",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        63,
+        64
+      ],
+      "khorne": [
+        64,
+        65
+      ],
+      "nurgle": [
+        62,
+        63
+      ],
+      "slaanesh": [
+        68,
+        69
+      ],
+      "tzeentch": [
+        65,
+        66
+      ]
+    },
+    "name_en": "Multiple Legs",
+    "name_ko": "여러 다리",
+    "text_ko": "M +1.",
+    "visible": true,
+    "effects": [
+      {
+        "move": 1
+      },
+      {
+        "narrative": "M +1."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-one-eye",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        65,
+        66
+      ],
+      "khorne": [
+        66,
+        66
+      ],
+      "nurgle": [
+        64,
+        66
+      ],
+      "slaanesh": [
+        70,
+        70
+      ],
+      "tzeentch": [
+        67,
+        67
+      ]
+    },
+    "name_en": "One Eye",
+    "name_ko": "외눈",
+    "text_ko": "BS -20.",
+    "visible": true,
+    "effects": [
+      {
+        "stat": "BS",
+        "delta": -20
+      },
+      {
+        "narrative": "BS -20."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-patchy-feathers",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        67,
+        67
+      ],
+      "slaanesh": [
+        71,
+        72
+      ],
+      "tzeentch": [
+        68,
+        70
+      ]
+    },
+    "name_en": "Patchy Feathers",
+    "name_ko": "군데군데 난 깃털",
+    "text_ko": "명중 부위 표를 두 번 굴려 위치 결정.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "명중 부위 표를 두 번 굴려 위치 결정."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-pin-head",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        68,
+        69
+      ],
+      "khorne": [
+        67,
+        67
+      ],
+      "nurgle": [
+        67,
+        68
+      ],
+      "slaanesh": [
+        73,
+        73
+      ]
+    },
+    "name_en": "Pin Head",
+    "name_ko": "작은 머리",
+    "text_ko": "Stupid 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Stupid"
+      },
+      {
+        "narrative": "Stupid 크리처 특성."
+      }
+    ],
+    "battle": "trait-missing",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-pointed-head",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        70,
+        71
+      ],
+      "khorne": [
+        68,
+        68
+      ],
+      "nurgle": [
+        69,
+        69
+      ],
+      "slaanesh": [
+        74,
+        74
+      ]
+    },
+    "name_en": "Pointed Head",
+    "name_ko": "뾰족한 머리",
+    "text_ko": "Stupid 크리처 특성. 투구 착용 불가.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Stupid"
+      },
+      {
+        "narrative": "Stupid 크리처 특성. 투구 착용 불가."
+      }
+    ],
+    "battle": "trait-missing",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-rearranged-face",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        72,
+        72
+      ],
+      "khorne": [
+        69,
+        69
+      ],
+      "nurgle": [
+        70,
+        72
+      ],
+      "tzeentch": [
+        71,
+        73
+      ]
+    },
+    "name_en": "Rearranged Face",
+    "name_ko": "뒤섞인 얼굴",
+    "text_ko": "Fear 1. 자신의 거짓말을 판별하려는 상대의 Intuition -20.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Fear",
+        "rating": 1
+      },
+      {
+        "narrative": "Fear 1. 자신의 거짓말을 판별하려는 상대의 Intuition -20."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-rotting-flesh",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        73,
+        73
+      ],
+      "nurgle": [
+        73,
+        78
+      ]
+    },
+    "name_en": "Rotting Flesh",
+    "name_ko": "썩는 살",
+    "text_ko": "Fear 2와 Infected 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Fear"
+      },
+      {
+        "trait": "Infected"
+      },
+      {
+        "narrative": "Fear 2와 Infected 크리처 특성."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-shifting-colours",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        74,
+        75
+      ],
+      "khorne": [
+        70,
+        70
+      ],
+      "slaanesh": [
+        75,
+        77
+      ],
+      "tzeentch": [
+        74,
+        76
+      ]
+    },
+    "name_en": "Shifting Colours",
+    "name_ko": "변하는 색",
+    "text_ko": "Distracting 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Distracting"
+      },
+      {
+        "narrative": "Distracting 크리처 특성."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-short-legs",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        76,
+        77
+      ],
+      "khorne": [
+        71,
+        71
+      ],
+      "nurgle": [
+        79,
+        79
+      ],
+      "slaanesh": [
+        78,
+        78
+      ],
+      "tzeentch": [
+        77,
+        77
+      ]
+    },
+    "name_en": "Short Legs",
+    "name_ko": "짧은 다리",
+    "text_ko": "M -1.",
+    "visible": true,
+    "effects": [
+      {
+        "move": -1
+      },
+      {
+        "narrative": "M -1."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-skull-face",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        78,
+        79
+      ],
+      "khorne": [
+        72,
+        75
+      ]
+    },
+    "name_en": "Skull Face",
+    "name_ko": "해골 얼굴",
+    "text_ko": "Fear 2 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Fear",
+        "rating": 2
+      },
+      {
+        "narrative": "Fear 2 크리처 특성."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-spiked-skin",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        80,
+        80
+      ],
+      "khorne": [
+        76,
+        78
+      ],
+      "slaanesh": [
+        79,
+        81
+      ]
+    },
+    "name_en": "Spiked Skin",
+    "name_ko": "가시 피부",
+    "text_ko": "갑옷 착용 불가. 모든 부위 AP +1. 돌격 시 Weapon +4의 Free Attack.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "갑옷 착용 불가. 모든 부위 AP +1. 돌격 시 Weapon +4의 Free Attack."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-suckered-hands-and-feet",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        81,
+        82
+      ],
+      "khorne": [
+        79,
+        79
+      ],
+      "nurgle": [
+        80,
+        81
+      ],
+      "slaanesh": [
+        82,
+        83
+      ],
+      "tzeentch": [
+        78,
+        79
+      ]
+    },
+    "name_en": "Suckered Hands and Feet",
+    "name_ko": "흡반 손발",
+    "text_ko": "Wallcrawler 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Wallcrawler"
+      },
+      {
+        "narrative": "Wallcrawler 크리처 특성."
+      }
+    ],
+    "battle": "trait-missing",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-tail",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        83,
+        84
+      ],
+      "khorne": [
+        80,
+        81
+      ],
+      "nurgle": [
+        82,
+        84
+      ],
+      "slaanesh": [
+        84,
+        85
+      ],
+      "tzeentch": [
+        80,
+        82
+      ]
+    },
+    "name_en": "Tail",
+    "name_ko": "꼬리",
+    "text_ko": "Tail Attack +3 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Tail",
+        "rating": 3
+      },
+      {
+        "narrative": "Tail Attack +3 크리처 특성."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-thorny-scales",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        85,
+        85
+      ],
+      "khorne": [
+        82,
+        84
+      ],
+      "slaanesh": [
+        86,
+        87
+      ],
+      "tzeentch": [
+        83,
+        83
+      ]
+    },
+    "name_en": "Thorny Scales",
+    "name_ko": "가시 비늘",
+    "text_ko": "모든 부위 AP +1.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "모든 부위 AP +1."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-three-eyes",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        86,
+        87
+      ],
+      "khorne": [
+        85,
+        85
+      ],
+      "nurgle": [
+        85,
+        87
+      ],
+      "slaanesh": [
+        88,
+        90
+      ],
+      "tzeentch": [
+        84,
+        84
+      ]
+    },
+    "name_en": "Three Eyes",
+    "name_ko": "세 눈",
+    "text_ko": "Acute Sense (Vision) 재능.",
+    "visible": true,
+    "effects": [
+      {
+        "talent": "Acute Sense (Vision)"
+      },
+      {
+        "narrative": "Acute Sense (Vision) 재능."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p67"
+  },
+  {
+    "id": "eis-physical-transparent-skin",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        88,
+        88
+      ],
+      "khorne": [
+        86,
+        86
+      ],
+      "nurgle": [
+        88,
+        89
+      ],
+      "tzeentch": [
+        85,
+        85
+      ]
+    },
+    "name_en": "Transparent Skin",
+    "name_ko": "투명한 피부",
+    "text_ko": "Fear 2 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Fear",
+        "rating": 2
+      },
+      {
+        "narrative": "Fear 2 크리처 특성."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p68"
+  },
+  {
+    "id": "eis-physical-two-heads",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        89,
+        90
+      ],
+      "khorne": [
+        87,
+        88
+      ],
+      "nurgle": [
+        90,
+        90
+      ],
+      "slaanesh": [
+        91,
+        92
+      ],
+      "tzeentch": [
+        86,
+        87
+      ]
+    },
+    "name_en": "Two Heads",
+    "name_ko": "두 머리",
+    "text_ko": "Ambidextrous 재능.",
+    "visible": true,
+    "effects": [
+      {
+        "talent": "Ambidextrous"
+      },
+      {
+        "narrative": "Ambidextrous 재능."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p68"
+  },
+  {
+    "id": "eis-physical-uneven-horns",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        91,
+        91
+      ],
+      "khorne": [
+        89,
+        92
+      ],
+      "nurgle": [
+        91,
+        92
+      ],
+      "tzeentch": [
+        88,
+        88
+      ]
+    },
+    "name_en": "Uneven Horns",
+    "name_ko": "불균형한 뿔",
+    "text_ko": "머리 AP +1. 피해 SB의 크리처 무기로 취급.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "머리 AP +1. 피해 SB의 크리처 무기로 취급."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p68"
+  },
+  {
+    "id": "eis-physical-unusual-skin",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        92,
+        94
+      ],
+      "khorne": [
+        93,
+        94
+      ],
+      "nurgle": [
+        93,
+        94
+      ],
+      "slaanesh": [
+        93,
+        95
+      ],
+      "tzeentch": [
+        89,
+        91
+      ]
+    },
+    "name_en": "Unusual Skin",
+    "name_ko": "특이한 피부",
+    "text_ko": "기이한 색·무늬·질감. 원문에 별도 능력치 변화 없음.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "기이한 색·무늬·질감. 원문에 별도 능력치 변화 없음."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p68"
+  },
+  {
+    "id": "eis-physical-warp-frenzy",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        95,
+        95
+      ],
+      "khorne": [
+        95,
+        96
+      ],
+      "slaanesh": [
+        96,
+        97
+      ],
+      "tzeentch": [
+        92,
+        95
+      ]
+    },
+    "name_en": "Warp Frenzy",
+    "name_ko": "워프 광란",
+    "text_ko": "Frenzy 크리처 특성. 광란 중에만 임시 신체 변이를 추가로 굴림.",
+    "visible": false,
+    "effects": [
+      {
+        "trait": "Frenzy"
+      },
+      {
+        "narrative": "Frenzy 크리처 특성. 광란 중에만 임시 신체 변이를 추가로 굴림."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p68"
+  },
+  {
+    "id": "eis-physical-webbed-feet",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        96,
+        97
+      ],
+      "khorne": [
+        97,
+        97
+      ],
+      "nurgle": [
+        95,
+        96
+      ],
+      "slaanesh": [
+        98,
+        98
+      ],
+      "tzeentch": [
+        96,
+        96
+      ]
+    },
+    "name_en": "Webbed Feet",
+    "name_ko": "물갈퀴 발",
+    "text_ko": "Amphibious 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Amphibious"
+      },
+      {
+        "narrative": "Amphibious 크리처 특성."
+      }
+    ],
+    "battle": "trait-missing",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p68"
+  },
+  {
+    "id": "eis-physical-weeping-pus",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        98,
+        98
+      ],
+      "khorne": [
+        98,
+        98
+      ],
+      "nurgle": [
+        97,
+        100
+      ]
+    },
+    "name_en": "Weeping Pus",
+    "name_ko": "흐르는 고름",
+    "text_ko": "명중 부위 표로 고름이 나오는 위치 결정.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "명중 부위 표로 고름이 나오는 위치 결정."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p68"
+  },
+  {
+    "id": "eis-physical-whiskered-snout",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        99,
+        99
+      ],
+      "khorne": [
+        99,
+        99
+      ],
+      "tzeentch": [
+        97,
+        97
+      ]
+    },
+    "name_en": "Whiskered Snout",
+    "name_ko": "수염 난 주둥이",
+    "text_ko": "Track +10.",
+    "visible": true,
+    "effects": [
+      {
+        "test": "Track",
+        "delta": 10,
+        "when": "추적할 때"
+      },
+      {
+        "narrative": "Track +10."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p68"
+  },
+  {
+    "id": "eis-physical-wings",
+    "table": "eis-physical",
+    "ranges": {
+      "any": [
+        100,
+        100
+      ],
+      "khorne": [
+        100,
+        100
+      ],
+      "slaanesh": [
+        99,
+        100
+      ],
+      "tzeentch": [
+        98,
+        100
+      ]
+    },
+    "name_en": "Wings",
+    "name_ko": "날개",
+    "text_ko": "Flight 60 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Flight",
+        "rating": 60
+      },
+      {
+        "narrative": "Flight 60 크리처 특성."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p68"
+  },
+  {
+    "id": "eis-mental-aethyric-leak",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        1,
+        1
+      ],
+      "nurgle": [
+        1,
+        2
+      ],
+      "slaanesh": [
+        1,
+        3
+      ],
+      "tzeentch": [
+        1,
+        5
+      ]
+    },
+    "name_en": "Aethyric Leak",
+    "name_ko": "에테르 누출",
+    "text_ko": "Witch! 재능. Fel -5, Int -5.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "Fel",
+        "delta": -5
+      },
+      {
+        "stat": "Int",
+        "delta": -5
+      },
+      {
+        "talent": "Witch!"
+      },
+      {
+        "narrative": "Witch! 재능. Fel -5, Int -5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-animalistic-psyche",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        2,
+        4
+      ],
+      "khorne": [
+        1,
+        5
+      ],
+      "nurgle": [
+        3,
+        4
+      ],
+      "slaanesh": [
+        4,
+        6
+      ],
+      "tzeentch": [
+        6,
+        9
+      ]
+    },
+    "name_en": "Animalistic Psyche",
+    "name_ko": "짐승의 정신",
+    "text_ko": "WP 기반 판정에 실패하면 1d10시간 Bestial 크리처 특성.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "WP 기반 판정에 실패하면 1d10시간 Bestial 크리처 특성."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-awful-cravings",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        5,
+        8
+      ],
+      "khorne": [
+        6,
+        9
+      ],
+      "nurgle": [
+        5,
+        7
+      ],
+      "slaanesh": [
+        7,
+        10
+      ],
+      "tzeentch": [
+        10,
+        11
+      ]
+    },
+    "name_en": "Awful Cravings",
+    "name_ko": "끔찍한 갈망",
+    "text_ko": "Fel -5, WP -5.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "Fel",
+        "delta": -5
+      },
+      {
+        "stat": "WP",
+        "delta": -5
+      },
+      {
+        "narrative": "Fel -5, WP -5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-beacon-of-corruption",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        9,
+        9
+      ],
+      "khorne": [
+        10,
+        11
+      ],
+      "nurgle": [
+        8,
+        10
+      ],
+      "slaanesh": [
+        11,
+        13
+      ],
+      "tzeentch": [
+        12,
+        16
+      ]
+    },
+    "name_en": "Beacon of Corruption",
+    "name_ko": "오염의 봉화",
+    "text_ko": "Psychology 영향을 받을 때 Corruption (Minor) 크리처 특성. Fel -10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "Fel",
+        "delta": -10
+      },
+      {
+        "narrative": "Psychology 영향을 받을 때 Corruption (Minor) 크리처 특성. Fel -10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-beast-within",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        10,
+        13
+      ],
+      "khorne": [
+        12,
+        17
+      ],
+      "nurgle": [
+        11,
+        14
+      ],
+      "slaanesh": [
+        14,
+        15
+      ],
+      "tzeentch": [
+        17,
+        19
+      ]
+    },
+    "name_en": "Beast Within",
+    "name_ko": "내면의 짐승",
+    "text_ko": "WP +10, Fel -5, Int -5.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "WP",
+        "delta": 10
+      },
+      {
+        "stat": "Fel",
+        "delta": -5
+      },
+      {
+        "stat": "Int",
+        "delta": -5
+      },
+      {
+        "narrative": "WP +10, Fel -5, Int -5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-beyond-pain",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        14,
+        15
+      ],
+      "khorne": [
+        18,
+        21
+      ],
+      "nurgle": [
+        15,
+        17
+      ],
+      "slaanesh": [
+        16,
+        19
+      ],
+      "tzeentch": [
+        20,
+        21
+      ]
+    },
+    "name_en": "Beyond Pain",
+    "name_ko": "고통 너머",
+    "text_ko": "Painless 크리처 특성. I -20, Int -20.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "I",
+        "delta": -20
+      },
+      {
+        "stat": "Int",
+        "delta": -20
+      },
+      {
+        "trait": "Painless"
+      },
+      {
+        "narrative": "Painless 크리처 특성. I -20, Int -20."
+      }
+    ],
+    "battle": "trait-missing",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-blasphemous-soul",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        16,
+        19
+      ],
+      "khorne": [
+        22,
+        24
+      ],
+      "nurgle": [
+        18,
+        21
+      ],
+      "slaanesh": [
+        20,
+        23
+      ],
+      "tzeentch": [
+        22,
+        24
+      ]
+    },
+    "name_en": "Blasphemous Soul",
+    "name_ko": "불경한 영혼",
+    "text_ko": "Hatred (Religion) 크리처 특성. WP +10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "WP",
+        "delta": 10
+      },
+      {
+        "narrative": "Hatred (Religion) 크리처 특성. WP +10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-blasted-mind",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        20,
+        22
+      ],
+      "khorne": [
+        25,
+        29
+      ],
+      "nurgle": [
+        22,
+        25
+      ],
+      "slaanesh": [
+        24,
+        25
+      ]
+    },
+    "name_en": "Blasted Mind",
+    "name_ko": "망가진 정신",
+    "text_ko": "Broken을 받을 상황에서 1d10라운드 Immunity to Psychology. 이후 Broken 1d10개.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "Broken을 받을 상황에서 1d10라운드 Immunity to Psychology. 이후 Broken 1d10개."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-chaotic-dreams",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        23,
+        24
+      ],
+      "khorne": [
+        30,
+        33
+      ],
+      "nurgle": [
+        26,
+        27
+      ],
+      "slaanesh": [
+        26,
+        28
+      ],
+      "tzeentch": [
+        25,
+        29
+      ]
+    },
+    "name_en": "Chaotic Dreams",
+    "name_ko": "혼돈의 꿈",
+    "text_ko": "매일 처음 두 시간 동안 Fatigued.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "매일 처음 두 시간 동안 Fatigued."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-crawling-skin",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        25,
+        27
+      ],
+      "khorne": [
+        34,
+        35
+      ],
+      "nurgle": [
+        28,
+        32
+      ],
+      "slaanesh": [
+        29,
+        31
+      ]
+    },
+    "name_en": "Crawling Skin",
+    "name_ko": "기어 다니는 피부",
+    "text_ko": "I -5, Dex -5.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "I",
+        "delta": -5
+      },
+      {
+        "stat": "Dex",
+        "delta": -5
+      },
+      {
+        "narrative": "I -5, Dex -5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-fantasist",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        28,
+        30
+      ],
+      "khorne": [
+        36,
+        38
+      ],
+      "slaanesh": [
+        32,
+        34
+      ],
+      "tzeentch": [
+        30,
+        34
+      ]
+    },
+    "name_en": "Fantasist",
+    "name_ko": "공상가",
+    "text_ko": "I -5, WP -5.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "I",
+        "delta": -5
+      },
+      {
+        "stat": "WP",
+        "delta": -5
+      },
+      {
+        "narrative": "I -5, WP -5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-fitful-hatred",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        31,
+        33
+      ],
+      "khorne": [
+        39,
+        43
+      ],
+      "slaanesh": [
+        35,
+        37
+      ]
+    },
+    "name_en": "Fitful Hatred",
+    "name_ko": "변덕스러운 증오",
+    "text_ko": "Hatred (Target). 원문은 매일 집착 표로 대상을 결정.",
+    "visible": false,
+    "effects": [
+      {
+        "roll": "fixations"
+      },
+      {
+        "narrative": "Hatred (Target). 원문은 매일 집착 표로 대상을 결정."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-glorious-corruption",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        34,
+        35
+      ],
+      "slaanesh": [
+        38,
+        41
+      ],
+      "tzeentch": [
+        35,
+        39
+      ]
+    },
+    "name_en": "Glorious Corruption",
+    "name_ko": "영광스러운 타락",
+    "text_ko": "자신이나 다른 사람에게 오염점을 얻도록 하지 못한 주마다 Fatigued 누적. 해당 조건을 충족하면 이 피로를 제거.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "자신이나 다른 사람에게 오염점을 얻도록 하지 못한 주마다 Fatigued 누적. 해당 조건을 충족하면 이 피로를 제거."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-hateful-impulses",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        36,
+        38
+      ],
+      "khorne": [
+        44,
+        48
+      ],
+      "nurgle": [
+        33,
+        35
+      ],
+      "tzeentch": [
+        40,
+        41
+      ]
+    },
+    "name_en": "Hateful Impulses",
+    "name_ko": "증오 충동",
+    "text_ko": "다른 모든 종족에 대한 Animosity.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "다른 모든 종족에 대한 Animosity."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-hollow-heart",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        39,
+        42
+      ],
+      "khorne": [
+        49,
+        50
+      ],
+      "nurgle": [
+        36,
+        38
+      ],
+      "slaanesh": [
+        42,
+        45
+      ],
+      "tzeentch": [
+        42,
+        44
+      ]
+    },
+    "name_en": "Hollow Heart",
+    "name_ko": "텅 빈 마음",
+    "text_ko": "WP +10, Fel -10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "WP",
+        "delta": 10
+      },
+      {
+        "stat": "Fel",
+        "delta": -10
+      },
+      {
+        "narrative": "WP +10, Fel -10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-hounds-of-despair",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        43,
+        47
+      ],
+      "nurgle": [
+        39,
+        43
+      ],
+      "slaanesh": [
+        46,
+        48
+      ],
+      "tzeentch": [
+        45,
+        47
+      ]
+    },
+    "name_en": "Hounds of Despair",
+    "name_ko": "절망의 사냥개",
+    "text_ko": "WP 기반 판정 실패 시 1d10시간 Malaise 증상.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "WP 기반 판정 실패 시 1d10시간 Malaise 증상."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-hurried-masochism",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        48,
+        49
+      ],
+      "khorne": [
+        51,
+        54
+      ],
+      "nurgle": [
+        44,
+        46
+      ],
+      "slaanesh": [
+        49,
+        53
+      ]
+    },
+    "name_en": "Hurried Masochism",
+    "name_ko": "성급한 피학",
+    "text_ko": "Belligerent 크리처 특성. 자발적 Flee 불가.",
+    "visible": false,
+    "effects": [
+      {
+        "trait": "Belligerent"
+      },
+      {
+        "narrative": "Belligerent 크리처 특성. 자발적 Flee 불가."
+      }
+    ],
+    "battle": "trait-missing",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-jealous-thoughts",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        50,
+        52
+      ],
+      "slaanesh": [
+        54,
+        58
+      ],
+      "tzeentch": [
+        48,
+        52
+      ]
+    },
+    "name_en": "Jealous Thoughts",
+    "name_ko": "질투심",
+    "text_ko": "Fel -10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "Fel",
+        "delta": -10
+      },
+      {
+        "narrative": "Fel -10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-lingering-foulness",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        53,
+        55
+      ],
+      "nurgle": [
+        47,
+        51
+      ],
+      "tzeentch": [
+        53,
+        54
+      ]
+    },
+    "name_en": "Lingering Foulness",
+    "name_ko": "남아 있는 더러움",
+    "text_ko": "오물과 접촉한 뒤 1d10시간 Nausea 증상.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "오물과 접촉한 뒤 1d10시간 Nausea 증상."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p70"
+  },
+  {
+    "id": "eis-mental-lonely-spirit",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        56,
+        58
+      ],
+      "nurgle": [
+        52,
+        56
+      ],
+      "slaanesh": [
+        59,
+        62
+      ]
+    },
+    "name_en": "Lonely Spirit",
+    "name_ko": "외로운 영혼",
+    "text_ko": "혼자일 때 모든 판정 -10.",
+    "visible": false,
+    "effects": [
+      {
+        "test": "all",
+        "delta": -10,
+        "when": "단독 행동"
+      },
+      {
+        "narrative": "혼자일 때 모든 판정 -10."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "eis-mental-mental-blocks",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        59,
+        61
+      ],
+      "khorne": [
+        55,
+        57
+      ],
+      "nurgle": [
+        57,
+        59
+      ],
+      "slaanesh": [
+        63,
+        64
+      ]
+    },
+    "name_en": "Mental Blocks",
+    "name_ko": "정신적 장벽",
+    "text_ko": "Int -10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "Int",
+        "delta": -10
+      },
+      {
+        "narrative": "Int -10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "eis-mental-mindless-wandering",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        62,
+        63
+      ],
+      "khorne": [
+        58,
+        60
+      ],
+      "nurgle": [
+        60,
+        62
+      ],
+      "tzeentch": [
+        55,
+        58
+      ]
+    },
+    "name_en": "Mindless Wandering",
+    "name_ko": "무심한 배회",
+    "text_ko": "Int -10, WP +10. 혼자일 때 Stupid 크리처 특성.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "Int",
+        "delta": -10
+      },
+      {
+        "stat": "WP",
+        "delta": 10
+      },
+      {
+        "narrative": "Int -10, WP +10. 혼자일 때 Stupid 크리처 특성."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "eis-mental-monstrous-paranoia",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        64,
+        66
+      ],
+      "nurgle": [
+        63,
+        66
+      ],
+      "slaanesh": [
+        65,
+        67
+      ],
+      "tzeentch": [
+        59,
+        61
+      ]
+    },
+    "name_en": "Monstrous Paranoia",
+    "name_ko": "괴물 같은 편집증",
+    "text_ko": "Skittish 크리처 특성. I +10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "I",
+        "delta": 10
+      },
+      {
+        "trait": "Skittish"
+      },
+      {
+        "narrative": "Skittish 크리처 특성. I +10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "eis-mental-panicked-urgency",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        67,
+        69
+      ],
+      "khorne": [
+        61,
+        63
+      ],
+      "nurgle": [
+        67,
+        70
+      ],
+      "slaanesh": [
+        68,
+        72
+      ],
+      "tzeentch": [
+        62,
+        64
+      ]
+    },
+    "name_en": "Panicked Urgency",
+    "name_ko": "공황의 조급함",
+    "text_ko": "WP -10, Ag +10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "WP",
+        "delta": -10
+      },
+      {
+        "stat": "Ag",
+        "delta": 10
+      },
+      {
+        "narrative": "WP -10, Ag +10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "eis-mental-ravenous-hunger",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        70,
+        72
+      ],
+      "khorne": [
+        64,
+        66
+      ],
+      "nurgle": [
+        71,
+        74
+      ],
+      "slaanesh": [
+        73,
+        76
+      ],
+      "tzeentch": [
+        65,
+        66
+      ]
+    },
+    "name_en": "Ravenous Hunger",
+    "name_ko": "굶주림",
+    "text_ko": "Hungry 크리처 특성.",
+    "visible": false,
+    "effects": [
+      {
+        "trait": "Hungry"
+      },
+      {
+        "narrative": "Hungry 크리처 특성."
+      }
+    ],
+    "battle": "trait-missing",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "eis-mental-shaky-morale",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        73,
+        76
+      ],
+      "khorne": [
+        67,
+        68
+      ],
+      "nurgle": [
+        75,
+        78
+      ],
+      "slaanesh": [
+        77,
+        78
+      ],
+      "tzeentch": [
+        67,
+        71
+      ]
+    },
+    "name_en": "Shaky Morale",
+    "name_ko": "흔들리는 사기",
+    "text_ko": "WP 기반 판정에 실패하면 Broken.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "WP 기반 판정에 실패하면 Broken."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "eis-mental-soul-sickness",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        77,
+        79
+      ],
+      "khorne": [
+        69,
+        71
+      ],
+      "nurgle": [
+        79,
+        83
+      ],
+      "slaanesh": [
+        79,
+        81
+      ],
+      "tzeentch": [
+        72,
+        75
+      ]
+    },
+    "name_en": "Soul Sickness",
+    "name_ko": "영혼의 병",
+    "text_ko": "WP 기반 판정에 실패하면 1d10시간 Convulsions 증상.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "WP 기반 판정에 실패하면 1d10시간 Convulsions 증상."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "eis-mental-suspicious-mind",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        80,
+        82
+      ],
+      "khorne": [
+        72,
+        75
+      ],
+      "nurgle": [
+        84,
+        85
+      ],
+      "slaanesh": [
+        82,
+        83
+      ],
+      "tzeentch": [
+        76,
+        80
+      ]
+    },
+    "name_en": "Suspicious Mind",
+    "name_ko": "의심 많은 정신",
+    "text_ko": "I -5, Int -5.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "I",
+        "delta": -5
+      },
+      {
+        "stat": "Int",
+        "delta": -5
+      },
+      {
+        "narrative": "I -5, Int -5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "eis-mental-terrible-phobia",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        83,
+        86
+      ],
+      "khorne": [
+        76,
+        77
+      ],
+      "nurgle": [
+        86,
+        87
+      ],
+      "tzeentch": [
+        81,
+        83
+      ]
+    },
+    "name_en": "Terrible Phobia",
+    "name_ko": "끔찍한 공포증",
+    "text_ko": "Afraid (Target). 집착 표로 대상 결정.",
+    "visible": false,
+    "effects": [
+      {
+        "roll": "fixations"
+      },
+      {
+        "narrative": "Afraid (Target). 집착 표로 대상 결정."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "eis-mental-thrill-seeker",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        87,
+        89
+      ],
+      "khorne": [
+        78,
+        82
+      ],
+      "slaanesh": [
+        84,
+        87
+      ],
+      "tzeentch": [
+        84,
+        86
+      ]
+    },
+    "name_en": "Thrill Seeker",
+    "name_ko": "자극 추구",
+    "text_ko": "WP +10, I -10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "WP",
+        "delta": 10
+      },
+      {
+        "stat": "I",
+        "delta": -10
+      },
+      {
+        "narrative": "WP +10, I -10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "eis-mental-tortured-visions",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        90,
+        92
+      ],
+      "khorne": [
+        83,
+        87
+      ],
+      "nurgle": [
+        88,
+        92
+      ],
+      "slaanesh": [
+        88,
+        90
+      ],
+      "tzeentch": [
+        87,
+        88
+      ]
+    },
+    "name_en": "Tortured Visions",
+    "name_ko": "고문 같은 환상",
+    "text_ko": "I -10. 이 행에 WP 보너스를 임의로 더하지 않음.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "I",
+        "delta": -10
+      },
+      {
+        "narrative": "I -10. 이 행에 WP 보너스를 임의로 더하지 않음."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "eis-mental-totally-unhinged",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        93,
+        94
+      ],
+      "khorne": [
+        88,
+        92
+      ],
+      "nurgle": [
+        93,
+        97
+      ],
+      "slaanesh": [
+        91,
+        94
+      ],
+      "tzeentch": [
+        89,
+        93
+      ]
+    },
+    "name_en": "Totally Unhinged",
+    "name_ko": "완전히 무너진 정신",
+    "text_ko": "Fel -20, WP +10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "Fel",
+        "delta": -20
+      },
+      {
+        "stat": "WP",
+        "delta": 10
+      },
+      {
+        "narrative": "Fel -20, WP +10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "eis-mental-unending-malice",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        95,
+        97
+      ],
+      "khorne": [
+        93,
+        97
+      ],
+      "slaanesh": [
+        95,
+        98
+      ],
+      "tzeentch": [
+        94,
+        97
+      ]
+    },
+    "name_en": "Unending Malice",
+    "name_ko": "끝없는 악의",
+    "text_ko": "남을 해치지 않는 판정 -10, 해치는 판정 +10.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "남을 해치지 않는 판정 -10, 해치는 판정 +10."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "eis-mental-worried-jitters",
+    "table": "eis-mental",
+    "ranges": {
+      "any": [
+        98,
+        100
+      ],
+      "khorne": [
+        98,
+        100
+      ],
+      "nurgle": [
+        98,
+        100
+      ],
+      "slaanesh": [
+        99,
+        100
+      ],
+      "tzeentch": [
+        98,
+        100
+      ]
+    },
+    "name_en": "Worried Jitters",
+    "name_ko": "불안한 떨림",
+    "text_ko": "Ag +5, Fel -5.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "Ag",
+        "delta": 5
+      },
+      {
+        "stat": "Fel",
+        "delta": -5
+      },
+      {
+        "narrative": "Ag +5, Fel -5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p71"
+  },
+  {
+    "id": "beast-head-bear",
+    "table": "beast-head",
+    "ranges": {
+      "any": [
+        1,
+        5
+      ],
+      "khorne": [
+        1,
+        10
+      ],
+      "nurgle": [
+        1,
+        5
+      ],
+      "slaanesh": [
+        1,
+        5
+      ],
+      "tzeentch": [
+        1,
+        10
+      ]
+    },
+    "name_en": "Bear",
+    "name_ko": "곰",
+    "text_ko": "머리 AP +1, Bite +9.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Bite",
+        "rating": 9
+      },
+      {
+        "narrative": "머리 AP +1, Bite +9."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "beast-head-boar",
+    "table": "beast-head",
+    "ranges": {
+      "any": [
+        6,
+        15
+      ],
+      "khorne": [
+        11,
+        25
+      ],
+      "nurgle": [
+        6,
+        20
+      ],
+      "slaanesh": [
+        6,
+        10
+      ],
+      "tzeentch": [
+        11,
+        20
+      ]
+    },
+    "name_en": "Boar",
+    "name_ko": "멧돼지",
+    "text_ko": "머리 AP +1, Horns (Tusks).",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Horns"
+      },
+      {
+        "narrative": "머리 AP +1, Horns (Tusks)."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "beast-head-bull",
+    "table": "beast-head",
+    "ranges": {
+      "any": [
+        16,
+        25
+      ],
+      "khorne": [
+        26,
+        45
+      ],
+      "slaanesh": [
+        11,
+        15
+      ],
+      "tzeentch": [
+        21,
+        30
+      ]
+    },
+    "name_en": "Bull",
+    "name_ko": "황소",
+    "text_ko": "머리 AP +1, Horns.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Horns"
+      },
+      {
+        "narrative": "머리 AP +1, Horns."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "beast-head-dog",
+    "table": "beast-head",
+    "ranges": {
+      "any": [
+        26,
+        30
+      ],
+      "khorne": [
+        46,
+        60
+      ],
+      "nurgle": [
+        21,
+        35
+      ],
+      "slaanesh": [
+        16,
+        25
+      ],
+      "tzeentch": [
+        31,
+        40
+      ]
+    },
+    "name_en": "Dog",
+    "name_ko": "개",
+    "text_ko": "Bite +5.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Bite",
+        "rating": 5
+      },
+      {
+        "narrative": "Bite +5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "beast-head-eagle",
+    "table": "beast-head",
+    "ranges": {
+      "any": [
+        31,
+        35
+      ],
+      "khorne": [
+        61,
+        65
+      ],
+      "nurgle": [
+        36,
+        40
+      ],
+      "slaanesh": [
+        26,
+        35
+      ],
+      "tzeentch": [
+        41,
+        50
+      ]
+    },
+    "name_en": "Eagle",
+    "name_ko": "독수리",
+    "text_ko": "Bite +4.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Bite",
+        "rating": 4
+      },
+      {
+        "narrative": "Bite +4."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "beast-head-rat",
+    "table": "beast-head",
+    "ranges": {
+      "any": [
+        36,
+        50
+      ],
+      "nurgle": [
+        41,
+        60
+      ],
+      "tzeentch": [
+        51,
+        60
+      ]
+    },
+    "name_en": "Rat",
+    "name_ko": "쥐",
+    "text_ko": "Bite +4, Infected.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Bite",
+        "rating": 4
+      },
+      {
+        "trait": "Infected"
+      },
+      {
+        "narrative": "Bite +4, Infected."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "beast-head-giant-spider",
+    "table": "beast-head",
+    "ranges": {
+      "any": [
+        51,
+        55
+      ],
+      "nurgle": [
+        61,
+        80
+      ],
+      "tzeentch": [
+        61,
+        70
+      ]
+    },
+    "name_en": "Giant Spider",
+    "name_ko": "거대 거미",
+    "text_ko": "Bite +3, Venom (Average).",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Bite",
+        "rating": 3
+      },
+      {
+        "trait": "Venom"
+      },
+      {
+        "narrative": "Bite +3, Venom (Average)."
+      }
+    ],
+    "battle": "trait-missing",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "beast-head-goat",
+    "table": "beast-head",
+    "ranges": {
+      "any": [
+        56,
+        80
+      ],
+      "khorne": [
+        66,
+        80
+      ],
+      "nurgle": [
+        81,
+        95
+      ],
+      "slaanesh": [
+        36,
+        75
+      ],
+      "tzeentch": [
+        71,
+        80
+      ]
+    },
+    "name_en": "Goat",
+    "name_ko": "염소",
+    "text_ko": "Horns.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Horns"
+      },
+      {
+        "narrative": "Horns."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "beast-head-wolf",
+    "table": "beast-head",
+    "ranges": {
+      "any": [
+        81,
+        95
+      ],
+      "khorne": [
+        81,
+        99
+      ],
+      "slaanesh": [
+        76,
+        80
+      ],
+      "tzeentch": [
+        81,
+        90
+      ]
+    },
+    "name_en": "Wolf",
+    "name_ko": "늑대",
+    "text_ko": "머리 AP +1, Bite +6, Acute Senses (Smell).",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Bite",
+        "rating": 6
+      },
+      {
+        "talent": "Acute Sense (Smell)"
+      },
+      {
+        "narrative": "머리 AP +1, Bite +6, Acute Senses (Smell)."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "beast-head-snake",
+    "table": "beast-head",
+    "ranges": {
+      "any": [
+        96,
+        100
+      ],
+      "khorne": [
+        100,
+        100
+      ],
+      "nurgle": [
+        96,
+        100
+      ],
+      "slaanesh": [
+        81,
+        100
+      ],
+      "tzeentch": [
+        91,
+        100
+      ]
+    },
+    "name_en": "Snake",
+    "name_ko": "뱀",
+    "text_ko": "머리 AP +1, Bite +3, Venom (Average).",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Bite",
+        "rating": 3
+      },
+      {
+        "trait": "Venom"
+      },
+      {
+        "narrative": "머리 AP +1, Bite +3, Venom (Average)."
+      }
+    ],
+    "battle": "trait-missing",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-2",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        2,
+        2
+      ]
+    },
+    "name_en": "Inanimate Objects",
+    "name_ko": "무생물",
+    "text_ko": "연결된 변이의 대상은 무생물.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 무생물."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-3",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        3,
+        3
+      ]
+    },
+    "name_en": "Poverty",
+    "name_ko": "빈곤",
+    "text_ko": "연결된 변이의 대상은 빈곤.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 빈곤."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-4",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        4,
+        4
+      ]
+    },
+    "name_en": "Fire",
+    "name_ko": "불",
+    "text_ko": "연결된 변이의 대상은 불.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 불."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-5",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        5,
+        5
+      ]
+    },
+    "name_en": "Figures/Symbols of War",
+    "name_ko": "전쟁의 인물·상징",
+    "text_ko": "연결된 변이의 대상은 전쟁의 인물·상징.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 전쟁의 인물·상징."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-6",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        6,
+        6
+      ]
+    },
+    "name_en": "Figures/Symbols of Authority",
+    "name_ko": "권위의 인물·상징",
+    "text_ko": "연결된 변이의 대상은 권위의 인물·상징.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 권위의 인물·상징."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-7",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        7,
+        7
+      ]
+    },
+    "name_en": "Figures/Symbols of Religion",
+    "name_ko": "종교의 인물·상징",
+    "text_ko": "연결된 변이의 대상은 종교의 인물·상징.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 종교의 인물·상징."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-8",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        8,
+        8
+      ]
+    },
+    "name_en": "Monsters",
+    "name_ko": "괴물",
+    "text_ko": "연결된 변이의 대상은 괴물.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 괴물."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-9",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        9,
+        9
+      ]
+    },
+    "name_en": "Mutants",
+    "name_ko": "돌연변이",
+    "text_ko": "연결된 변이의 대상은 돌연변이.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 돌연변이."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-10",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        10,
+        10
+      ]
+    },
+    "name_en": "Halflings",
+    "name_ko": "하플링",
+    "text_ko": "연결된 변이의 대상은 하플링.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 하플링."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-11",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        11,
+        11
+      ]
+    },
+    "name_en": "Humans",
+    "name_ko": "인간",
+    "text_ko": "연결된 변이의 대상은 인간.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 인간."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-12",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        12,
+        12
+      ]
+    },
+    "name_en": "Dwarfs",
+    "name_ko": "드워프",
+    "text_ko": "연결된 변이의 대상은 드워프.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 드워프."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-13",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        13,
+        13
+      ]
+    },
+    "name_en": "Elves",
+    "name_ko": "엘프",
+    "text_ko": "연결된 변이의 대상은 엘프.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 엘프."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-14",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        14,
+        14
+      ]
+    },
+    "name_en": "Wild Animals",
+    "name_ko": "야생 동물",
+    "text_ko": "연결된 변이의 대상은 야생 동물.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 야생 동물."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-15",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        15,
+        15
+      ]
+    },
+    "name_en": "Domestic Animals",
+    "name_ko": "가축",
+    "text_ko": "연결된 변이의 대상은 가축.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 가축."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-16",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        16,
+        16
+      ]
+    },
+    "name_en": "Magic",
+    "name_ko": "마법",
+    "text_ko": "연결된 변이의 대상은 마법.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 마법."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-17",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        17,
+        17
+      ]
+    },
+    "name_en": "Sickness",
+    "name_ko": "질병",
+    "text_ko": "연결된 변이의 대상은 질병.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 질병."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-18",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        18,
+        18
+      ]
+    },
+    "name_en": "Water",
+    "name_ko": "물",
+    "text_ko": "연결된 변이의 대상은 물.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 물."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-19",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        19,
+        19
+      ]
+    },
+    "name_en": "Affluence",
+    "name_ko": "부유함",
+    "text_ko": "연결된 변이의 대상은 부유함.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 부유함."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "fixations-20",
+    "table": "fixations",
+    "ranges": {
+      "2d10": [
+        20,
+        20
+      ]
+    },
+    "name_en": "Happiness",
+    "name_ko": "행복",
+    "text_ko": "연결된 변이의 대상은 행복.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "연결된 변이의 대상은 행복."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "EiS Companion p69"
+  },
+  {
+    "id": "core-physical-animalistic-legs",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        1,
+        5
+      ]
+    },
+    "name_en": "Animalistic Legs",
+    "name_ko": "짐승 다리",
+    "text_ko": "M +1.",
+    "visible": true,
+    "effects": [
+      {
+        "move": 1
+      },
+      {
+        "narrative": "M +1."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-corpulent",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        6,
+        10
+      ]
+    },
+    "name_en": "Corpulent",
+    "name_ko": "비대",
+    "text_ko": "M -1, S +5, T +5.",
+    "visible": true,
+    "effects": [
+      {
+        "move": -1
+      },
+      {
+        "stat": "S",
+        "delta": 5
+      },
+      {
+        "stat": "T",
+        "delta": 5
+      },
+      {
+        "narrative": "M -1, S +5, T +5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-distended-digits",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        11,
+        15
+      ]
+    },
+    "name_en": "Distended Digits",
+    "name_ko": "늘어난 손가락",
+    "text_ko": "Dex +10.",
+    "visible": true,
+    "effects": [
+      {
+        "stat": "Dex",
+        "delta": 10
+      },
+      {
+        "narrative": "Dex +10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-emaciated",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        16,
+        20
+      ]
+    },
+    "name_en": "Emaciated",
+    "name_ko": "수척",
+    "text_ko": "S -10, Ag +5.",
+    "visible": true,
+    "effects": [
+      {
+        "stat": "S",
+        "delta": -10
+      },
+      {
+        "stat": "Ag",
+        "delta": 5
+      },
+      {
+        "narrative": "S -10, Ag +5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-enormous-eye",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        21,
+        25
+      ]
+    },
+    "name_en": "Enormous Eye",
+    "name_ko": "거대한 눈",
+    "text_ko": "시각 지각 판정 +10.",
+    "visible": true,
+    "effects": [
+      {
+        "test": "Perception",
+        "delta": 10,
+        "when": "시각"
+      },
+      {
+        "narrative": "시각 지각 판정 +10."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-extra-leg-joints",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        26,
+        30
+      ]
+    },
+    "name_en": "Extra Leg Joints",
+    "name_ko": "추가 다리 관절",
+    "text_ko": "Ag +5.",
+    "visible": true,
+    "effects": [
+      {
+        "stat": "Ag",
+        "delta": 5
+      },
+      {
+        "narrative": "Ag +5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-extra-mouth",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        31,
+        35
+      ]
+    },
+    "name_en": "Extra Mouth",
+    "name_ko": "추가 입",
+    "text_ko": "명중 부위 표로 입의 위치 결정.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "명중 부위 표로 입의 위치 결정."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-fleshy-tentacle",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        36,
+        40
+      ]
+    },
+    "name_en": "Fleshy Tentacle",
+    "name_ko": "살덩이 촉수",
+    "text_ko": "Tentacles 크리처 특성.",
+    "visible": true,
+    "effects": [
+      {
+        "trait": "Tentacles"
+      },
+      {
+        "narrative": "Tentacles 크리처 특성."
+      }
+    ],
+    "battle": "trait-missing",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-glowing-skin",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        41,
+        45
+      ]
+    },
+    "name_en": "Glowing Skin",
+    "name_ko": "빛나는 피부",
+    "text_ko": "촛불 수준의 빛을 냄.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "촛불 수준의 빛을 냄."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-inhuman-beauty",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        46,
+        50
+      ]
+    },
+    "name_en": "Inhuman Beauty",
+    "name_ko": "비인간적 아름다움",
+    "text_ko": "Fel +10. 흉터가 남지 않음.",
+    "visible": true,
+    "effects": [
+      {
+        "stat": "Fel",
+        "delta": 10
+      },
+      {
+        "narrative": "Fel +10. 흉터가 남지 않음."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-inverted-face",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        51,
+        55
+      ]
+    },
+    "name_en": "Inverted Face",
+    "name_ko": "뒤집힌 얼굴",
+    "text_ko": "모든 Fellowship 기반 판정 -20.",
+    "visible": true,
+    "effects": [
+      {
+        "test": "Fellowship",
+        "delta": -20,
+        "when": "모든 매력 기반 판정"
+      },
+      {
+        "narrative": "모든 Fellowship 기반 판정 -20."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-iron-skin",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        56,
+        60
+      ]
+    },
+    "name_en": "Iron Skin",
+    "name_ko": "철 피부",
+    "text_ko": "모든 부위 AP +2, Ag -10.",
+    "visible": true,
+    "effects": [
+      {
+        "stat": "Ag",
+        "delta": -10
+      },
+      {
+        "narrative": "모든 부위 AP +2, Ag -10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-lolling-tongue",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        61,
+        65
+      ]
+    },
+    "name_en": "Lolling Tongue",
+    "name_ko": "늘어진 혀",
+    "text_ko": "말하는 모든 Language 판정 -10.",
+    "visible": true,
+    "effects": [
+      {
+        "test": "Language",
+        "delta": -10,
+        "when": "말할 때"
+      },
+      {
+        "narrative": "말하는 모든 Language 판정 -10."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-patchy-feathers",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        66,
+        70
+      ]
+    },
+    "name_en": "Patchy Feathers",
+    "name_ko": "군데군데 난 깃털",
+    "text_ko": "명중 부위 표를 두 번 굴려 위치 결정.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "명중 부위 표를 두 번 굴려 위치 결정."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-short-legs",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        71,
+        75
+      ]
+    },
+    "name_en": "Short Legs",
+    "name_ko": "짧은 다리",
+    "text_ko": "M -1.",
+    "visible": true,
+    "effects": [
+      {
+        "move": -1
+      },
+      {
+        "narrative": "M -1."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-thorny-scales",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        76,
+        80
+      ]
+    },
+    "name_en": "Thorny Scales",
+    "name_ko": "가시 비늘",
+    "text_ko": "모든 부위 AP +1.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "모든 부위 AP +1."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-uneven-horns",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        81,
+        85
+      ]
+    },
+    "name_en": "Uneven Horns",
+    "name_ko": "불균형한 뿔",
+    "text_ko": "머리 AP +1. 피해 SB의 크리처 무기로 취급.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "머리 AP +1. 피해 SB의 크리처 무기로 취급."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-weeping-pus",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        86,
+        90
+      ]
+    },
+    "name_en": "Weeping Pus",
+    "name_ko": "흐르는 고름",
+    "text_ko": "명중 부위 표로 고름이 나오는 위치 결정.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "명중 부위 표로 고름이 나오는 위치 결정."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-whiskered-snout",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        91,
+        95
+      ]
+    },
+    "name_en": "Whiskered Snout",
+    "name_ko": "수염 난 주둥이",
+    "text_ko": "Track +10.",
+    "visible": true,
+    "effects": [
+      {
+        "test": "Track",
+        "delta": 10,
+        "when": "추적할 때"
+      },
+      {
+        "narrative": "Track +10."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-physical-gm-s-choice",
+    "table": "core-physical",
+    "ranges": {
+      "core": [
+        96,
+        100
+      ]
+    },
+    "name_en": "GM's Choice",
+    "name_ko": "GM 선택",
+    "text_ko": "GM이 변이 또는 생물 특성을 선택한다.",
+    "visible": true,
+    "effects": [
+      {
+        "narrative": "GM이 변이 또는 생물 특성을 선택한다."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p184 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-awful-cravings",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        1,
+        5
+      ]
+    },
+    "name_en": "Awful Cravings",
+    "name_ko": "끔찍한 갈망",
+    "text_ko": "Fel -5, WP -5.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "Fel",
+        "delta": -5
+      },
+      {
+        "stat": "WP",
+        "delta": -5
+      },
+      {
+        "narrative": "Fel -5, WP -5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-beast-within",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        6,
+        10
+      ]
+    },
+    "name_en": "Beast Within",
+    "name_ko": "내면의 짐승",
+    "text_ko": "WP +10, Fel -5, Int -5.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "WP",
+        "delta": 10
+      },
+      {
+        "stat": "Fel",
+        "delta": -5
+      },
+      {
+        "stat": "Int",
+        "delta": -5
+      },
+      {
+        "narrative": "WP +10, Fel -5, Int -5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-chaotic-dreams",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        11,
+        15
+      ]
+    },
+    "name_en": "Chaotic Dreams",
+    "name_ko": "혼돈의 꿈",
+    "text_ko": "매일 처음 두 시간 동안 Fatigued.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "매일 처음 두 시간 동안 Fatigued."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-crawling-skin",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        16,
+        20
+      ]
+    },
+    "name_en": "Crawling Skin",
+    "name_ko": "기어 다니는 피부",
+    "text_ko": "I -5, Dex -5.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "I",
+        "delta": -5
+      },
+      {
+        "stat": "Dex",
+        "delta": -5
+      },
+      {
+        "narrative": "I -5, Dex -5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-erratic-fantasist",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        21,
+        25
+      ]
+    },
+    "name_en": "Erratic Fantasist",
+    "name_ko": "공상가",
+    "text_ko": "I -5, WP -5.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "I",
+        "delta": -5
+      },
+      {
+        "stat": "WP",
+        "delta": -5
+      },
+      {
+        "narrative": "I -5, WP -5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-fearful-concern",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        26,
+        30
+      ]
+    },
+    "name_en": "Fearful Concern",
+    "name_ko": "깊은 불안",
+    "text_ko": "WP -10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "WP",
+        "delta": -10
+      },
+      {
+        "narrative": "WP -10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-hateful-impulses",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        31,
+        35
+      ]
+    },
+    "name_en": "Hateful Impulses",
+    "name_ko": "증오 충동",
+    "text_ko": "다른 모든 종족에 대한 Animosity.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "다른 모든 종족에 대한 Animosity."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-hollow-heart",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        36,
+        40
+      ]
+    },
+    "name_en": "Hollow Heart",
+    "name_ko": "텅 빈 마음",
+    "text_ko": "WP +10, Fel -10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "WP",
+        "delta": 10
+      },
+      {
+        "stat": "Fel",
+        "delta": -10
+      },
+      {
+        "narrative": "WP +10, Fel -10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-jealous-thoughts",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        41,
+        45
+      ]
+    },
+    "name_en": "Jealous Thoughts",
+    "name_ko": "질투심",
+    "text_ko": "Fel -10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "Fel",
+        "delta": -10
+      },
+      {
+        "narrative": "Fel -10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-lonely-spirit",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        46,
+        50
+      ]
+    },
+    "name_en": "Lonely Spirit",
+    "name_ko": "외로운 영혼",
+    "text_ko": "혼자일 때 모든 판정 -10.",
+    "visible": false,
+    "effects": [
+      {
+        "test": "all",
+        "delta": -10,
+        "when": "단독 행동"
+      },
+      {
+        "narrative": "혼자일 때 모든 판정 -10."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-mental-blocks",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        51,
+        55
+      ]
+    },
+    "name_en": "Mental Blocks",
+    "name_ko": "정신적 장벽",
+    "text_ko": "Int -10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "Int",
+        "delta": -10
+      },
+      {
+        "narrative": "Int -10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-profane-urgency",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        56,
+        60
+      ]
+    },
+    "name_en": "Profane Urgency",
+    "name_ko": "공황의 조급함",
+    "text_ko": "WP -10, Ag +10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "WP",
+        "delta": -10
+      },
+      {
+        "stat": "Ag",
+        "delta": 10
+      },
+      {
+        "narrative": "WP -10, Ag +10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-shaky-morale",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        61,
+        65
+      ]
+    },
+    "name_en": "Shaky Morale",
+    "name_ko": "흔들리는 사기",
+    "text_ko": "WP 기반 판정에 실패하면 Broken.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "WP 기반 판정에 실패하면 Broken."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-suspicious-mind",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        66,
+        70
+      ]
+    },
+    "name_en": "Suspicious Mind",
+    "name_ko": "의심 많은 정신",
+    "text_ko": "I -5, Int -5.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "I",
+        "delta": -5
+      },
+      {
+        "stat": "Int",
+        "delta": -5
+      },
+      {
+        "narrative": "I -5, Int -5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-thrill-hunter",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        71,
+        75
+      ]
+    },
+    "name_en": "Thrill Hunter",
+    "name_ko": "자극 추구",
+    "text_ko": "WP +10, I -10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "WP",
+        "delta": 10
+      },
+      {
+        "stat": "I",
+        "delta": -10
+      },
+      {
+        "narrative": "WP +10, I -10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-tortured-visions",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        76,
+        80
+      ]
+    },
+    "name_en": "Tortured Visions",
+    "name_ko": "고문 같은 환상",
+    "text_ko": "I -10. 이 행에 WP 보너스를 임의로 더하지 않음.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "I",
+        "delta": -10
+      },
+      {
+        "narrative": "I -10. 이 행에 WP 보너스를 임의로 더하지 않음."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-totally-unhinged",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        81,
+        85
+      ]
+    },
+    "name_en": "Totally Unhinged",
+    "name_ko": "완전히 무너진 정신",
+    "text_ko": "Fel -20, WP +10.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "Fel",
+        "delta": -20
+      },
+      {
+        "stat": "WP",
+        "delta": 10
+      },
+      {
+        "narrative": "Fel -20, WP +10."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-unending-malice",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        86,
+        90
+      ]
+    },
+    "name_en": "Unending Malice",
+    "name_ko": "끝없는 악의",
+    "text_ko": "남을 해치지 않는 판정 -10, 해치는 판정 +10.",
+    "visible": false,
+    "effects": [
+      {
+        "narrative": "남을 해치지 않는 판정 -10, 해치는 판정 +10."
+      }
+    ],
+    "battle": "narrative",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-unholy-rage",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        91,
+        95
+      ]
+    },
+    "name_en": "Unholy Rage",
+    "name_ko": "불경한 격노",
+    "text_ko": "WS +10. Frenzy 적용.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "WS",
+        "delta": 10
+      },
+      {
+        "trait": "Frenzy"
+      },
+      {
+        "narrative": "WS +10. Frenzy 적용."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  },
+  {
+    "id": "core-mental-worried-jitters",
+    "table": "core-mental",
+    "ranges": {
+      "core": [
+        96,
+        100
+      ]
+    },
+    "name_en": "Worried Jitters",
+    "name_ko": "불안한 떨림",
+    "text_ko": "Ag +5, Fel -5.",
+    "visible": false,
+    "effects": [
+      {
+        "stat": "Ag",
+        "delta": 5
+      },
+      {
+        "stat": "Fel",
+        "delta": -5
+      },
+      {
+        "narrative": "Ag +5, Fel -5."
+      }
+    ],
+    "battle": "yes",
+    "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
+    "source": "4e core p185 (기존 규칙 대조본)"
+  }
+]

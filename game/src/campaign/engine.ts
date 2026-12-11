@@ -15,6 +15,7 @@ import EVD from "./data/events.json";
 import END from "./data/endings.json";
 import NAMES from "./data/names.json";
 import COMP from "./data/companions.json";
+import MUT from "./data/mutations.json";
 import { GREATER_DAEMONS } from "./enemies";
 import { BANNER_ID } from "./items";
 
@@ -55,6 +56,7 @@ export interface Fx {
   nextAll?: { req: Req; id: string }[];  // every chain event whose condition holds (two companions' offers at once)
   flagIf?: { req: Req; flag: string }[]; // flags set only when their condition holds
   corruption?: Check;      // every member tests; each failure gains 1 Corruption point
+  exposure?: { level: string; test: Check; power?: string };   // WFRP 4e corruption exposure (minor/moderate/major), power = the god behind it
   careerChange?: string;   // a member of the right species takes up this career (hero first; see canBecome)
   dragonTame?: boolean | "elite";   // the Drakemaster tamed a dragon (mount; Dragon Rider promotion opens); "elite": the Elite one
   move?: string;           // region id or "random"
@@ -595,7 +597,7 @@ export function lifeSummary(run: Run) {
   return {
     name: h ? nameOf(h) : fallen?.name ?? "주인공", species: st?.species, career: st ? careerLevelName(st) : "",
     startAge, endAge: startAge + Math.floor(months / 12), years: Math.floor(months / 12), months: months % 12,
-    died: run.ended?.id === "death", cause: fallen?.cause, regions: run.visited.map(regionName),
+    died: run.ended?.id === "death", damned: run.ended?.id === "damned", cause: fallen?.cause, regions: run.visited.map(regionName),
     main: run.visited.map(r => ({ region: regionName(r), done: mainDone(run, r), total: mainTotal(r) })),
     majors, companions: comps, lost: run.fallen.filter(f => f.name !== fallen?.name).map(f => f.name),
     fame: fameName(run.fame), rep: { ...run.rep }, doom: run.doom, title: config.titles.names[run.title ?? 0] || "",
@@ -890,7 +892,7 @@ export function hintsFor(c: ChoiceDef, kind: string, run?: Run): string[] {
     if (fx.gear || fx.magicItem || fx.rune) note("보상", mode);
     for (const b of fx.bond ? [fx.bond].flat() : []) if (b.n && cname(b.id)) note(`${cname(b.id)}의 마음 ${b.n > 0 ? "▲" : "▼"}`, mode);
     for (const x of [fx.companion ?? []].flat()) if (x.do === "join" || x.do === "accept") note(cname(x.id) ? `${cname(x.id)} 동행` : "새 동행", mode);
-    if (fx.corruption) note("오염될 수 있다", mode);
+    if (fx.corruption || fx.exposure) note("오염될 수 있다", mode);
     if (fx.careerChange) note("전직", mode);
     const fl = !fx.flag ? [] : typeof fx.flag === "string" ? [fx.flag] : Array.isArray(fx.flag) ? fx.flag : Object.keys(fx.flag);
     for (const [to, l] of Object.entries<any>((config as any).travel.locks ?? {})) if (l?.flag && fl.includes(l.flag) && !run?.flags[l.flag]) note(`${regionName(to)} 통행 열림`, mode);
@@ -1291,10 +1293,103 @@ function corruptionTest(run: Run, c: Check): string[] {
   for (const m of run.members) {
     const target = (c.stat ? totalStat(m.state, c.stat) : skillValue(m.state, c.skill!)) + mod, roll = d100(run);
     const ok = roll <= 5 || (roll <= target && roll < 96);
-    if (!ok) { m.state.corruption = (m.state.corruption || 0) + 1; log(run, `${nameOf(m)}이(가) 오염되었다 (오염 ${m.state.corruption}).`, "party"); }
     chips.push(`${nameOf(m)} ${roll}/${target} ${ok ? "버텼다" : "오염 +1"}`);
+    if (!ok) { m.state.corruption = (m.state.corruption || 0) + 1; log(run, `${nameOf(m)}이(가) 오염되었다 (오염 ${m.state.corruption}).`, "party"); chips.push(...corruptionLimit(run, m, "any")); }
   }
   return chips;
+}
+
+// ---------------------------------------------------------------- corruption and mutation
+// GPT "OWC_Mutation_Rules" (2026-12-11), WFRP 4e: exposure → Corruption points → over the limit, an Endurance test →
+// a mutation. docs/story/gpt_mutation/result/procedure.md, config.mutation, data/mutations.json.
+export interface MutationDef { id: string; table: string; ranges: Record<string, number[]>; name_ko: string; name_en: string; text_ko: string; visible: boolean; effects: any[]; battle: string }
+const MUTATIONS: MutationDef[] = MUT as any;
+export const mutationDef = (id: string) => MUTATIONS.find(x => x.id === id);
+const pureSoul = (s: any) => (s.boughtTalents?.["Pure Soul"] || 0) + ((E.selectedTalents(s) as string[]).includes("Pure Soul") ? 1 : 0);
+const bonusOf = (s: any, k: string) => Math.floor(totalStat(s, k) / 10);
+/** The Corruption a character can carry before it may change them: Toughness Bonus + Willpower Bonus + Pure Soul. */
+export const corruptionCap = (s: any) => bonusOf(s, "T") + bonusOf(s, "WP") + pureSoul(s);
+const testTarget = (s: any, c: Check) => (c.stat ? totalStat(s, c.stat) : skillValue(s, c.skill!)) + (config.checks[c.diff || "average"] ?? 0);
+
+/** One exposure: every member there resists on their own; the result band gives the points (config.mutation.points). */
+function exposureTest(run: Run, ex: { level: string; test: Check; power?: string }): string[] {
+  const K = (config as any).mutation, table: number[] = K.points[ex.level] ?? [1, 0, 0, 0], chips: string[] = [];
+  for (const m of run.members.filter(x => !x.support)) {
+    const target = testTarget(m.state, ex.test), roll = d100(run), ok = roll <= 5 || (roll <= target && roll < 96);
+    const sl = Math.floor(target / 10) - Math.floor(roll / 10), band = !ok ? 0 : sl <= 1 ? 1 : sl <= 3 ? 2 : 3, pts = table[band] ?? 0;
+    chips.push(`${nameOf(m)} 오염 저항 ${roll}/${target} ${ok ? `성공(${sl >= 0 ? "+" : ""}${sl})` : "실패"}${pts ? ` · 오염 +${pts}` : ""}`);
+    if (pts > 0) {
+      m.state.corruption = (m.state.corruption || 0) + pts;
+      log(run, `${nameOf(m)}이(가) 오염되었다 (+${pts}, 오염 ${m.state.corruption} / 한계 ${corruptionCap(m.state)}).`, "party");
+      chips.push(...corruptionLimit(run, m, ex.power || K.unknownPower));
+      if (run.ended) break;
+    }
+  }
+  return chips;
+}
+
+/** After a positive gain: over the limit, an Endurance test; a failure takes off WPB points and brings one mutation. */
+function corruptionLimit(run: Run, m: Member, power: string): string[] {
+  const s = m.state, cap = corruptionCap(s);
+  if ((s.corruption || 0) <= cap) return [];
+  const R0 = (config as any).mutation.resist, target = testTarget(s, R0), roll = d100(run), ok = roll <= 5 || (roll <= target && roll < 96);
+  if (ok) return [`${nameOf(m)} · 오염이 한계(${cap})를 넘었지만 버텼다 (인내 ${roll}/${target})`];
+  s.corruption = Math.max(0, (s.corruption || 0) - bonusOf(s, "WP"));
+  const got = gainMutation(run, m, power);
+  log(run, `${nameOf(m)}에게 변이가 나타났다: ${got}.`, "party");
+  const chips = [`${nameOf(m)} · 변이: ${got} (인내 ${roll}/${target} 실패, 오염 ${s.corruption})`];
+  return [...chips, ...damnation(run, m)];
+}
+
+/** Rolls one mutation on the expanded tables (the power's column, else "any"): physical by species, then mental. */
+function gainMutation(run: Run, m: Member, power: string): string {
+  const K = (config as any).mutation, s = m.state, col = ["khorne", "nurgle", "slaanesh", "tzeentch"].includes(power) ? power : "any";
+  const physical = d100(run) <= (K.physicalPercent[s.species] ?? 50), table = physical ? "eis-physical" : "eis-mental";
+  const pick = (t: string, column: string, roll: number) => MUTATIONS.find(x => x.table === t && (x.ranges[column] ?? x.ranges.any) && roll >= (x.ranges[column] ?? x.ranges.any)[0] && roll <= (x.ranges[column] ?? x.ranges.any)[1]);
+  const have = new Set((s.mutations || []).map((x: any) => x.id));
+  let def: MutationDef | undefined;
+  for (let i = 0; i < 20 && (!def || have.has(def.id)); i++) def = pick(table, col, d100(run));   // a mutation already had: roll again
+  if (!def) return "없음";
+  const rec: any = { id: def.id, power: col, turn: run.turn };
+  for (const e of def.effects) {
+    if (e.roll === "beast-head") { const b = pick("beast-head", col, d100(run)); if (b) rec.extra = b.id; }
+    if (e.roll === "fixations") { const f = pick("fixations", "2d10", 2 + Math.floor(next(run) * 10) + Math.floor(next(run) * 10)); if (f) rec.extra = f.id; }
+    if (e.talent && !(s.boughtTalents?.[e.talent])) s.boughtTalents = { ...(s.boughtTalents || {}), [e.talent]: 1 };
+  }
+  for (const e of mutationDef(rec.extra || "")?.effects ?? []) if (e.talent && !(s.boughtTalents?.[e.talent])) s.boughtTalents = { ...(s.boughtTalents || {}), [e.talent]: 1 };
+  s.mutations = [...(s.mutations || []), rec];
+  recomputeMutations(s);
+  return def.name_ko + (rec.extra ? ` (${mutationDef(rec.extra)?.name_ko})` : "");
+}
+
+/** The characteristic and movement changes of a character's mutations, kept on the state for the rules engine to add. */
+export function recomputeMutations(s: any) {
+  const mods: Record<string, number> = {}; let move = 0;
+  for (const r of s.mutations || []) for (const id of [r.id, r.extra].filter(Boolean)) for (const e of mutationDef(id)?.effects ?? []) {
+    if (e.stat && typeof e.delta === "number") mods[e.stat] = (mods[e.stat] || 0) + e.delta;
+    if (typeof e.move === "number") move += e.move;
+  }
+  s.mutationMods = mods; s.mutationMove = move;
+}
+/** Creature traits a character's mutations give in battle (the engine ignores names it does not know). */
+export function mutationTraits(s: any): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const r of s.mutations || []) for (const id of [r.id, r.extra].filter(Boolean)) for (const e of mutationDef(id)?.effects ?? []) if (e.trait) out[e.trait] = Math.max(out[e.trait] || 0, e.rating || 1);
+  return out;
+}
+export const mutationCounts = (s: any) => { const list = (s.mutations || []).map((r: any) => mutationDef(r.id)?.table || ""); return { physical: list.filter((t: string) => t.endsWith("physical")).length, mental: list.filter((t: string) => t.endsWith("mental")).length }; };
+
+/** More physical mutations than Toughness Bonus, or mental than Willpower Bonus: Chaos takes them. The hero's story ends;
+ *  anyone else leaves the company (GPT: no automatic Chaos Spawn). */
+function damnation(run: Run, m: Member): string[] {
+  const c = mutationCounts(m.state);
+  if (c.physical <= bonusOf(m.state, "T") && c.mental <= bonusOf(m.state, "WP")) return [];
+  run.members = run.members.filter(x => x !== m);
+  run.fallen.push({ name: nameOf(m), turn: run.turn, cause: "혼돈에 넘어감", ...(m.hero ? { hero: true } : {}) });
+  if (m.companion) { companionState(run, m.companion).stage = "parted"; run.flags[`damned-${m.companion}`] = run.turn; }
+  log(run, `${nameOf(m)}은(는) 더는 자신이 아니었다. 혼돈이 그 사람을 데려갔다.`, "death");
+  if (m.hero) { run.heroState = m.state; finish(run, endingById("damned")); }
+  return [`${nameOf(m)} · 혼돈에 넘어갔다`];
 }
 
 function rollCheck(run: Run, c: Check): Roll {
@@ -1434,6 +1529,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   for (const n of fx.nextAll ?? []) if (test(run, n.req) && !offerSettled(run, n.id)) run.queue.push(n.id);
   if (fx.nextBy) { const n = fx.nextBy.find(x => test(run, x.req)); if (n) run.queue.push(n.id); /* no match: nothing follows */ }
   if (fx.corruption) chips.push(...corruptionTest(run, fx.corruption));
+  if (fx.exposure) { chips.push(...exposureTest(run, fx.exposure)); if (run.ended) return null; }
   if (fx.careerChange) chips.push(...changeCareer(run, fx.careerChange));
   if (fx.move) {
     const to = fx.move === "random" ? pick(run, Object.keys(REGIONS).filter(r => r !== run.region)) : fx.move;
@@ -2331,6 +2427,7 @@ export function load(json: string): Run {
   if (run?.v !== 1) throw Error("알 수 없는 저장 형식입니다.");
   migrate(run);
   for (const m of run.members || []) if (m.state && !m.state.equipSlots) try { autoEquip(m.state); } catch { /* keep the old gear list */ }   // equipment slots (2026-12-10)
+  for (const m of run.members || []) if (m.state?.mutations?.length) recomputeMutations(m.state);   // mutation modifiers (2026-12-11)
   for (const m of run.members || []) if (m.companion && m.state && CDEF[m.companion]?.gender && !m.state.profile?.gender) m.state.profile = { ...(m.state.profile || {}), gender: CDEF[m.companion].gender };   // genders (2026-12-10)
   for (const [id, c] of Object.entries<any>(run.companions || {})) if (c.state && CDEF[id]?.gender && !c.state.profile?.gender) c.state.profile = { ...(c.state.profile || {}), gender: CDEF[id].gender };
   if (run.ended && !run.ended.retired && !["death", "doom"].includes(run.ended.id) && run.members.some((m: Member) => m.hero)) run.ended.retired = true;   // a run that hit the 20 years before retirement existed
@@ -2398,7 +2495,9 @@ export function characterSheet(m: Member) {
     return { key: k, name: talentName(k), rank: n, max: Math.max(max, n), summary: TI[k]?.summary ?? "", battle: EFF[k] ?? "" };
   }).sort((x, y) => Number(!!y.battle) - Number(!!x.battle) || x.name.localeCompare(y.name, "ko"));
   const spells = (a.spells || []).map((sp: any) => sp.koName ?? sp.name);
-  return { stats, skills, talents, spells, wounds: d.wounds, movement: d.movement, fate: fateOf(s), fortune: d.fortune, corruption: s.corruption || 0, xp: s.xp, xpEarned: s.xpEarned, mount: s.mount?.mounted ? s.mount.name : "" };
+  const mutations: { name: string; text: string; visible: boolean; physical: boolean; battle: string }[] = (s.mutations || []).map((r: any) => { const d0 = mutationDef(r.id), ex = r.extra ? mutationDef(r.extra) : null;
+    return { name: d0?.name_ko ?? r.id, text: [d0?.text_ko, ex ? `${ex.name_ko}: ${ex.text_ko}` : ""].filter(Boolean).join(" · "), visible: !!d0?.visible, physical: !!d0?.table.endsWith("physical"), battle: d0?.battle ?? "" }; });
+  return { stats, skills, talents, spells, wounds: d.wounds, movement: d.movement, fate: fateOf(s), fortune: d.fortune, corruption: s.corruption || 0, corruptionCap: corruptionCap(s), mutations, xp: s.xp, xpEarned: s.xpEarned, mount: s.mount?.mounted ? s.mount.name : "" };
 }
 /** An owned item as one line of the sheet. */
 export function gearRow(r: any): GearRow {

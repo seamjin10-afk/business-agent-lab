@@ -16,6 +16,13 @@
       "bg": "ending-doom"
     },
     {
+      "id": "damned",
+      "special": true,
+      "title": "혼돈의 품",
+      "text": "변이가 몸과 마음을 덮었다. 모험단의 이름은 마녀사냥꾼의 명부에만 남았다.",
+      "bg": "ending-doom"
+    },
+    {
       "id": "savior",
       "title": "구원자",
       "req": [

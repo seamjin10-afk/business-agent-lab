@@ -498,7 +498,8 @@ function animateDice(root: HTMLElement) {
 function lifeView() {
   const run = ui.run!, L = G.lifeSummary(run);
   const span = `${L.years}년${L.months ? ` ${L.months}개월` : ""}`;
-  const head = L.died
+  const head = L.damned ? `${esc(L.name)}, ${L.startAge}세에 길을 떠나 ${L.endAge}세에 혼돈에 넘어갔다.`
+    : L.died
     ? `${esc(L.name)}, ${L.startAge}세에 길을 떠나 ${L.endAge}세에 ${L.cause ? `「${esc(L.cause)}」에서 ` : ""}쓰러졌다.`
     : run.ended?.retired ? `${esc(L.name)}, ${L.startAge}세에 길을 떠나 ${L.endAge}세에 무기를 내려놓고 은퇴했다.`
     : `${esc(L.name)}, ${L.startAge}세에 길을 떠나 ${L.endAge}세까지 살아남았다.`;
@@ -563,7 +564,7 @@ function memberSlot(m: G.Member) {
       ${m.temp ? `<div class="portrait" style="background-image:url('${portraitOf(m)}')"></div>` : `<div class="portrait edit" style="background-image:url('${portraitOf(m)}')" data-act="portrait-${m.id}" title="초상화 바꾸기"><span>바꾸기</span></div>`}
       <div class="slot-id"><div class="name">${esc(G.nameOf(m))}</div><small>${esc(sub)}</small>
         <div class="career">${SPECIES_KO[s.species]} ${G.genderOf(s) === "female" ? "여성" : "남성"} · ${esc(careerName(s))}</div>
-        <div class="vit">운명 ${G.fateOf(s)} · 운드 ${E.derived(s).wounds} · 경험치 ${s.xp}${s.corruption ? ` · <span style="color:#c58bd8">오염 ${s.corruption}</span>` : ""}</div>
+        <div class="vit">운명 ${G.fateOf(s)} · 운드 ${E.derived(s).wounds} · 경험치 ${s.xp}${s.corruption || s.mutations?.length ? ` · <span style="color:#c58bd8">오염 ${s.corruption || 0}/${G.corruptionCap(s)}${s.mutations?.length ? ` · 변이 ${s.mutations.length}` : ""}</span>` : ""}</div>
         ${affinityLine(m)}
         ${(() => { const j = G.wornJewellery(m), bn = G.companyBanner(run); const bits = [j ? `${j.name}${j.runes.length ? ` (${j.runes.join(", ")})` : ""}` : "", bn?.member === m ? `깃발 ${bn.name}${bn.runes.length ? ` (${bn.runes.map(n => G.runeName(n)).join(", ")})` : ""}` : ""].filter(Boolean); return bits.length ? `<div class="vit muted" style="font-size:11px">${esc(bits.join(" · "))}</div>` : ""; })()}</div>
     </div>
@@ -699,7 +700,7 @@ function gearView() {
   const cs = G.characterSheet(who), st = who.state;
   const statBox = `<table class="cs-stats"><tr>${cs.stats.map(x => `<th title="${esc(x.name)}">${STAT_SHORT[x.key] ?? x.key}</th>`).join("")}</tr>
     <tr>${cs.stats.map(x => `<td><b>${x.total}</b>${x.total !== x.base ? `<small title="기본 ${x.base}">${x.base}</small>` : ""}</td>`).join("")}</tr></table>`;
-  const derived = [["운드", cs.wounds], ["이동", cs.movement], ["운명", cs.fate], ["행운", cs.fortune], ["오염", cs.corruption], ["경험치", `${cs.xp} / 누적 ${cs.xpEarned}`]]
+  const derived = [["운드", cs.wounds], ["이동", cs.movement], ["운명", cs.fate], ["행운", cs.fortune], ["오염", `${cs.corruption} / 한계 ${cs.corruptionCap}`], ["경험치", `${cs.xp} / 누적 ${cs.xpEarned}`]]
     .map(([k, v]) => `<span><i>${k}</i><b>${esc(String(v))}</b></span>`).join("");
   const skills = cs.skills.length ? cs.skills.map(x => `<span class="cs-sk"><i>${esc(x.name)}</i><b>${x.value}</b></span>`).join("") : `<span class="muted">익힌 기술 없음</span>`;
   const talents = cs.talents.length ? cs.talents.map(x => `<tr><td class="cs-tn">${esc(x.name)}</td><td class="cs-rank">${x.rank}${x.max > 1 ? ` / ${x.max}` : ""}</td><td>${esc(x.summary || "-")}${x.battle ? `<div class="cs-battle">전투: ${esc(x.battle)}</div>` : ""}</td></tr>`).join("") : `<tr><td class="muted">익힌 재능 없음</td></tr>`;
@@ -708,6 +709,7 @@ function gearView() {
       <div class="cs-top">${statBox}<div class="cs-derived">${derived}</div></div>
       <h3>기술 <small class="muted">익힌 기술과 판정 목표치 (전투에서 쓰는 값)</small></h3><div class="cs-skills">${skills}</div>
       <h3>재능 <small class="muted">등급 / 최대 등급 · 전투 효과가 있는 재능이 먼저</small></h3><table class="gs-table cs-talents">${talents}</table>
+      ${cs.mutations.length ? `<h3>돌연변이 <small class="muted">오염이 한계를 넘고 인내 판정에 실패해 얻었다 · 신체 변이가 강인함 보너스를, 정신 변이가 의지 보너스를 넘으면 혼돈에 넘어간다</small></h3><table class="gs-table cs-talents">${cs.mutations.map(x => `<tr><td class="cs-tn" style="color:#c58bd8">${esc(x.name)}</td><td class="cs-rank">${x.physical ? "신체" : "정신"}</td><td>${esc(x.text)}${x.visible ? `<div class="cs-battle" style="color:#d9a0a0">겉으로 드러난다</div>` : ""}</td></tr>`).join("")}</table>` : ""}
       ${cs.spells.length ? `<h3>주문</h3><div class="cs-skills">${cs.spells.map((n: string) => `<span class="cs-sk"><i>${esc(n)}</i></span>`).join("")}</div>` : ""}
     </section>`;
   return `<div class="sheet gearsheet">

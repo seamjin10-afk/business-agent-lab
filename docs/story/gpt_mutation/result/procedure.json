@@ -1,0 +1,58 @@
+{
+  "source": "4e core pp182–185 (기존 대조본, 코어 인쇄본 직접 미확인)",
+  "threshold": "TB + WPB + Pure Soul ranks",
+  "trigger": "after positive gain if corruption > threshold",
+  "resist": {
+    "skill": "Endurance",
+    "diff": "challenging"
+  },
+  "success": "retain points; test on next positive gain",
+  "failure": {
+    "subtract": "WPB",
+    "floor": 0,
+    "mutations": 1
+  },
+  "physicalPercent": {
+    "HU": 50,
+    "DW": 5,
+    "HE": 0,
+    "WE": 0,
+    "HA": 10
+  },
+  "exposureOutcomes": [
+    "fail",
+    "success SL 0–1",
+    "success SL 2–3",
+    "success SL 4+"
+  ],
+  "points": {
+    "minor": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "moderate": [
+      2,
+      1,
+      0,
+      0
+    ],
+    "major": [
+      3,
+      2,
+      1,
+      0
+    ]
+  },
+  "damnation": "physical count > TB or mental count > WPB",
+  "game": {
+    "source": "제안",
+    "tableMode": "eis",
+    "unknownPower": "any",
+    "checkOncePerPositiveAward": true,
+    "fixedTurnRoll": false,
+    "fixationsDice": "2d10",
+    "beastHeadPower": "inherit"
+  }
+}

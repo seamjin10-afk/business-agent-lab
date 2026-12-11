@@ -98,13 +98,29 @@
                       "done-nkari",
                       "ug-complete"
                     ],
-                    "xp": 250
+                    "xp": 250,
+                    "exposure": {
+                      "level": "major",
+                      "test": {
+                        "skill": "Cool",
+                        "diff": "challenging"
+                      },
+                      "power": "slaanesh"
+                    }
                   }
                 },
                 "lose": {
                   "text": "막지 못했다. 그것은 다시 봉인석 아래로 스며들었다. 기반이 남아 있는 한 다시 나타날 것이다.",
                   "fx": {
-                    "doom": 10
+                    "doom": 10,
+                    "exposure": {
+                      "level": "major",
+                      "test": {
+                        "skill": "Cool",
+                        "diff": "challenging"
+                      },
+                      "power": "slaanesh"
+                    }
                   }
                 }
               }
@@ -160,13 +176,29 @@
                       "done-nkari",
                       "ug-complete"
                     ],
-                    "xp": 250
+                    "xp": 250,
+                    "exposure": {
+                      "level": "major",
+                      "test": {
+                        "skill": "Cool",
+                        "diff": "challenging"
+                      },
+                      "power": "slaanesh"
+                    }
                   }
                 },
                 "lose": {
                   "text": "막지 못했다. 그것은 다시 봉인석 아래로 스며들었다. 기반이 남아 있는 한 다시 나타날 것이다.",
                   "fx": {
-                    "doom": 10
+                    "doom": 10,
+                    "exposure": {
+                      "level": "major",
+                      "test": {
+                        "skill": "Cool",
+                        "diff": "challenging"
+                      },
+                      "power": "slaanesh"
+                    }
                   }
                 }
               }
@@ -541,12 +573,28 @@
                 "win": {
                   "text": "균열은 닫혔다. 이번에는.",
                   "fx": {
-                    "fame": 2
+                    "fame": 2,
+                    "exposure": {
+                      "level": "moderate",
+                      "test": {
+                        "skill": "Cool",
+                        "diff": "challenging"
+                      },
+                      "power": "any"
+                    }
                   }
                 },
                 "lose": {
                   "fx": {
-                    "doom": 5
+                    "doom": 5,
+                    "exposure": {
+                      "level": "moderate",
+                      "test": {
+                        "skill": "Cool",
+                        "diff": "challenging"
+                      },
+                      "power": "any"
+                    }
                   }
                 }
               }
@@ -585,12 +633,28 @@
                   "text": "대악마가 쓰러졌다. 세상은 아직 버티고 있다.",
                   "fx": {
                     "fame": 6,
-                    "xp": 200
+                    "xp": 200,
+                    "exposure": {
+                      "level": "major",
+                      "test": {
+                        "skill": "Cool",
+                        "diff": "challenging"
+                      },
+                      "power": "khorne"
+                    }
                   }
                 },
                 "lose": {
                   "fx": {
-                    "doom": 8
+                    "doom": 8,
+                    "exposure": {
+                      "level": "major",
+                      "test": {
+                        "skill": "Cool",
+                        "diff": "challenging"
+                      },
+                      "power": "khorne"
+                    }
                   }
                 }
               }
@@ -630,12 +694,28 @@
                   "text": "노랫소리가 끊겼다. 사람들이 하나둘 문을 닫았다.",
                   "fx": {
                     "fame": 6,
-                    "xp": 200
+                    "xp": 200,
+                    "exposure": {
+                      "level": "major",
+                      "test": {
+                        "skill": "Cool",
+                        "diff": "challenging"
+                      },
+                      "power": "slaanesh"
+                    }
                   }
                 },
                 "lose": {
                   "fx": {
-                    "doom": 8
+                    "doom": 8,
+                    "exposure": {
+                      "level": "major",
+                      "test": {
+                        "skill": "Cool",
+                        "diff": "challenging"
+                      },
+                      "power": "slaanesh"
+                    }
                   }
                 }
               }
@@ -676,12 +756,28 @@
                   "text": "종이 깨졌다. 우물의 거품이 가라앉았다.",
                   "fx": {
                     "fame": 6,
-                    "xp": 200
+                    "xp": 200,
+                    "exposure": {
+                      "level": "major",
+                      "test": {
+                        "skill": "Cool",
+                        "diff": "challenging"
+                      },
+                      "power": "nurgle"
+                    }
                   }
                 },
                 "lose": {
                   "fx": {
-                    "doom": 8
+                    "doom": 8,
+                    "exposure": {
+                      "level": "major",
+                      "test": {
+                        "skill": "Cool",
+                        "diff": "challenging"
+                      },
+                      "power": "nurgle"
+                    }
                   }
                 }
               }
@@ -721,12 +817,28 @@
                   "text": "깃털이 재가 되어 흩날렸다. 하늘이 제 색을 찾았다.",
                   "fx": {
                     "fame": 6,
-                    "xp": 200
+                    "xp": 200,
+                    "exposure": {
+                      "level": "major",
+                      "test": {
+                        "skill": "Cool",
+                        "diff": "challenging"
+                      },
+                      "power": "tzeentch"
+                    }
                   }
                 },
                 "lose": {
                   "fx": {
-                    "doom": 8
+                    "doom": 8,
+                    "exposure": {
+                      "level": "major",
+                      "test": {
+                        "skill": "Cool",
+                        "diff": "challenging"
+                      },
+                      "power": "tzeentch"
+                    }
                   }
                 }
               }
@@ -7561,6 +7673,14 @@
               "companion": {
                 "id": "isilen",
                 "do": "join"
+              },
+              "exposure": {
+                "level": "minor",
+                "test": {
+                  "skill": "Endurance",
+                  "diff": "challenging"
+                },
+                "power": "slaanesh"
               }
             }
           }

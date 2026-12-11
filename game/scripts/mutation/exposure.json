@@ -1,0 +1,212 @@
+[
+  {
+    "event": "dm-greater",
+    "choice": 0,
+    "when": "win",
+    "exposure": "major",
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "power": "khorne",
+    "why": "블러드서스터를 대면한다.",
+    "source": "제안",
+    "choice_label": "이 길로 간다"
+  },
+  {
+    "event": "dm-greater",
+    "choice": 0,
+    "when": "lose",
+    "exposure": "major",
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "power": "khorne",
+    "why": "블러드서스터를 대면한다.",
+    "source": "제안",
+    "choice_label": "이 길로 간다"
+  },
+  {
+    "event": "dm-nkari",
+    "choice": 0,
+    "when": "win",
+    "exposure": "major",
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "power": "slaanesh",
+    "why": "안개 속에서 느카리를 직접 본다.",
+    "source": "제안",
+    "choice_label": "안개 속으로 들어간다"
+  },
+  {
+    "event": "dm-nkari",
+    "choice": 0,
+    "when": "lose",
+    "exposure": "major",
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "power": "slaanesh",
+    "why": "안개 속에서 느카리를 직접 본다.",
+    "source": "제안",
+    "choice_label": "안개 속으로 들어간다"
+  },
+  {
+    "event": "dm-change",
+    "choice": 0,
+    "when": "win",
+    "exposure": "major",
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "power": "tzeentch",
+    "why": "로드 오브 체인지가 불길 속에 현현한다.",
+    "source": "제안",
+    "choice_label": "불꽃 속으로 들어간다"
+  },
+  {
+    "event": "dm-change",
+    "choice": 0,
+    "when": "lose",
+    "exposure": "major",
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "power": "tzeentch",
+    "why": "로드 오브 체인지가 불길 속에 현현한다.",
+    "source": "제안",
+    "choice_label": "불꽃 속으로 들어간다"
+  },
+  {
+    "event": "dm-unclean",
+    "choice": 0,
+    "when": "win",
+    "exposure": "major",
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "power": "nurgle",
+    "why": "역병의 대악마와 대면한다.",
+    "source": "제안",
+    "choice_label": "종을 멈추러 간다"
+  },
+  {
+    "event": "dm-unclean",
+    "choice": 0,
+    "when": "lose",
+    "exposure": "major",
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "power": "nurgle",
+    "why": "역병의 대악마와 대면한다.",
+    "source": "제안",
+    "choice_label": "종을 멈추러 간다"
+  },
+  {
+    "event": "major-nkari-half",
+    "choice": 0,
+    "when": "win",
+    "exposure": "major",
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "power": "slaanesh",
+    "why": "속박이 남아 있어도 대악마를 직접 상대한다.",
+    "source": "제안",
+    "choice_label": "맞선다 (룬이나 마법 무기 없이는 승산이 거의 없다)"
+  },
+  {
+    "event": "major-nkari-half",
+    "choice": 0,
+    "when": "lose",
+    "exposure": "major",
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "power": "slaanesh",
+    "why": "속박이 남아 있어도 대악마를 직접 상대한다.",
+    "source": "제안",
+    "choice_label": "맞선다 (룬이나 마법 무기 없이는 승산이 거의 없다)"
+  },
+  {
+    "event": "major-nkari-free",
+    "choice": 0,
+    "when": "win",
+    "exposure": "major",
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "power": "slaanesh",
+    "why": "완전히 현현한 느카리와 맞선다.",
+    "source": "제안",
+    "choice_label": "맞선다 (룬이나 마법 무기 없이는 승산이 거의 없다)"
+  },
+  {
+    "event": "major-nkari-free",
+    "choice": 0,
+    "when": "lose",
+    "exposure": "major",
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "power": "slaanesh",
+    "why": "완전히 현현한 느카리와 맞선다.",
+    "source": "제안",
+    "choice_label": "맞선다 (룬이나 마법 무기 없이는 승산이 거의 없다)"
+  },
+  {
+    "event": "dm-rift",
+    "choice": 0,
+    "when": "win",
+    "exposure": "moderate",
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "power": "any",
+    "why": "균열에서 서로 다른 신의 악마 무리를 마주한다.",
+    "source": "제안",
+    "choice_label": "막아선다"
+  },
+  {
+    "event": "dm-rift",
+    "choice": 0,
+    "when": "lose",
+    "exposure": "moderate",
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "power": "any",
+    "why": "균열에서 서로 다른 신의 악마 무리를 마주한다.",
+    "source": "제안",
+    "choice_label": "막아선다"
+  },
+  {
+    "event": "u15",
+    "choice": 0,
+    "when": "ok",
+    "exposure": "minor",
+    "test": {
+      "skill": "Endurance",
+      "diff": "challenging"
+    },
+    "power": "slaanesh",
+    "why": "오염된 약병을 빼돌리며 직접 취급한다.",
+    "source": "제안",
+    "choice_label": "압수품 중 값나가는 약병을 빼돌려 구매자에게 판다."
+  }
+]
