@@ -39,7 +39,7 @@ def apply(events):
         return {'label':label,'ok':{'text':text,'fx':fx}}
     def add(e):
         if e['id'] not in by:events.append(e)
-    add(dict(id='angrund-muster-rumour',region='karaz',kind='scenario',first=True,req=['!flag:'+joined,'!flag:done-ep'],title='서쪽으로 간 모집관',bg='event-karaz-gate',text='다위 문지기가 명부를 덮었다. “팔봉산으로 갈 생각인가? 벨레가르 왕의 사절은 제국에 있네. 여긴 수레가 오는 문이지, 맹세를 받는 자리가 아닐세.” 그가 길잡이에게 제국행 짐마차의 휘장을 짚어 보였다.',choices=[choice('제국행 짐마차를 따라간다.','휘장이 달린 수레를 따라 산길을 내려갔다.',{'move':'empire'}),choice('사절이 있는 곳만 듣고 산맥에 머문다.','문지기가 통행표 뒷면에 제국 드워프 조합의 표식을 그려 주었다.',{})]))
+    # (angrund-muster-rumour removed 2026-12-10, user: Karaz Ankor is no longer a starting region, so it could not appear)
     add(dict(id='angrund-envoy',region='empire',kind='scenario',urgent=True,repeat=5,req=['!flag:'+joined,'!flag:done-ep'],title='제국 맥주를 한 잔 더',bg='event-empire-town',text='드워프 석공 조합의 술값을 낯선 다위가 몽땅 치렀다. 안그룬드 클랜의 사절이었다. “벨레가르 아이언해머께 필요한 건 도끼만이 아닐세. 팔봉산 서문 경첩을 누가 만들었나? 자네 할아버지야.” 석공이 잔을 밀었다. “내 애들은 여기서 태어났네. 전사하면 걔들 품삯은 누가 주나?” 사절은 유족 몫을 계약서에 써 넣었다. 그러고는 모험단 쪽으로 깃펜을 돌렸다. “첫 보급 수레를 맡아 주면 그대들도 우리와 같은 깃발 아래 가는 걸세.”',choices=[choice('안그룬드 원정대에 합류해 첫 보급 수레를 맡기로 한다.','석공이 먼저 서명했다. 사절은 모험단의 이름을 명부에 적고 안그룬드의 깃발이 찍힌 통행표를 건넸다. “월드엣지 산길 관문에서 이걸 보이게. 수레는 관문 아래에서 기다릴 걸세.”',{'flag':joined}),choice('이번 행렬은 보내고 제국에 남는다.','석공 둘은 망치를 챙겼고 셋은 다시 일터로 갔다. 사절은 다음 모집 때도 이 조합을 찾겠다고 했다.',{})]))
     by['k01']['text']='제국에서 함께 온 석공이 고삐를 당겼다. 안그룬드 깃발은 벌써 바깥문을 지났는데 마지막 보급 수레는 다리 한가운데였다. 산비탈에서 고블린의 짧은 활이 일제히 들렸다. “빗장 잡아! 저 수레에 서문 경첩이 실렸다!”'
     by['major-ep']['text']='벨레가르 아이언해머가 작전판 위에 제국 드워프 조합의 인수증을 펼쳤다. “저 경첩을 가져온 자들이라면 문 여는 일까지 맡겨도 되겠군.” 지하에서는 퀵의 스케이븐이, 건너편 전당에서는 스카스닉의 나이트 고블린이 자리를 잡았다. 왕의 방패벽이 성문을 치는 동안 모험단은 두 전당 사이의 갱도를 끊어야 한다.'

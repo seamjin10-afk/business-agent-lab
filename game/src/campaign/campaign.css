@@ -346,3 +346,10 @@ select.g1,option.g1{color:#5fd16b}select.g2,option.g2{color:#4fa8ff}select.g3,op
 .cs-talents th{white-space:nowrap;text-align:left;vertical-align:top;padding-right:8px}.cs-talents td{vertical-align:top;font-size:13px}
 .cs-battle{font-size:12px;color:#9fc7a0;margin-top:2px}
 .cs-talents td.cs-tn{white-space:nowrap;font-weight:600;font-size:14px;color:var(--text);padding-right:10px}.cs-talents td.cs-rank{white-space:nowrap;text-align:center;width:52px;color:var(--gold)}
+
+/* the figure in an event card, the enemy illustrations on the fight card (2026-12-10) */
+.card.event .ev-figure{position:absolute;right:6px;bottom:0;max-height:94%;max-width:30%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.7));z-index:2}
+.card.event.has-figure .text{padding-right:31%}
+.card.event .text{position:relative;z-index:1}
+.foe-row{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}.foe-row figure{margin:0;text-align:center;width:96px}
+.foe-row img{width:96px;height:120px;object-fit:contain;background:#16131c;border:1px solid var(--line);border-radius:4px}.foe-row figcaption{font-size:12px;color:var(--muted);margin-top:2px}

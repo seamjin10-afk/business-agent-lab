@@ -8,6 +8,7 @@ function derive(baseId: string, id: string, patch: Record<string, any>) {
   if (!base) throw new Error(`없는 기반 프로필: ${baseId}`);
   const p = JSON.parse(JSON.stringify(base));
   Object.assign(p, patch, { id, stats: { ...p.stats, ...(patch.stats || {}) } });
+  p.baseProfileId ??= base.baseProfileId || baseId;   // its base's portrait on the fight card (2026-12-10)
   p.source = { book: "campaign", note: `${baseId} 기반 임시 수치` };
   D.ENEMY_PROFILES.push(p);
 }

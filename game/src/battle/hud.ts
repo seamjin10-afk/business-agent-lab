@@ -224,6 +224,6 @@ export class Hud {
 }
 
 export const sameAction = (a: RankAction, b: RankAction) =>
-  a.kind === b.kind && a.weaponId === b.weaponId && a.spellId === b.spellId;
+  a.kind === b.kind && a.weaponId === b.weaponId && a.spellId === b.spellId && a.action === b.action && a.techniqueId === b.techniqueId && a.called === b.called;
 
 export const actionName = (k: string) => D.ACTION_NAMES[k] || k;

@@ -1,7 +1,7 @@
 // Campaign screens (DOM): title, company creation, the event loop, party, shop,
 // battle hand-off and endings. All rules live in engine.ts; this file only shows them.
 import Phaser from "phaser";
-import { E, I18N } from "../rules/engine.js";
+import { E, I18N, D, P } from "../rules/engine.js";
 import { rules as R, ownedItems } from "../rules/builder.js";
 import { BattleScene, runExternalBattle, currentExternal, forgetScene } from "../battle/BattleScene";
 import * as G from "./engine";
@@ -20,6 +20,9 @@ const esc = (s: unknown) => String(I18N.koAbbr(s)).replace(/[&<>"']/g, (c: strin
 
 const ART = import.meta.glob("../../../docs/art/*.{webp,png,jpg}", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const art = (file: string) => ART[`../../../docs/art/${file}`];
+// the workshop's enemy illustrations (docs/art/combatants), shown on the fight card (2026-12-10)
+const COMBATANTS = import.meta.glob("../../../docs/art/combatants/*-thumb.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const enemyThumb = (id: string) => { const p = D.ENEMY_PROFILES.find((x: any) => x.id === id), c = p && P.combatPortrait(p); return c?.thumb ? COMBATANTS[`../../../docs/art/combatants/${String(c.thumb).split("/").pop()}`] || "" : ""; };
 const BG = import.meta.glob("../assets/bg/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const UI_ART = import.meta.glob("../assets/ui/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const uiArt = (name: string) => UI_ART[`../assets/ui/${name}.webp`] || "";
@@ -416,7 +419,7 @@ function stageView() {
   if (moveTo) return `<div class="card">${notes}<h2>${esc(v.title)}</h2><p>${esc(v.text)}</p>${mapBoard(moveTo)}
     <div class="choices" style="margin-top:10px">${v.choices.map(c => `<button class="choice" data-act="choose-${c.i}"><span>${esc(c.label)}</span></button>`).join("")}</div></div>`;
   const minor = G.weightOf(step) === "minor";
-  return `<div class="card event ${minor ? "minor" : "major"}"><div class="bg ${bg ? "" : "none"}" style="background-image:url('${bg}')"></div>
+  return `<div class="card event ${minor ? "minor" : "major"}${v.figure && art(v.figure) ? " has-figure" : ""}"><div class="bg ${bg ? "" : "none"}" style="background-image:url('${bg}')"></div>${v.figure && art(v.figure) ? `<img class="ev-figure" src="${art(v.figure)}" alt="">` : ""}
     <div class="text"><div class="kind">${minor ? "작은 일" : KIND_KO[v.kind] || "큰 선택"}</div><h2>${esc(v.title)}</h2><p>${esc(v.text)}</p>
     ${minor ? `<div class="meter countdown" id="minor-bar" title="시간이 지나면 흘려보낸다"><i style="width:${Math.max(0, ui.clock.wait / MINOR_MS * 100)}%"></i></div>` : ""}
     ${v.id === "black-market" ? marketPanel() : ""}
@@ -518,6 +521,7 @@ function fightView(f: G.FightRequest) {
   return `<div class="card">
     <div class="kind muted">전투</div><h2>${esc(f.label)}</h2>
     <p>적: ${esc(names)}${f.doomTier ? ` <span class="muted">(파멸 ${f.doomTier}단계 · 적 강화)</span>` : ""}</p>
+    ${(() => { const seen = [...new Set(f.enemies)].map(id => ({ id, src: enemyThumb(id) })).filter(x => x.src); return seen.length ? `<div class="foe-row">${seen.map(x => `<figure><img src="${x.src}" alt=""><figcaption>${esc(G.enemyName(x.id))}</figcaption></figure>`).join("")}</div>` : ""; })()}
     ${f.note ? `<p><b>${esc(f.note)}</b></p>` : ""}
     ${f.hold ? `<p>목표: <b>${f.hold}라운드 버티기</b> (적을 다 쓰러뜨려도 이긴다)</p>` : ""}
     ${f.solo ? `<p class="muted">${esc(f.solo)}</p>` : ""}

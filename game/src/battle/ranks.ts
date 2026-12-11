@@ -21,6 +21,8 @@ export interface RankAction {
   /** engine action for an active skill (technique, disarm, breath, …) */
   action?: string;
   techniqueId?: string;
+  /** a called shot (user 2026-12-10): "head" (with a Pummel weapon: a stun attempt) or "weak" (the least armoured spot) */
+  called?: "head" | "weak";
   /** ranks the user may stand in */
   from: number[];
   /** enemy ranks it can reach (empty for self/ally actions) */
@@ -34,6 +36,8 @@ export interface Formation {
   guard: Record<string, string>;
   /** a Shieldsman push waiting for the player's yes/no */
   pendingPush?: { attacker: string; target: string } | null;
+  /** actor id → round of its last breath (user 2026-12-10: a dragon breathes every second round, else it fights in melee) */
+  breathAt?: Record<string, number>;
 }
 
 const ALL = [1, 2, 3, 4];
@@ -145,7 +149,15 @@ export function actionsFor(b: any, f: Formation, a: any): RankAction[] {
     if (seen.has(key)) continue;
     seen.add(key);
     if (w.ranged && w.loaded === false) out.push({ kind: "reload", label: `재장전 · ${w.name}`, weaponId: w.id, from: ALL, to: [] });
-    else out.push({ kind: "attack", label: `${w.name} · ${r.label}`, weaponId: w.id, from: r.from, to: r.to });
+    else {
+      out.push({ kind: "attack", label: `${w.name} · ${r.label}`, weaponId: w.id, from: r.from, to: r.to });
+      // called shots (engine: −2 SL, none for Deadeye Shot or a Pummel head strike with Strike to Stun): the head — a stun
+      // attempt with a Pummel weapon, so Strike to Stun and Iron Jaw come into play — or the target's weakest armour
+      if (!/맨손|unarmed/i.test(w.name) && !w.natural && (w.ranged || w === bestMelee(a))) {
+        out.push({ kind: "attack", called: "head", label: `${w.name} · ${!w.ranged && w.qualities?.Pummel ? "기절시키기 (머리)" : "머리 노리기"}`, weaponId: w.id, from: r.from, to: r.to });
+        if (!w.ranged) out.push({ kind: "attack", called: "weak", label: `${w.name} · 빈틈 노리기`, weaponId: w.id, from: r.from, to: r.to });
+      }
+    }
   }
   for (const sp of a.spells || []) {
     if (isPushSpell(sp)) { // AoE around the caster: reaches the enemy front from ranks 1-2
@@ -188,6 +200,15 @@ function cannotShoot(a: any, w: any): boolean {
 }
 
 /** Enemy ids this action can hit right now (rank of the user and of the targets checked). */
+/** The melee weapon a fighter leads with (highest damage, bare hands last). */
+function bestMelee(a: any) {
+  return [...a.weapons].filter((w: any) => !w.ranged && !w.freeOnly && !w.dropped && !/맨손|unarmed/i.test(w.name)).sort((x: any, y: any) => (y.damage ?? 0) - (x.damage ?? 0))[0];
+}
+/** The hit location with the least armour on a target (head first on a tie). */
+function weakSpot(t: any): string {
+  const locs = ["head", "body", "leftArm", "rightArm", "leftLeg", "rightLeg"], ap = (l: string) => t.armour?.[l] ?? 0;
+  return locs.reduce((best, l) => (ap(l) < ap(best) ? l : best), "head");
+}
 /** Furious Assault is open right after a melee hit while momentum (or the move) and the extra attack are left. */
 const furiousOpen = (b: any, a: any) => !!a.furiousAvailable && !a.furiousUsed && !a.extraAttackUsed && (a.advantage > 0 || !a.moveUsed) && C.active(actor(b, a.furiousAvailable));
 export function legalTargets(b: any, f: Formation, a: any, act: RankAction): string[] {
@@ -200,6 +221,8 @@ export function legalTargets(b: any, f: Formation, a: any, act: RankAction): str
 export function usable(b: any, f: Formation, a: any, act: RankAction): boolean {
   if (act.kind === "skill" && act.action === "furious") return furiousOpen(b, a);   // after the action, not instead of it
   if (a.actionUsed || !overlaps(ranksOf(f, a.id), act.from)) return false;
+  // a breath weapon needs a round to fill again: once in two rounds (user 2026-12-10)
+  if (act.kind === "skill" && act.action === "breath" && f.breathAt?.[a.id] !== undefined && b.round - f.breathAt[a.id] < 2) return false;
   // bite and tail are extra attacks: they need momentum and an unused extra attack (engine rule)
   if (act.kind === "skill" && (act.action === "bite" || act.action === "tail") && (!a.advantage || a.extraAttackUsed)) return false;
   if ((act.kind === "cast" || act.kind === "channel") && !canCastNow(a, act.spellId)) return false;
@@ -356,10 +379,11 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
     if (act.kind === "attack") {
       // Dual Wielder (4e): a hit with the main weapon lets the second one strike too (engine option dual; bare hands do not count)
       const off = !w?.ranged && (C.talent(a, "Dual Wielder") || C.rune(a, 6, w)) ? a.weapons.find((x: any) => x.id !== w?.id && !x.ranged && !x.dropped && !x.broken && !x.natural && !/맨손|unarmed/i.test(String(x.name) + String(x.id))) : null;
-      result = C.perform(b, a.id, C.fastShotPhase(b, a) ? "fast-shot" : "attack", { target: t.id, weaponId: act.weaponId, fortuneAdvantage: opts.fortune, ...(off && !a.extraAttackUsed ? { dual: true, offhandId: off.id } : {}) });
+      const called = act.called === "weak" ? weakSpot(t) : act.called;
+      result = C.perform(b, a.id, C.fastShotPhase(b, a) ? "fast-shot" : "attack", { target: t.id, weaponId: act.weaponId, fortuneAdvantage: opts.fortune, ...(called ? { called } : {}), ...(off && !a.extraAttackUsed && !called ? { dual: true, offhandId: off.id } : {}) });
     }
     else if (act.kind === "charge") result = C.perform(b, a.id, "charge", { target: t.id, weaponId: act.weaponId, fortuneAdvantage: opts.fortune });
-    else if (act.kind === "skill") result = C.perform(b, a.id, act.action, { target: t.id, weaponId: act.weaponId, techniqueId: act.techniqueId, fortuneAdvantage: opts.fortune });
+    else if (act.kind === "skill") { result = C.perform(b, a.id, act.action, { target: t.id, weaponId: act.weaponId, techniqueId: act.techniqueId, fortuneAdvantage: opts.fortune }); if (act.action === "breath") (f.breathAt ||= {})[a.id] = b.round; }
     else C.perform(b, a.id, "cast", { target: t.id, spellId: act.spellId, fortuneAdvantage: opts.fortune });
   } catch (e) {
     restore(); unshield();
@@ -399,6 +423,8 @@ export function aiChoose(b: any, f: Formation, a: any, opts: { noSkills?: boolea
       if (act.kind === "skill") score += 1; // use special moves when they reach
       // 4th edition Feint, Beat Blade and Disarm deal no damage (user 2026-12-10: talents follow 4e): use each only when it pays
       if (act.action === "furious") score += 3;   // a free extra blow
+      if (act.called === "head") { const pummelStun = !w?.ranged && w?.qualities?.Pummel; if (!pummelStun && !(w?.ranged && C.talent(a, "Deadeye Shot"))) continue; score += pummelStun ? (C.talent(a, "Strike to Stun") ? 3 : 1) - (t.conditions?.Stunned ? 3 : 0) : 0.5; }
+      if (act.called === "weak") { const aps = ["head", "body", "leftArm", "rightArm", "leftLeg", "rightLeg"].map(l => t.armour?.[l] ?? 0); if (Math.max(...aps) - Math.min(...aps) < 3) continue; score += (Math.max(...aps) - Math.min(...aps)) / 3 - 1; }
       if (act.action === "feint") { if (a.feintOn?.target === id) continue; score -= 1; }
       if (act.action === "beat") { if (!t.advantage) continue; score -= 2; }
       if (act.action === "disarm") { const tw = t.weapons?.[t.weaponIndex ?? 0]; if (!tw || tw.dropped || tw.natural || tw.ranged || /unarmed|맨손/i.test(String(tw.id) + tw.name)) continue; score += 1; }

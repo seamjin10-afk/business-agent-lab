@@ -109,6 +109,7 @@ export interface ChoiceDef {
 
 export interface EventDef {
   variants?: { req: Req; text: string }[];
+  figure?: string;         // a figure standing in the card (docs/art file), e.g. the runelord at the forge (2026-12-10)
   addenda?: { req: Req; text: string }[];   // every matching line is added after the (variant) text: earlier choices remembered in one sentence each
   id: string;
   kind: "main" | "scenario" | "common" | "payoff" | "grudge" | "doom" | "major" | "system";
@@ -134,7 +135,7 @@ export interface EventDef {
 export type Req = string | Req[] | { any: Req[] };
 
 export interface ChoiceView { i: number; label: string; locked?: string; align?: Align; check?: string; hints: string[] }
-export interface EventView { id: string; kind: string; title: string; text: string; bg?: string; choices: ChoiceView[] }
+export interface EventView { id: string; kind: string; title: string; text: string; bg?: string; figure?: string; choices: ChoiceView[] }
 
 export interface Roll { who: string; label: string; target: number; roll: number; ok: boolean; sl: number }
 
@@ -823,7 +824,7 @@ const fill = (run: Run, t: string) => t.replace(/\{who:([\w-]+)\}/g, (_, id) => 
 export function view(run: Run, ev: EventDef): EventView {
   if (ev.id === "black-market" && run.market?.turn !== run.turn) stockMarket(run);
   return {
-    id: ev.id, kind: ev.kind, title: ev.title, text: fill(run, [ev.variants?.find(v => test(run, v.req))?.text ?? ev.text, ...(ev.addenda ?? []).filter(a => test(run, a.req)).map(a => a.text)].join(" ")), bg: ev.bg,
+    id: ev.id, kind: ev.kind, title: ev.title, text: fill(run, [ev.variants?.find(v => test(run, v.req))?.text ?? ev.text, ...(ev.addenda ?? []).filter(a => test(run, a.req)).map(a => a.text)].join(" ")), bg: ev.bg, figure: ev.figure,
     choices: ev.choices.map((c, i) => {
       const v: ChoiceView = { i, label: fill(run, c.label), hints: [] };
       if (c.req && !test(run, c.req)) v.locked = lockReason(run, c.req);

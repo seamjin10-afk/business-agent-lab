@@ -668,7 +668,8 @@
             "fx": {
               "fight": {
                 "enemies": [
-                  "great-unclean-one"
+                  "great-unclean-one",
+                  "plaguebearer"
                 ],
                 "label": "대악마",
                 "win": {
@@ -815,7 +816,8 @@
           }
         }
       ],
-      "bg": "event-karaz-hall"
+      "bg": "event-karaz-hall",
+      "figure": "kragg-forge.png"
     },
     {
       "id": "gromril-03",
@@ -1137,7 +1139,8 @@
             }
           }
         }
-      ]
+      ],
+      "figure": "kragg-forge.png"
     },
     {
       "id": "career-ironbreaker",
@@ -1247,7 +1250,8 @@
             "fx": {}
           }
         }
-      ]
+      ],
+      "figure": "kragg-forge.png"
     },
     {
       "id": "career-thane",
@@ -6347,37 +6351,6 @@
           "align": "C",
           "ok": {
             "text": "시험장의 굉음이 등 뒤에서 멀어진다.",
-            "fx": {}
-          }
-        }
-      ]
-    },
-    {
-      "id": "angrund-muster-rumour",
-      "region": "karaz",
-      "kind": "scenario",
-      "first": true,
-      "req": [
-        "!flag:angrund-enlisted",
-        "!flag:done-ep"
-      ],
-      "title": "서쪽으로 간 모집관",
-      "bg": "event-karaz-gate",
-      "text": "다위 문지기가 명부를 덮었다. “카라크 여덟 봉우리로 갈 생각인가? 벨레가르 왕의 사절은 제국에 있네. 여긴 수레가 오는 문이지, 맹세를 받는 자리가 아닐세.” 그가 길잡이에게 제국행 짐마차의 휘장을 짚어 보였다.",
-      "choices": [
-        {
-          "label": "제국행 짐마차를 따라간다.",
-          "ok": {
-            "text": "휘장이 달린 수레를 따라 산길을 내려갔다.",
-            "fx": {
-              "move": "empire"
-            }
-          }
-        },
-        {
-          "label": "사절이 있는 곳만 듣고 산맥에 머문다.",
-          "ok": {
-            "text": "문지기가 통행표 뒷면에 제국 드워프 조합의 표식을 그려 주었다.",
             "fx": {}
           }
         }
