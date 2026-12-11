@@ -96,7 +96,7 @@ export interface FightDef {
 
 export interface Result { text?: string; fx?: Fx }
 
-export interface Check { stat?: string; skill?: string; diff?: string; who?: "best" | "hero"; alt?: { req: Req; diff: string } }
+export interface Check { stat?: string; skill?: string; diff?: string; who?: "best" | "hero" | "mutant"; alt?: { req: Req; diff: string } }
 
 export interface ChoiceDef {
   stance?: "elf" | "dwarf" | "patron";
@@ -472,6 +472,7 @@ function value(run: Run, key: string): number | null {
     case "align": return run.align[sub as keyof Align] ?? null;
     case "main": return run.main?.[sub] ?? 0;
     case "bond": return run.companions?.[sub]?.bond ?? 0;
+    case "mutants": return run.members.filter(m => !m.support && visibleMutations(m.state).length).length;   // members with a visible mutation
     default: return null;
   }
 }
@@ -506,7 +507,8 @@ export function test(run: Run, req: Req | undefined): boolean {
       case "met": ok = !!run.companions?.[sub]; break;
       case "recruit": ok = canRecruit(run, sub); break;
       case "canbecome": ok = !!careerCandidate(run, sub); break;                           // someone can take up this career
-      case "dragontamer": ok = !!dragonTamer(run); break;                                   // a Drakemaster without a dragon                                    // formal join offer (bond + no elf slips)
+      case "dragontamer": ok = !!dragonTamer(run); break;
+      case "mutant": ok = sub === "hero" ? visibleMutations(hero(run)?.state ?? {}).length > 0 : sub ? concealOf(mutant(run)) === sub : !!mutant(run); break;   // mutant · mutant:hero · mutant:hard|none (how well it hides)                                   // a Drakemaster without a dragon                                    // formal join offer (bond + no elf slips)
       default: throw Error(`알 수 없는 조건: ${req}`);
     }
   }
@@ -821,6 +823,8 @@ function makeOffer(run: Run, race: Race) {
 /** "{who:careerId}" in an event's text names the member who would take up that career. */
 const fill = (run: Run, t: string) => t.replace(/\{who:([\w-]+)\}/g, (_, id) => { const m = careerCandidate(run, id); return m ? nameOf(m) : "단원"; })
   .replace(/\{tamer\}/g, () => { const m = dragonTamer(run); return m ? nameOf(m) : "드레이크마스터"; })
+  .replace(/\{mutant\}/g, () => { const m = mutant(run); return m ? nameOf(m) : "단원"; })
+  .replace(/\{mutation\}/g, () => { const m = mutant(run); const v = m ? visibleMutations(m.state) : []; return v.length ? v[v.length - 1].name_ko : "변이"; })
   .replace(/\{nextTitle\}/g, () => config.titles.names[Math.min(config.titles.maxStep, (run.title ?? 0) + 1)]);
 
 export function view(run: Run, ev: EventDef): EventView {
@@ -862,6 +866,7 @@ export function lockReason(run: Run, req: Req): string {
     if (m && m[1] === "rep") return [`${RACE_NAME[m[2] as Race] ?? m[2]} 평판 ${need(m[4])} 필요 · 지금 ${run.rep[m[2] as Race] ?? 0}`];
     if (m && m[1] === "bond" && run.companions?.[m[2]]) return [`${(COMP as any).companions[m[2]]?.name ?? m[2]}의 호감도 ${need(m[4])} 필요 · 지금 ${Math.floor(run.companions[m[2]].bond)}`];
     if (m && m[1] === "fame") return [`명성 ${config.fame.levels[need(m[4])]?.name ?? need(m[4])} 필요`];
+    if (r.trim() === "!mutant:none") return [`${mutant(run) ? nameOf(mutant(run)!) : "단원"}의 변이는 가릴 수 없다`];
     const w = r.trim().match(/^(with|joined):([\w-]+)$/);
     if (w && run.companions?.[w[2]]) return [`${(COMP as any).companions[w[2]]?.name ?? w[2]}이(가) ${w[1] === "joined" ? "정식 동료여야" : "함께 있어야"} 한다`];
     return ["조건 부족"];
@@ -1302,9 +1307,29 @@ function corruptionTest(run: Run, c: Check): string[] {
 // ---------------------------------------------------------------- corruption and mutation
 // GPT "OWC_Mutation_Rules" (2026-12-11), WFRP 4e: exposure → Corruption points → over the limit, an Endurance test →
 // a mutation. docs/story/gpt_mutation/result/procedure.md, config.mutation, data/mutations.json.
-export interface MutationDef { id: string; table: string; ranges: Record<string, number[]>; name_ko: string; name_en: string; text_ko: string; visible: boolean; effects: any[]; battle: string }
+export interface MutationDef { id: string; table: string; ranges: Record<string, number[]>; name_ko: string; name_en: string; text_ko: string; visible: boolean; effects: any[]; battle: string; conceal?: "clothes" | "hard" | "none" }
 const MUTATIONS: MutationDef[] = MUT as any;
 export const mutationDef = (id: string) => MUTATIONS.find(x => x.id === id);
+/** Mutations others can see (a beast head counts as its parent row). */
+export const visibleMutations = (s: any): MutationDef[] => (s.mutations || []).map((x: any) => mutationDef(x.id)).filter((d: MutationDef | undefined): d is MutationDef => !!d?.visible);
+/**
+ * The member a watcher would notice: the most visible mutations, the newest first on a tie.
+ * Support members stay back with the baggage and are not looked at.
+ */
+export function mutant(run: Run): Member | null {
+  let best: Member | null = null, bestN = 0, bestT = -1;
+  for (const m of run.members.filter(x => !x.support)) {
+    const n = visibleMutations(m.state).length; if (!n) continue;
+    const t = Math.max(...(m.state.mutations || []).map((x: any) => x.turn ?? 0));
+    if (n > bestN || (n === bestN && t > bestT)) { best = m; bestN = n; bestT = t; }
+  }
+  return best;
+}
+/** "clothes" (a cloak hides it, the default), "hard" (only with care) or "none" (cannot be hidden): the hardest of the member's. */
+function concealOf(m: Member | null): "clothes" | "hard" | "none" {
+  const all = m ? visibleMutations(m.state).map(d => d.conceal || "clothes") : [];
+  return all.includes("none") ? "none" : all.includes("hard") ? "hard" : "clothes";
+}
 const pureSoul = (s: any) => (s.boughtTalents?.["Pure Soul"] || 0) + ((E.selectedTalents(s) as string[]).includes("Pure Soul") ? 1 : 0);
 const bonusOf = (s: any, k: string) => Math.floor(totalStat(s, k) / 10);
 /** The Corruption a character can carry before it may change them: Toughness Bonus + Willpower Bonus + Pure Soul. */
@@ -1342,7 +1367,7 @@ function corruptionLimit(run: Run, m: Member, power: string): string[] {
 }
 
 /** Rolls one mutation on the expanded tables (the power's column, else "any"): physical by species, then mental. */
-function gainMutation(run: Run, m: Member, power: string): string {
+export function gainMutation(run: Run, m: Member, power: string): string {
   const K = (config as any).mutation, s = m.state, col = ["khorne", "nurgle", "slaanesh", "tzeentch"].includes(power) ? power : "any";
   const physical = d100(run) <= (K.physicalPercent[s.species] ?? 50), table = physical ? "eis-physical" : "eis-mental";
   const pick = (t: string, column: string, roll: number) => MUTATIONS.find(x => x.table === t && (x.ranges[column] ?? x.ranges.any) && roll >= (x.ranges[column] ?? x.ranges.any)[0] && roll <= (x.ranges[column] ?? x.ranges.any)[1]);
@@ -1359,6 +1384,11 @@ function gainMutation(run: Run, m: Member, power: string): string {
   for (const e of mutationDef(rec.extra || "")?.effects ?? []) if (e.talent && !(s.boughtTalents?.[e.talent])) s.boughtTalents = { ...(s.boughtTalents || {}), [e.talent]: 1 };
   s.mutations = [...(s.mutations || []), rec];
   recomputeMutations(s);
+  if (def.visible) {   // the companions travelling with us see it: their reaction events (mr-<id>) wait on these flags
+    run.flags["mutation-serial"] = (run.flags["mutation-serial"] || 0) + 1;
+    for (const c of run.members) if (c.companion && c !== m) run.flags[`mutreact-${c.companion}`] = 1;
+    if (m.companion) run.flags[`mutself-${m.companion}`] = 1;
+  }
   return def.name_ko + (rec.extra ? ` (${mutationDef(rec.extra)?.name_ko})` : "");
 }
 
@@ -1396,7 +1426,7 @@ function rollCheck(run: Run, c: Check): Roll {
   if (c.alt && test(run, c.alt.req)) c = { ...c, diff: c.alt.diff, alt: undefined };   // eased (or hardened) by an earlier record
   const mod = config.checks[c.diff || "average"];
   if (mod == null) throw Error(`없는 난이도: ${c.diff}`);
-  const cands = c.who === "hero" ? [hero(run)] : run.members;
+  const cands = c.who === "hero" ? [hero(run)] : c.who === "mutant" ? [mutant(run) ?? hero(run)] : run.members;
   let best = cands[0], bestV = -1;
   for (const m of cands) {
     const v = c.stat ? totalStat(m.state, c.stat) : skillValue(m.state, c.skill!);
@@ -1517,7 +1547,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   if (fx.learnRune) chips.push(learnLostRune(run, fx.learnRune === "engineering" ? "engineering" : "lore"));
   if (fx.bless) { const s = hero(run).state; s.blessed = [...(s.blessed || []).filter((b: any) => b.key !== fx.bless!.key), fx.bless]; chips.push(`지그마의 축복 · ${fx.bless.name} (마법 무기)`); }
   for (const x of [fx.companion ?? []].flat()) chips.push(...companionStep(run, x.id, x.do));
-  for (const b of [fx.bond ?? []].flat()) chips.push(...bondChange(run, b.id, b.n, b.key, b.why));
+  for (const b of [fx.bond ?? []].flat()) chips.push(...bondChange(run, b.id, b.n, b.key.replace("#mut", String(run.flags["mutation-serial"] || 0)), b.why));   // "#mut": once per mutation seen
   if (fx.bond) joinOffers(run);
   if (fx.barding) {
     const s = hero(run).state;

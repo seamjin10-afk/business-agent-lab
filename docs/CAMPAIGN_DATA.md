@@ -660,3 +660,24 @@ d100 ≤ 목표값이면 성공. 01–05는 항상 성공, 96–00은 항상 실
   - Shaky Morale의 구간.
   - 속죄로 오염이 얼마나 주는지.
   - 주인공 타락 뒤의 승계.
+
+## 변이 발각 · 동료 반응 (2026-12-11, 사용자 지시 — 틀은 Claude, 문장은 GPT 대기)
+
+- **자료**: `scripts/mutation/reactions.json`(19개 사건, `draft: true`). `mutation_exposure.py`가 events.json에 통째로 넣는다(같은 id는 교체). GPT 지시문 `docs/story/gpt_mutation_react/`.
+- **눈에 띄는 단원** `mutant(run)`: 지원 인원을 뺀 단원 중 드러난 변이(`visible`)가 가장 많은 사람, 같으면 최근에 얻은 사람.
+  - 문장 자리표시 `{mutant}` · `{mutation}`.
+  - 판정 `who: "mutant"`(그 단원이 굴린다).
+  - 조건 `mutant` · `mutant:hero` · `mutant:hard|none`(가장 가리기 힘든 정도) · 값 `mutants`.
+- **가리기**: 변이에 `conceal` = clothes(기본) / hard / none.
+  - hard면 은신 판정이 힘듦으로 바뀐다(`alt`).
+  - none이면 「가리고 지나간다」가 잠긴다.
+  - 값은 GPT가 채울 예정이다.
+- **지역 발각**(보통 등급, 가중치 2, 8턴 반복):
+  - 제국: 성문의 사제 · 마녀사냥꾼(실패 · 칼을 뽑으면 「마녀사냥꾼 일행」과 전투. 지금은 일반 인간 · 폭력배 프로필).
+  - 카라즈: 길목의 레인저(드워프 평판 20 이상이면 보증인).
+  - 울쑤안: 호에스의 눈 · 소드마스터.
+  - 들키면 그 종족 평판이 떨어지고 `mutant-known-<종족>`이 남는다. 자진 신고에 성공하면 평판이 조금만 떨어지고 `mutant-confessed-<종족>`이 남는다.
+- **동료 반응**(urgent):
+  - 함께 있는 동료는 다른 단원에게 드러난 변이가 새로 생기면 `mr-<id>`를 겪는다(`mutreact-<id>` 기록).
+  - 동료 자신에게 드러난 변이가 생기면 `ms-<id>`를 겪는다(`mutself-<id>`).
+  - 호감도 key의 `#mut`은 변이 일련번호(`mutation-serial`)로 바뀐다. 변이마다 한 번씩 반영된다.
