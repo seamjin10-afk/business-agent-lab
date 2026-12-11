@@ -171,5 +171,8 @@ for (const [a, row] of Object.entries<any>(D.exchanges)) for (const [b, list] of
 const TE = JSON.parse(readFileSync(new URL("../src/campaign/data/text-edits.json", import.meta.url), "utf8"));
 const keys = new Set(rows.map(r => r.k));
 const applied = Object.fromEntries(Object.entries<string>(TE.edits || {}).filter(([k]) => keys.has(k)));
-writeFileSync(process.argv[2], JSON.stringify({ cards: Object.values(cards).sort((x, y) => x.order - y.order), rows, applied, appliedAt: Date.now() }));
+// GPT's style rewrite still under the user's review (docs/story/gpt_style_rewrite/gpt_proposals.json): shown as proposals
+let gpt: Record<string, string> = {}, gptCandidates: string[] = [];
+try { const G = JSON.parse(readFileSync(new URL("../../docs/story/gpt_style_rewrite/gpt_proposals.json", import.meta.url), "utf8")); gpt = Object.fromEntries(Object.entries<string>(G.gpt).filter(([k]) => keys.has(k) && !(k in applied))); gptCandidates = G.candidates || []; } catch { /* none yet */ }
+writeFileSync(process.argv[2], JSON.stringify({ cards: Object.values(cards).sort((x, y) => x.order - y.order), rows, applied, appliedAt: TE.appliedAt ?? Date.now(), gpt, gptCandidates }));
 console.log(rows.length, "texts ·", Object.keys(cards).length, "cards · after-lines on events:", rows.filter(r => r.sec === "after" && !r.c.startsWith("orphan")).length, "· orphans:", Object.keys(cards).filter(c => c.startsWith("orphan")));

@@ -69,6 +69,12 @@ textarea{width:100%;resize:vertical;min-height:40px;font:16px/1.6 "Gowun Batang"
 .meta .was{flex:1 1 100%}
 .meta .was::before{content:"원문: ";font-weight:600}
 .meta .warn{color:var(--edit)}
+.who{font-size:11px;border-radius:4px;padding:0 6px;font-weight:600}
+.who.gpt{background:light-dark(#e3ecfa,#1d2a40);color:light-dark(#2b4f8a,#9cc0ff)}
+.who.me{background:var(--editbg);color:var(--edit)}
+.f.g:not(.mod) label{color:light-dark(#2b4f8a,#9cc0ff)}
+.cand{font-size:11px;border:1px solid var(--edit);color:var(--edit);border-radius:4px;padding:0 6px}
+.gptbox{color:light-dark(#2b4f8a,#9cc0ff);font-weight:600}
 .note{grid-column:2;font-size:12px;color:var(--soft);margin-top:-2px}
 .undo{font:500 12px "IBM Plex Sans KR",sans-serif;border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;min-height:30px}
 .undo:hover{border-color:var(--edit);color:var(--edit)}
@@ -94,6 +100,7 @@ textarea{width:100%;resize:vertical;min-height:40px;font:16px/1.6 "Gowun Batang"
       <div class="tabs" id="tabs"></div>
       <label class="check"><input type="checkbox" id="onlyAfter"> 사건 뒤 대사가 있는 사건만</label>
       <label class="check"><input type="checkbox" id="onlyMine"> 고친 것만 보기</label>
+      <label class="check gptbox"><input type="checkbox" id="gptOnly"> GPT가 바꾼 문장만 <small id="nGpt"></small></label>
       <div class="help">
         <code>{mutant}</code> <code>{relicBearer}</code> 처럼 중괄호로 된 자리는 게임이 이름을 넣는 곳입니다. 지우지 마세요.<br>
         초록 꼬리표는 그 선택이 게임에서 바꾸는 것입니다. 문장만 고칠 수 있고 효과는 그대로입니다.
@@ -114,7 +121,7 @@ const FILTERS = [
   ["대형 퀘스트", c => c.sub.startsWith("대형")], ["이야기 · 동료", c => c.sub.startsWith("이야기")], ["일반 사건", c => /^(일반|보상|파멸|원한)/.test(c.sub)],
   ["동료 대화", c => c.g === "동료 대화"], ["결말", c => c.g === "결말"],
 ];
-const st = { cards: [], rows: [], byCard: new Map(), edits: {}, applied: {}, appliedAt: 0, saved: {}, filter: "모두", q: "", only: false, after: false, page: 0, db: null, local: false };
+const st = { cards: [], rows: [], byCard: new Map(), edits: {}, applied: {}, appliedAt: 0, saved: {}, gpt: {}, cand: new Set(), gptOnly: false, mine: new Set(), filter: "모두", q: "", only: false, after: false, page: 0, db: null, local: false };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return "t" + (h >>> 0).toString(36) + s.length.toString(36); };
@@ -123,7 +130,7 @@ const status = (msg, warn) => { const el = $("status"); el.textContent = msg; el
 const rowOf = k => st.rowBy?.get(k);
 const current = r => r.k in st.edits ? st.edits[r.k] : r.s;
 function merge() {
-  const e = { ...st.applied };
+  const e = { ...st.applied, ...st.gpt };   // GPT's proposals stand until the user saves something newer over them
   for (const [k, x] of Object.entries(st.saved)) if ((x.at || 0) > st.appliedAt) e[k] = x.text;
   for (const k of Object.keys(e)) { const r = st.rowBy?.get(k); if (!r || e[k] === r.s) delete e[k]; }   // back to the original = no edit
   st.edits = e;
@@ -136,6 +143,7 @@ function visible() {
     if (!pick(c)) return false;
     if (st.only && !rs.some(r => r.k in st.edits)) return false;
     if (st.after && !rs.some(r => r.sec === "after")) return false;
+    if (st.gptOnly && !rs.some(r => r.k in st.gpt)) return false;
     return !q || c.c.toLowerCase().includes(q) || c.t.toLowerCase().includes(q) || rs.some(r => current(r).toLowerCase().includes(q));
   });
 }
@@ -143,17 +151,20 @@ function renderTabs() {
   $("tabs").innerHTML = FILTERS.map(([name, f], i) => `${i === 1 ? "<h3>본편</h3>" : i === 4 ? "<h3>그 밖의 사건</h3>" : i === 7 ? "<h3>사건 밖</h3>" : ""}<button class="tab" data-g="${esc(name)}" aria-pressed="${st.filter === name}">${esc(name.replace(/^본편 · /, ""))} <small>${st.cards.filter(f).length}</small></button>`).join("");
 }
 function field(r) {
-  const mod = r.k in st.edits, val = current(r), lost = tokens(r.s) !== tokens(val);
-  return `<div class="f${mod ? " mod" : ""}" data-k="${esc(r.k)}"><label for="${hash(r.k)}">${esc(/^선택지 \d+$/.test(r.f) ? "고르는 문구" : r.f.replace(/^선택지 \d+ · /, ""))}</label>
+  if (st.gptOnly && !(r.k in st.gpt)) return "";
+  const mod = r.k in st.edits, val = current(r), lost = tokens(r.s) !== tokens(val), g = st.gpt[r.k];
+  const who = st.mine.has(r.k) ? `<span class="who me">내가 쓴 문장</span>` : g && val === g ? `<span class="who gpt">GPT 수정</span>` : g ? `<span class="who me">GPT 수정을 내가 고침</span>` : "";
+  return `<div class="f${mod ? " mod" : ""}${g ? " g" : ""}" data-k="${esc(r.k)}"><label for="${hash(r.k)}">${esc(/^선택지 \d+$/.test(r.f) ? "고르는 문구" : r.f.replace(/^선택지 \d+ · /, ""))}</label>
     <textarea id="${hash(r.k)}" rows="1">${esc(val)}</textarea>
     ${r.note ? `<div class="note">${esc(r.note)}</div>` : ""}
-    ${mod ? `<div class="meta"><span class="was">${esc(r.s)}</span>${lost ? `<span class="warn">중괄호 자리표시가 원문과 다릅니다: ${esc(tokens(r.s) || "없음")}</span>` : ""}<button class="undo" data-undo="${esc(r.k)}">원문으로 되돌리기</button></div>` : ""}</div>`;
+    ${mod || g ? `<div class="meta">${who}<span class="was">${esc(r.s)}</span>${lost ? `<span class="warn">중괄호 자리표시가 원문과 다릅니다: ${esc(tokens(r.s) || "없음")}</span>` : ""}${mod ? `<button class="undo" data-undo="${esc(r.k)}">원문으로 되돌리기</button>` : ""}${g && val !== g ? `<button class="undo" data-gpt="${esc(r.k)}">GPT 문장으로</button>` : ""}</div>` : ""}</div>`;
 }
 const fxl = (title, list) => list?.length ? `<div class="fxl"><em>${esc(title)}</em>${list.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : "";
 function cardHtml(c) {
   const rs = st.byCard.get(c.c) || [], head = rs.filter(r => r.sec === "head"), after = rs.filter(r => r.sec === "after");
   const branches = (c.choices || []).map((ch, i) => {
     const mine = rs.filter(r => r.sec === "choice:" + i);
+    if (st.gptOnly && !mine.some(r => r.k in st.gpt)) return "";
     const label = mine.filter(r => r.f === `선택지 ${i + 1}`), rest = mine.filter(r => r.f !== `선택지 ${i + 1}`);
     return `<div class="branch"><div class="bh"><span class="no">선택지 ${i + 1}</span>${ch.check ? `<span class="chip">${esc(ch.check)}</span>` : `<span class="chip">판정 없음</span>`}${(ch.req || []).map(x => `<span class="chip lock">조건: ${esc(x)}</span>`).join("")}</div>
       ${label.map(field).join("")}
@@ -161,7 +172,7 @@ function cardHtml(c) {
       ${rest.map(field).join("")}</div>`;
   }).join("");
   return `<article class="card${rs.some(r => r.k in st.edits) ? " dirty" : ""}">
-    <div class="ch"><h2>${esc(c.t)}</h2><span class="id">${esc(c.c)}</span><span class="sub">${esc(c.sub)}</span></div>
+    <div class="ch"><h2>${esc(c.t)}</h2><span class="id">${esc(c.c)}</span><span class="sub">${esc(c.sub)}</span>${st.cand.has(c.c) ? `<span class="cand">GPT: 삭제·통합 후보</span>` : ""}</div>
     ${c.when?.length ? `<div class="when"><b>언제 나오나</b><ul>${c.when.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
     <div class="sec">${head.map(field).join("")}${branches ? `<h4>선택지</h4>${branches}` : ""}</div>
     ${after.length ? `<div class="after"><h4>사건 뒤 대사</h4>${after.map(field).join("")}</div>` : ""}
@@ -176,6 +187,7 @@ function render() {
   document.querySelectorAll("textarea").forEach(grow);
   $("nEdits").textContent = Object.keys(st.edits).length;
   renderTabs();
+  $("nGpt").textContent = `(${Object.keys(st.gpt).length}줄)`;
 }
 function grow(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
 
@@ -216,14 +228,16 @@ document.addEventListener("focusout", e => {
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-g]"); if (g) { st.filter = g.dataset.g; st.page = 0; render(); return; }
   const p = e.target.closest("[data-p]"); if (p) { st.page += Number(p.dataset.p); render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  const gb = e.target.closest("[data-gpt]"); if (gb) { const key = gb.dataset.gpt; save(key, st.gpt[key]).then(() => refreshField(key)); return; }
   const u = e.target.closest("[data-undo]"); if (u) { const key = u.dataset.undo; save(key, rowOf(key).s).then(() => refreshField(key)); }
 });
 $("q").addEventListener("input", e => { st.q = e.target.value; st.page = 0; render(); });
 $("onlyMine").addEventListener("change", e => { st.only = e.target.checked; st.page = 0; render(); });
 $("onlyAfter").addEventListener("change", e => { st.after = e.target.checked; st.page = 0; render(); });
+$("gptOnly").addEventListener("change", e => { st.gptOnly = e.target.checked; st.page = 0; render(); });
 
 async function start() {
-  try { const d = await (await fetch("texts.json")).json(); st.cards = d.cards; st.rows = d.rows; st.applied = d.applied || {}; st.appliedAt = d.appliedAt || 0; st.rowBy = new Map(d.rows.map(r => [r.k, r])); merge(); }
+  try { const d = await (await fetch("texts.json")).json(); st.cards = d.cards; st.rows = d.rows; st.applied = d.applied || {}; st.appliedAt = d.appliedAt || 0; st.gpt = d.gpt || {}; st.cand = new Set(d.gptCandidates || []); st.mine = new Set(Object.keys(st.applied)); st.rowBy = new Map(d.rows.map(r => [r.k, r])); merge(); }
   catch { status("문장 목록을 불러오지 못했습니다. 페이지를 새로 열어 주세요.", true); return; }
   for (const r of st.rows) (st.byCard.get(r.c) ?? st.byCard.set(r.c, []).get(r.c)).push(r);
   try { const saved = JSON.parse(localStorage.getItem("owc-text-edits-v2") || "{}"); for (const [k, x] of Object.entries(saved)) if (rowOf(k) && x && typeof x.text === "string") st.saved[k] = x; merge(); } catch {}
