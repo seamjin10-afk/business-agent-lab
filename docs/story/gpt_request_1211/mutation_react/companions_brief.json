@@ -1,0 +1,65 @@
+{
+ "leon": {
+  "name": "레온",
+  "gender": "male",
+  "species": "Human",
+  "align": {
+   "law": 0,
+   "good": 0
+  }
+ },
+ "isilen": {
+  "name": "이실렌",
+  "gender": "female",
+  "species": "High Elf",
+  "align": {
+   "law": 1,
+   "good": 1
+  }
+ },
+ "kaela": {
+  "name": "카엘라",
+  "gender": "female",
+  "species": "High Elf",
+  "align": {
+   "law": 1,
+   "good": 0
+  }
+ },
+ "dorin": {
+  "name": "도린 구리못",
+  "gender": "female",
+  "species": "Dwarf",
+  "align": {
+   "law": 1,
+   "good": 1
+  }
+ },
+ "garm": {
+  "name": "가름 잿수염",
+  "gender": "male",
+  "species": "Dwarf",
+  "align": {
+   "law": 0,
+   "good": 1
+  }
+ },
+ "elze": {
+  "name": "엘제 브란트",
+  "gender": "female",
+  "species": "Human",
+  "align": {
+   "law": 1,
+   "good": 1
+  }
+ },
+ "marten": {
+  "name": "마르텐 볼프",
+  "gender": "male",
+  "species": "Human",
+  "align": {
+   "law": 0,
+   "good": 1
+  }
+ }
+}
