@@ -1,0 +1,213 @@
+<title>대사 편집실</title>
+<meta name="claude:search" content="Old World Company 게임의 사건 문장, 선택지, 결과, 동료 대화, 결말을 검색하고 고치는 편집 도구입니다. 사건 카드마다 필드별 입력칸이 있고 고친 문장은 표시가 남으며 저장됩니다. 대본 편집기, 로컬라이징 시트와 비슷한 화면입니다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for a writer
+   IDEA a scribe's copy desk: every card is a page of the game's script, edits marked in red ink
+   PICTURE the script cards themselves, opened at the top under a modest title
+   COLOUR deep ink-brown ground at night / warm paper by day, oxblood for edits, brass for headings
+   TYPE Gowun Batang (titles, script text) + IBM Plex Sans KR (labels, controls)
+   LAYOUT laptop: filters left column, cards right; phone: filters stack above cards */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#16120f);--panel:light-dark(#fffdf8,#211b16);--ink:light-dark(#231a12,#efe6d6);--soft:light-dark(#6d6052,#b3a693);--line:light-dark(#dcd2c0,#3a3027);--brass:light-dark(#8a5a12,#d9a54a);--edit:light-dark(#9b1c2c,#ff7b86);--editbg:light-dark(#fbe9eb,#3a1a1f);--field:light-dark(#fffaf0,#1b1612)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 60px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
+h1{font:700 clamp(28px,4vw,40px)/1.1 "Gowun Batang",serif;margin:0;letter-spacing:-.02em}
+.lead{color:var(--soft);margin:6px 0 0;max-width:60ch}
+.tally{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.tally b{font:700 26px/1 "Gowun Batang",serif;color:var(--edit)}
+.tally span{font-size:13px;color:var(--soft);max-width:28ch}
+.status{font-size:13px;color:var(--soft);min-height:20px}
+.status.warn{color:var(--edit)}
+.grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start}
+aside{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+.search{width:100%;font:16px "IBM Plex Sans KR",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+.search:focus,textarea:focus{outline:2px solid var(--brass);outline-offset:1px}
+.tabs{display:flex;flex-direction:column;gap:4px}
+.tab{display:flex;justify-content:space-between;width:100%;text-align:left;font:500 14px "IBM Plex Sans KR",sans-serif;padding:9px 12px;border:1px solid transparent;border-radius:8px;background:none;color:var(--ink);cursor:pointer;min-height:40px;align-items:center}
+.tab:hover{background:var(--panel)}
+.tab[aria-pressed=true]{background:var(--panel);border-color:var(--line);color:var(--brass)}
+.tab small{color:var(--soft);font-weight:400}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--edit)}
+.help{font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:12px;line-height:1.6}
+.help code{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12px}
+.cards{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px 6px}
+.card.dirty{border-color:color-mix(in srgb,var(--edit) 55%,var(--line))}
+.ch{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:8px}
+.ch h2{font:700 19px/1.3 "Gowun Batang",serif;margin:0;color:var(--brass)}
+.ch .id{font-size:12px;color:var(--soft)}
+.ch .sub{font-size:12px;color:var(--soft);margin-left:auto}
+.f{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.f label{font-size:13px;color:var(--soft);padding-top:8px}
+.f.mod label{color:var(--edit);font-weight:600}
+textarea{width:100%;resize:vertical;min-height:40px;font:16px/1.6 "Gowun Batang",serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:7px 10px;overflow:hidden}
+.f.mod textarea{background:var(--editbg);border-color:color-mix(in srgb,var(--edit) 50%,var(--line))}
+.meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--soft)}
+.meta .was{flex:1 1 100%;color:var(--soft)}
+.meta .was::before{content:"원문: ";font-weight:600}
+.meta .warn{color:var(--edit)}
+.undo{font:500 12px "IBM Plex Sans KR",sans-serif;border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;min-height:30px}
+.undo:hover{border-color:var(--edit);color:var(--edit)}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;font-size:14px}
+.pager button{font:500 14px "IBM Plex Sans KR",sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+.pager button:disabled{opacity:.4;cursor:default}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--soft)}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static}.tabs{flex-direction:row;flex-wrap:wrap}.tab{width:auto}.f{grid-template-columns:minmax(0,1fr)}.f label{padding-top:0}.meta{grid-column:1}.ch .sub{margin-left:0}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>대사 편집실</h1>
+      <p class="lead">Old World Company의 사건 문장 · 선택지 · 결과 · 동료 대화 · 결말을 고칩니다. 입력칸에서 고치면 바로 저장되고, 고친 곳은 붉게 표시됩니다.</p>
+    </div>
+    <div class="tally"><b id="nEdits">0</b><span>고친 문장. Claude에게 「대사 반영해」라고 하면 게임에 들어갑니다.</span></div>
+  </header>
+  <div class="status" id="status">문장을 불러오는 중…</div>
+  <div class="grid">
+    <aside>
+      <input class="search" id="q" type="search" placeholder="검색: 제목, 문장, 사건 id" aria-label="검색">
+      <div class="tabs" id="tabs"></div>
+      <label class="check"><input type="checkbox" id="onlyMine"> 고친 것만 보기</label>
+      <div class="help">
+        <code>{mutant}</code> <code>{mutation}</code> <code>{relicBearer}</code> 처럼 중괄호로 된 자리는 게임이 이름을 넣는 곳입니다. 지우지 마세요.<br>
+        「이(가)」 「을(를)」 같은 조사 표기도 이름 뒤에 그대로 둡니다.
+      </div>
+    </aside>
+    <main>
+      <div class="cards" id="cards"></div>
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+{
+const PER = 15;
+const GROUPS = ["전체", "사건", "동료 대화", "사건 뒤 대사", "결말"];
+const st = { rows: [], cards: [], edits: {}, group: "전체", q: "", only: false, page: 0, db: null, local: false };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return "t" + (h >>> 0).toString(36) + s.length.toString(36); };
+const tokens = s => (s.match(/\{[\w:-]+\}/g) || []).sort().join(" ");
+const status = (msg, warn) => { const el = $("status"); el.textContent = msg; el.className = "status" + (warn ? " warn" : ""); };
+
+function buildCards() {
+  const by = new Map();
+  for (const r of st.rows) {
+    if (!by.has(r.g + "|" + r.c)) by.set(r.g + "|" + r.c, { g: r.g, c: r.c, t: r.t, sub: r.sub, fields: [] });
+    by.get(r.g + "|" + r.c).fields.push(r);
+  }
+  st.cards = [...by.values()];
+}
+function current(r) { return r.k in st.edits ? st.edits[r.k] : r.s; }
+function visible() {
+  const q = st.q.trim().toLowerCase();
+  return st.cards.filter(c => (st.group === "전체" || c.g === st.group)
+    && (!st.only || c.fields.some(f => f.k in st.edits))
+    && (!q || c.c.toLowerCase().includes(q) || c.t.toLowerCase().includes(q) || c.fields.some(f => current(f).toLowerCase().includes(q) || f.s.toLowerCase().includes(q))));
+}
+function renderTabs() {
+  $("tabs").innerHTML = GROUPS.map(g => {
+    const n = g === "전체" ? st.cards.length : st.cards.filter(c => c.g === g).length;
+    return `<button class="tab" data-g="${esc(g)}" aria-pressed="${st.group === g}">${esc(g)} <small>${n}</small></button>`;
+  }).join("");
+}
+function fieldHtml(f) {
+  const mod = f.k in st.edits, val = current(f), lost = tokens(f.s) !== tokens(val);
+  return `<div class="f${mod ? " mod" : ""}" data-k="${esc(f.k)}"><label for="${hash(f.k)}">${esc(f.f)}</label>
+    <textarea id="${hash(f.k)}" rows="1">${esc(val)}</textarea>
+    ${mod ? `<div class="meta"><span class="was">${esc(f.s)}</span>${lost ? `<span class="warn">중괄호 자리표시가 원문과 다릅니다: ${esc(tokens(f.s) || "없음")}</span>` : ""}<button class="undo" data-undo="${esc(f.k)}">원문으로 되돌리기</button></div>` : ""}</div>`;
+}
+function render() {
+  const list = visible(), pages = Math.max(1, Math.ceil(list.length / PER));
+  st.page = Math.min(st.page, pages - 1);
+  const slice = list.slice(st.page * PER, st.page * PER + PER);
+  $("cards").innerHTML = slice.length ? slice.map(c => `<article class="card${c.fields.some(f => f.k in st.edits) ? " dirty" : ""}">
+    <div class="ch"><h2>${esc(c.t)}</h2><span class="id">${esc(c.c)}</span><span class="sub">${esc(c.g)} · ${esc(c.sub)}</span></div>
+    ${c.fields.map(fieldHtml).join("")}</article>`).join("") : `<div class="empty">${st.only ? "아직 고친 문장이 없습니다." : "찾는 문장이 없습니다. 검색어를 바꿔 보세요."}</div>`;
+  $("pager").innerHTML = pages > 1 ? `<button data-p="-1" ${st.page === 0 ? "disabled" : ""}>이전</button><span>${st.page + 1} / ${pages} 쪽 · 카드 ${list.length}개</span><button data-p="1" ${st.page >= pages - 1 ? "disabled" : ""}>다음</button>` : `<span>카드 ${list.length}개</span>`;
+  document.querySelectorAll("textarea").forEach(grow);
+  $("nEdits").textContent = Object.keys(st.edits).length;
+  renderTabs();
+}
+function grow(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
+
+const timers = {};
+async function save(key, text) {
+  const row = st.rows.find(r => r.k === key); if (!row) return;
+  const same = text === row.s;
+  if (same) delete st.edits[key]; else st.edits[key] = text;
+  $("nEdits").textContent = Object.keys(st.edits).length;
+  try { localStorage.setItem("owc-text-edits", JSON.stringify(st.edits)); } catch {}
+  if (!st.db) { status(st.local ? "이 기기에만 저장했습니다 (공유 저장소에 연결되지 않음)." : "저장소 연결을 기다리는 중입니다…", true); return; }
+  const ref = st.db.collection("edits").doc(hash(key));
+  try {
+    if (same) await ref.delete(); else await ref.set({ key, text, before: row.s, at: Date.now() });
+    status(same ? "원문으로 되돌렸습니다." : `저장했습니다 · ${row.t} · ${row.f}`);
+  } catch (e) { status(e?.code === "quota_exceeded" ? "저장 공간이 가득 찼습니다." : "저장하지 못했습니다. 잠시 뒤 다시 고쳐 주세요.", true); }
+}
+function refreshField(key) {
+  const box = document.querySelector(`.f[data-k="${CSS.escape(key)}"]`); if (!box) return;
+  const f = st.rows.find(r => r.k === key), focused = document.activeElement === box.querySelector("textarea");
+  if (focused) { box.classList.toggle("mod", key in st.edits); return; }
+  const tmp = document.createElement("div"); tmp.innerHTML = fieldHtml(f); box.replaceWith(tmp.firstElementChild);
+  const t = document.getElementById(hash(key)); if (t) grow(t);
+  const card = document.getElementById(hash(key))?.closest(".card");
+  if (card) card.classList.toggle("dirty", !!card.querySelector(".f.mod"));
+}
+
+document.addEventListener("input", e => {
+  const t = e.target; if (t.tagName !== "TEXTAREA") return;
+  grow(t); const key = t.closest(".f").dataset.k;
+  t.closest(".f").classList.toggle("mod", t.value !== st.rows.find(r => r.k === key).s);
+  clearTimeout(timers[key]); timers[key] = setTimeout(() => save(key, t.value), 700);
+});
+document.addEventListener("focusout", e => {
+  const t = e.target; if (t.tagName !== "TEXTAREA") return;
+  const key = t.closest(".f").dataset.k; clearTimeout(timers[key]);
+  save(key, t.value).then(() => refreshField(key));
+});
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-g]"); if (g) { st.group = g.dataset.g; st.page = 0; render(); return; }
+  const p = e.target.closest("[data-p]"); if (p) { st.page += Number(p.dataset.p); render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  const u = e.target.closest("[data-undo]"); if (u) { const key = u.dataset.undo, row = st.rows.find(r => r.k === key); save(key, row.s).then(() => refreshField(key)); }
+});
+$("q").addEventListener("input", e => { st.q = e.target.value; st.page = 0; render(); });
+$("onlyMine").addEventListener("change", e => { st.only = e.target.checked; st.page = 0; render(); });
+
+async function start() {
+  try {
+    const res = await fetch("texts.json");
+    st.rows = await res.json();
+  } catch { status("문장 목록을 불러오지 못했습니다. 페이지를 새로 열어 주세요.", true); return; }
+  buildCards();
+  try { const saved = JSON.parse(localStorage.getItem("owc-text-edits") || "{}"); for (const [k, v] of Object.entries(saved)) if (st.rows.some(r => r.k === k)) st.edits[k] = v; } catch {}
+  render();
+  status(`문장 ${st.rows.length.toLocaleString()}개 · 저장소에 연결하는 중…`);
+  const giveUp = setTimeout(() => { if (!st.db) { st.local = true; status("공유 저장소에 연결하지 못해 이 기기에만 저장됩니다.", true); } }, 10000);
+  const db = window.claude?.use ? await window.claude.use("db").catch(() => null) : null;
+  if (!db) { clearTimeout(giveUp); st.local = true; status("공유 저장소를 쓸 수 없어 이 기기에만 저장됩니다.", true); return; }
+  st.db = db;
+  db.collection("edits").onSnapshot(snap => {
+    clearTimeout(giveUp);
+    if (snap.metadata?.fromCache && !snap.docs.length) return;
+    const remote = {};
+    for (const d of snap.docs) { const x = d.data(); if (x?.key && typeof x.text === "string") remote[x.key] = x.text; }
+    const changed = new Set([...Object.keys(remote), ...Object.keys(st.edits)]);
+    if (!snap.metadata?.fromCache) st.edits = remote; else Object.assign(st.edits, remote);
+    try { localStorage.setItem("owc-text-edits", JSON.stringify(st.edits)); } catch {}
+    $("nEdits").textContent = Object.keys(st.edits).length;
+    changed.forEach(refreshField);
+    status(`문장 ${st.rows.length.toLocaleString()}개 · 저장소에 연결됨 · 고친 것 ${Object.keys(st.edits).length}개`);
+  }, () => { clearTimeout(giveUp); st.local = true; status("저장소 연결이 끊겼습니다. 고친 내용은 이 기기에 남습니다.", true); });
+}
+start();
+}
+</script>

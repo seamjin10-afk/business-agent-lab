@@ -724,3 +724,16 @@ d100 ≤ 목표값이면 성공. 01–05는 항상 성공, 96–00은 항상 실
 - **점검**(자동 200판, 무작위 선택): 변이가 생긴 판 31.5%, 혼돈의 품 결말 7%.
   - 저주 유물이 들어오기 전에는 변이가 생긴 판이 0~1%였다.
   - 무작위 선택 AI는 유물을 반쯤 챙기고, 정화는 골드가 모자라 거의 못 한다.
+
+## 대사 편집 (사용자 2026-12-11)
+
+- **편집 페이지**: https://claude.ai/artifact/ES1KkWXKqkjbfgZSPamQfU. 원본은 `docs/tools/text-editor/index.html`, 문장 목록은 `npx tsx scripts/text-export.ts <texts.json>`으로 만들어 함께 배포한다.
+  - 사건 2,514줄 · 동료 대화 180 · 사건 뒤 대사 252 · 결말 14.
+  - 고친 문장은 페이지 데이터베이스 `edits` 컬렉션에 한 문서씩 쌓인다(`{key, text, before, at}`).
+- **반영**(「대사 반영해」):
+  1. Claude가 `edits`를 읽어 `src/campaign/data/text-edits.json`의 `edits`에 `key → text`로 옮긴다.
+  2. 게임이 켜질 때 `textEdits.ts`가 그 내용을 맨 마지막에 덮어쓴다. 대상은 사건 · 결말 · 동료 대화(`exchanges` · `asides`) · 사건 뒤 대사(`lines` · `personal` · `claim`)다.
+  3. 그래서 events.json을 다시 생성해도 사용자 문장은 남는다.
+- 키는 `표|JSON 경로`다. 예: `events|["curse-relic","text"]`.
+  - 사건 구조가 바뀌어 경로가 사라지면 그 수정은 조용히 무시된다.
+  - 반영할 때 문장 목록을 다시 내보내 확인한다.

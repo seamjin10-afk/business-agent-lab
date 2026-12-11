@@ -1,3 +1,4 @@
+import { applyTextEdits } from "./textEdits";
 const lines: Record<string, string[]> = {
   "u01": [
     "레온",
@@ -379,6 +380,8 @@ const claim: Record<string, Exchange> = {
   "k23-dwarf": ["엘기가 이걸 내 손에 주다니. 조건이 있거든 지금 말하게.", "돌려받았군. 새 눈금은 자네가 보는 앞에서 맞추겠네.", "손을 내밀게. 자네 손으로 첫 치수를 재야 옳지."],
 };
 
+applyTextEdits("lines", lines); applyTextEdits("personal", personal); applyTextEdits("claim", claim);
+export const REPLY_TABLES = { lines, personal, claim };   // read by scripts/text-export.ts
 export function storyReply(id: string, index: number, species: string, bond: number | undefined, victory: boolean, stance?: string): string {
   const elf = species === "High Elf" || species === "Wood Elf";
   const tier = bond === undefined || bond < 45 ? 0 : bond < 70 ? 1 : 2;

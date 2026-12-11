@@ -1,3 +1,4 @@
+import { applyTextEdits } from "./textEdits";
 // Ordered pairs: protagonist speaks first. The three exchanges track personal trust.
 const exchanges: Record<string, Record<string, string[][]>> = {
   "Human": {
@@ -361,6 +362,8 @@ const exchanges: Record<string, Record<string, string[][]>> = {
     ]
   }
 };
+applyTextEdits("exchanges", exchanges);
+export const DIALOGUE_TABLES = { exchanges };   // read by scripts/text-export.ts
 export function partyExchange(hero: string, companion: string, trust: number): string[] | undefined {
   return exchanges[hero]?.[companion]?.[trust < 45 ? 0 : trust < 70 ? 1 : 2];
 }
@@ -379,6 +382,8 @@ const asides: Record<string, [string, string, string, string, string]> = {
   e10: ["Wood Elf","Human","꼬마야, 발을 그렇게 굴리면 납치범도 네가 온 걸 알겠다.","내 딸도 꼬마 소리 들을 나이는 지났소. 발을 어디에 디딜지나 가르쳐 주시오.","저 돌. 그래, 이번엔 소리가 안 났어."],
   u14: ["High Elf","Halfling","얘야, 어른들이 병을 셀 동안 밖에서 기다리렴.","같이 센 어른은 열한 병, 제가 센 건 열두 병이에요. 애 하나 나가면 한 병은 누가 드시려고요?","……열두 번째는 어디 있었소?"],
 };
+applyTextEdits("asides", asides);
+(DIALOGUE_TABLES as any).asides = asides;
 export function sceneAside(id: string, lead: string, peer: string, trust: number): [boolean,string,string,string] | undefined {
   const row = asides[id];
   if (!row || trust >= 70) return;

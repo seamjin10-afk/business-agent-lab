@@ -16,6 +16,7 @@ import END from "./data/endings.json";
 import NAMES from "./data/names.json";
 import COMP from "./data/companions.json";
 import MUT from "./data/mutations.json";
+import { applyTextEdits, applyTextEditsById } from "./textEdits";
 import { GREATER_DAEMONS } from "./enemies";
 import { BANNER_ID } from "./items";
 
@@ -232,9 +233,11 @@ export interface Run {
 }
 
 const EVENTS: EventDef[] = (EVD as any).events;
+applyTextEditsById("events", EVENTS);   // the user's own edits from the dialogue editor, over everything generated
 const EV_BY = new Map(EVENTS.map(e => [e.id, e]));
 const REGIONS: Record<string, any> = (REG as any).regions;
 const ENDINGS: any[] = (END as any).endings;
+applyTextEditsById("endings", ENDINGS);
 
 export const config = CFG as any;
 export const regions = REGIONS;
