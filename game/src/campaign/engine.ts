@@ -56,7 +56,8 @@ export interface Fx {
   nextAll?: { req: Req; id: string }[];  // every chain event whose condition holds (two companions' offers at once)
   flagIf?: { req: Req; flag: string }[]; // flags set only when their condition holds
   corruption?: Check;      // every member tests; each failure gains 1 Corruption point
-  exposure?: { level: string; test: Check; power?: string };   // WFRP 4e corruption exposure (minor/moderate/major), power = the god behind it
+  exposure?: { level: string; test: Check; power?: string };
+  purify?: { n: number; who: "mutant" | "all" };   // atonement: Corruption down by n (never below 0); mutations stay (GPT proposals 2026-12-11)   // WFRP 4e corruption exposure (minor/moderate/major), power = the god behind it
   careerChange?: string;   // a member of the right species takes up this career (hero first; see canBecome)
   dragonTame?: boolean | "elite";   // the Drakemaster tamed a dragon (mount; Dragon Rider promotion opens); "elite": the Elite one
   move?: string;           // region id or "random"
@@ -472,6 +473,7 @@ function value(run: Run, key: string): number | null {
     case "align": return run.align[sub as keyof Align] ?? null;
     case "main": return run.main?.[sub] ?? 0;
     case "bond": return run.companions?.[sub]?.bond ?? 0;
+    case "corruption": return Math.max(0, ...run.members.filter(m => !m.support).map(m => m.state.corruption || 0));   // the most corrupted member
     case "mutants": return run.members.filter(m => !m.support && visibleMutations(m.state).length).length;   // members with a visible mutation
     default: return null;
   }
@@ -898,6 +900,7 @@ export function hintsFor(c: ChoiceDef, kind: string, run?: Run): string[] {
     for (const b of fx.bond ? [fx.bond].flat() : []) if (b.n && cname(b.id)) note(`${cname(b.id)}의 마음 ${b.n > 0 ? "▲" : "▼"}`, mode);
     for (const x of [fx.companion ?? []].flat()) if (x.do === "join" || x.do === "accept") note(cname(x.id) ? `${cname(x.id)} 동행` : "새 동행", mode);
     if (fx.corruption || fx.exposure) note("오염될 수 있다", mode);
+    if (fx.purify) note("오염이 줄어든다", mode);
     if (fx.careerChange) note("전직", mode);
     const fl = !fx.flag ? [] : typeof fx.flag === "string" ? [fx.flag] : Array.isArray(fx.flag) ? fx.flag : Object.keys(fx.flag);
     for (const [to, l] of Object.entries<any>((config as any).travel.locks ?? {})) if (l?.flag && fl.includes(l.flag) && !run?.flags[l.flag]) note(`${regionName(to)} 통행 열림`, mode);
@@ -1560,6 +1563,13 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   if (fx.nextBy) { const n = fx.nextBy.find(x => test(run, x.req)); if (n) run.queue.push(n.id); /* no match: nothing follows */ }
   if (fx.corruption) chips.push(...corruptionTest(run, fx.corruption));
   if (fx.exposure) { chips.push(...exposureTest(run, fx.exposure)); if (run.ended) return null; }
+  if (fx.purify) {
+    const who = fx.purify.who === "mutant" ? [mutant(run) ?? hero(run)] : run.members.filter(x => !x.support);
+    for (const m of who) {
+      const before = m.state.corruption || 0, after = Math.max(0, before - fx.purify.n);
+      if (after < before) { m.state.corruption = after; chips.push(`${nameOf(m)} 오염 ${after - before} (${after})`); log(run, `${nameOf(m)}의 오염이 줄었다 (${before} → ${after}).`, "event"); }
+    }
+  }
   if (fx.careerChange) chips.push(...changeCareer(run, fx.careerChange));
   if (fx.move) {
     const to = fx.move === "random" ? pick(run, Object.keys(REGIONS).filter(r => r !== run.region)) : fx.move;

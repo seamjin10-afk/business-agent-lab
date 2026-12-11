@@ -1400,6 +1400,301 @@
      }
     }
    ]
+  },
+  {
+   "id": "mutx-witness",
+   "kind": "common",
+   "tier": "mid",
+   "weight": 2,
+   "region": "empire",
+   "bg": "event-empire-inn",
+   "req": [
+    "flag:mutant-known-human",
+    "mutant"
+   ],
+   "title": "명부의 두 번째 증인",
+   "text": "지난번 여관의 주인이 마녀사냥꾼에게 끌려갔다. 모험단을 숨겨 주었다는 혐의다. 광장에 공개 심문 날짜가 붙었다.",
+   "choices": [
+    {
+     "label": "광장에 나가 주인은 아무것도 몰랐다고 증언한다.",
+     "align": "G",
+     "check": {
+      "skill": "Charm",
+      "diff": "challenging"
+     },
+     "ok": {
+      "text": "주인은 풀려났다. 대신 사냥꾼의 서기가 모험단의 다음 행선지를 받아 적었다.",
+      "fx": {
+       "xp": 20,
+       "rep": {
+        "human": 2
+       },
+       "flag": "mutx-testified",
+       "next": "mut-witchhunter",
+       "publicDeed": true
+      }
+     },
+     "fail": {
+      "text": "증언은 받아들여졌지만 군중은 모험단의 얼굴을 기억했다.",
+      "fx": {
+       "xp": 10,
+       "rep": {
+        "human": 1
+       },
+       "flag": "mutx-testified",
+       "next": "mut-witchhunter",
+       "publicDeed": true
+      }
+     }
+    },
+    {
+     "label": "심문 날 전에 도시를 떠난다.",
+     "align": "E",
+     "ok": {
+      "text": "다음에 들렀을 때 여관 문은 판자로 막혀 있었다.",
+      "fx": {
+       "rep": {
+        "human": -1
+       },
+       "flag": "mutx-inn-closed"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mutx-hall-pass",
+   "kind": "common",
+   "tier": "mid",
+   "weight": 2,
+   "region": "karaz",
+   "bg": "event-karaz-gate",
+   "req": [
+    "flag:mutant-known-dwarf"
+   ],
+   "title": "홀의 통행패",
+   "text": "길목의 레인저가 모험단을 보증한 드워프를 찾아왔다. 보증을 계속하려면 보증인이 길목 경계를 서야 한다고 했다. 보증인의 가게는 그동안 문을 닫아야 한다.",
+   "choices": [
+    {
+     "label": "모험단이 직접 길목 교대를 맡는다.",
+     "align": "L",
+     "check": {
+      "skill": "Perception",
+      "diff": "challenging"
+     },
+     "ok": {
+      "text": "교대 기록이 원한의 책 옆에 붙었다. 홀의 문이 다시 열렸다.",
+      "fx": {
+       "xp": 25,
+       "rep": {
+        "dwarf": 3
+       },
+       "flag": "mutx-hall-pass",
+       "publicDeed": true
+      }
+     },
+     "fail": {
+      "text": "한 번 졸았던 밤이 기록에 남았다. 그래도 보증은 유지되었다.",
+      "fx": {
+       "xp": 10,
+       "rep": {
+        "dwarf": 1
+       },
+       "flag": "mutx-hall-pass",
+       "publicDeed": true
+      }
+     }
+    },
+    {
+     "label": "보증을 거두어 달라고 한다.",
+     "ok": {
+      "text": "보증인의 가게는 다시 문을 열었다. 모험단은 홀을 돌아가는 길을 익혔다.",
+      "fx": {
+       "xp": 5,
+       "flag": "mutx-hall-barred"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mutx-white-cords",
+   "kind": "common",
+   "tier": "mid",
+   "weight": 2,
+   "region": "ulthuan",
+   "bg": "event-ulthuan-coast",
+   "req": [
+    "flag:mutant-known-elf",
+    "mutant"
+   ],
+   "title": "흰 끈을 거두는 날",
+   "text": "호에스의 검사관들이 부두를 봉쇄했다. 출항을 기다리던 가족들이 흰 끈이 묶인 배 앞에 서 있다. 검사가 끝나야 배가 뜬다.",
+   "choices": [
+    {
+     "label": "{mutant}이(가) 검사관을 따라가 먼저 검사를 받는다.",
+     "align": "L",
+     "check": {
+      "skill": "Cool",
+      "diff": "challenging",
+      "who": "mutant"
+     },
+     "ok": {
+      "text": "배 한 척의 흰 끈이 풀렸다. {mutant}의 이름은 백탑의 기록에 남았다.",
+      "fx": {
+       "xp": 25,
+       "rep": {
+        "elf": 3
+       },
+       "flag": [
+        "mutx-hoeth-record",
+        "mutant-confessed-elf"
+       ],
+       "publicDeed": true
+      }
+     },
+     "fail": {
+      "text": "검사는 길어졌고 배는 다음 날에야 떴다. 이름은 기록에 남았다.",
+      "fx": {
+       "xp": 10,
+       "rep": {
+        "elf": 1
+       },
+       "flag": [
+        "mutx-hoeth-record",
+        "mutant-confessed-elf"
+       ],
+       "publicDeed": true
+      }
+     }
+    },
+    {
+     "label": "봉쇄가 풀릴 때까지 숙소에 머문다.",
+     "ok": {
+      "text": "부두의 가족들은 모험단이 묵은 창문을 올려다보았다.",
+      "fx": {
+       "rep": {
+        "elf": -1
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mutx-reliquary",
+   "kind": "common",
+   "tier": "mid",
+   "weight": 2,
+   "region": "empire",
+   "bg": "event-empire-town",
+   "req": [
+    "flag:mutant-confessed-human",
+    "corruption>=1"
+   ],
+   "title": "검게 탄 성물함",
+   "text": "진찰했던 사제가 모험단을 찾아왔다. 마을 예배당의 성물함이 안에서부터 검게 탔다. 오염을 겪어 본 사람이 직접 꺼내 봉인하면 그 사람의 죄도 덜어 주겠다고 했다.",
+   "choices": [
+    {
+     "label": "{mutant}이(가) 성물을 직접 꺼내 봉인한다.",
+     "align": "L",
+     "check": {
+      "skill": "Cool",
+      "diff": "challenging",
+      "who": "mutant"
+     },
+     "ok": {
+      "text": "납 상자가 닫혔다. 사제는 이마에 재로 혜성을 그려 주었다.",
+      "fx": {
+       "xp": 20,
+       "purify": {
+        "n": 1,
+        "who": "mutant"
+       }
+      }
+     },
+     "fail": {
+      "text": "성물을 쥔 손끝이 검게 물들었다. 봉인은 사제가 마쳤다.",
+      "fx": {
+       "xp": 10,
+       "exposure": {
+        "level": "minor",
+        "test": {
+         "skill": "Endurance",
+         "diff": "challenging"
+        },
+        "power": "any"
+       }
+      }
+     }
+    },
+    {
+     "label": "사제에게 맡긴다.",
+     "ok": {
+      "text": "사제는 혼자 예배당으로 돌아갔다.",
+      "fx": {
+       "xp": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mutx-pilgrimage",
+   "kind": "common",
+   "tier": "mid",
+   "weight": 2,
+   "repeat": 12,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "corruption>=2"
+   ],
+   "title": "샘을 씻는 순례",
+   "text": "순례자들이 봉쇄된 취수로 앞에 모여 있다. 안쪽 물길에 악마가 남긴 것이 아직 웅크리고 있다. 그것을 걷어 내고 살아 나온 사람은 몸을 씻을 수 있다고 사제가 말한다.",
+   "choices": [
+    {
+     "label": "취수로로 내려간다.",
+     "align": "G",
+     "ok": {
+      "text": "물길 안쪽에서 무언가 몸을 일으켰다.",
+      "fx": {
+       "fight": {
+        "enemies": [
+         "plaguebearer",
+         "plaguebearer"
+        ],
+        "label": "취수로의 악마 잔재",
+        "win": {
+         "text": "물이 다시 흘렀다. 순례자들이 내려온 사람들의 손을 씻겼다.",
+         "fx": {
+          "xp": 30,
+          "purify": {
+           "n": 2,
+           "who": "all"
+          }
+         }
+        },
+        "lose": {
+         "text": "물러나 입구의 봉인을 다시 쳤다. 씻을 물은 없었다.",
+         "fx": {
+          "xp": 10
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "label": "순례자들에게 길을 비켜 주고 지나간다.",
+     "ok": {
+      "text": "취수로는 그대로 봉쇄되어 있었다.",
+      "fx": {
+       "xp": 5
+      }
+     }
+    }
+   ]
   }
  ]
 }
