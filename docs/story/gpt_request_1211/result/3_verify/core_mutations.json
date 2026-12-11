@@ -1,0 +1,941 @@
+{
+  "_note": "코어 4판 신체·정신 돌연변이 표 40행(지금 게임에 들어간 값). 원서 182~185쪽과 대조해 고쳐 돌려준다.",
+  "rows": [
+    {
+      "id": "core-physical-animalistic-legs",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          1,
+          5
+        ]
+      },
+      "name_en": "Animalistic Legs",
+      "name_ko": "짐승 다리",
+      "text_ko": "M +1.",
+      "effects": [
+        {
+          "move": 1
+        },
+        {
+          "narrative": "M +1."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-corpulent",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          6,
+          10
+        ]
+      },
+      "name_en": "Corpulent",
+      "name_ko": "비대",
+      "text_ko": "M -1, S +5, T +5.",
+      "effects": [
+        {
+          "move": -1
+        },
+        {
+          "stat": "S",
+          "delta": 5
+        },
+        {
+          "stat": "T",
+          "delta": 5
+        },
+        {
+          "narrative": "M -1, S +5, T +5."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-distended-digits",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          11,
+          15
+        ]
+      },
+      "name_en": "Distended Digits",
+      "name_ko": "늘어난 손가락",
+      "text_ko": "Dex +10.",
+      "effects": [
+        {
+          "stat": "Dex",
+          "delta": 10
+        },
+        {
+          "narrative": "Dex +10."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-emaciated",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          16,
+          20
+        ]
+      },
+      "name_en": "Emaciated",
+      "name_ko": "수척",
+      "text_ko": "S -10, Ag +5.",
+      "effects": [
+        {
+          "stat": "S",
+          "delta": -10
+        },
+        {
+          "stat": "Ag",
+          "delta": 5
+        },
+        {
+          "narrative": "S -10, Ag +5."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-enormous-eye",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          21,
+          25
+        ]
+      },
+      "name_en": "Enormous Eye",
+      "name_ko": "거대한 눈",
+      "text_ko": "시각 지각 판정 +10.",
+      "effects": [
+        {
+          "test": "Perception",
+          "delta": 10,
+          "when": "시각"
+        },
+        {
+          "narrative": "시각 지각 판정 +10."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-extra-leg-joints",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          26,
+          30
+        ]
+      },
+      "name_en": "Extra Leg Joints",
+      "name_ko": "추가 다리 관절",
+      "text_ko": "Ag +5.",
+      "effects": [
+        {
+          "stat": "Ag",
+          "delta": 5
+        },
+        {
+          "narrative": "Ag +5."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-extra-mouth",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          31,
+          35
+        ]
+      },
+      "name_en": "Extra Mouth",
+      "name_ko": "추가 입",
+      "text_ko": "명중 부위 표로 입의 위치 결정.",
+      "effects": [
+        {
+          "narrative": "명중 부위 표로 입의 위치 결정."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-fleshy-tentacle",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          36,
+          40
+        ]
+      },
+      "name_en": "Fleshy Tentacle",
+      "name_ko": "살덩이 촉수",
+      "text_ko": "Tentacles 크리처 특성.",
+      "effects": [
+        {
+          "trait": "Tentacles"
+        },
+        {
+          "narrative": "Tentacles 크리처 특성."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-glowing-skin",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          41,
+          45
+        ]
+      },
+      "name_en": "Glowing Skin",
+      "name_ko": "빛나는 피부",
+      "text_ko": "촛불 수준의 빛을 냄.",
+      "effects": [
+        {
+          "narrative": "촛불 수준의 빛을 냄."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-inhuman-beauty",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          46,
+          50
+        ]
+      },
+      "name_en": "Inhuman Beauty",
+      "name_ko": "비인간적 아름다움",
+      "text_ko": "Fel +10. 흉터가 남지 않음.",
+      "effects": [
+        {
+          "stat": "Fel",
+          "delta": 10
+        },
+        {
+          "narrative": "Fel +10. 흉터가 남지 않음."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-inverted-face",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          51,
+          55
+        ]
+      },
+      "name_en": "Inverted Face",
+      "name_ko": "뒤집힌 얼굴",
+      "text_ko": "모든 Fellowship 기반 판정 -20.",
+      "effects": [
+        {
+          "test": "Fellowship",
+          "delta": -20,
+          "when": "모든 매력 기반 판정"
+        },
+        {
+          "narrative": "모든 Fellowship 기반 판정 -20."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-iron-skin",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          56,
+          60
+        ]
+      },
+      "name_en": "Iron Skin",
+      "name_ko": "철 피부",
+      "text_ko": "모든 부위 AP +2, Ag -10.",
+      "effects": [
+        {
+          "stat": "Ag",
+          "delta": -10
+        },
+        {
+          "narrative": "모든 부위 AP +2, Ag -10."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-lolling-tongue",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          61,
+          65
+        ]
+      },
+      "name_en": "Lolling Tongue",
+      "name_ko": "늘어진 혀",
+      "text_ko": "말하는 모든 Language 판정 -10.",
+      "effects": [
+        {
+          "test": "Language",
+          "delta": -10,
+          "when": "말할 때"
+        },
+        {
+          "narrative": "말하는 모든 Language 판정 -10."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-patchy-feathers",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          66,
+          70
+        ]
+      },
+      "name_en": "Patchy Feathers",
+      "name_ko": "군데군데 난 깃털",
+      "text_ko": "명중 부위 표를 두 번 굴려 위치 결정.",
+      "effects": [
+        {
+          "narrative": "명중 부위 표를 두 번 굴려 위치 결정."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-short-legs",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          71,
+          75
+        ]
+      },
+      "name_en": "Short Legs",
+      "name_ko": "짧은 다리",
+      "text_ko": "M -1.",
+      "effects": [
+        {
+          "move": -1
+        },
+        {
+          "narrative": "M -1."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-thorny-scales",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          76,
+          80
+        ]
+      },
+      "name_en": "Thorny Scales",
+      "name_ko": "가시 비늘",
+      "text_ko": "모든 부위 AP +1.",
+      "effects": [
+        {
+          "narrative": "모든 부위 AP +1."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-uneven-horns",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          81,
+          85
+        ]
+      },
+      "name_en": "Uneven Horns",
+      "name_ko": "불균형한 뿔",
+      "text_ko": "머리 AP +1. 피해 SB의 크리처 무기로 취급.",
+      "effects": [
+        {
+          "narrative": "머리 AP +1. 피해 SB의 크리처 무기로 취급."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-weeping-pus",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          86,
+          90
+        ]
+      },
+      "name_en": "Weeping Pus",
+      "name_ko": "흐르는 고름",
+      "text_ko": "명중 부위 표로 고름이 나오는 위치 결정.",
+      "effects": [
+        {
+          "narrative": "명중 부위 표로 고름이 나오는 위치 결정."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-whiskered-snout",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          91,
+          95
+        ]
+      },
+      "name_en": "Whiskered Snout",
+      "name_ko": "수염 난 주둥이",
+      "text_ko": "Track +10.",
+      "effects": [
+        {
+          "test": "Track",
+          "delta": 10,
+          "when": "추적할 때"
+        },
+        {
+          "narrative": "Track +10."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-physical-gm-s-choice",
+      "table": "core-physical",
+      "ranges": {
+        "core": [
+          96,
+          100
+        ]
+      },
+      "name_en": "GM's Choice",
+      "name_ko": "GM 선택",
+      "text_ko": "GM이 변이 또는 생물 특성을 선택한다.",
+      "effects": [
+        {
+          "narrative": "GM이 변이 또는 생물 특성을 선택한다."
+        }
+      ],
+      "source": "4e core p184 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-awful-cravings",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          1,
+          5
+        ]
+      },
+      "name_en": "Awful Cravings",
+      "name_ko": "끔찍한 갈망",
+      "text_ko": "Fel -5, WP -5.",
+      "effects": [
+        {
+          "stat": "Fel",
+          "delta": -5
+        },
+        {
+          "stat": "WP",
+          "delta": -5
+        },
+        {
+          "narrative": "Fel -5, WP -5."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-beast-within",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          6,
+          10
+        ]
+      },
+      "name_en": "Beast Within",
+      "name_ko": "내면의 짐승",
+      "text_ko": "WP +10, Fel -5, Int -5.",
+      "effects": [
+        {
+          "stat": "WP",
+          "delta": 10
+        },
+        {
+          "stat": "Fel",
+          "delta": -5
+        },
+        {
+          "stat": "Int",
+          "delta": -5
+        },
+        {
+          "narrative": "WP +10, Fel -5, Int -5."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-chaotic-dreams",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          11,
+          15
+        ]
+      },
+      "name_en": "Chaotic Dreams",
+      "name_ko": "혼돈의 꿈",
+      "text_ko": "매일 처음 두 시간 동안 Fatigued.",
+      "effects": [
+        {
+          "narrative": "매일 처음 두 시간 동안 Fatigued."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-crawling-skin",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          16,
+          20
+        ]
+      },
+      "name_en": "Crawling Skin",
+      "name_ko": "기어 다니는 피부",
+      "text_ko": "I -5, Dex -5.",
+      "effects": [
+        {
+          "stat": "I",
+          "delta": -5
+        },
+        {
+          "stat": "Dex",
+          "delta": -5
+        },
+        {
+          "narrative": "I -5, Dex -5."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-erratic-fantasist",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          21,
+          25
+        ]
+      },
+      "name_en": "Erratic Fantasist",
+      "name_ko": "공상가",
+      "text_ko": "I -5, WP -5.",
+      "effects": [
+        {
+          "stat": "I",
+          "delta": -5
+        },
+        {
+          "stat": "WP",
+          "delta": -5
+        },
+        {
+          "narrative": "I -5, WP -5."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-fearful-concern",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          26,
+          30
+        ]
+      },
+      "name_en": "Fearful Concern",
+      "name_ko": "깊은 불안",
+      "text_ko": "WP -10.",
+      "effects": [
+        {
+          "stat": "WP",
+          "delta": -10
+        },
+        {
+          "narrative": "WP -10."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-hateful-impulses",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          31,
+          35
+        ]
+      },
+      "name_en": "Hateful Impulses",
+      "name_ko": "증오 충동",
+      "text_ko": "다른 모든 종족에 대한 Animosity.",
+      "effects": [
+        {
+          "narrative": "다른 모든 종족에 대한 Animosity."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-hollow-heart",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          36,
+          40
+        ]
+      },
+      "name_en": "Hollow Heart",
+      "name_ko": "텅 빈 마음",
+      "text_ko": "WP +10, Fel -10.",
+      "effects": [
+        {
+          "stat": "WP",
+          "delta": 10
+        },
+        {
+          "stat": "Fel",
+          "delta": -10
+        },
+        {
+          "narrative": "WP +10, Fel -10."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-jealous-thoughts",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          41,
+          45
+        ]
+      },
+      "name_en": "Jealous Thoughts",
+      "name_ko": "질투심",
+      "text_ko": "Fel -10.",
+      "effects": [
+        {
+          "stat": "Fel",
+          "delta": -10
+        },
+        {
+          "narrative": "Fel -10."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-lonely-spirit",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          46,
+          50
+        ]
+      },
+      "name_en": "Lonely Spirit",
+      "name_ko": "외로운 영혼",
+      "text_ko": "혼자일 때 모든 판정 -10.",
+      "effects": [
+        {
+          "test": "all",
+          "delta": -10,
+          "when": "단독 행동"
+        },
+        {
+          "narrative": "혼자일 때 모든 판정 -10."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-mental-blocks",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          51,
+          55
+        ]
+      },
+      "name_en": "Mental Blocks",
+      "name_ko": "정신적 장벽",
+      "text_ko": "Int -10.",
+      "effects": [
+        {
+          "stat": "Int",
+          "delta": -10
+        },
+        {
+          "narrative": "Int -10."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-profane-urgency",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          56,
+          60
+        ]
+      },
+      "name_en": "Profane Urgency",
+      "name_ko": "공황의 조급함",
+      "text_ko": "WP -10, Ag +10.",
+      "effects": [
+        {
+          "stat": "WP",
+          "delta": -10
+        },
+        {
+          "stat": "Ag",
+          "delta": 10
+        },
+        {
+          "narrative": "WP -10, Ag +10."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-shaky-morale",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          61,
+          65
+        ]
+      },
+      "name_en": "Shaky Morale",
+      "name_ko": "흔들리는 사기",
+      "text_ko": "WP 기반 판정에 실패하면 Broken.",
+      "effects": [
+        {
+          "narrative": "WP 기반 판정에 실패하면 Broken."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-suspicious-mind",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          66,
+          70
+        ]
+      },
+      "name_en": "Suspicious Mind",
+      "name_ko": "의심 많은 정신",
+      "text_ko": "I -5, Int -5.",
+      "effects": [
+        {
+          "stat": "I",
+          "delta": -5
+        },
+        {
+          "stat": "Int",
+          "delta": -5
+        },
+        {
+          "narrative": "I -5, Int -5."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-thrill-hunter",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          71,
+          75
+        ]
+      },
+      "name_en": "Thrill Hunter",
+      "name_ko": "자극 추구",
+      "text_ko": "WP +10, I -10.",
+      "effects": [
+        {
+          "stat": "WP",
+          "delta": 10
+        },
+        {
+          "stat": "I",
+          "delta": -10
+        },
+        {
+          "narrative": "WP +10, I -10."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-tortured-visions",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          76,
+          80
+        ]
+      },
+      "name_en": "Tortured Visions",
+      "name_ko": "고문 같은 환상",
+      "text_ko": "I -10. 이 행에 WP 보너스를 임의로 더하지 않음.",
+      "effects": [
+        {
+          "stat": "I",
+          "delta": -10
+        },
+        {
+          "narrative": "I -10. 이 행에 WP 보너스를 임의로 더하지 않음."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-totally-unhinged",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          81,
+          85
+        ]
+      },
+      "name_en": "Totally Unhinged",
+      "name_ko": "완전히 무너진 정신",
+      "text_ko": "Fel -20, WP +10.",
+      "effects": [
+        {
+          "stat": "Fel",
+          "delta": -20
+        },
+        {
+          "stat": "WP",
+          "delta": 10
+        },
+        {
+          "narrative": "Fel -20, WP +10."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-unending-malice",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          86,
+          90
+        ]
+      },
+      "name_en": "Unending Malice",
+      "name_ko": "끝없는 악의",
+      "text_ko": "남을 해치지 않는 판정 -10, 해치는 판정 +10.",
+      "effects": [
+        {
+          "narrative": "남을 해치지 않는 판정 -10, 해치는 판정 +10."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-unholy-rage",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          91,
+          95
+        ]
+      },
+      "name_en": "Unholy Rage",
+      "name_ko": "불경한 격노",
+      "text_ko": "WS +10. Frenzy 적용.",
+      "effects": [
+        {
+          "stat": "WS",
+          "delta": 10
+        },
+        {
+          "trait": "Frenzy"
+        },
+        {
+          "narrative": "WS +10. Frenzy 적용."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    },
+    {
+      "id": "core-mental-worried-jitters",
+      "table": "core-mental",
+      "ranges": {
+        "core": [
+          96,
+          100
+        ]
+      },
+      "name_en": "Worried Jitters",
+      "name_ko": "불안한 떨림",
+      "text_ko": "Ag +5, Fel -5.",
+      "effects": [
+        {
+          "stat": "Ag",
+          "delta": 5
+        },
+        {
+          "stat": "Fel",
+          "delta": -5
+        },
+        {
+          "narrative": "Ag +5, Fel -5."
+        }
+      ],
+      "source": "4e core p185 (기존 규칙 대조본)"
+    }
+  ]
+}

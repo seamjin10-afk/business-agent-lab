@@ -38,7 +38,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "hard"
   },
   {
     "id": "eis-physical-acid-blood",
@@ -117,7 +118,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-beast-head",
@@ -158,7 +160,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-beweaponed-extremities",
@@ -196,7 +199,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-big-ears",
@@ -237,7 +241,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-bird-s-feet",
@@ -270,7 +275,8 @@
     ],
     "battle": "trait-missing",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-blank-face",
@@ -304,7 +310,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-breathe-fire",
@@ -384,7 +391,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-burning-skin",
@@ -414,7 +422,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-carapace",
@@ -452,7 +461,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-claws",
@@ -490,7 +500,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-cloud-of-flies",
@@ -519,7 +530,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-corpulent",
@@ -560,7 +572,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "eis-physical-crested-head",
@@ -598,7 +612,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-deafening-cry",
@@ -677,7 +692,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-elastic-arms",
@@ -711,7 +727,9 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "eis-physical-emaciated",
@@ -757,7 +775,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "eis-physical-evil-eye",
@@ -791,7 +811,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-extra-leg-joints",
@@ -829,7 +850,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-extra-mouth",
@@ -867,7 +889,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-eyestalks",
@@ -901,7 +924,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-fleshy-tentacle",
@@ -938,7 +962,8 @@
     ],
     "battle": "trait-missing",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-foul-odour",
@@ -971,7 +996,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p66"
+    "source": "EiS Companion p66",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "eis-physical-furred-skin",
@@ -1009,7 +1036,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-gills",
@@ -1043,7 +1071,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-glowing-skin",
@@ -1077,7 +1106,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-headless",
@@ -1115,7 +1145,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-hopper",
@@ -1156,7 +1187,8 @@
     ],
     "battle": "trait-missing",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-inhuman-beauty",
@@ -1190,7 +1222,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "eis-physical-iron-skin",
@@ -1228,7 +1262,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "clothes",
+    "conceal_source": "제안"
   },
   {
     "id": "eis-physical-lolling-tongue",
@@ -1267,7 +1303,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-long-arms",
@@ -1301,7 +1338,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-long-legs",
@@ -1338,7 +1376,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-long-neck",
@@ -1368,7 +1407,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-multiple-arms",
@@ -1406,7 +1446,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-multiple-legs",
@@ -1447,7 +1488,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-one-eye",
@@ -1489,7 +1531,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-patchy-feathers",
@@ -1519,7 +1562,9 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "clothes",
+    "conceal_source": "제안"
   },
   {
     "id": "eis-physical-pin-head",
@@ -1556,7 +1601,8 @@
     ],
     "battle": "trait-missing",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-pointed-head",
@@ -1593,7 +1639,8 @@
     ],
     "battle": "trait-missing",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-rearranged-face",
@@ -1631,7 +1678,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-rotting-flesh",
@@ -1663,7 +1711,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "eis-physical-shifting-colours",
@@ -1700,7 +1750,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-short-legs",
@@ -1741,7 +1792,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-skull-face",
@@ -1771,7 +1823,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-spiked-skin",
@@ -1801,7 +1854,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-suckered-hands-and-feet",
@@ -1842,7 +1896,8 @@
     ],
     "battle": "trait-missing",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-tail",
@@ -1884,7 +1939,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-thorny-scales",
@@ -1918,7 +1974,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-three-eyes",
@@ -1959,7 +2016,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p67"
+    "source": "EiS Companion p67",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-transparent-skin",
@@ -1997,7 +2055,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p68"
+    "source": "EiS Companion p68",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-two-heads",
@@ -2038,7 +2097,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p68"
+    "source": "EiS Companion p68",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-uneven-horns",
@@ -2072,7 +2132,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p68"
+    "source": "EiS Companion p68",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-unusual-skin",
@@ -2110,7 +2171,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p68"
+    "source": "EiS Companion p68",
+    "conceal": "none"
   },
   {
     "id": "eis-physical-warp-frenzy",
@@ -2188,7 +2250,8 @@
     ],
     "battle": "trait-missing",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p68"
+    "source": "EiS Companion p68",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-weeping-pus",
@@ -2218,7 +2281,9 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p68"
+    "source": "EiS Companion p68",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "eis-physical-whiskered-snout",
@@ -2253,7 +2318,8 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p68"
+    "source": "EiS Companion p68",
+    "conceal": "clothes"
   },
   {
     "id": "eis-physical-wings",
@@ -2291,7 +2357,8 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p68"
+    "source": "EiS Companion p68",
+    "conceal": "clothes"
   },
   {
     "id": "eis-mental-aethyric-leak",
@@ -3691,7 +3758,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p69"
+    "source": "EiS Companion p69",
+    "conceal": "none",
+    "conceal_source": "제안"
   },
   {
     "id": "beast-head-boar",
@@ -3732,7 +3801,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p69"
+    "source": "EiS Companion p69",
+    "conceal": "none",
+    "conceal_source": "제안"
   },
   {
     "id": "beast-head-bull",
@@ -3769,7 +3840,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p69"
+    "source": "EiS Companion p69",
+    "conceal": "none",
+    "conceal_source": "제안"
   },
   {
     "id": "beast-head-dog",
@@ -3811,7 +3884,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p69"
+    "source": "EiS Companion p69",
+    "conceal": "none",
+    "conceal_source": "제안"
   },
   {
     "id": "beast-head-eagle",
@@ -3853,7 +3928,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p69"
+    "source": "EiS Companion p69",
+    "conceal": "none",
+    "conceal_source": "제안"
   },
   {
     "id": "beast-head-rat",
@@ -3890,7 +3967,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p69"
+    "source": "EiS Companion p69",
+    "conceal": "none",
+    "conceal_source": "제안"
   },
   {
     "id": "beast-head-giant-spider",
@@ -3927,7 +4006,9 @@
     ],
     "battle": "trait-missing",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p69"
+    "source": "EiS Companion p69",
+    "conceal": "none",
+    "conceal_source": "제안"
   },
   {
     "id": "beast-head-goat",
@@ -3968,7 +4049,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p69"
+    "source": "EiS Companion p69",
+    "conceal": "none",
+    "conceal_source": "제안"
   },
   {
     "id": "beast-head-wolf",
@@ -4009,7 +4092,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p69"
+    "source": "EiS Companion p69",
+    "conceal": "none",
+    "conceal_source": "제안"
   },
   {
     "id": "beast-head-snake",
@@ -4054,7 +4139,9 @@
     ],
     "battle": "trait-missing",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "EiS Companion p69"
+    "source": "EiS Companion p69",
+    "conceal": "none",
+    "conceal_source": "제안"
   },
   {
     "id": "fixations-2",
@@ -4497,7 +4584,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-corpulent",
@@ -4530,7 +4619,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-distended-digits",
@@ -4556,7 +4647,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-emaciated",
@@ -4586,7 +4679,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-enormous-eye",
@@ -4613,7 +4708,9 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-extra-leg-joints",
@@ -4639,7 +4736,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-extra-mouth",
@@ -4661,7 +4760,9 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "clothes",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-fleshy-tentacle",
@@ -4686,7 +4787,9 @@
     ],
     "battle": "trait-missing",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-glowing-skin",
@@ -4708,7 +4811,9 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "clothes",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-inhuman-beauty",
@@ -4734,7 +4839,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-inverted-face",
@@ -4761,7 +4868,9 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-iron-skin",
@@ -4787,7 +4896,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "clothes",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-lolling-tongue",
@@ -4814,7 +4925,9 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-patchy-feathers",
@@ -4836,7 +4949,9 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "clothes",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-short-legs",
@@ -4861,7 +4976,9 @@
     ],
     "battle": "yes",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-thorny-scales",
@@ -4883,7 +5000,9 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-uneven-horns",
@@ -4905,7 +5024,9 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "clothes",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-weeping-pus",
@@ -4927,7 +5048,9 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-whiskered-snout",
@@ -4954,7 +5077,9 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-physical-gm-s-choice",
@@ -4976,7 +5101,9 @@
     ],
     "battle": "narrative",
     "note": "수치·특성만 자동 적용. narrative는 조건 및 미구현 효과 기록이며 중복 적용하지 않는다.",
-    "source": "4e core p184 (기존 규칙 대조본)"
+    "source": "4e core p184 (기존 규칙 대조본)",
+    "conceal": "hard",
+    "conceal_source": "제안"
   },
   {
     "id": "core-mental-awful-cravings",

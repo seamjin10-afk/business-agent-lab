@@ -114,6 +114,16 @@ book("doppelganger", "도플갱어", "chaos", 148, [4, 40, 35, 40, 30, 30, 35, 3
   weapons: [weapon("발톱", 7, { group: "Brawling" })],
 });
 
+// GPT 2026-12-11 (2_enemies): enemies of the mutation detection events — witch hunters, a Swordmaster, a Karak ranger (suggested values)
+import REACT_ENEMIES from "./data/enemies-react.json";
+for (const e of (REACT_ENEMIES as any).enemies) {
+  if (D.ENEMY_PROFILES.some((p: any) => p.id === e.id)) continue;
+  D.ENEMY_PROFILES.push({
+    size: "Average", skills: {}, talents: {}, traits: {}, ...e,
+    weapons: e.weapons.map((w: any) => w.ranged ? ranged(w.name, w.damage, w.group, w.range, { qualities: w.qualities || {} }) : weapon(w.name, w.damage, { group: w.group, reach: w.reach || "Average", qualities: w.qualities || {} })),
+    source: { book: "GPT 제안", page: 0, note: e.source },
+  });
+}
 export const BOOK_ENEMIES = ["ph-cultist", "ph-magus", "tzeentch-lesser", "stormvermin", "skaven-warrior", "thug", "pit-fighter", "minotaur", "doppelganger"];
 
 // 호드 보스 (사용자 설계 2026-12-08): 보스가 서 있는 동안 매 라운드 부하가 빈 열을 메운다.

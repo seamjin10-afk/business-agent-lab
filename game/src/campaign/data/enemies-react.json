@@ -1,0 +1,212 @@
+{
+ "_note": "GPT 2026-12-11 (OWC_E5_Dragons 2_enemies): 변이 발각 사건의 적. 수치는 GPT 제안(source).",
+ "enemies": [
+  {
+   "id": "witch-hunter",
+   "name": "마녀사냥꾼",
+   "faction": "humans",
+   "m": 4,
+   "stats": {
+    "WS": 53,
+    "BS": 52,
+    "S": 42,
+    "T": 43,
+    "I": 48,
+    "Ag": 42,
+    "Dex": 38,
+    "Int": 47,
+    "WP": 58,
+    "Fel": 39
+   },
+   "maxWounds": 17,
+   "armour": {
+    "head": 2,
+    "body": 3,
+    "leftArm": 2,
+    "rightArm": 2,
+    "leftLeg": 1,
+    "rightLeg": 1
+   },
+   "weapons": [
+    {
+     "name": "장검",
+     "damage": 8,
+     "group": "Basic",
+     "qualities": {},
+     "reach": "Average"
+    },
+    {
+     "name": "권총",
+     "damage": 8,
+     "group": "Blackpowder",
+     "qualities": {
+      "Reload": 1
+     },
+     "ranged": true,
+     "range": 20
+    }
+   ],
+   "shield": 0,
+   "skills": {
+    "Melee (Basic)": 65,
+    "Ranged (Blackpowder)": 62,
+    "Intimidate": 58,
+    "Dodge": 50
+   },
+   "talents": {
+    "Menacing": 1
+   },
+   "traits": {},
+   "source": "제안"
+  },
+  {
+   "id": "witch-hunter-retainer",
+   "name": "마녀사냥꾼의 수행원",
+   "faction": "humans",
+   "m": 4,
+   "stats": {
+    "WS": 35,
+    "BS": 30,
+    "S": 36,
+    "T": 36,
+    "I": 31,
+    "Ag": 33,
+    "Dex": 30,
+    "Int": 27,
+    "WP": 32,
+    "Fel": 26
+   },
+   "maxWounds": 12,
+   "armour": {
+    "head": 0,
+    "body": 1,
+    "leftArm": 1,
+    "rightArm": 1,
+    "leftLeg": 0,
+    "rightLeg": 0
+   },
+   "weapons": [
+    {
+     "name": "곤봉",
+     "damage": 7,
+     "group": "Basic",
+     "qualities": {},
+     "reach": "Average"
+    }
+   ],
+   "shield": 0,
+   "skills": {
+    "Melee (Basic)": 43,
+    "Dodge": 38
+   },
+   "talents": {
+    "Strong Back": 1
+   },
+   "traits": {},
+   "source": "제안"
+  },
+  {
+   "id": "swordmaster",
+   "name": "호에스의 소드마스터",
+   "faction": "elves",
+   "m": 5,
+   "stats": {
+    "WS": 65,
+    "BS": 41,
+    "S": 44,
+    "T": 42,
+    "I": 66,
+    "Ag": 60,
+    "Dex": 55,
+    "Int": 45,
+    "WP": 56,
+    "Fel": 38
+   },
+   "maxWounds": 17,
+   "armour": {
+    "head": 3,
+    "body": 4,
+    "leftArm": 3,
+    "rightArm": 3,
+    "leftLeg": 2,
+    "rightLeg": 2
+   },
+   "weapons": [
+    {
+     "name": "호에스 대검",
+     "damage": 9,
+     "group": "Two-Handed",
+     "qualities": {},
+     "reach": "Long"
+    }
+   ],
+   "shield": 0,
+   "skills": {
+    "Melee (Two-Handed)": 82,
+    "Dodge": 72
+   },
+   "talents": {
+    "Strike Mighty Blow": 1
+   },
+   "traits": {},
+   "source": "제안"
+  },
+  {
+   "id": "karak-ranger",
+   "name": "카라크 레인저",
+   "faction": "dwarfs",
+   "m": 3,
+   "stats": {
+    "WS": 46,
+    "BS": 50,
+    "S": 42,
+    "T": 51,
+    "I": 38,
+    "Ag": 32,
+    "Dex": 41,
+    "Int": 36,
+    "WP": 49,
+    "Fel": 30
+   },
+   "maxWounds": 18,
+   "armour": {
+    "head": 1,
+    "body": 2,
+    "leftArm": 2,
+    "rightArm": 2,
+    "leftLeg": 1,
+    "rightLeg": 1
+   },
+   "weapons": [
+    {
+     "name": "도끼",
+     "damage": 8,
+     "group": "Basic",
+     "qualities": {},
+     "reach": "Average"
+    },
+    {
+     "name": "쇠뇌",
+     "damage": 9,
+     "group": "Crossbow",
+     "qualities": {
+      "Reload": 1
+     },
+     "ranged": true,
+     "range": 60
+    }
+   ],
+   "shield": 0,
+   "skills": {
+    "Melee (Basic)": 55,
+    "Ranged (Crossbow)": 66,
+    "Track": 53
+   },
+   "talents": {
+    "Rover": 1
+   },
+   "traits": {},
+   "source": "제안"
+  }
+ ]
+}

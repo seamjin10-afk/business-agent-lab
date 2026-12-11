@@ -58,6 +58,7 @@ export function allyArt(a: any): string {
     if (sp === "E" && a.mountProfile && a.careerId === "elf-dragon-prince" && delivered("E5-horse-f")) return "E5-horse-f";
     if (delivered(code + "-f")) return code + "-f";
   }
+  if (sp === "E" && a.mountProfile?.id === "dragon" && delivered("E5")) return "E5";   // the dragon prince on his dragon (GPT 2026-12-11)
   return code;
 }
 /** A delivered picture set, known before any scene loads (the campaign's portraits use it too). */
@@ -69,6 +70,7 @@ const ART_ALIAS: Record<string, string> = {
   stormvermin: "clanrat", thug: "bandit", "pit-fighter": "bandit", human: "bandit", "tzeentch-lesser": "pink-horror",
   "scion-sentinel": "scion", dwarf: "D1", elf: "E1", "blue-horror": "pink-horror",
   "druchii-corsair": "scion", "druchii-assassin": "cult-noble", nkari: "keeper-of-secrets", "nkari-bound": "keeper-of-secrets", "nkari-abroad": "keeper-of-secrets",
+  "dragon-elite": "dragon", "witch-hunter-retainer": "bandit", swordmaster: "E1", "karak-ranger": "D2",
 };
 /** The picture set to draw for a unit id: its own, a stand-in, or the id itself (placeholder path). */
 export const artFor = (unit: string) => (painted.has(unit) ? unit : ART_ALIAS[unit] && painted.has(ART_ALIAS[unit]) ? ART_ALIAS[unit] : unit);
