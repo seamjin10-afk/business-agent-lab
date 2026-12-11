@@ -57,7 +57,9 @@ export interface Fx {
   flagIf?: { req: Req; flag: string }[]; // flags set only when their condition holds
   corruption?: Check;      // every member tests; each failure gains 1 Corruption point
   exposure?: { level: string; test: Check; power?: string };
-  purify?: { n: number; who: "mutant" | "all" };   // atonement: Corruption down by n (never below 0); mutations stay (GPT proposals 2026-12-11)   // WFRP 4e corruption exposure (minor/moderate/major), power = the god behind it
+  purify?: { n: number; who: "mutant" | "all" };
+  cursedRelic?: boolean;   // take the cursed relic this event showed (view detail): it keeps corrupting its bearer
+  cleanse?: boolean;       // a temple lifts every curse in the company for gold (cost shown on the card)   // atonement: Corruption down by n (never below 0); mutations stay (GPT proposals 2026-12-11)   // WFRP 4e corruption exposure (minor/moderate/major), power = the god behind it
   careerChange?: string;   // a member of the right species takes up this career (hero first; see canBecome)
   dragonTame?: boolean | "elite";   // the Drakemaster tamed a dragon (mount; Dragon Rider promotion opens); "elite": the Elite one
   move?: string;           // region id or "random"
@@ -113,6 +115,7 @@ export interface ChoiceDef {
 export interface EventDef {
   variants?: { req: Req; text: string }[];
   figure?: string;         // a figure standing in the card (docs/art file), e.g. the runelord at the forge (2026-12-10)
+  offer?: "cursed" | "cleanse";   // the card lists a cursed relic's exact specs, or the company's cursed items and the temple's price
   addenda?: { req: Req; text: string }[];   // every matching line is added after the (variant) text: earlier choices remembered in one sentence each
   id: string;
   kind: "main" | "scenario" | "common" | "payoff" | "grudge" | "doom" | "major" | "system";
@@ -138,7 +141,7 @@ export interface EventDef {
 export type Req = string | Req[] | { any: Req[] };
 
 export interface ChoiceView { i: number; label: string; locked?: string; align?: Align; check?: string; hints: string[] }
-export interface EventView { id: string; kind: string; title: string; text: string; bg?: string; figure?: string; choices: ChoiceView[] }
+export interface EventView { id: string; kind: string; title: string; text: string; bg?: string; figure?: string; detail?: { title: string; lines: string[] }[]; choices: ChoiceView[] }
 
 export interface Roll { who: string; label: string; target: number; roll: number; ok: boolean; sl: number }
 
@@ -200,6 +203,7 @@ export interface Run {
   visited: string[];
   gold: number;
   rep: Record<Race, number>;
+  curseOffer?: CurseOffer;   // the cursed relic the current event shows, rolled once so the card shows exactly what is taken
   doom: number;
   fame: number;
   align: Align;
@@ -510,6 +514,7 @@ export function test(run: Run, req: Req | undefined): boolean {
       case "recruit": ok = canRecruit(run, sub); break;
       case "canbecome": ok = !!careerCandidate(run, sub); break;                           // someone can take up this career
       case "dragontamer": ok = !!dragonTamer(run); break;
+      case "cursed": ok = cursedItems(run).length > 0; break;   // someone carries a cursed relic
       case "mutant": ok = sub === "hero" ? visibleMutations(hero(run)?.state ?? {}).length > 0 : sub ? concealOf(mutant(run)) === sub : !!mutant(run); break;   // mutant · mutant:hero · mutant:hard|none (how well it hides)                                   // a Drakemaster without a dragon                                    // formal join offer (bond + no elf slips)
       default: throw Error(`알 수 없는 조건: ${req}`);
     }
@@ -539,6 +544,8 @@ export function advance(run: Run): Step {
     joinOffers(run);   // a bond that already meets the bar (old saves, eased bars) asks at once
     notes.push(...deliverOrders(run));
     notes.push(...endeavours(run));
+    notes.push(...curseTick(run));
+    if (run.ended) return { kind: "ended", ending: run.ended };
     notes.push(...autoGrowth(run));
     ev = run.restTurn === run.turn && !EVENTS.some(e => e.urgent && eligible(run, e)) ? restEvent(run) : pickEvent(run);
     free = false;
@@ -827,15 +834,19 @@ const fill = (run: Run, t: string) => t.replace(/\{who:([\w-]+)\}/g, (_, id) => 
   .replace(/\{tamer\}/g, () => { const m = dragonTamer(run); return m ? nameOf(m) : "드레이크마스터"; })
   .replace(/\{mutant\}/g, () => { const m = mutant(run); return m ? nameOf(m) : "단원"; })
   .replace(/\{mutation\}/g, () => { const m = mutant(run); const v = m ? visibleMutations(m.state) : []; return v.length ? v[v.length - 1].name_ko : "변이"; })
+  .replace(/\{cleanseCost\}/g, () => cleanseCost(run).toLocaleString())
+  .replace(/\{relicBearer\}/g, () => { const o = run.curseOffer; const m = o && run.members.find(x => x.id === o.bearer); return m ? nameOf(m) : "단원"; })
   .replace(/\{nextTitle\}/g, () => config.titles.names[Math.min(config.titles.maxStep, (run.title ?? 0) + 1)]);
 
 export function view(run: Run, ev: EventDef): EventView {
   if (ev.id === "black-market" && run.market?.turn !== run.turn) stockMarket(run);
   return {
     id: ev.id, kind: ev.kind, title: ev.title, text: fill(run, [ev.variants?.find(v => test(run, v.req))?.text ?? ev.text, ...(ev.addenda ?? []).filter(a => test(run, a.req)).map(a => a.text)].join(" ")), bg: ev.bg, figure: ev.figure,
+    detail: ev.offer === "cursed" ? [cursedOffer(run).spec] : ev.offer === "cleanse" ? cursedItems(run).map(x => ({ title: `${x.item} — ${nameOf(x.member)}`, lines: [`${POWER_KO[x.power] ?? x.power}의 저주 · ${x.since}턴부터`, `정화 비용 ${x.cost.toLocaleString()} 골드`] })) : undefined,
     choices: ev.choices.map((c, i) => {
       const v: ChoiceView = { i, label: fill(run, c.label), hints: [] };
       if (c.req && !test(run, c.req)) v.locked = lockReason(run, c.req);
+      if (c.ok?.fx?.cleanse && run.gold < cleanseCost(run)) v.locked = `골드 ${cleanseCost(run).toLocaleString()} 필요 · 보유 ${run.gold.toLocaleString()}`;
       const a = alignVec(c.align);
       if (a) v.align = a;
       if (c.check) v.check = checkLabel(c.check);
@@ -901,6 +912,8 @@ export function hintsFor(c: ChoiceDef, kind: string, run?: Run): string[] {
     for (const x of [fx.companion ?? []].flat()) if (x.do === "join" || x.do === "accept") note(cname(x.id) ? `${cname(x.id)} 동행` : "새 동행", mode);
     if (fx.corruption || fx.exposure) note("오염될 수 있다", mode);
     if (fx.purify) note("오염이 줄어든다", mode);
+    if (fx.cursedRelic) note("저주받은 유물 · 지니는 동안 오염", mode);
+    if (fx.cleanse) note("저주 정화 · 골드 지출", mode);
     if (fx.careerChange) note("전직", mode);
     const fl = !fx.flag ? [] : typeof fx.flag === "string" ? [fx.flag] : Array.isArray(fx.flag) ? fx.flag : Object.keys(fx.flag);
     for (const [to, l] of Object.entries<any>((config as any).travel.locks ?? {})) if (l?.flag && fl.includes(l.flag) && !run?.flags[l.flag]) note(`${regionName(to)} 통행 열림`, mode);
@@ -937,6 +950,7 @@ export function weightOf(step: Step): "quiet" | "minor" | "major" {
   const v = step.view;
   if (v.id === "@quiet") return "quiet";
   if (v.kind !== "common") return "major";
+  if (v.detail) return "major";   // a card with specs to read (cursed relic, temple price) waits for the player
   if (v.choices.length === 1 && !v.choices[0].hints.length && !v.choices[0].check) return "quiet";
   return "minor";
 }
@@ -1340,9 +1354,9 @@ export const corruptionCap = (s: any) => bonusOf(s, "T") + bonusOf(s, "WP") + pu
 const testTarget = (s: any, c: Check) => (c.stat ? totalStat(s, c.stat) : skillValue(s, c.skill!)) + (config.checks[c.diff || "average"] ?? 0);
 
 /** One exposure: every member there resists on their own; the result band gives the points (config.mutation.points). */
-function exposureTest(run: Run, ex: { level: string; test: Check; power?: string }): string[] {
+function exposureTest(run: Run, ex: { level: string; test: Check; power?: string }, who?: Member[]): string[] {
   const K = (config as any).mutation, table: number[] = K.points[ex.level] ?? [1, 0, 0, 0], chips: string[] = [];
-  for (const m of run.members.filter(x => !x.support)) {
+  for (const m of who ?? run.members.filter(x => !x.support)) {
     const target = testTarget(m.state, ex.test), roll = d100(run), ok = roll <= 5 || (roll <= target && roll < 96);
     const sl = Math.floor(target / 10) - Math.floor(roll / 10), band = !ok ? 0 : sl <= 1 ? 1 : sl <= 3 ? 2 : 3, pts = table[band] ?? 0;
     chips.push(`${nameOf(m)} 오염 저항 ${roll}/${target} ${ok ? `성공(${sl >= 0 ? "+" : ""}${sl})` : "실패"}${pts ? ` · 오염 +${pts}` : ""}`);
@@ -1563,6 +1577,8 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   if (fx.nextBy) { const n = fx.nextBy.find(x => test(run, x.req)); if (n) run.queue.push(n.id); /* no match: nothing follows */ }
   if (fx.corruption) chips.push(...corruptionTest(run, fx.corruption));
   if (fx.exposure) { chips.push(...exposureTest(run, fx.exposure)); if (run.ended) return null; }
+  if (fx.cursedRelic) { chips.push(...takeCursedRelic(run)); if (run.ended) return null; }
+  if (fx.cleanse) chips.push(...cleanseCurses(run));
   if (fx.purify) {
     const who = fx.purify.who === "mutant" ? [mutant(run) ?? hero(run)] : run.members.filter(x => !x.support);
     for (const m of who) {
@@ -1832,6 +1848,100 @@ const ELF_COUNT_NAME = ["", "옛 아수르 장비", "명장의 유산", "고대 
 function relicBearer(run: Run, r: (typeof RELIC)[string]): Member {
   const pick = (f: (m: Member) => boolean) => run.members.find(m => m.hero && f(m)) ?? run.members.find(f);
   return (r.anvil ? pick(m => isRunesmith(m)) : r.runes ? pick(m => m.state.species === "Dwarf") : pick(m => m.state.species === "High Elf")) ?? hero(run);
+}
+
+// ---------------------------------------------------------------- cursed relics (user 2026-12-11)
+
+export interface CurseOffer { turn: number; kind: string; id: string; power: string; bearer: string; rng: number; key?: string; spec: { title: string; lines: string[] } }
+const POWER_KO: Record<string, string> = { khorne: "코른", nurgle: "너글", slaanesh: "슬라네시", tzeentch: "진치", any: "이름 없는 혼돈" };
+
+/** A relic that is or would be given: what comes out of it, for the card (base numbers, every rune and enchantment). */
+export function itemSpec(s: any, key: string): { title: string; lines: string[] } {
+  const row = (ownedItems(s) as any[]).find(r => r.key === key);
+  if (!row) return { title: "알 수 없는 물건", lines: [] };
+  const g = gearRow(row), lines: string[] = [];
+  const cat = String(row.item?.category || ""), sub = gf(row, "하위분류");
+  lines.push(`종류: ${cat || "-"}${sub ? ` · ${sub}` : ""}`);
+  if (g.damage !== "-") lines.push(`피해 ${g.damage}${g.reach !== "-" ? ` · ${g.reach}` : ""}${g.group !== "-" ? ` · ${g.group}` : ""}`);
+  if (g.ap) lines.push(`방어점 ${g.ap}${g.locations ? ` (${g.locations})` : ""}`);
+  if (g.qualities && g.qualities !== "-") lines.push(`품질: ${g.qualities}`);
+  const runes = row.runes || [];
+  lines.push(runes.length ? `룬 ${runes.length}개` : "룬 없음");
+  for (const r of runes) lines.push(`· ${r["한글명"]} — ${r["효과 요약"] || ""}`);
+  const names = Object.values(X.ARCHIVE_TABLES as Record<string, any[]>).flat();
+  const abil: string[] = (row.item?.magicalArtifact?.abilities || []).filter((k: string) => k !== "pending-28");
+  lines.push(abil.length ? `마법 부여 ${abil.length}개` : "마법 부여 없음");
+  for (const k of abil) { const a = names.find(x => x.id === k); lines.push(`· ${a?.name ?? k} — ${a?.text ?? ""}`); }
+  for (const q of row.item?.magicalArtifact?.quirks || []) lines.push(`특이점: ${typeof q === "string" ? q : q.text ?? q.name ?? ""}`);
+  const worth = itemValue(row);
+  if (worth > 0) lines.push(`값어치 약 ${worth.toLocaleString()} 골드`);
+  return { title: row.item?.name ?? row.name, lines };
+}
+
+/** Of the pieces a relic brings, the one that carries the runes or the magic (a suit's breastplate). */
+const mainOf = (rows: any[]) => rows.find(r => r.runes?.length || r.item?.magicalArtifact) ?? rows[0];
+function makeRelic(run: Run, o: { kind: string; id: string }, m: Member): string {
+  return o.kind === "magic" ? giveMagicItem(run, m, { type: "random" }) : giveRelic(run, o.id, { bearer: m });
+}
+/** Rolls the relic once per turn on a copy of the run, so the card can show its exact specs; taking it replays the same roll. */
+function cursedOffer(run: Run): CurseOffer {
+  if (run.curseOffer?.turn === run.turn) return run.curseOffer;
+  const K = (config as any).curse, kinds = Object.keys(K.kinds), kind = kinds[Math.floor(next(run) * kinds.length)];
+  const ids: string[] = K.kinds[kind], id = ids[Math.floor(next(run) * ids.length)];
+  const power = K.powers[Math.floor(next(run) * K.powers.length)];
+  const bearer = kind === "magic" ? hero(run) : relicBearer(run, RELIC[id]);
+  const offer: CurseOffer = { turn: run.turn, kind, id, power, bearer: bearer.id, rng: run.rng, spec: { title: "", lines: [] } };
+  const copy: Run = JSON.parse(JSON.stringify(run)), cm = copy.members.find(x => x.id === bearer.id)!;
+  const before = new Set((ownedItems(cm.state) as any[]).map(r => r.key));
+  makeRelic(copy, offer, cm);
+  const fresh = (ownedItems(cm.state) as any[]).filter(r => !before.has(r.key)), main = mainOf(fresh), key = main?.key;
+  const spec = key ? itemSpec(cm.state, key) : { title: "유물", lines: [] };
+  const rest = fresh.filter(r => r !== main).map(r => r.item?.name ?? r.name);
+  offer.spec = { title: spec.title, lines: [`지닐 사람: ${nameOf(bearer)}`, ...spec.lines, ...(rest.length ? [`함께 오는 것: ${rest.join(", ")} (저주는 위 물건에만)`] : []), `저주: ${POWER_KO[power]} — 지니는 동안 ${K.every}턴마다 오염 저항 (${checkLabel(K.test)}), 얻을 때도 한 번`, `저주 정화: 신전에 ${Math.max(K.cleanseMin, Math.round((main ? itemValue(main) : 0) * K.cleanseShare)).toLocaleString()} 골드`] };
+  return (run.curseOffer = offer);
+}
+function takeCursedRelic(run: Run): string[] {
+  const o = run.curseOffer; if (!o) return [];
+  const m = run.members.find(x => x.id === o.bearer) ?? hero(run), K = (config as any).curse;
+  const before = new Set((ownedItems(m.state) as any[]).map(r => r.key)), saved = run.rng;
+  run.rng = o.rng;                                   // the same roll the card showed
+  const chip = makeRelic(run, o, m);
+  run.rng = (saved ^ 0x9e3779b9) >>> 0;              // then on with a fresh sequence
+  const key = mainOf((ownedItems(m.state) as any[]).filter(r => !before.has(r.key)))?.key;
+  if (key) (m.state.cursed ||= {})[key] = { power: o.power, since: run.turn };
+  delete run.curseOffer;
+  log(run, `${nameOf(m)}이(가) ${POWER_KO[o.power]}의 저주가 깃든 유물을 얻었다.`, "event");
+  return [chip, `저주 · ${POWER_KO[o.power]}`, ...exposureTest(run, { level: K.exposure, test: K.test, power: o.power }, [m])];
+}
+/** Cursed things the company carries now (sold or lost ones drop out). */
+export function cursedItems(run: Run): { member: Member; key: string; item: string; power: string; since: number; cost: number }[] {
+  const K = (config as any).curse, out: any[] = [];
+  for (const m of run.members) for (const [key, c] of Object.entries<any>(m.state.cursed || {})) {
+    const row = (ownedItems(m.state) as any[]).find(r => r.key === key);
+    if (!row) { delete m.state.cursed[key]; continue; }
+    out.push({ member: m, key, item: row.item?.name ?? row.name, power: c.power, since: c.since, cost: Math.max(K.cleanseMin, Math.round(itemValue(row) * K.cleanseShare)) });
+  }
+  return out;
+}
+const cleanseCost = (run: Run) => cursedItems(run).reduce((a, x) => a + x.cost, 0);
+function cleanseCurses(run: Run): string[] {
+  const all = cursedItems(run), cost = cleanseCost(run);
+  if (!all.length) return [];
+  if (run.gold < cost) return [`골드가 모자라 정화하지 못했다 (${cost.toLocaleString()} 필요)`];
+  run.gold -= cost;
+  for (const x of all) delete x.member.state.cursed[x.key];
+  log(run, `신전이 저주를 거두었다 (${all.map(x => x.item).join(", ")}).`, "event");
+  return [`골드 −${cost.toLocaleString()}`, ...all.map(x => `${x.item} · 저주가 풀렸다`)];
+}
+/** Every few turns each cursed thing tests its bearer. */
+function curseTick(run: Run): string[] {
+  const K = (config as any).curse, out: string[] = [];
+  for (const x of cursedItems(run)) {
+    if ((run.turn - x.since) <= 0 || (run.turn - x.since) % K.every) continue;
+    out.push(`${x.item}의 저주`, ...exposureTest(run, { level: K.exposure, test: K.test, power: x.power }, [x.member]));
+    if (run.ended) break;
+  }
+  return out;
 }
 
 /** Rolls and hands over one relic; the result is generated once and kept with the item. */
@@ -2509,7 +2619,7 @@ function migrate(run: Run) {
 
 // ---------------------------------------------------------------- equipment sheet (user 2026-12-10)
 
-export interface GearRow { key: string; name: string; runes: string[]; group: string; reach: string; damage: string; ap: number; locations: string; qualities: string; enc: string; slots: string[]; untrained?: string }
+export interface GearRow { key: string; name: string; runes: string[]; group: string; reach: string; damage: string; ap: number; locations: string; qualities: string; enc: string; slots: string[]; untrained?: string; cursed?: string }
 /** Ranged weapon groups a character can shoot, read from the battle profile the rules engine builds — the same rule the
  *  battle applies (battle/ranks cannotShoot): Ranged is an advanced skill; crossbows and thrown weapons need no training. */
 export function rangedTraining(s: any): (row: any) => boolean {
@@ -2563,7 +2673,7 @@ export function gearSheet(m: Member, run?: Run) {
   const s = m.state; autoEquip(s);
   const rows = (ownedItems(s) as any[]).filter(r => r.item);
   const slot: Record<string, GearRow | null> = {};
-  const shoot = rangedTraining(s), mark = (r: any): GearRow => { const g = gearRow(r); if (!shoot(r)) g.untrained = `훈련 필요 · 원거리(${RANGED_KO[rangedGroup(r)] ?? rangedGroup(r)})`; return g; };
+  const shoot = rangedTraining(s), mark = (r: any, st: any = s): GearRow => { const g = gearRow(r); if (!shoot(r)) g.untrained = `훈련 필요 · 원거리(${RANGED_KO[rangedGroup(r)] ?? rangedGroup(r)})`; const c = st.cursed?.[r.key]; if (c) g.cursed = `${POWER_KO[c.power] ?? c.power}의 저주`; return g; };
   for (const k of EQUIP_SLOTS) { const key = s.equipSlots?.[k]; const r = key && rows.find(x => x.key === key); slot[k] = r ? mark(r) : null; }
   const lock = { ...(s.equipLock || {}) } as Record<string, string>;
   const holders = run && sharesGear(m) ? run.members.filter(sharesGear) : [m];
@@ -2573,7 +2683,7 @@ export function gearSheet(m: Member, run?: Run) {
     const slots = Object.entries(h.state.equipSlots || {}) as [string, string | null][];
     for (const r of (ownedItems(h.state) as any[]).filter(r => r.item)) {
       const inSlot = slots.find(([, v]) => v === r.key)?.[0] ?? "";
-      pool.push({ ...mark(r), owner: h.id, ownerName: nameOf(h), inSlot });   // "훈련 필요" is for the member whose sheet this is
+      pool.push({ ...mark(r, h.state), owner: h.id, ownerName: nameOf(h), inSlot });   // "훈련 필요" is for the member whose sheet this is
     }
   }
   return { slot, lock, pool, shared: holders.length > 1, carried: pool.filter(r => !r.inSlot), tb: Math.floor(totalStat(s, "T") / 10) };
@@ -2587,6 +2697,7 @@ export function setEquip(run: Run, memberId: string, slot: string, value: string
     const from = run.members.find(x => x.id === owner);
     if (!from || !sharesGear(from) || !sharesGear(m)) throw Error("정식 동료끼리만 물건을 나눠 씁니다.");
     const moved = transferItem(from.state, m.state, key);
+    if (from.state.cursed?.[key]) { (m.state.cursed ||= {})[moved] = from.state.cursed[key]; delete from.state.cursed[key]; }   // the curse goes with the thing
     log(run, `${nameOf(from)} → ${nameOf(m)} · 물건 건넴`, "party");
     setEquipSlot(m.state, slot, moved); return;
   }

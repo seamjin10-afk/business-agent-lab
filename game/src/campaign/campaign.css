@@ -353,3 +353,11 @@ select.g1,option.g1{color:#5fd16b}select.g2,option.g2{color:#4fa8ff}select.g3,op
 .card.event .text{position:relative;z-index:1}
 .foe-row{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}.foe-row figure{margin:0;text-align:center;width:96px}
 .foe-row img{width:96px;height:120px;object-fit:contain;background:#16131c;border:1px solid var(--line);border-radius:4px}.foe-row figcaption{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* cursed relic specs and temple prices on an event card (2026-12-11) */
+.card.event .ev-detail{position:relative;z-index:3;margin:8px 0 10px;display:flex;flex-direction:column;gap:8px}
+.card.event .ev-detail .spec{background:rgba(12,10,14,.82);border:1px solid #6b3a7a;border-radius:6px;padding:8px 12px}
+.card.event .ev-detail b{color:#d9a8ff}
+.card.event .ev-detail ul{margin:4px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.55}
+.card.event .ev-detail li.sub{padding-left:10px;color:#cfc6b8}
+.card.event .ev-detail li.curse{color:#ff8a8a;margin-top:2px}

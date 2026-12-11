@@ -17774,6 +17774,83 @@
           }
         }
       ]
+    },
+    {
+      "id": "curse-relic",
+      "kind": "common",
+      "tier": "mid",
+      "region": "any",
+      "bg": "event-road",
+      "repeat": 4,
+      "offer": "cursed",
+      "title": "검은 천에 싸인 유물",
+      "text": "무너진 사당 아래에서 검은 천에 싸인 물건이 나왔다. 장인의 솜씨는 분명한데 손에 쥐면 귓가에서 낮은 웃음이 들린다. 천에는 경고문이 반쯤 지워진 채 남아 있다.",
+      "choices": [
+        {
+          "label": "{relicBearer}이(가) 유물을 챙긴다.",
+          "align": "C",
+          "ok": {
+            "text": "천을 풀자 차가운 기운이 손목을 타고 올라왔다.",
+            "fx": {
+              "cursedRelic": true
+            }
+          }
+        },
+        {
+          "label": "천을 다시 싸서 사당 아래에 묻는다.",
+          "align": "L",
+          "ok": {
+            "text": "흙을 덮는 동안 웃음소리가 잦아들었다.",
+            "fx": {
+              "xp": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "curse-temple",
+      "kind": "common",
+      "tier": "mid",
+      "weight": 3,
+      "region": "any",
+      "bg": "event-empire-town",
+      "repeat": 3,
+      "offer": "cleanse",
+      "req": [
+        "cursed"
+      ],
+      "title": "신전의 정화",
+      "text": "신전의 사제가 모험단의 짐에서 나는 냄새를 맡고 걸음을 멈췄다. 기부금을 내면 저주를 거두는 의식을 올려 주겠다고 한다. 물건은 그대로 남는다.",
+      "variants": [
+        {
+          "req": "region:karaz",
+          "text": "조상신의 사당을 지키는 드워프 사제가 모험단의 짐을 노려본다. 금을 바치면 발라야의 불로 저주를 태워 주겠다고 한다. 물건은 그대로 남는다."
+        },
+        {
+          "req": "region:ulthuan",
+          "text": "아수리안의 신전에서 불꽃지기가 모험단을 불러 세운다. 공물을 바치면 영원한 불꽃으로 저주를 거두어 주겠다고 한다. 물건은 그대로 남는다."
+        }
+      ],
+      "choices": [
+        {
+          "label": "금화 {cleanseCost}을(를) 기부하고 모두 정화한다.",
+          "align": "L",
+          "ok": {
+            "text": "의식이 끝나자 짐에서 나던 냄새가 사라졌다.",
+            "fx": {
+              "cleanse": true
+            }
+          }
+        },
+        {
+          "label": "다음에 오겠다고 한다.",
+          "ok": {
+            "text": "사제는 고개를 저으며 문을 닫았다.",
+            "fx": {}
+          }
+        }
+      ]
     }
   ]
 }

@@ -423,6 +423,7 @@ function stageView() {
     <div class="text"><div class="kind">${minor ? "작은 일" : KIND_KO[v.kind] || "큰 선택"}</div><h2>${esc(v.title)}</h2><p>${esc(v.text)}</p>
     ${minor ? `<div class="meter countdown" id="minor-bar" title="시간이 지나면 흘려보낸다"><i style="width:${Math.max(0, ui.clock.wait / MINOR_MS * 100)}%"></i></div>` : ""}
     ${v.id === "black-market" ? marketPanel() : ""}
+    ${v.detail?.length ? `<div class="ev-detail">${v.detail.map(d => `<div class="spec"><b>${esc(d.title)}</b><ul>${d.lines.map(l => `<li class="${/^저주/.test(l) ? "curse" : /^·/.test(l) ? "sub" : ""}">${esc(l)}</li>`).join("")}</ul></div>`).join("")}</div>` : ""}
     <div class="choices">${v.choices.map(c => `<button class="choice" data-act="choose-${c.i}" ${c.locked ? "disabled" : ""}>
       <span>${esc(c.label)}${c.locked ? ` <small class="muted">(${esc(c.locked)})</small>` : ""}</span>
       <span class="tags">${alignTags(c.align)}${c.check ? `<span class="tag">${esc(c.check)}</span>` : ""}</span>
@@ -689,12 +690,12 @@ function gearView() {
       <option value="auto" class="${cur ? gradeOf(cur.name) : "g0"}" ${!locked ? "selected" : ""}>자동${!locked && cur ? ` · ${esc(cur.name)}` : ""}</option>
       <option value="none" class="g0" ${g.lock[slot] === "none" ? "selected" : ""}>비움</option>
       ${cur && locked && g.lock[slot] === cur.key ? `<option value="${esc(cur.key)}" class="${gradeOf(cur.name)}" selected>${esc(cur.name)}</option>` : ""}
-      ${opts.map(r => `<option value="${esc(r.owner === who.id ? r.key : r.owner + "|" + r.key)}" class="${gradeOf(r.name)}">${esc(r.name)}${r.runes.length ? ` (룬 ${r.runes.length})` : ""}${r.ap ? ` · AP ${r.ap}` : r.damage !== "-" ? ` · ${esc(r.damage)}` : ""}${esc(whose(r))}${r.untrained ? " · 훈련 필요" : ""}</option>`).join("")}
+      ${opts.map(r => `<option value="${esc(r.owner === who.id ? r.key : r.owner + "|" + r.key)}" class="${gradeOf(r.name)}">${esc(r.name)}${r.runes.length ? ` (룬 ${r.runes.length})` : ""}${r.ap ? ` · AP ${r.ap}` : r.damage !== "-" ? ` · ${esc(r.damage)}` : ""}${esc(whose(r))}${r.untrained ? " · 훈련 필요" : ""}${r.cursed ? ` · ${esc(r.cursed)}` : ""}</option>`).join("")}
     </select>${locked ? ` <span class="lock" title="직접 고른 칸">고정</span>` : ""}`;
   };
   const figure = LOCS.map(l => { const r = g.slot[l.slot]; return `<div class="gs-loc" style="grid-area:${l.area}"><div class="gs-loc-h"><b>${l.name}</b><span>${l.roll}</span></div><div class="gs-ap">${r?.ap ?? 0}</div><div class="gs-loc-i">${r ? iname(r.name) : "맨몸"}</div></div>`; }).join("");
   const armourRows = ["head", "body", "arms", "legs"].map(k => { const r = g.slot[k]; return `<tr><th>${SLOT_NAME[k]}</th><td>${pickFor(k)}</td><td class="num">${r?.ap ?? 0}</td><td class="muted">${esc(r?.locations || "-")}</td><td class="muted">${esc(r?.qualities || "-")}</td><td class="num">${esc(r?.enc || "-")}</td></tr>`; }).join("");
-  const weaponRows = ["main", "off", "ranged"].map(k => { const r = g.slot[k]; return `<tr><th>${SLOT_NAME[k]}</th><td>${pickFor(k)}${r?.runes.length ? `<div class="rune">${esc(r.runes.join(" · "))}</div>` : ""}${r?.untrained ? `<div class="err" style="font-size:12px" title="WFRP 4판: 원거리는 배워야 쓰는 기술이다. 석궁과 투척 무기만 누구나 쏜다.">${esc(r.untrained)} — 전투에서 쏠 수 없다</div>` : ""}</td><td>${esc(r?.group || "-")}</td><td>${esc(r?.reach || "-")}</td><td class="num">${esc(r?.damage || "-")}</td><td class="muted">${esc(r?.qualities || "-")}</td><td class="num">${esc(r?.enc || "-")}</td></tr>`; }).join("");
+  const weaponRows = ["main", "off", "ranged"].map(k => { const r = g.slot[k]; return `<tr><th>${SLOT_NAME[k]}</th><td>${pickFor(k)}${r?.runes.length ? `<div class="rune">${esc(r.runes.join(" · "))}</div>` : ""}${r?.cursed ? `<div class="err" style="font-size:12px">${esc(r.cursed)} — 지니는 동안 오염 · 신전에서 정화</div>` : ""}${r?.untrained ? `<div class="err" style="font-size:12px" title="WFRP 4판: 원거리는 배워야 쓰는 기술이다. 석궁과 투척 무기만 누구나 쏜다.">${esc(r.untrained)} — 전투에서 쏠 수 없다</div>` : ""}</td><td>${esc(r?.group || "-")}</td><td>${esc(r?.reach || "-")}</td><td class="num">${esc(r?.damage || "-")}</td><td class="muted">${esc(r?.qualities || "-")}</td><td class="num">${esc(r?.enc || "-")}</td></tr>`; }).join("");
   const jewel = g.slot.jewel;
   // the character sheet over the gear (user 2026-12-10): characteristics, derived values, skills, talents
   const cs = G.characterSheet(who), st = who.state;
@@ -728,7 +729,7 @@ function gearView() {
         <h3>장신구 <small class="muted">룬이 새겨진 것 하나만 효과가 있다</small></h3>
         <table class="gs-table"><tr><th>${SLOT_NAME.jewel}</th><td>${pickFor("jewel")}</td><td class="muted">${jewel?.runes.length ? esc(jewel.runes.join(" · ")) : "-"}</td></tr></table>
         <h3>${g.shared ? "공용 짐" : "짐"} <small class="muted">${g.shared ? "정식 동료끼리 나눠 쓰는 물건 중 아무도 칸에 넣지 않은 것 · 위 칸에서 고르면 그 사람에게서 넘겨받는다" : "칸에 넣지 않은 물건 (전투에 쓰지 않는다)"}</small></h3>
-        ${g.carried.length ? `<table class="gs-table"><tr><th>물건</th>${g.shared ? "<th>가진 사람</th>" : ""}<th>정보</th><th>들어갈 칸</th></tr>${g.carried.map(r => `<tr><td>${nm(r)}</td>${g.shared ? `<td class="muted">${esc(r.ownerName)}</td>` : ""}<td class="muted">${esc([r.ap ? `AP ${r.ap} · ${r.locations}` : "", r.damage !== "-" ? `피해 ${r.damage}` : "", r.qualities !== "-" ? r.qualities : ""].filter(Boolean).join(" · ") || "-")}</td><td class="muted">${r.slots.map(k => SLOT_NAME[k]).join(", ") || "-"}</td></tr>`).join("")}</table>` : `<p class="muted">없음</p>`}
+        ${g.carried.length ? `<table class="gs-table"><tr><th>물건</th>${g.shared ? "<th>가진 사람</th>" : ""}<th>정보</th><th>들어갈 칸</th></tr>${g.carried.map(r => `<tr><td>${nm(r)}</td>${g.shared ? `<td class="muted">${esc(r.ownerName)}</td>` : ""}<td class="muted">${esc([r.ap ? `AP ${r.ap} · ${r.locations}` : "", r.damage !== "-" ? `피해 ${r.damage}` : "", r.qualities !== "-" ? r.qualities : ""].filter(Boolean).join(" · ") || "-")}${r.cursed ? ` <span class="err">${esc(r.cursed)}</span>` : ""}</td><td class="muted">${r.slots.map(k => SLOT_NAME[k]).join(", ") || "-"}</td></tr>`).join("")}</table>` : `<p class="muted">없음</p>`}
       </section>
     </div>
     <p class="muted" style="font-size:13px">칸을 「자동」으로 두면 더 좋은 장비를 얻을 때 저절로 바뀝니다. 직접 고른 칸은 「고정」이 붙고, 다시 「자동」을 고르기 전까지 그대로입니다.</p>

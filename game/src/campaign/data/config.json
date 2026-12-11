@@ -680,6 +680,20 @@
     ],
     "material": "그롬릴|이실마르|Gromril|Ithilmar"
   },
+  "curse": {
+    "_note": "저주받은 유물 (사용자 2026-12-11): 지니는 동안 every턴마다 지닌 사람이 오염 노출 판정. 얻을 때도 한 번. 신전에 금화를 내면 정화(값 = 물건 값 × cleanseShare, 최소 cleanseMin). kinds: 드워프 룬 장비 · 아수르 마법 장비 · 아무 마법 물품",
+    "every": 2,
+    "exposure": "minor",
+    "test": {"skill": "Cool", "diff": "challenging"},
+    "powers": ["khorne", "nurgle", "slaanesh", "tzeentch", "any"],
+    "kinds": {
+      "rune": ["dwarf-runic-weapon:axe", "dwarf-runic-weapon:hammer", "dwarf-runic-armour", "dwarf-runic-talisman:ring", "dwarf-runic-talisman:amulet", "dwarf-runic-talisman:necklace"],
+      "asur": ["asur-magic-weapon:sword", "asur-magic-weapon:spear", "asur-magic-hoeth", "asur-magic-armour"],
+      "magic": ["random"]
+    },
+    "cleanseShare": 0.25,
+    "cleanseMin": 60
+  },
   "relicMagic": {
     "_note": "유물 발견의 엘프 장비(호에스의 대검·하이엘프 검·창·이실마르 갑옷)에 붙는 마법 효과 수의 확률. chance[0]=1개, [1]=2개, [2]=3개, [3]=4개. 효과 자체는 v54 아카이브 능력표에서 서로 다르게 뽑는다",
     "chance": [

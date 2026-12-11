@@ -24,6 +24,7 @@ def apply(events):
         fx["exposure"] = {"level": r["exposure"], "test": r["test"], "power": r["power"]}
     # reactions to visible mutations (mutation/reactions.json): detection by region, companions' reactions. Replaced whole.
     react = json.loads((HERE / "mutation" / "reactions.json").read_text(encoding="utf-8"))["events"]
+    react += json.loads((HERE / "mutation" / "curses.json").read_text(encoding="utf-8"))["events"]   # cursed relics and temple cleansing
     ids = {e["id"] for e in react}
     events[:] = [e for e in events if e["id"] not in ids] + [{k: v for k, v in e.items() if k != "draft"} for e in react]
     return events
