@@ -26,8 +26,8 @@ const checkFx = (where: string, fx: any) => {
   if (!fx) return;
   if (fx.next && !fx.next.startsWith("@") && !ids.has(fx.next)) problems.push(`${where}: next → 없는 사건 ${fx.next}`);
   if (fx.move && fx.move !== "random" && !G.regions[fx.move]) problems.push(`${where}: move → 없는 지역 ${fx.move}`);
-  if (fx.doom < 0 && !where.startsWith("major")) problems.push(`${where}: Doom 감소는 대형 퀘스트에서만 (${fx.doom})`);
-  if (fx.doom > 0 && !/^(main|major|doom):/.test(where)) problems.push(`${where}: Doom 상승은 메인·대형·파멸 사건에서만 (${fx.doom})`);
+  if (fx.doom < 0 && !fx.doomOverride && !where.startsWith("major")) problems.push(`${where}: Doom 감소는 대형 퀘스트에서만 (${fx.doom})`);
+  if (fx.doom > 0 && !fx.doomOverride && !/^(main|major|doom):/.test(where)) problems.push(`${where}: Doom 상승은 메인·대형·파멸 사건에서만 (${fx.doom})`);
   for (const x of [fx.companion ?? []].flat()) if (!G.companionConfig.companions[x.id]) problems.push(`${where}: 없는 동료 ${x.id}`);
   for (const b of [fx.bond ?? []].flat()) if (!G.companionConfig.companions[b.id]) problems.push(`${where}: 없는 동료 관계 ${b.id}`);
   for (const n of fx.nextBy ?? []) if (!ids.has(n.id)) problems.push(`${where}: nextBy → 없는 사건 ${n.id}`);

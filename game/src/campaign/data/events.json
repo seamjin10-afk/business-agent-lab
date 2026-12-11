@@ -261,11 +261,7 @@
           "align": "LG",
           "ok": {
             "text": "곡물은 불태워졌다. 상인은 당신을 노려보았다.",
-            "fx": {
-              "rep": {
-                "human": 4
-              }
-            }
+            "fx": {}
           }
         },
         {
@@ -274,10 +270,9 @@
           "ok": {
             "text": "장사는 잘 됐다. 그해 겨울 이웃 마을에 병이 돌았다.",
             "fx": {
-              "gold": 45,
-              "rep": {
-                "human": -8
-              }
+              "gold": 1000,
+              "doom": 8,
+              "doomOverride": true
             }
           }
         },
@@ -287,9 +282,9 @@
           "ok": {
             "text": "수레는 시장으로 들어갔다.",
             "fx": {
-              "rep": {
-                "human": -2
-              }
+              "gold": 100,
+              "doom": 4,
+              "doomOverride": true
             }
           }
         }
@@ -320,14 +315,28 @@
             }
           },
           "fail": {
-            "text": "손을 써 보았지만 늦었다."
+            "text": "손을 써 보았지만 늦었다.",
+            "fx": {
+              "bondAlign": {
+                "key": "co-wounded-grave",
+                "G": 5
+              }
+            }
           }
         },
         {
           "label": "지나간다",
           "align": "E",
           "ok": {
-            "text": "뒤돌아보지 않았다."
+            "text": "뒤돌아보지 않았다.",
+            "fx": {
+              "gold": 50,
+              "bondAlign": {
+                "key": "co-wounded-rob",
+                "E": 5,
+                "G": -10
+              }
+            }
           }
         }
       ],
@@ -477,7 +486,7 @@
           "label": "보수를 먼저 정한다",
           "ok": {
             "fx": {
-              "gold": 10,
+              "gold": 30,
               "fight": {
                 "table": true,
                 "label": "숲의 습격자",
@@ -641,7 +650,9 @@
                         "diff": "challenging"
                       },
                       "power": "khorne"
-                    }
+                    },
+                    "doom": -10,
+                    "doomOverride": true
                   }
                 },
                 "lose": {
@@ -727,7 +738,11 @@
           "ok": {
             "text": "안개는 다음 마을로 흘러갔다.",
             "fx": {
-              "doom": 3
+              "doom": 3,
+              "taint": {
+                "n": 2,
+                "power": "slaanesh"
+              }
             }
           }
         }
@@ -789,7 +804,11 @@
           "ok": {
             "text": "종소리는 사흘 밤낮 이어졌다.",
             "fx": {
-              "doom": 3
+              "doom": 3,
+              "taint": {
+                "n": 2,
+                "power": "nurgle"
+              }
             }
           }
         }
@@ -850,7 +869,11 @@
           "ok": {
             "text": "그날 밤 점쟁이 셋이 더 미쳤다.",
             "fx": {
-              "doom": 3
+              "doom": 3,
+              "taint": {
+                "n": 2,
+                "power": "tzeentch"
+              }
             }
           }
         }
@@ -941,7 +964,7 @@
         "turn>=10"
       ],
       "title": "원한서에 오른 이름",
-      "text": "드워프 전사들이 길을 막는다. 그들의 눈은 당신의 갑옷에 새겨진 문장을 향해 있다.",
+      "text": "드워프 전사들이 길을 막는다.\n그들의 눈은 당신의 갑옷에 새겨진 문장을 향해 있다.\n\n'하! 이 움기 도둑놈 같으니! 피로 대가를 치를 시간이다.'",
       "choices": [
         {
           "label": "갑옷 값을 치른다 (골드 60)",
@@ -953,7 +976,8 @@
               "rep": {
                 "dwarf": -5
               },
-              "unflag": "kept-gromril"
+              "unflag": "kept-gromril",
+              "takeGear": "33"
             }
           }
         },
@@ -974,7 +998,21 @@
           }
         }
       ],
-      "bg": "event-karaz-gate"
+      "bg": "event-karaz-gate",
+      "variants": [
+        {
+          "req": "hero:High Elf",
+          "text": "드워프 전사들이 길을 막는다.\n그들의 눈은 당신의 갑옷에 새겨진 문장을 향해 있다.\n\n'하! 이 엘기 도둑놈 같으니! 피로 대가를 치를 시간이다.'"
+        },
+        {
+          "req": "hero:Wood Elf",
+          "text": "드워프 전사들이 길을 막는다.\n그들의 눈은 당신의 갑옷에 새겨진 문장을 향해 있다.\n\n'하! 이 엘기 도둑놈 같으니! 피로 대가를 치를 시간이다.'"
+        },
+        {
+          "req": "hero:Dwarf",
+          "text": "드워프 전사들이 길을 막는다.\n그들의 눈은 당신의 갑옷에 새겨진 문장을 향해 있다.\n\n'하! 이 운가위 도둑놈 같으니! 피로 대가를 치를 시간이다.'"
+        }
+      ]
     },
     {
       "id": "gift-dwarf",
@@ -987,7 +1025,7 @@
         "!flag:gift-dwarf"
       ],
       "title": "은혜의 장부",
-      "text": "드워프 장로 셋이 모험단을 찾아온다. 원한서가 아니라 은혜의 장부에 모험단의 이름이 올랐다고 한다. 가장 늙은 장로가 천을 걷자 대대로 내려온 그롬릴 갑옷 한 벌이 드러난다. '빚을 진 채로 무덤에 가는 드워프는 없다.'",
+      "text": "드워프 레코너 셋이 모험단을 찾아온다.\n보기 드물게 원한의 집행이 아닌 좋은 소식을 전하기 위해 말이다.\n당신이 드워프에게 해 준 일들로 인해 당신은 드워프의 친구로 인정받았다.\n\n하이킹 토그림의 이름으로 당신에게 딱 맞는 그롬릴 갑옷이 하사됐다.",
       "choices": [
         {
           "label": "갑옷을 받는다",
@@ -1003,6 +1041,12 @@
               "flag": "gift-dwarf"
             }
           }
+        }
+      ],
+      "variants": [
+        {
+          "req": "hero:Dwarf",
+          "text": "드워프 레코너 셋이 모험단을 찾아온다.\n보기 드물게 원한의 집행이 아닌 좋은 소식을 전하기 위해 말이다.\n당신이 드워프에게 해 준 일들로 인해 당신은 드워프의 자랑으로 인정받았다.\n\n하이킹 토그림의 이름으로 당신에게 딱 맞는 그롬릴 갑옷이 하사됐다."
         }
       ]
     },
@@ -1158,13 +1202,6 @@
               },
               "fame": 1
             }
-          }
-        },
-        {
-          "label": "아직은 표를 살 돈이 없다 (나중에 다시)",
-          "ok": {
-            "text": "사절은 정중하게 물러났다. 자리는 당분간 비어 있을 것이다.",
-            "fx": {}
           }
         }
       ],
@@ -1486,7 +1523,10 @@
           "ok": {
             "text": "흐릿한 그림과 글귀가 하나의 흐름으로 이어졌다. 이것은 검을 휘두르는 법이 아니라 숨 쉬는 법에 가깝다.",
             "fx": {
-              "next": "career-sword-2"
+              "next": "career-sword-2",
+              "careerChange": "elf-swordmaster",
+              "xp": 50,
+              "flag": "sword-form-learned"
             }
           },
           "fail": {
@@ -1533,9 +1573,8 @@
           "ok": {
             "text": "며칠 밤을 새운 끝에 검이 몸의 일부가 되었다. 백색탑의 이름은 없지만, 검은 검마스터의 것이다.",
             "fx": {
-              "careerChange": "elf-swordmaster",
-              "xp": 50,
-              "flag": "sword-form-learned"
+              "xp": 100,
+              "flag": "sword-form-studied"
             }
           }
         },
@@ -1848,7 +1887,8 @@
               "rep": {
                 "human": 2
               },
-              "flag": "hu1-both-shrines-done"
+              "flag": "hu1-both-shrines-done",
+              "gold": -20
             }
           }
         },
@@ -1904,7 +1944,12 @@
               "rep": {
                 "human": 1
               },
-              "flag": "hu2-village-spelling-done"
+              "flag": "hu2-village-spelling-done",
+              "bondAlign": {
+                "key": "sp-hu2-spelling",
+                "L": 5,
+                "C": -5
+              }
             }
           }
         },
@@ -1974,7 +2019,12 @@
               "rep": {
                 "human": 2
               },
-              "flag": "hu3-postal-mark-won"
+              "flag": "hu3-postal-mark-won",
+              "bondAlign": {
+                "key": "sp-hu3-letter",
+                "G": 5,
+                "E": -5
+              }
             }
           },
           "fail": {
@@ -1995,7 +2045,12 @@
               "rep": {
                 "human": -3
               },
-              "flag": "hu3-undelivered-letter-done"
+              "flag": "hu3-undelivered-letter-done",
+              "bondAlign": {
+                "key": "sp-hu3-dumped",
+                "E": 5,
+                "G": -5
+              }
             }
           }
         }
@@ -2075,7 +2130,12 @@
               "rep": {
                 "human": 2
               },
-              "flag": "hu5-fair-work-done"
+              "flag": "hu5-fair-work-done",
+              "bondAlign": {
+                "key": "sp-hu5-report",
+                "L": 5,
+                "C": -5
+              }
             }
           }
         },
@@ -2103,7 +2163,12 @@
               "rep": {
                 "human": -3
               },
-              "flag": "hu5-work-margin-done"
+              "flag": "hu5-work-margin-done",
+              "bondAlign": {
+                "key": "sp-hu5-blind-eye",
+                "C": 5,
+                "L": -5
+              }
             }
           }
         }
@@ -2219,7 +2284,7 @@
           "ok": {
             "text": "품삯을 올려 받았지만 장터 사람들은 나중에 말을 맞춰 봤다.",
             "fx": {
-              "gold": 20,
+              "gold": 200,
               "rep": {
                 "human": -3
               },
@@ -2291,7 +2356,12 @@
               "rep": {
                 "human": -3
               },
-              "flag": "hu8-false-odds-done"
+              "flag": "hu8-false-odds-done",
+              "bondAlign": {
+                "key": "sp-hu8-thrown",
+                "C": 5,
+                "L": -5
+              }
             }
           }
         }
@@ -2358,7 +2428,12 @@
               "rep": {
                 "human": -3
               },
-              "flag": "hu9-false-priority-done"
+              "flag": "hu9-false-priority-done",
+              "bondAlign": {
+                "key": "sp-hu9-bribe",
+                "E": 5,
+                "G": -5
+              }
             }
           }
         }
@@ -2527,9 +2602,6 @@
             "text": "작업은 조금 느려도 누구의 실수인지 따지는 말은 줄었다.",
             "fx": {
               "xp": 15,
-              "rep": {
-                "human": 2
-              },
               "flag": "hu12-porter-help-done"
             }
           }
@@ -2689,7 +2761,8 @@
             "fx": {
               "xp": 15,
               "rep": {
-                "dwarf": 2
+                "dwarf": 2,
+                "human": -3
               },
               "flag": "dw3-beard-clasp-done"
             }
@@ -2706,20 +2779,6 @@
                 "dwarf": 1
               },
               "flag": "dw3-elder-space-done"
-            }
-          }
-        },
-        {
-          "label": "표식을 숨기고 싸게 산 뒤 되판다.",
-          "align": "E",
-          "ok": {
-            "text": "장식의 차액은 얻었지만 알아본 드워프가 거래를 기억했다.",
-            "fx": {
-              "gold": 25,
-              "rep": {
-                "dwarf": -3
-              },
-              "flag": "dw3-clasp-margin-done"
             }
           }
         }
@@ -2957,7 +3016,7 @@
             "fx": {
               "gold": 15,
               "rep": {
-                "dwarf": -2
+                "dwarf": 2
               },
               "flag": "dw7-seat-compensation-done"
             }
@@ -3256,20 +3315,6 @@
               "flag": "dw12-family-table-done"
             }
           }
-        },
-        {
-          "label": "자신이 하지 않은 회수까지 했다고 꾸며 사례를 늘린다.",
-          "align": "E",
-          "ok": {
-            "text": "사례금은 늘었지만 다른 회수자의 증언과 어긋났다.",
-            "fx": {
-              "gold": 20,
-              "rep": {
-                "dwarf": -3
-              },
-              "flag": "dw12-inflated-deed-done"
-            }
-          }
         }
       ]
     },
@@ -3437,7 +3482,7 @@
             "fx": {
               "gold": 20,
               "rep": {
-                "elf": -3
+                "human": -3
               },
               "flag": "he3-false-protection-done"
             }
@@ -3452,7 +3497,8 @@
       "region": "any",
       "bg": "event-road",
       "req": [
-        "hero:High Elf"
+        "hero:High Elf",
+        "!region:ulthuan"
       ],
       "title": "차 한 잔의 순서",
       "text": "하이 엘프 손님을 맞은 주인은 가장 비싼 잔부터 내놓으려 한다. 정작 함께 온 다른 손님들의 물잔은 비어 있어 주인공에게 먼저 권하는 손이 잠시 멈춘다.",
@@ -3490,7 +3536,7 @@
             "fx": {
               "gold": 15,
               "rep": {
-                "elf": -2
+                "human": -2
               },
               "flag": "he4-demanded-tea-done"
             }
@@ -3594,24 +3640,7 @@
             "text": "짧은 구절에 담긴 뜻을 듣느라 휴식 시간이 조용히 흘렀다.",
             "fx": {
               "xp": 15,
-              "rep": {
-                "elf": 1
-              },
               "flag": "he6-song-explained-done"
-            }
-          }
-        },
-        {
-          "label": "평범한 노래를 귀한 비밀 가사라고 팔아넘긴다.",
-          "align": "E",
-          "ok": {
-            "text": "값은 받았지만 다른 엘프가 아는 노래라는 것이 드러났다.",
-            "fx": {
-              "gold": 15,
-              "rep": {
-                "elf": -2
-              },
-              "flag": "he6-sold-song-done"
             }
           }
         }

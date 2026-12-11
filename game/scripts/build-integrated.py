@@ -532,6 +532,8 @@ def main():
     apply_replies()
     from mutation_exposure import apply as apply_exposure   # corruption exposure on Chaos events (2026-12-11)
     apply_exposure(data["events"])
+    from user_rules import apply as apply_user_rules   # the user's own mechanics changes from the dialogue editor (2026-12-11)
+    apply_user_rules(data["events"])
     EVP.write_text(normalize(json.dumps(data, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
 
     rd = json.loads(REGP.read_text(encoding="utf-8"))

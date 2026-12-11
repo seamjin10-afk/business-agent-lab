@@ -2,7 +2,7 @@
  *  writer needs: when an event comes up, what each choice tests and changes, which event follows, and the lines people say
  *  after it (storyReplies / party asides), attached to the event they belong to.
  *  Run: npx tsx scripts/text-export.ts <out.json>. Keys match src/campaign/textEdits.ts ("<table>|<JSON path>"). */
-import { writeFileSync } from "fs";
+import { readFileSync, writeFileSync } from "fs";
 import EVD from "../src/campaign/data/events.json";
 import END from "../src/campaign/data/endings.json";
 import COMP from "../src/campaign/data/companions.json";
@@ -167,5 +167,9 @@ for (const [a, row] of Object.entries<any>(D.exchanges)) for (const [b, list] of
   const c = `talk-${a}-${b}`; cards[c] = { c, g: "동료 대화", t: `${SPECIES[a] ?? a} 주인공 ↔ ${SPECIES[b] ?? b} 동료`, sub: "모험 중 아무 때나 · 신뢰가 오를수록 다음 대화", order: order++ };
   list.forEach((pair: string[], i: number) => pair.forEach((s, j) => rows.push({ k: `exchanges|${JSON.stringify([a, b, i, j])}`, c, sec: "head", f: `대화 ${i + 1} · ${j === 0 ? "주인공" : "동료"}`, s })));
 }
-writeFileSync(process.argv[2], JSON.stringify({ cards: Object.values(cards).sort((x, y) => x.order - y.order), rows }));
+// what the game applies now (src/campaign/data/text-edits.json): the editor shows it in place of older saved edits
+const TE = JSON.parse(readFileSync(new URL("../src/campaign/data/text-edits.json", import.meta.url), "utf8"));
+const keys = new Set(rows.map(r => r.k));
+const applied = Object.fromEntries(Object.entries<string>(TE.edits || {}).filter(([k]) => keys.has(k)));
+writeFileSync(process.argv[2], JSON.stringify({ cards: Object.values(cards).sort((x, y) => x.order - y.order), rows, applied, appliedAt: Date.now() }));
 console.log(rows.length, "texts ·", Object.keys(cards).length, "cards · after-lines on events:", rows.filter(r => r.sec === "after" && !r.c.startsWith("orphan")).length, "· orphans:", Object.keys(cards).filter(c => c.startsWith("orphan")));

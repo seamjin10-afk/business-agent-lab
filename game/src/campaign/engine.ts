@@ -59,6 +59,10 @@ export interface Fx {
   corruption?: Check;      // every member tests; each failure gains 1 Corruption point
   exposure?: { level: string; test: Check; power?: string };
   purify?: { n: number; who: "mutant" | "all" };
+  doomOverride?: boolean;  // the user set this event's Doom change by hand (2026-12-11): past the kind rule above
+  bondAlign?: { key: string; G?: number; E?: number; L?: number; C?: number };   // companions in the company react by their own alignment (G good · E evil · L law · C chaos)
+  taint?: { n: number; power?: string };   // Corruption points for every member outright (they gave in to it), then the limit test
+  takeGear?: string;       // the catalogue item handed back (whoever carries it)
   cursedRelic?: boolean;   // take the cursed relic this event showed (view detail): it keeps corrupting its bearer
   cleanse?: boolean;       // a temple lifts every curse in the company for gold (cost shown on the card)   // atonement: Corruption down by n (never below 0); mutations stay (GPT proposals 2026-12-11)   // WFRP 4e corruption exposure (minor/moderate/major), power = the god behind it
   careerChange?: string;   // a member of the right species takes up this career (hero first; see canBecome)
@@ -837,6 +841,7 @@ const fill = (run: Run, t: string) => t.replace(/\{who:([\w-]+)\}/g, (_, id) => 
   .replace(/\{tamer\}/g, () => { const m = dragonTamer(run); return m ? nameOf(m) : "드레이크마스터"; })
   .replace(/\{mutant\}/g, () => { const m = mutant(run); return m ? nameOf(m) : "단원"; })
   .replace(/\{mutation\}/g, () => { const m = mutant(run); const v = m ? visibleMutations(m.state) : []; return v.length ? v[v.length - 1].name_ko : "변이"; })
+  .replace(/\{hero\}/g, () => nameOf(hero(run)))
   .replace(/\{cleanseCost\}/g, () => cleanseCost(run).toLocaleString())
   .replace(/\{relicBearer\}/g, () => { const o = run.curseOffer; const m = o && run.members.find(x => x.id === o.bearer); return m ? nameOf(m) : "단원"; })
   .replace(/\{nextTitle\}/g, () => config.titles.names[Math.min(config.titles.maxStep, (run.title ?? 0) + 1)]);
@@ -915,6 +920,9 @@ export function hintsFor(c: ChoiceDef, kind: string, run?: Run): string[] {
     for (const x of [fx.companion ?? []].flat()) if (x.do === "join" || x.do === "accept") note(cname(x.id) ? `${cname(x.id)} 동행` : "새 동행", mode);
     if (fx.corruption || fx.exposure) note("오염될 수 있다", mode);
     if (fx.purify) note("오염이 줄어든다", mode);
+    if (fx.taint) note("오염된다", mode);
+    if (fx.takeGear) note("장비 반환", mode);
+    if (fx.bondAlign && run?.members.some(m => m.companion)) note("동료들이 성향에 따라 반응한다", mode);
     if (fx.cursedRelic) note("저주받은 유물 · 지니는 동안 오염", mode);
     if (fx.cleanse) note("저주 정화 · 골드 지출", mode);
     if (fx.careerChange) note("전직", mode);
@@ -1517,9 +1525,9 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
     if (before >= config.rep.grudgeBelow && run.rep[r as Race] < config.rep.grudgeBelow) chips.push(`${RACE_NAME[r as Race]}의 원한을 샀다`);
   }
   if (fx.doom) {
-    if (fx.doom < 0 && kind !== "major") {
+    if (fx.doom < 0 && kind !== "major" && !fx.doomOverride) {
       run.warnings.push(`파멸 감소는 대형 퀘스트에서만 가능 (${kind} 사건에서 ${fx.doom} 무시)`);
-    } else if (fx.doom > 0 && !DOOM_KINDS.includes(kind)) {
+    } else if (fx.doom > 0 && !DOOM_KINDS.includes(kind) && !fx.doomOverride) {
       run.warnings.push(`파멸 상승은 메인·대형 퀘스트·파멸 사건(카오스 저지 실패, 사회 붕괴)에서만 (${kind} 사건에서 +${fx.doom} 무시)`);
     } else {
       const t0 = doomTier(run.doom);
@@ -1580,6 +1588,30 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   if (fx.nextBy) { const n = fx.nextBy.find(x => test(run, x.req)); if (n) run.queue.push(n.id); /* no match: nothing follows */ }
   if (fx.corruption) chips.push(...corruptionTest(run, fx.corruption));
   if (fx.exposure) { chips.push(...exposureTest(run, fx.exposure)); if (run.ended) return null; }
+  if (fx.bondAlign) {
+    const B = fx.bondAlign;
+    for (const m of run.members.filter(x => x.companion)) {
+      const a = CDEF[m.companion!]?.align ?? { law: 0, good: 0 };
+      const n = (a.good > 0 ? B.G ?? 0 : a.good < 0 ? B.E ?? 0 : 0) + (a.law > 0 ? B.L ?? 0 : a.law < 0 ? B.C ?? 0 : 0);
+      if (n) chips.push(...bondChange(run, m.companion!, n, `${B.key}-${m.companion}`, n > 0 ? "성향에 맞는 선택" : "성향에 어긋난 선택"));
+    }
+  }
+  if (fx.taint) {
+    for (const m of run.members.filter(x => !x.support)) {
+      m.state.corruption = (m.state.corruption || 0) + fx.taint.n;
+      chips.push(`${nameOf(m)} 오염 +${fx.taint.n}`);
+      chips.push(...corruptionLimit(run, m, fx.taint.power || (config as any).mutation.unknownPower));
+      if (run.ended) return null;
+    }
+  }
+  if (fx.takeGear) {
+    for (const m of run.members) {
+      const row = (ownedItems(m.state) as any[]).find(r => r.item?.id === fx.takeGear);
+      if (!row) continue;
+      m.state.sold = [...(m.state.sold || []), row.key]; autoEquip(m.state);
+      chips.push(`${nameOf(m)} · ${row.item?.name ?? "장비"} 반환`); break;
+    }
+  }
   if (fx.cursedRelic) { chips.push(...takeCursedRelic(run)); if (run.ended) return null; }
   if (fx.cleanse) chips.push(...cleanseCurses(run));
   if (fx.purify) {

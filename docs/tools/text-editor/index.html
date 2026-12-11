@@ -114,14 +114,20 @@ const FILTERS = [
   ["대형 퀘스트", c => c.sub.startsWith("대형")], ["이야기 · 동료", c => c.sub.startsWith("이야기")], ["일반 사건", c => /^(일반|보상|파멸|원한)/.test(c.sub)],
   ["동료 대화", c => c.g === "동료 대화"], ["결말", c => c.g === "결말"],
 ];
-const st = { cards: [], rows: [], byCard: new Map(), edits: {}, filter: "모두", q: "", only: false, after: false, page: 0, db: null, local: false };
+const st = { cards: [], rows: [], byCard: new Map(), edits: {}, applied: {}, appliedAt: 0, saved: {}, filter: "모두", q: "", only: false, after: false, page: 0, db: null, local: false };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return "t" + (h >>> 0).toString(36) + s.length.toString(36); };
 const tokens = s => (s.match(/\{[\w:-]+\}/g) || []).sort().join(" ");
 const status = (msg, warn) => { const el = $("status"); el.textContent = msg; el.className = "status" + (warn ? " warn" : ""); };
-const rowOf = k => st.rows.find(r => r.k === k);
+const rowOf = k => st.rowBy?.get(k);
 const current = r => r.k in st.edits ? st.edits[r.k] : r.s;
+function merge() {
+  const e = { ...st.applied };
+  for (const [k, x] of Object.entries(st.saved)) if ((x.at || 0) > st.appliedAt) e[k] = x.text;
+  for (const k of Object.keys(e)) { const r = st.rowBy?.get(k); if (!r || e[k] === r.s) delete e[k]; }   // back to the original = no edit
+  st.edits = e;
+}
 
 function visible() {
   const q = st.q.trim().toLowerCase(), pick = FILTERS.find(f => f[0] === st.filter)[1];
@@ -176,14 +182,14 @@ function grow(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 
 const timers = {};
 async function save(key, text) {
   const row = rowOf(key); if (!row) return;
-  const same = text === row.s;
-  if (same) delete st.edits[key]; else st.edits[key] = text;
+  const same = text === row.s, at = Date.now();
+  st.saved[key] = { text, at }; merge();
   $("nEdits").textContent = Object.keys(st.edits).length;
-  try { localStorage.setItem("owc-text-edits", JSON.stringify(st.edits)); } catch {}
+  try { localStorage.setItem("owc-text-edits-v2", JSON.stringify(st.saved)); } catch {}
   if (!st.db) { status(st.local ? "이 기기에만 저장했습니다 (공유 저장소에 연결되지 않음)." : "저장소 연결을 기다리는 중입니다…", true); return; }
   const ref = st.db.collection("edits").doc(hash(key));
   try {
-    if (same) await ref.delete(); else await ref.set({ key, text, before: row.s, at: Date.now() });
+    await ref.set({ key, text, before: row.s, at });   // a revert is saved too, so it outranks what was applied before
     const card = st.cards.find(c => c.c === row.c);
     status(same ? "원문으로 되돌렸습니다." : `저장했습니다 · ${card?.t ?? row.c} · ${row.f}`);
   } catch (e) { status(e?.code === "quota_exceeded" ? "저장 공간이 가득 찼습니다." : "저장하지 못했습니다. 잠시 뒤 다시 고쳐 주세요.", true); }
@@ -217,10 +223,10 @@ $("onlyMine").addEventListener("change", e => { st.only = e.target.checked; st.p
 $("onlyAfter").addEventListener("change", e => { st.after = e.target.checked; st.page = 0; render(); });
 
 async function start() {
-  try { const d = await (await fetch("texts.json")).json(); st.cards = d.cards; st.rows = d.rows; }
+  try { const d = await (await fetch("texts.json")).json(); st.cards = d.cards; st.rows = d.rows; st.applied = d.applied || {}; st.appliedAt = d.appliedAt || 0; st.rowBy = new Map(d.rows.map(r => [r.k, r])); merge(); }
   catch { status("문장 목록을 불러오지 못했습니다. 페이지를 새로 열어 주세요.", true); return; }
   for (const r of st.rows) (st.byCard.get(r.c) ?? st.byCard.set(r.c, []).get(r.c)).push(r);
-  try { const saved = JSON.parse(localStorage.getItem("owc-text-edits") || "{}"); for (const [k, v] of Object.entries(saved)) if (rowOf(k)) st.edits[k] = v; } catch {}
+  try { const saved = JSON.parse(localStorage.getItem("owc-text-edits-v2") || "{}"); for (const [k, x] of Object.entries(saved)) if (rowOf(k) && x && typeof x.text === "string") st.saved[k] = x; merge(); } catch {}
   render();
   status(`사건과 대화 ${st.cards.length}장 · 문장 ${st.rows.length.toLocaleString()}줄 · 저장소에 연결하는 중…`);
   const giveUp = setTimeout(() => { if (!st.db) { st.local = true; status("공유 저장소에 연결하지 못해 이 기기에만 저장됩니다.", true); } }, 10000);
@@ -231,10 +237,12 @@ async function start() {
     clearTimeout(giveUp);
     if (snap.metadata?.fromCache && !snap.docs.length) return;
     const remote = {};
-    for (const d of snap.docs) { const x = d.data(); if (x?.key && typeof x.text === "string") remote[x.key] = x.text; }
-    const changed = new Set([...Object.keys(remote), ...Object.keys(st.edits)]);
-    if (!snap.metadata?.fromCache) st.edits = remote; else Object.assign(st.edits, remote);
-    try { localStorage.setItem("owc-text-edits", JSON.stringify(st.edits)); } catch {}
+    for (const d of snap.docs) { const x = d.data(); if (x?.key && typeof x.text === "string") remote[x.key] = { text: x.text, at: x.at || 0 }; }
+    const before = { ...st.edits };
+    if (!snap.metadata?.fromCache) st.saved = remote; else Object.assign(st.saved, remote);
+    merge();
+    const changed = new Set([...Object.keys(before), ...Object.keys(st.edits)].filter(k => before[k] !== st.edits[k]));
+    try { localStorage.setItem("owc-text-edits-v2", JSON.stringify(st.saved)); } catch {}
     $("nEdits").textContent = Object.keys(st.edits).length;
     changed.forEach(refreshField);
     status(`사건과 대화 ${st.cards.length}장 · 문장 ${st.rows.length.toLocaleString()}줄 · 저장소에 연결됨 · 고친 것 ${Object.keys(st.edits).length}개`);
