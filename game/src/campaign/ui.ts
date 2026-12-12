@@ -442,6 +442,7 @@ function stageView() {
     const e = step.ending;
     return `<div class="card event"><div class="bg ${bgUrl(e.bg) ? "" : "none"}" style="background-image:url('${bgUrl(e.bg)}')"></div>
       <div class="text"><div class="kind">${e.retired ? "은퇴" : "결말"}</div><h2>${esc(e.title)}</h2><p>${esc(e.text)}</p>
+      ${(() => { const b = G.baseEpilogue(run); return b.length ? `<p class="epilogue">${b.map(esc).join(" ")}</p>` : ""; })()}
       ${lifeView()}
       <div class="row">${e.retired ? `<button class="primary" data-act="keep-going" title="연한 없이 이어서 플레이합니다. 원할 때 일지에서 다시 은퇴할 수 있습니다.">은퇴를 미루고 계속 모험하기</button>` : ""}<button class="${e.retired ? "" : "primary"}" data-act="new">새 모험단</button></div></div></div>`;
   }

@@ -401,3 +401,4 @@ select.g1,option.g1{color:#5fd16b}select.g2,option.g2{color:#4fa8ff}select.g3,op
 .recruit > div { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
 .recruit button { margin-top: auto; align-self: flex-start; }
 @media (max-width: 600px) { .plot-tag { font-size: 10px; padding: 1px 4px; } }
+.epilogue { font-style: italic; opacity: .9; }

@@ -15,6 +15,7 @@ import EVD from "./data/events.json";
 import END from "./data/endings.json";
 import NAMES from "./data/names.json";
 import COMP from "./data/companions.json";
+import EPI from "./data/base-epilogue.json";
 import MUT from "./data/mutations.json";
 import { applyTextEdits, applyTextEditsById } from "./textEdits";
 import { GREATER_DAEMONS } from "./enemies";
@@ -252,6 +253,7 @@ const EV_BY = new Map(EVENTS.map(e => [e.id, e]));
 const REGIONS: Record<string, any> = (REG as any).regions;
 const ENDINGS: any[] = (END as any).endings;
 applyTextEditsById("endings", ENDINGS);
+applyTextEdits("epilogue", EPI);   // the base's lines at the end (2026-12-12)
 
 export const config = CFG as any;
 export const regions = REGIONS;
@@ -2873,6 +2875,12 @@ export function retireBlock(run: Run): string {
 export function retire(run: Run): Step {
   const why = retireBlock(run); if (why) throw Error(why);
   return finish(run, retirement(run));
+}
+/** The base's lines for the ending (data/base-epilogue.json, editable as table "epilogue"): each building's last level. */
+export function baseEpilogue(run: Run): string[] {
+  if (!baseUnlocked(run)) return [];
+  const L = (EPI as any).lines, out = BASE_IDS.filter(id => baseLevel(run, id) > 0).map(id => L[id]?.[baseLevel(run, id) - 1]).filter(Boolean);
+  return out.length ? out : [L.none];
 }
 function finish(run: Run, e: Ending): Step {
   run.ended = e;

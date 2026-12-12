@@ -7,6 +7,7 @@ import EVD from "../src/campaign/data/events.json";
 import END from "../src/campaign/data/endings.json";
 import COMP from "../src/campaign/data/companions.json";
 import OMENS from "../src/campaign/data/doom-omens.json";
+import EPI from "../src/campaign/data/base-epilogue.json";
 import { applyTextEditsById } from "../src/campaign/textEdits";
 import { DIALOGUE_TABLES } from "../src/campaign/partyDialogue";
 import { REPLY_TABLES } from "../src/campaign/storyReplies";
@@ -150,6 +151,13 @@ applyTextEditsById("endings", endings);
 for (const e of endings) {
   cards["end-" + e.id] = { c: "end-" + e.id, g: "결말", t: e.title, sub: e.special ? "특별 결말" : "결말", order: order++, when: reqText(e.req) };
   for (const f of ["title", "text"]) if (e[f]) rows.push({ k: `endings|${JSON.stringify([e.id, f])}`, c: "end-" + e.id, sec: "head", f: f === "title" ? "제목" : "본문", s: e[f] });
+}
+// the base's lines after the ending text (data/base-epilogue.json, table "epilogue", 2026-12-12)
+{
+  const L = (EPI as any).lines, BN: Record<string, string> = { hospital: "병원", forge: "대장간", training: "훈련장", tavern: "선술집", workshop: "공방" };
+  cards["end-base"] = { c: "end-base", g: "결말", t: "결말 · 본거지", sub: "결말 본문 뒤에 붙는 본거지 문장. 지은 건물마다 마지막 단계 문장 하나", order: order++, when: ["본거지를 얻은 판의 결말"] };
+  rows.push({ k: `epilogue|${JSON.stringify(["lines", "none"])}`, c: "end-base", sec: "head", f: "건물을 하나도 짓지 않았을 때", s: L.none });
+  for (const id of Object.keys(BN)) (L[id] as string[]).forEach((t, i) => rows.push({ k: `epilogue|${JSON.stringify(["lines", id, i])}`, c: "end-base", sec: "head", f: `${BN[id]} ${i + 1}단계`, s: t }));
 }
 // the omen shown when Doom reaches a darker tier (data/doom-omens.json, table "omens")
 for (const [tier, o] of Object.entries<any>((OMENS as any).omens)) {
