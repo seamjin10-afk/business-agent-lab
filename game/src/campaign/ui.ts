@@ -65,6 +65,7 @@ const ui = {
   tab: "journal" as "party" | "journal" | "log",
   shopMember: "",
   gearMember: "",
+  hospGrew: false,
   shopTab: "buy" as "buy" | "sell",
   draft: [] as (any | null)[],         // company being created: [hero, companions...]
   error: "",
@@ -836,23 +837,24 @@ function shopView() {
     </table>`}</div>`;
 }
 
-/** The hospital (user 2026-12-12): found it, raise it, send members to recuperate. */
+/** The hospital (user 2026-12-12): one button — found it, then build it out — and the picture grows with it
+ *  (bg hospital-0 … hospital-3; until those arrive, the Empire town). */
 function hospitalView() {
-  const run = ui.run!, h = G.hospitalInfo(run), H = G.config as any;
-  const pur = (p: any) => p === "all" ? "오염 전부" : `오염 -${p}`;
-  const levels = H.hospital.levels.map((l: any, i: number) => `<tr class="${i + 1 === h.level ? "on" : ""}"><td>${i + 1}단계 · ${esc(l.name)}</td><td>${l.cost.toLocaleString()}</td><td>매 턴 파멸 -${l.doomPerTurn}</td><td>요양 시 ${pur(l.purify)}</td></tr>`).join("");
-  const rows = run.members.map(m => { const c = m.state.corruption || 0, lim = G.corruptionCap(m.state);
-    return `<tr><td>${esc(G.nameOf(m))}${m.hero ? ` <small class="muted">(주인공)</small>` : ""}</td><td>${c}${lim != null ? ` / ${lim}` : ""}</td>
-      <td><button style="padding:2px 10px" data-act="hosp-send-${m.id}" ${!h.level ? "disabled" : ""}>요양 보내기</button></td></tr>`; }).join("");
-  return `<div class="sheet"><h2>병원 <small class="muted">${esc(h.place)} · 골드 ${run.gold.toLocaleString()}</small></h2>
-    <p>${h.level ? `지금은 <b>${h.level}단계 ${esc(h.name)}</b>. 매 턴 파멸이 ${h.doomPerTurn}씩 내려가고, 요양하면 ${pur(h.purify)}.` : "아직 병원이 없다. 세우면 매 턴 파멸이 조금씩 내려가고, 단원을 요양 보내 오염을 덜 수 있다."}</p>
+  const run = ui.run!, h = G.hospitalInfo(run);
+  const pur = (p: any) => p === "all" ? "오염을 모두 씻어 낸다" : `오염이 ${p} 줄어든다`;
+  const pic = bgUrl(`hospital-${h.level}`) || bgUrl("event-empire-town");
+  const grew = ui.hospGrew; ui.hospGrew = false;
+  const rows = run.members.map(m => `<tr><td>${esc(G.nameOf(m))}${m.hero ? ` <small class="muted">(주인공)</small>` : ""}</td><td>${m.state.corruption || 0} / ${G.corruptionCap(m.state)}</td>
+      <td><button style="padding:2px 10px" data-act="hosp-send-${m.id}">요양 보내기</button></td></tr>`).join("");
+  return `<div class="sheet hospital"><h2>${h.level ? esc(h.name) : "병원 터"} <small class="muted">${esc(h.place)} · 골드 ${run.gold.toLocaleString()}</small></h2>
+    <div class="hosp-pic${grew ? " grew" : ""}" style="background-image:url('${pic}')"><span class="hosp-stage">${h.level ? `${h.level}단계` : "빈 터"}</span></div>
+    <p>${h.level ? `매 턴 파멸이 ${h.doomPerTurn}씩 내려간다. 요양하면 ${pur(h.purify)}.` : "아직 아무것도 없는 빈 터다. 병원을 세우면 파멸이 조금씩 물러나고, 지친 단원을 요양 보낼 수 있다."}</p>
     ${ui.error ? `<p class="err">${esc(ui.error)}</p>` : ""}
-    <div class="row">${h.next ? `<button class="primary" data-act="hosp-build" ${h.next.afford ? "" : "disabled"}>${h.level ? `${esc(G.josa(h.next.name, "으로", "로"))} 넓히기` : `${esc(h.next.name)} 세우기`} · ${h.next.cost.toLocaleString()} 골드</button>` : `<span class="muted">가장 높은 단계다.</span>`}</div>
-    <table class="list" style="margin-top:10px"><tr><th>단계</th><th>비용</th><th>파멸</th><th>요양</th></tr>${levels}</table>
-    <h3 style="margin-top:16px">요양</h3>
+    <div class="row">${h.next ? `<button class="primary" data-act="hosp-build" ${h.next.afford ? "" : "disabled"}>${h.level ? "증축" : "설립"} · ${h.next.cost.toLocaleString()} 골드</button>${h.next.afford ? "" : ` <span class="muted">골드가 모자라다</span>`}` : `<span class="muted">더 넓힐 곳이 없다.</span>`}</div>
+    ${h.level ? `<h3 style="margin-top:16px">요양</h3>
     <p class="muted">요양 간 단원은 ${h.stayTurns * 2}개월 동안 모험단에서 빠진다. 주인공이 요양하면 다음 턴은 사건 없이 쉬어 간다.</p>
     <table class="list"><tr><th>단원</th><th>오염</th><th></th></tr>${rows}</table>
-    ${h.ward.length ? `<h3 style="margin-top:16px">요양 중</h3><ul>${h.ward.map(w => `<li>${esc(w.name)} · ${w.back}턴에 돌아온다 (오염 ${w.corruption})</li>`).join("")}</ul>` : ""}
+    ${h.ward.length ? `<h3 style="margin-top:16px">요양 중</h3><ul>${h.ward.map(w => `<li>${esc(w.name)} · ${w.back}턴에 돌아온다 (오염 ${w.corruption})</li>`).join("")}</ul>` : ""}` : ""}
   </div>`;
 }
 
@@ -979,7 +981,7 @@ function act(name: string, el: HTMLElement) {
       return; }
     if (name === "shop") return go("shop");
     if (name === "hospital") return go("hospital");
-    if (name === "hosp-build" && run) { const h = G.hospitalInfo(run); if (h.next && !confirm(`${h.level ? G.josa(h.next.name, "으로", "로") + " 넓힙" : G.josa(h.next.name, "을", "를") + " 세웁"}니까? 골드 ${h.next.cost.toLocaleString()}`)) return; feed(G.buildHospital(run), "note"); save(); return render(); }
+    if (name === "hosp-build" && run) { const h = G.hospitalInfo(run); if (h.next && !confirm(`병원을 ${h.level ? "증축" : "설립"}합니까? 골드 ${h.next.cost.toLocaleString()}`)) return; feed(G.buildHospital(run), "note"); ui.hospGrew = true; save(); return render(); }
     if (name.startsWith("hosp-send-") && run) { feed(G.sendToHospital(run, name.slice(10)), "note"); save(); return render(); }
     if (name === "gear") return go("gear");
     if (name.startsWith("gearfor-")) { ui.gearMember = name.slice(8); return render(); }

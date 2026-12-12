@@ -99,6 +99,12 @@
 - C21 ending-doom — burning world under a sky torn by the eight-pointed star of Chaos
 - C22 ending-death — a lonely grave with a sword planted in it, rain
 
+병원 (사용자 2026-12-12, 증축할 때마다 그림이 바뀐다). 네 장 모두 같은 자리, 같은 시점, 같은 구도로 그린다. 같은 땅 위에서 건물만 점점 커져야 한다. 1536×1024, 사람 없음, 해 질 녘. 제국 도시의 성벽 안쪽 골목 끝.
+- C23 hospital-0 — empty muddy plot inside an Empire town, broken fence, a few stacked timbers, a faded sign post, half-timbered houses on both sides
+- C24 hospital-1 — on that same plot: a small converted half-timbered house used as a clinic, white dove sign of Shallya over the door, lantern, herb baskets, a single cot visible through the window
+- C25 hospital-2 — the same clinic grown into a hospital: a new two-storey timber wing, a fenced herb garden, washing lines with white bandages, more lit windows, a small cart of supplies
+- C26 hospital-3 — the same site as a great hospital: a stone-and-timber complex with a cloister courtyard, a small chapel spire with a white dove, many warm windows, a high wall and gate
+
 # 4. 화면
 - D1 타이틀 — a lone company of adventurers on a ridge looking at a burning Old World; the upper middle left empty for the title (1536×1024)
 - D2 지도 — old parchment map: the Empire in the middle, the island of Ulthuan to the west across the sea, the World's Edge Mountains to the east; no text, no labels (1536×1024)
