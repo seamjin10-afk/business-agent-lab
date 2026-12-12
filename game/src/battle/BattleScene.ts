@@ -443,7 +443,7 @@ export class BattleScene extends Phaser.Scene {
       const i = this.spreadPick.indexOf(hit.id);
       if (i >= 0) this.spreadPick.splice(i, 1); else this.spreadPick.push(hit.id);
       if (this.spreadPick.length < n) { this.error = `산탄 · 대상 ${this.spreadPick.length}/${n} 선택 (다시 누르면 취소)`; this.refreshControls(); return; }
-      const [first, ...rest] = this.spreadPick; this.spreadPick = [];
+      const [first, ...rest] = this.spreadPick; this.spreadPick = []; this.error = "";
       this.act(a, this.choice, first, rest);
       return;
     }
