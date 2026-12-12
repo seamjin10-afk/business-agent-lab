@@ -540,6 +540,8 @@ def main():
     apply_align_rules(data["events"])
     from new_companions import apply as apply_new_companions   # Nio and Berin, stand-in meetings (2026-12-12)
     apply_new_companions(data["events"])
+    from title_purchase import apply as apply_title_purchase   # buying a title, baron and count (2026-12-12)
+    apply_title_purchase(data["events"])
     from romance import apply as apply_romance           # lover / spouse scenes (2026-12-12), last
     apply_romance(data["events"])
     EVP.write_text(normalize(json.dumps(data, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")

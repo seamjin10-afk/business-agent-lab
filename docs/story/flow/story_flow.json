@@ -3694,7 +3694,8 @@
    ],
    "next": [],
    "reads_records_from": [
-    "「황궁에서 온 봉인」(title-1)"
+    "「황궁에서 온 봉인」(title-1)",
+    "「빚진 백작의 특허장」(title-buy-1)"
    ],
    "records_read_by": [
     "「제국이 빚진 이름」(title-3)"
@@ -3722,7 +3723,8 @@
    ],
    "next": [],
    "reads_records_from": [
-    "「궁정의 반지」(title-2)"
+    "「궁정의 반지」(title-2)",
+    "「백작가의 마지막 영지」(title-buy-2)"
    ],
    "records_read_by": [],
    "variants_by": [],
@@ -5149,6 +5151,56 @@
     "「베린 — 불가의 고백」(rom-lover-berin)"
    ],
    "records_read_by": [],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "title-buy-1",
+   "title": "빚진 백작의 특허장",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": false,
+   "req": [
+    "title<1",
+    "gold>=500",
+    "!flag:title-1"
+   ],
+   "next": [],
+   "reads_records_from": [],
+   "records_read_by": [
+    "「궁정의 반지」(title-2)"
+   ],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "title-buy-2",
+   "title": "백작가의 마지막 영지",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": false,
+   "req": [
+    "title==1",
+    "gold>=3000",
+    "!flag:title-2"
+   ],
+   "next": [],
+   "reads_records_from": [],
+   "records_read_by": [
+    "「제국이 빚진 이름」(title-3)"
+   ],
    "variants_by": [],
    "addenda_by": [],
    "companions": [],
