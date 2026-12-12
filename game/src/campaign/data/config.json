@@ -274,7 +274,7 @@
     "_trust": "user 2026-12-10: conservative rise. A game has about 45 alignment-tagged choices (|law|+|good| summing to about 50), start 20 (lowered: romance will need 70) and +1.7 per matching point reach 100 only when nearly every choice suits the member; a clash costs 2 per point (it was 5 both ways)",
     "trustGain": 1.7,
     "trustLoss": 2,
-    "leaveAt": 0
+    "leaveAt": 0, "bondGain": 1, "bondLoss": 2, "_bond": "user 2026-12-12: quest companions' bond (the shown affinity) also follows each choice's alignment, once per event: +1 per matching axis (times the companion's bond scale), -2 per clashing axis"
   },
   "checks": {
     "very-easy": 60,

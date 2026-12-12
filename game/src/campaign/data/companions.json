@@ -1,7 +1,7 @@
 {
   "_note": "퀘스트 동료. 자유 영입 없음: 사건의 fx.companion으로 만나고(meet) 임시 합류(join)·이탈(leave)하며, 정식 합류는 offer 사건에서만. bond(호감)는 0~100, 화면에는 말로만 표시. 수치는 임시값.",
   "bond": {
-    "start": 10,
+    "start": 10, "refuseBelow": 5,
     "offer": 60,
     "words": [
       [

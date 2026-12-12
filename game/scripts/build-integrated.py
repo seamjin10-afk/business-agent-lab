@@ -536,6 +536,8 @@ def main():
     apply_user_rules(data["events"])
     from eight_peaks import apply as apply_eight_peaks   # GPT's Eight Peaks restructure (2026-12-12), last
     apply_eight_peaks(data["events"])
+    from align_rules import apply as apply_align_rules   # alignment of the choices that had none (2026-12-12)
+    apply_align_rules(data["events"])
     EVP.write_text(normalize(json.dumps(data, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
 
     rd = json.loads(REGP.read_text(encoding="utf-8"))

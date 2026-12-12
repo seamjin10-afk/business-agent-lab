@@ -1138,8 +1138,10 @@ function shiftAlign(run: Run, a: Align, stance?: ChoiceDef["stance"], eventId = 
     const delta = dot * (dot > 0 ? A.trustGain ?? A.trustStep : A.trustLoss ?? A.trustStep) + stake;   // conservative rise (2026-12-10)
     if (!delta) continue;
     if (stance && m.companion) chips.push(...bondChange(run, m.companion, delta, "public-choice-" + eventId, stance === "patron" ? "귀족의 전표를 봉함" : "엘프와 드워프의 권리 분쟁"));
+    // a quest companion's bond follows the choice's alignment too (user 2026-12-12), once per event
+    if (m.companion && dot) chips.push(...bondChange(run, m.companion, dot > 0 ? dot * (A.bondGain ?? 1) : dot * (A.bondLoss ?? 2), "align-" + eventId, dot > 0 ? "성향이 맞는 선택" : "성향에 어긋난 선택"));
     m.trust = clamp(m.trust + delta, 0, A.trustMax);
-    chips.push(`${nameOf(m)} 신뢰 ${delta > 0 ? "▲" : "▼"}`);
+    if (!m.companion) chips.push(`${nameOf(m)} 신뢰 ${delta > 0 ? "▲" : "▼"}`);   // a quest companion shows their bond instead
     if (m.trust <= A.leaveAt) {
       run.members = run.members.filter(x => x !== m);
       chips.push(`${nameOf(m)}이(가) 실망해 떠났다`);
@@ -2469,9 +2471,9 @@ function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "
   }
   if (step === "join") {
     if (inParty || c.stage === "parted") return [];
-    // a companion we have hurt (bond under where it started) keeps their distance. Fixed 2026-12-12: the bar was the second
+    // a companion we have hurt (bond under bond.refuseBelow, 5) keeps their distance. Fixed 2026-12-12: the bar was the second
     // bond word (20) while bonds now start at 10, so no story companion ever travelled with the company
-    if (c.stage !== "joined" && c.bond < (COMP as any).bond.start) return [`${d.name}은(는) 함께하지 않는다 (관계: ${bondWord(c.bond)})`];
+    if (c.stage !== "joined" && c.bond < ((COMP as any).bond.refuseBelow ?? 5)) return [`${d.name}은(는) 함께하지 않는다 (관계: ${bondWord(c.bond)})`];
     const state = c.state ?? companionCharacter(id);
     const m = addMember(run, state, false, { ...d.align }, undefined);
     m.companion = id; m.temp = c.stage !== "joined";
