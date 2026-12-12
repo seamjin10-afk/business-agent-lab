@@ -6,6 +6,8 @@ import { rules as R, ownedItems } from "../rules/builder.js";
 import { BattleScene, runExternalBattle, currentExternal, forgetScene } from "../battle/BattleScene";
 import * as G from "./engine";
 import { autoBattle, battleResult, createBattle } from "./battle";
+import DOOM_OMENS from "./data/doom-omens.json";
+import { applyTextEdits } from "./textEdits";
 import { ICON } from "./icons";
 import { allyArt } from "../battle/sprites";
 
@@ -139,7 +141,34 @@ function draw() {
   bind(root);
   // the whole screen darkens with the world: 0 고요 · 1 불안 · 2 암흑 · 3 종말 직전 (title and creation stay clean)
   document.body.dataset.doom = ui.run && !ui.run.ended && ["play", "shop", "gear"].includes(ui.view) ? String(G.doomTier(ui.run.doom)) : "0";
+  doomWatch();
   if (ui.view === "play" && ui.step?.kind === "fight" && ui.cutin !== ui.step.fight) { ui.cutin = ui.step.fight; bossCutin(ui.step.fight); }
+}
+
+// ------------------------------------------------------------------ doom omen (user 2026-12-12)
+
+/** When the world falls to a darker Doom tier, the screen dims like a guttering torch and the omen line shows
+ *  (data/doom-omens.json, written by the user in the dialogue editor). A loaded or restarted run never plays it. */
+const OMENS = (DOOM_OMENS as any).omens as Record<string, { title: string; text: string }>;
+applyTextEdits("omens", OMENS);
+const omenSeen = { run: null as G.Run | null, tier: 0 };
+function doomWatch() {
+  const run = ui.run;
+  if (!run || run.ended || ui.view !== "play") return;
+  const t = G.doomTier(run.doom);
+  if (omenSeen.run !== run) { omenSeen.run = run; omenSeen.tier = t; return; }
+  if (t > omenSeen.tier && OMENS[t]) doomOmen(OMENS[t]);
+  omenSeen.tier = t;
+}
+function doomOmen(o: { title: string; text: string }) {
+  document.getElementById("doom-omen")?.remove();
+  const el = document.createElement("div");
+  el.id = "doom-omen";
+  el.innerHTML = `<div class="torch"></div><div class="omen"><h2>${esc(o.title)}</h2><p>${esc(o.text)}</p></div>`;
+  const done = () => { el.classList.add("out"); setTimeout(() => el.remove(), 900); };
+  el.addEventListener("click", done);
+  document.body.appendChild(el);
+  setTimeout(done, 5200);
 }
 
 // ------------------------------------------------------------------ boss scenes (src/campaign/bossfx.ts)
@@ -389,9 +418,9 @@ function guideView() {
   try { seen = localStorage.getItem("owc-guide") === "1"; } catch { /* storage blocked: show it */ }
   if (seen || ui.guideClosed) return "";
   return `<div class="card guide"><h3>처음 하는 분께</h3><ul>
-    <li><b>시간은 저절로 흐릅니다</b> (x1이면 1년에 1분). 메인 이야기·대형 퀘스트·전투 같은 <b>큰 선택</b>에서는 멈추고, <b>작은 일</b>은 주인공의 성향대로 저절로 처리되어 기록에 남습니다. 스페이스로 일시정지, 1~5로 배속.</li>
+    <li><b>시간은 저절로 흐릅니다</b> (x1이면 1년에 1분). 메인 이야기·대형 퀘스트·전투 같은 <b>큰 선택</b>에서는 멈추고, <b>작은 일</b>은 당신의 성향대로 저절로 처리되어 기록에 남습니다. 스페이스로 일시정지, 1~5로 배속.</li>
     <li><b>이야기</b>: 지역마다 큰 줄기의 메인 이야기가 있고, 그 사이에 작은 사건이 끼어듭니다. 진행 상황은 오른쪽 <b>일지</b>와 위쪽 <b>지도</b>에서 볼 수 있습니다.</li>
-    <li><b>선택지</b> 아래 작은 꼬리표는 무엇이 달라질지 알려 주는 암시입니다 (평판 ▲▼, 전투 등).</li>
+    <li><b>선택지</b> 옆 꼬리표는 성향(질서·혼돈·선·악)과, 판정이 있으면 성공 확률을 보여 줍니다. 무엇이 달라질지는 고른 뒤에 알게 됩니다.</li>
     <li><b>모험단</b>은 왼쪽에 늘 보입니다. 모은 경험치는 매 턴 직업의 주력 능력치에 저절로 쓰이고, 승급 칸이 차면 저절로 승급합니다.</li>
     <li><b>엔데버</b>: 2개월마다 단원이 능력치 하나를 1씩 단련합니다. 초상화 아래 능력치 단추를 누르면 그 능력치를 단련합니다. <b>직업 변경</b>은 그 턴의 단련 대신 경험치를 내고 다른 일반 직업으로 바꿉니다. 아이언 브레이커·소드마스터 같은 <b>상위 직업</b>은 이야기 속 전직 사건으로만 됩니다.</li>
     <li><b>전투</b>에서 지면 한 번은 그 전투를 다시 치를 수 있습니다.</li>
@@ -426,8 +455,7 @@ function stageView() {
     ${v.detail?.length ? `<div class="ev-detail">${v.detail.map(d => `<div class="spec"><b>${esc(d.title)}</b><ul>${d.lines.map(l => `<li class="${/^저주/.test(l) ? "curse" : /^·/.test(l) ? "sub" : ""}">${esc(l)}</li>`).join("")}</ul></div>`).join("")}</div>` : ""}
     <div class="choices">${v.choices.map(c => `<button class="choice" data-act="choose-${c.i}" ${c.locked ? "disabled" : ""}>
       <span>${esc(c.label)}${c.locked ? ` <small class="muted">(${esc(c.locked)})</small>` : ""}</span>
-      <span class="tags">${alignTags(c.align)}${c.check ? `<span class="tag">${esc(c.check)}</span>` : ""}</span>
-      ${c.hints.length ? `<span class="hints">${c.hints.map(h => `<span class="hint-tag ${/▼|지출|위태|실패/.test(h) ? "neg" : ""}">${esc(h)}</span>`).join("")}</span>` : ""}</button>`).join("")}
+      <span class="tags">${alignTags(c.align)}${c.chance != null ? `<span class="tag" title="${esc(c.check || "")}">성공 확률 ${c.chance}%</span>` : ""}</span></button>`).join("")}
       ${minor ? `<button class="choice pass" data-act="pass"><span>흘려보낸다</span></button>` : ""}</div>
     </div></div>`;
 }
@@ -528,7 +556,35 @@ function fightView(f: G.FightRequest) {
     ${f.hold ? `<p>목표: <b>${f.hold}라운드 버티기</b> (적을 다 쓰러뜨려도 이긴다)</p>` : ""}
     ${f.solo ? `<p class="muted">${esc(f.solo)}</p>` : ""}
     ${f.support ? `<p class="muted">${esc(f.support)}</p>` : ""}
-    <div class="row"><button class="primary" data-act="fight-manual">직접 지휘</button><button data-act="fight-auto">자동 전투</button></div></div>`;
+    <p class="winrate" id="winrate">${esc(winRateText())}</p>
+    <div class="row"><button class="primary" data-act="fight-manual">직접 지휘</button><button data-act="fight-auto">자동 전투</button></div></div>${(setTimeout(() => winRateKick(f), 0), "")}`;
+}
+
+/** Auto-battle win rate before a fight (user 2026-12-12): WR_N simulated auto battles on a copy of the run, a few per
+ *  tick so the page stays responsive. The real battle's seed and the run's dice are untouched. */
+const WR_N = 40;
+const WR = { key: "", wins: 0, n: 0, timer: 0 as any };
+function winRateText() {
+  return WR.n < WR_N ? `자동 전투 승률 계산 중… (${WR.n}/${WR_N})` : `자동 전투 승률 약 ${Math.round(WR.wins / WR.n * 100)}% (모의 전투 ${WR.n}번)`;
+}
+function winRateKick(f: G.FightRequest) {
+  const run = ui.run; if (!run) return;
+  const key = `${run.turn}|${run.log.length}|${f.label}|${f.enemies.join(",")}|${run.members.map(m => m.id).join(",")}`;
+  const paint = () => { const el = document.getElementById("winrate"); if (el) el.textContent = winRateText(); };
+  if (WR.key === key) return paint();
+  clearTimeout(WR.timer); Object.assign(WR, { key, wins: 0, n: 0 });
+  const json = G.save(run), anvil = run.anvilSupport;
+  const tick = () => {
+    if (WR.key !== key || ui.step?.kind !== "fight") return;
+    for (let k = 0; k < 2 && WR.n < WR_N; k++) {
+      const sim = G.load(json); sim.anvilSupport = anvil;
+      try { if (autoBattle(sim, f, (WR.n + 1) * 2654435761 >>> 0).winner === "allies") WR.wins++; } catch { /* a failed sim counts as a loss */ }
+      WR.n++;
+    }
+    paint();
+    if (WR.n < WR_N) WR.timer = setTimeout(tick, 0);
+  };
+  WR.timer = setTimeout(tick, 0);
 }
 
 // ------------------------------------------------------------------ side panel
@@ -614,7 +670,7 @@ function runePanel(m: G.Member, job?: G.RuneJob) {
     <select data-f="rune-no-${m.id}">${runes.map((no: number) => `<option value="${no}">${esc(G.runeName(no))} (성공 등급 ${G.runeInfo(no)["필요 SL"]})</option>`).join("")}</select>
     <select data-f="rune-target-${m.id}">${targets.map(t => `<option value="${t.v}">${esc(t.l)}</option>`).join("")}</select>
     <button style="font-size:12px;padding:2px 8px" data-act="rune-start-${m.id}">시작</button>
-    ${run.anvilRunes ? `<button style="font-size:12px;padding:2px 8px" data-act="rune-anvil-${m.id}" title="연장 판정 없이 바로 새긴다. 한 장비에 룬 4개까지(셋의 법칙을 넘는 넷째 룬 하나)">파멸의 모루로 바로 새기기 (남은 ${run.anvilRunes}회)</button>` : ""}</div>`;
+    ${run.anvilRunes ? `<button style="font-size:12px;padding:2px 8px" data-act="rune-anvil-${m.id}" title="연장 판정 없이 바로 새긴다. 한 장비에 룬은 3개까지(셋의 법칙)">파멸의 모루로 바로 새기기 (남은 ${run.anvilRunes}회)</button>` : ""}</div>`;
 }
 
 /** Where each region sits on map.webp (percent of width/height). */

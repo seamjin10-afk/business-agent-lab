@@ -534,6 +534,8 @@ def main():
     apply_exposure(data["events"])
     from user_rules import apply as apply_user_rules   # the user's own mechanics changes from the dialogue editor (2026-12-11)
     apply_user_rules(data["events"])
+    from eight_peaks import apply as apply_eight_peaks   # GPT's Eight Peaks restructure (2026-12-12), last
+    apply_eight_peaks(data["events"])
     EVP.write_text(normalize(json.dumps(data, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
 
     rd = json.loads(REGP.read_text(encoding="utf-8"))

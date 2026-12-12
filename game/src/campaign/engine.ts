@@ -79,14 +79,14 @@ export interface Fx {
   magicItem?: { type?: string; name?: string };   // a magic item rolled on the v54 Archives tables (type: weapon, armour, shield, wand, ring, talisman, oddity, arrow, staff, scroll, random)
   titleUp?: boolean;       // one noble rank up (tournament win, human reputation milestones), up to 공작
   relic?: string;          // an ancient relic (giveRelic): dwarf-runic-weapon:axe|hammer, dwarf-runic-armour, asur-magic-hoeth, asur-magic-weapon:spear|sword, asur-magic-armour, anvil-of-doom
-  anvilRunes?: number;     // the Anvil of Doom grants this many instant engravings (up to 4 runes on one item)
+  anvilRunes?: number;     // the Anvil of Doom grants this many instant engravings (three runes per item as ever)
   anvilSupport?: number;   // a clan runesmith brings the Anvil of Doom to the next main/major battle this many times
   barding?: "mail" | "plate" | "ithilmar";        // barding for the hero's mount
   companion?: CompanionFx | CompanionFx[];  // quest companion story (several at once: a list)
   bond?: { id: string; n: number; key: string; why?: string } | { id: string; n: number; key: string; why?: string }[];
 }
 
-export interface CompanionFx { id: string; do: "meet" | "join" | "leave" | "accept" | "part" }
+export interface CompanionFx { id: string; do: "meet" | "join" | "leave" | "accept" | "part" | "die" }
 
 export interface FightDef {
   enemies?: string[];      // D.ENEMY_PROFILES ids
@@ -96,6 +96,7 @@ export interface FightDef {
   vary?: { req: Req; add?: string[]; drop?: string[] }[];   // enemies added or removed by what happened before (4 at most)
   label?: string;
   background?: string;
+  fullFormation?: boolean; // the whole enemy line comes: no halving for a lone fighter, no regional support taking any away
   duel?: boolean;          // the hero alone against one opponent, to yield, not to the death (tournament)
   hold?: number;           // won by holding out this many rounds (or by beating them all)
   rare?: { chance: number; enemies: string[]; label?: string; note?: string; win?: Result };   // sometimes a stronger foe instead
@@ -120,6 +121,7 @@ export interface ChoiceDef {
 
 export interface EventDef {
   variants?: { req: Req; text: string }[];
+  noAfterLines?: boolean;  // rewritten scenes (Eight Peaks): the old after-event lines and party asides stay silent
   figure?: string;         // a figure standing in the card (docs/art file), e.g. the runelord at the forge (2026-12-10)
   offer?: "cursed" | "cleanse";   // the card lists a cursed relic's exact specs, or the company's cursed items and the temple's price
   addenda?: { req: Req; text: string }[];   // every matching line is added after the (variant) text: earlier choices remembered in one sentence each
@@ -146,7 +148,7 @@ export interface EventDef {
 
 export type Req = string | Req[] | { any: Req[] };
 
-export interface ChoiceView { i: number; label: string; locked?: string; align?: Align; check?: string; hints: string[] }
+export interface ChoiceView { i: number; label: string; locked?: string; align?: Align; check?: string; chance?: number; hints: string[] }
 export interface EventView { id: string; kind: string; title: string; text: string; bg?: string; figure?: string; detail?: { title: string; lines: string[] }[]; choices: ChoiceView[] }
 
 export interface Roll { who: string; label: string; target: number; roll: number; ok: boolean; sl: number }
@@ -198,7 +200,7 @@ export interface Ending { id: string; title: string; text: string; bg?: string; 
 
 export interface Run {
   title?: number;                  // the hero's noble rank (0 none)
-  anvilRunes?: number;             // engravings the company's Anvil of Doom still grants: done at once, up to 4 runes on one item (user 2026-12-12)
+  anvilRunes?: number;             // engravings the company's Anvil of Doom still grants: done at once, three runes per item as ever (user 2026-12-12)
   anvilSupport?: number;           // uses left of the clan's Anvil of Doom support (relic event A3)
   market?: { turn: number; offers: MarketOffer[] };   // the black marketeer's cheap goods this visit
   orders?: MarketOrder[];          // designated black-market orders on their way
@@ -859,7 +861,7 @@ export function view(run: Run, ev: EventDef): EventView {
       if (c.ok?.fx?.cleanse && run.gold < cleanseCost(run)) v.locked = `골드 ${cleanseCost(run).toLocaleString()} 필요 · 보유 ${run.gold.toLocaleString()}`;
       const a = alignVec(c.align);
       if (a) v.align = a;
-      if (c.check) v.check = checkLabel(c.check);
+      if (c.check) { v.check = checkLabel(c.check); v.chance = checkChance(run, c.check); }
       v.hints = hintsFor(c, ev.kind, run);
       return v;
     }),
@@ -1038,7 +1040,8 @@ function withReply(run: Run, text: string, id: string, index: number, success: b
   if (id === "k23" && stance) contact = "hold-surveyor";
   const key = "witness-bond-" + contact;
   const bond = contact ? run.flags[key] ?? 30 : undefined;
-  const speech = storyReply(id, index, species, bond, success, stance);
+  const quiet = !!EV_BY.get(id)?.noAfterLines;
+  const speech = quiet ? "" : storyReply(id, index, species, bond, success, stance);
   if (contact && success && !run.flags["witness-deed-" + id]) {
     const backsContact = stance === "elf" || stance === "dwarf"
       ? stance === (contact === "cothique-liaison" ? "elf" : "dwarf") : index === 0;
@@ -1050,7 +1053,7 @@ function withReply(run: Run, text: string, id: string, index: number, success: b
   const outcome = [text, speech];
   const asideKey = "camp-aside-" + id;
   const protagonist = run.members.find(m => m.hero);
-  if (protagonist && success && index === 0 && !run.flags[asideKey]) {
+  if (protagonist && success && index === 0 && !run.flags[asideKey] && !quiet) {
     for (const peer of run.members.filter(m => !m.hero)) {
       const trust = peer.companion ? run.companions?.[peer.companion]?.bond ?? peer.trust : peer.trust;
       const exchange = sceneAside(id, species, peer.state.species, trust);
@@ -1453,6 +1456,15 @@ function damnation(run: Run, m: Member): string[] {
   return [`${nameOf(m)} · 혼돈에 넘어갔다`];
 }
 
+/** The chance (%) the check succeeds, as rollCheck rolls it: the best member's target, 01–05 always and 96–00 never. */
+export function checkChance(run: Run, c: Check): number {
+  if (c.alt && test(run, c.alt.req)) c = { ...c, diff: c.alt.diff, alt: undefined };
+  const mod = config.checks[c.diff || "average"] ?? 0;
+  const cands = c.who === "hero" ? [hero(run)] : c.who === "mutant" ? [mutant(run) ?? hero(run)] : run.members;
+  const best = Math.max(...cands.map(m => c.stat ? totalStat(m.state, c.stat) : skillValue(m.state, c.skill!)));
+  return Math.max(5, Math.min(95, best + mod));
+}
+
 function rollCheck(run: Run, c: Check): Roll {
   if (c.alt && test(run, c.alt.req)) c = { ...c, diff: c.alt.diff, alt: undefined };   // eased (or hardened) by an earlier record
   const mod = config.checks[c.diff || "average"];
@@ -1568,7 +1580,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   }
   if (fx.magicItem) chips.push(giveMagicItem(run, hero(run), fx.magicItem));
   if (fx.relic) chips.push(giveRelic(run, fx.relic));
-  if (fx.anvilRunes) { run.anvilRunes = (run.anvilRunes || 0) + fx.anvilRunes; chips.push(`파멸의 모루 · 룬 각인 ${run.anvilRunes}회 (바로 완성, 한 장비 최대 4개)`); }
+  if (fx.anvilRunes) { run.anvilRunes = (run.anvilRunes || 0) + fx.anvilRunes; chips.push(`파멸의 모루 · 룬 각인 ${run.anvilRunes}회 (바로 완성, 한 장비 최대 3개)`); }
   if (fx.anvilSupport) { run.anvilSupport = (run.anvilSupport || 0) + fx.anvilSupport; chips.push(`파멸의 모루 지원 ${run.anvilSupport}회 (다음 본편·대형 전투)`); }
   if (fx.title || fx.titleUp) {
     const T = config.titles, h = hero(run);
@@ -1658,7 +1670,7 @@ function fightRequest(run: Run, f: FightDef, kind: string): FightRequest {
   enemies = enemies!.slice(0, 4);
   // alone (one fighter, not a duel): only half the enemies come, rounded up, bosses kept first (user 2026-12-09)
   let solo: string | undefined;
-  if (!f.duel && fighters(run).length === 1 && enemies.length > 1) {
+  if (!f.duel && !f.fullFormation && fighters(run).length === 1 && enemies.length > 1) {
     const keep = Math.ceil(enemies.length * config.solo.enemyShare), before = enemies.length;
     const boss = (id: string) => !!(config.bosses?.[id] || (D.ENEMY_PROFILES.find((p: any) => p.id === id) as any)?.boss || GREATER_DAEMONS.includes(id));
     const kept = new Set(enemies.map((id, i) => ({ id, i })).sort((a, b) => Number(boss(b.id)) - Number(boss(a.id)) || a.i - b.i).slice(0, keep).map(x => x.i));
@@ -1668,7 +1680,7 @@ function fightRequest(run: Run, f: FightDef, kind: string): FightRequest {
   // Regional support: a race that likes the company holds back part of the enemy.
   const race = REGIONS[run.region].race as Race, S = config.rep.support;
   let support: string | undefined;
-  if (!f.pursuers && !f.duel && kind !== "major" && run.rep[race] >= S.at && enemies.length > S.removeEnemies) {
+  if (!f.pursuers && !f.duel && !f.fullFormation && kind !== "major" && run.rep[race] >= S.at && enemies.length > S.removeEnemies) {
     enemies = enemies.slice(0, enemies.length - S.removeEnemies);
     support = `${RACE_NAME[race]} 지원군이 적 ${S.removeEnemies}명을 맡았다`;
   }
@@ -2366,8 +2378,8 @@ export function startRuneJob(run: Run, smithId: string, targetId: string, itemKe
   if (why) throw Error(why);
   (run.runeJobs ||= []).push({ smith: smithId, target: targetId, itemKey, rune: no, sl: 0, need: Number(runeOf(no)["필요 SL"]) });
 }
-/** An engraving on the Anvil of Doom (relic-anvil-3, user 2026-12-12): no extended test, and one item may go past the
- *  rule of three to a fourth rune — never a fifth. Uses one of run.anvilRunes. Returns the chip, or throws why not. */
+/** An engraving on the Anvil of Doom (relic-anvil-3, user 2026-12-12): no extended test; the rule of three still holds
+ *  (user: "4개 이상 금지" = three at most). Uses one of run.anvilRunes. Returns the chip, or throws why not. */
 export function anvilEngrave(run: Run, smithId: string, targetId: string, itemKey: string, no: number): string {
   if (!(run.anvilRunes! > 0)) throw Error("파멸의 모루로 새길 기회가 남아 있지 않습니다.");
   const smith = run.members.find(m => m.id === smithId), target = run.members.find(m => m.id === targetId);
@@ -2375,11 +2387,8 @@ export function anvilEngrave(run: Run, smithId: string, targetId: string, itemKe
   if (!isRunesmith(smith)) throw Error("룬스미스만 모루 앞에 설 수 있습니다.");
   if (!E.learnedRunes(smith.state).includes(no)) throw Error("그 룬을 아직 배우지 않았습니다.");
   const rune = runeOf(no), now = target.state.runeItems?.[itemKey] || [];
-  if (now.length >= 4) throw Error("한 장비에는 파멸의 모루로도 룬을 4개까지만 새길 수 있습니다.");
-  try { E.checkRuneItem(target.state, itemKey, rune); }
-  catch (e) { if (!(now.length === 3 && /최대 3개/.test((e as Error).message))) throw e; }   // the anvil allows the fourth
+  E.checkRuneItem(target.state, itemKey, rune);   // three runes at most, one master rune, the right kind of item
   (target.state.runeItems ||= {})[itemKey] = [...now, no];
-  if (now.length + 1 > 3) (target.state.ancientRunes ||= {})[itemKey] = true;
   run.anvilRunes! -= 1; autoEquip(target.state);
   const name = rune["한글명"];
   log(run, `${nameOf(smith)}이(가) 파멸의 모루에서 ${nameOf(target)}의 장비에 ${name}을(를) 새겼다.`, "rune");
@@ -2443,7 +2452,7 @@ function arrangeParty(run: Run) {
   for (const m of run.members.filter(x => x.temp)) { m.support = room <= 0; if (room > 0) room--; }
 }
 
-function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "accept" | "part"): string[] {
+function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "accept" | "part" | "die"): string[] {
   const d = CDEF[id];
   if (!d) { run.warnings.push(`없는 동료: ${id}`); return []; }
   if ((step === "part" || step === "leave") && !run.companions?.[id]) return [];   // never met: nothing to part from
@@ -2451,10 +2460,18 @@ function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "
   const c = companionState(run, id);
   const inParty = run.members.find(m => m.companion === id);
   if (step === "meet") return [`${d.name}을(를) 만났다`];
+  if (step === "die") {   // a companion gives their life in the story (Eight Peaks: Garm stays behind, GPT 2026-12-12)
+    if (inParty) { c.state = inParty.state; run.members = run.members.filter(m => m !== inParty); arrangeParty(run); }
+    c.stage = "dead";
+    run.fallen.push({ name: d.name, turn: run.turn, cause: "스스로 남아 길을 열었다" });
+    log(run, `${d.name}이(가) 돌아오지 못했다.`, "death");
+    return [`${d.name} · 돌아오지 못했다`];
+  }
   if (step === "join") {
     if (inParty || c.stage === "parted") return [];
-    // wary (bond under the second word) companions keep their distance: others pass on what they know
-    if (c.stage !== "joined" && c.bond < (COMP as any).bond.words[1][0]) return [`${d.name}은(는) 함께하지 않는다 (관계: ${bondWord(c.bond)})`];
+    // a companion we have hurt (bond under where it started) keeps their distance. Fixed 2026-12-12: the bar was the second
+    // bond word (20) while bonds now start at 10, so no story companion ever travelled with the company
+    if (c.stage !== "joined" && c.bond < (COMP as any).bond.start) return [`${d.name}은(는) 함께하지 않는다 (관계: ${bondWord(c.bond)})`];
     const state = c.state ?? companionCharacter(id);
     const m = addMember(run, state, false, { ...d.align }, undefined);
     m.companion = id; m.temp = c.stage !== "joined";

@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from "fs";
 import EVD from "../src/campaign/data/events.json";
 import END from "../src/campaign/data/endings.json";
 import COMP from "../src/campaign/data/companions.json";
+import OMENS from "../src/campaign/data/doom-omens.json";
 import { applyTextEditsById } from "../src/campaign/textEdits";
 import { DIALOGUE_TABLES } from "../src/campaign/partyDialogue";
 import { REPLY_TABLES } from "../src/campaign/storyReplies";
@@ -150,6 +151,13 @@ for (const e of endings) {
   cards["end-" + e.id] = { c: "end-" + e.id, g: "결말", t: e.title, sub: e.special ? "특별 결말" : "결말", order: order++, when: reqText(e.req) };
   for (const f of ["title", "text"]) if (e[f]) rows.push({ k: `endings|${JSON.stringify([e.id, f])}`, c: "end-" + e.id, sec: "head", f: f === "title" ? "제목" : "본문", s: e[f] });
 }
+// the omen shown when Doom reaches a darker tier (data/doom-omens.json, table "omens")
+for (const [tier, o] of Object.entries<any>((OMENS as any).omens)) {
+  const c = "omen-" + tier, name = ["", "불안 (파멸 30)", "암흑 (파멸 60)", "종말 직전 (파멸 85)"][Number(tier)] ?? tier;
+  cards[c] = { c, g: "파멸 예고", t: `파멸 단계가 오를 때 · ${name}`, sub: "화면이 잠깐 어두워지며 가운데에 뜨는 문구", order: order++ };
+  rows.push({ k: `omens|${JSON.stringify([tier, "title"])}`, c, sec: "head", f: "큰 글자", s: o.title });
+  rows.push({ k: `omens|${JSON.stringify([tier, "text"])}`, c, sec: "head", f: "예고 문구", s: o.text });
+}
 // lines said after an event, attached to that event's card (storyReplies.ts storyReply, partyDialogue.ts sceneAside)
 const D: any = DIALOGUE_TABLES, R: any = REPLY_TABLES, TIERW = ["관계 낮음", "관계 보통", "관계 높음"];
 const host = (id: string) => (cards[id] ? id : (cards["orphan-" + id] ??= { c: "orphan-" + id, g: "사건 뒤 대사", t: `사건 ${id}`, sub: "사건을 찾지 못함", order: order++ }).c);
@@ -167,6 +175,9 @@ for (const [a, row] of Object.entries<any>(D.exchanges)) for (const [b, list] of
   const c = `talk-${a}-${b}`; cards[c] = { c, g: "동료 대화", t: `${SPECIES[a] ?? a} 주인공 ↔ ${SPECIES[b] ?? b} 동료`, sub: "모험 중 아무 때나 · 신뢰가 오를수록 다음 대화", order: order++ };
   list.forEach((pair: string[], i: number) => pair.forEach((s, j) => rows.push({ k: `exchanges|${JSON.stringify([a, b, i, j])}`, c, sec: "head", f: `대화 ${i + 1} · ${j === 0 ? "주인공" : "동료"}`, s })));
 }
+// lines of events that no longer exist (retired story steps) are not listed
+for (let i = rows.length - 1; i >= 0; i--) if (rows[i].c.startsWith("orphan-")) rows.splice(i, 1);
+for (const c of Object.keys(cards)) if (c.startsWith("orphan-")) delete cards[c];
 // what the game applies now (src/campaign/data/text-edits.json): the editor shows it in place of older saved edits
 const TE = JSON.parse(readFileSync(new URL("../src/campaign/data/text-edits.json", import.meta.url), "utf8"));
 const keys = new Set(rows.map(r => r.k));

@@ -83,6 +83,12 @@ for (let i = 0; i < N; i++) {
     if (++steps > 2000) { stuck++; console.log(`  막힘: seed ${run.seed} turn ${run.turn}`); break; }
     // a player who took the Angrund envoy's call heads for Karaz Ankor by the map (the call opens the road; 2026-12-10)
     if (run.flags["angrund-enlisted"] && run.region !== "karaz" && G.mainDone(run, run.region) >= G.mainTotal(run.region) && G.mainDone(run, "karaz") < G.mainTotal("karaz") && !G.travelBlock(run) && !G.regionLock(run, "karaz")) G.travel(run, "karaz");
+    // and goes back by the map to a region whose story it left unfinished (the envoy now takes the company at once, 2026-12-12)
+    const nextHere = ((G as any).events as any[]).find(e => e.kind === "main" && e.region === run.region && e.order === G.mainDone(run, run.region) + 1);
+    if (!run.pending && !run.queue.length && (!nextHere || !G.test(run, nextHere.req))) {   // this region's story is done or waits on something else
+      const back = run.visited.find((r: string) => r !== run.region && G.mainDone(run, r) < G.mainTotal(r) && !G.regionLock(run, r));
+      if (back && !G.travelBlock(run)) G.travel(run, back);
+    }
     if (MAJORS && !run.pending && !run.queue.length) for (const e of G.startableMajors(run)) { G.startMajor(run, e.id); break; }
     const s = G.advance(run);
     for (const m of run.members) G.autoSpend(run, m.state); // a player spends XP between events

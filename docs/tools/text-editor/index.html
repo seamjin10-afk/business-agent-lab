@@ -104,7 +104,8 @@ textarea{width:100%;resize:vertical;min-height:40px;font:16px/1.6 "Gowun Batang"
       <div class="tabs" id="tabs"></div>
       <label class="check"><input type="checkbox" id="onlyAfter"> 사건 뒤 대사가 있는 사건만</label>
       <label class="check"><input type="checkbox" id="onlyMine"> 고친 것만 보기</label>
-      <label class="check gptbox"><input type="checkbox" id="gptOnly"> GPT가 쓴 문장만 <small id="nGpt"></small></label>
+      <h3 style="font-size:12px;color:var(--soft);margin:6px 0 0">누가 쓴 문장인가</h3>
+      <div class="tabs" id="who"></div>
       <div class="help">
         <code>{mutant}</code> <code>{relicBearer}</code> 처럼 중괄호로 된 자리는 게임이 이름을 넣는 곳입니다. 지우지 마세요.<br>
         초록 꼬리표는 그 선택이 게임에서 바꾸는 것입니다. 문장만 고칠 수 있고 효과는 그대로입니다.
@@ -123,9 +124,10 @@ const PER = 10;
 const FILTERS = [
   ["모두", c => true], ["본편 · 제국", c => c.sub.startsWith("본편 · 제국")], ["본편 · 카라즈 앙코르", c => c.sub.startsWith("본편 · 카라즈")], ["본편 · 울쑤안", c => c.sub.startsWith("본편 · 울쑤안")],
   ["대형 퀘스트", c => c.sub.startsWith("대형")], ["이야기 · 동료", c => c.sub.startsWith("이야기")], ["일반 사건", c => /^(일반|보상|파멸|원한)/.test(c.sub)],
-  ["동료 대화", c => c.g === "동료 대화"], ["결말", c => c.g === "결말"],
+  ["동료 대화", c => c.g === "동료 대화"], ["결말", c => c.g === "결말"], ["파멸 예고", c => c.g === "파멸 예고"],
 ];
-const st = { cards: [], rows: [], byCard: new Map(), edits: {}, applied: {}, appliedAt: 0, saved: {}, gpt: {}, cand: new Set(), gptOnly: false, mine: new Set(), filter: "모두", q: "", only: false, after: false, page: 0, db: null, local: false };
+const WHO = [["전체", "all"], ["내가 쓴 문장이 있는 사건", "mine"], ["GPT가 쓴 문장이 있는 사건 (그 줄만)", "gpt"], ["둘 다 손대지 않은 사건", "none"]];
+const st = { who: "all", cards: [], rows: [], byCard: new Map(), edits: {}, applied: {}, appliedAt: 0, saved: {}, gpt: {}, cand: new Set(), gptOnly: false, mine: new Set(), filter: "모두", q: "", only: false, after: false, page: 0, db: null, local: false };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return "t" + (h >>> 0).toString(36) + s.length.toString(36); };
@@ -160,7 +162,9 @@ function visible() {
     if (!pick(c)) return false;
     if (st.only && !rs.some(r => r.k in st.edits)) return false;
     if (st.after && !rs.some(r => r.sec === "after")) return false;
-    if (st.gptOnly && !rs.some(r => r.k in st.gpt)) return false;
+    if (st.who === "gpt" && !rs.some(r => r.k in st.gpt)) return false;
+    if (st.who === "mine" && !rs.some(r => st.mine.has(r.k) || (r.k in st.edits && !(r.k in st.gpt)))) return false;
+    if (st.who === "none" && rs.some(r => r.k in st.edits || r.k in st.gpt)) return false;
     return !q || c.c.toLowerCase().includes(q) || c.t.toLowerCase().includes(q) || rs.some(r => current(r).toLowerCase().includes(q));
   });
 }
@@ -168,7 +172,7 @@ function renderTabs() {
   $("tabs").innerHTML = FILTERS.map(([name, f], i) => `${i === 1 ? "<h3>본편</h3>" : i === 4 ? "<h3>그 밖의 사건</h3>" : i === 7 ? "<h3>사건 밖</h3>" : ""}<button class="tab" data-g="${esc(name)}" aria-pressed="${st.filter === name}">${esc(name.replace(/^본편 · /, ""))} <small>${st.cards.filter(f).length}</small></button>`).join("");
 }
 function field(r) {
-  if (st.gptOnly && !(r.k in st.gpt)) return "";
+  if ((st.who === "gpt") && !(r.k in st.gpt)) return "";
   const mod = r.k in st.edits, val = current(r), lost = tokens(r.s) !== tokens(val), g = st.gpt[r.k];
   const who = st.mine.has(r.k) ? `<span class="who me">내가 쓴 문장</span>` : g && val === g ? `<span class="who gpt">GPT 수정</span>` : g ? `<span class="who me">GPT 수정을 내가 고침</span>` : "";
   return `<div class="f${mod ? " mod" : ""}${g ? " g" : ""}" data-k="${esc(r.k)}"><label for="${hash(r.k)}">${esc(/^선택지 \d+$/.test(r.f) ? "고르는 문구" : r.f.replace(/^선택지 \d+ · /, ""))}</label>
@@ -181,7 +185,7 @@ function cardHtml(c) {
   const rs = st.byCard.get(c.c) || [], head = rs.filter(r => r.sec === "head"), after = rs.filter(r => r.sec === "after");
   const branches = (c.choices || []).map((ch, i) => {
     const mine = rs.filter(r => r.sec === "choice:" + i);
-    if (st.gptOnly && !mine.some(r => r.k in st.gpt)) return "";
+    if ((st.who === "gpt") && !mine.some(r => r.k in st.gpt)) return "";
     const label = mine.filter(r => r.f === `선택지 ${i + 1}`), rest = mine.filter(r => r.f !== `선택지 ${i + 1}`);
     return `<div class="branch"><div class="bh"><span class="no">선택지 ${i + 1}</span>${ch.check ? `<span class="chip">${esc(ch.check)}</span>` : `<span class="chip">판정 없음</span>`}${(ch.req || []).map(x => `<span class="chip lock">조건: ${esc(x)}</span>`).join("")}</div>
       ${label.map(field).join("")}
@@ -204,7 +208,7 @@ function render() {
   document.querySelectorAll("textarea").forEach(grow);
   $("nEdits").textContent = Object.keys(st.edits).length;
   renderTabs();
-  $("nGpt").textContent = `(${Object.keys(st.gpt).length}줄)`;
+  $("who").innerHTML = WHO.map(([l, v]) => `<button class="tab" data-who="${v}" aria-pressed="${st.who === v}">${esc(l)} <small>${st.cards.filter(c => { const rs = st.byCard.get(c.c) || []; return v === "all" ? true : v === "gpt" ? rs.some(r => r.k in st.gpt) : v === "mine" ? rs.some(r => st.mine.has(r.k) || (r.k in st.edits && !(r.k in st.gpt))) : !rs.some(r => r.k in st.edits || r.k in st.gpt); }).length}</small></button>`).join("");
 }
 function grow(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
 
@@ -251,7 +255,7 @@ document.addEventListener("click", e => {
 $("q").addEventListener("input", e => { st.q = e.target.value; st.page = 0; render(); });
 $("onlyMine").addEventListener("change", e => { st.only = e.target.checked; st.page = 0; render(); });
 $("onlyAfter").addEventListener("change", e => { st.after = e.target.checked; st.page = 0; render(); });
-$("gptOnly").addEventListener("change", e => { st.gptOnly = e.target.checked; st.page = 0; render(); });
+$("who").addEventListener("click", e => { const b = e.target.closest("[data-who]"); if (!b) return; st.who = b.dataset.who; st.page = 0; render(); });
 
 async function start() {
   try { const d = await (await fetch("texts.json")).json(); st.cards = d.cards; st.rows = d.rows; st.applied = d.applied || {}; st.appliedAt = d.appliedAt || 0; st.gpt = d.gpt || {}; st.cand = new Set(d.gptCandidates || []); st.mine = new Set(d.mine || Object.keys(st.applied)); st.rowBy = new Map(d.rows.map(r => [r.k, r])); merge(); }
