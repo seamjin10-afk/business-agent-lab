@@ -1661,7 +1661,6 @@
       "fx": {
        "fight": {
         "enemies": [
-         "plaguebearer",
          "plaguebearer"
         ],
         "label": "취수로의 악마 잔재",

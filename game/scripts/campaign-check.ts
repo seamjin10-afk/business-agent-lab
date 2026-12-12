@@ -70,6 +70,7 @@ const majors = new Map<string, number>();
 let repSum = 0, fallenInFights = 0, turns = 0, doomSum = 0, fights = 0, wins = 0, hires = 0, deaths = 0, stuck = 0;
 const t0 = Date.now();
 const doomBy = new Map<number, number[]>();
+const deathAt = new Map<string, number>();   // where heroes die (2026-12-12)
 let corrSum = 0, corrN = 0, mutatedRuns = 0, mutations = 0;   // corruption and mutation (2026-12-11)   // majors done (one per region) → [doom sum, runs, runs that reached 20 years]
 const mainSum = new Map<string, number>(), mainVisit = new Map<string, number>(), joined = new Map<string, number>();
 
@@ -92,7 +93,7 @@ for (let i = 0; i < N; i++) {
     if (MAJORS && !run.pending && !run.queue.length) for (const e of G.startableMajors(run)) { G.startMajor(run, e.id); break; }
     const s = G.advance(run);
     for (const m of run.members) G.autoSpend(run, m.state); // a player spends XP between events
-    if (s.kind === "ended") { endings.set(s.ending.id, (endings.get(s.ending.id) || 0) + 1); break; }
+    if (s.kind === "ended") { endings.set(s.ending.id, (endings.get(s.ending.id) || 0) + 1); if (s.ending.id === "death") { const f = run.fallen.find((x: any) => x.hero); const k = `${f?.cause ?? "?"} @${run.region}`; deathAt.set(k, (deathAt.get(k) || 0) + 1); } break; }
     if (s.kind === "fight") {
       fights++;
       const r = FAST ? coinFight(run) : autoBattle(run, s.fight, run.seed * 31 + steps);
@@ -130,6 +131,7 @@ const pct = (n: number) => `${(100 * n / N).toFixed(1)}%`;
 console.log(`\n자동 진행 ${N}판, 시작 인원 ${PARTY}명 (${FAST ? "전투는 확률로" : "전투는 실제 자동 전투"}, ${((Date.now() - t0) / 1000).toFixed(1)}초)`);
 console.log(`  평균 ${(turns / N).toFixed(1)}턴 / 최대 ${G.maxTurns()}턴 · 평균 Doom ${(doomSum / N).toFixed(1)} · 막힘 ${stuck}`);
 console.log(`  오염: 단원 평균 ${(corrSum / Math.max(1, corrN)).toFixed(1)}점 · 변이가 생긴 판 ${(mutatedRuns / N * 100).toFixed(1)}% · 변이 ${mutations}개`);
+console.log(`  주인공이 쓰러진 곳: ${[...deathAt].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `${k} ${v}`).join(" · ")}`);
 console.log(`  끝난 때의 파멸(마친 대형 퀘스트 수별, 지역마다 하나): ${[...doomBy.entries()].sort((a, b) => a[0] - b[0]).map(([n, [d, c, full]]) => `${n}개 ${(d / c).toFixed(1)} (${c}판, 스무 해 채움 ${full})`).join(" · ")}`);
 console.log(`  전투당 쓰러져 죽은 아군 ${(fallenInFights / Math.max(1, fights)).toFixed(2)}명 (운명점으로 버틴 경우 포함)`);
 console.log(`  전투 ${fights}번, 승률 ${fights ? (100 * wins / fights).toFixed(1) : 0}% · 고용 ${hires}번 · 사망 ${deaths}명`);

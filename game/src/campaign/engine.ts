@@ -1139,7 +1139,7 @@ function shiftAlign(run: Run, a: Align, stance?: ChoiceDef["stance"], eventId = 
     if (!delta) continue;
     if (stance && m.companion) chips.push(...bondChange(run, m.companion, delta, "public-choice-" + eventId, stance === "patron" ? "귀족의 전표를 봉함" : "엘프와 드워프의 권리 분쟁"));
     // a quest companion's bond follows the choice's alignment too (user 2026-12-12), once per event
-    if (m.companion && dot) chips.push(...bondChange(run, m.companion, dot > 0 ? dot * (A.bondGain ?? 1) : dot * (A.bondLoss ?? 2), "align-" + eventId, dot > 0 ? "성향이 맞는 선택" : "성향에 어긋난 선택"));
+    if (m.companion && dot) chips.push(...bondChange(run, m.companion, (dot > 0 ? dot * (A.bondGain ?? 1) : dot * (A.bondLoss ?? 1)) * (CDEF[m.companion]?.alignScale ?? 1), "align-" + eventId + "-" + run.turn, dot > 0 ? "성향이 맞는 선택" : "성향에 어긋난 선택", true));
     m.trust = clamp(m.trust + delta, 0, A.trustMax);
     if (!m.companion) chips.push(`${nameOf(m)} 신뢰 ${delta > 0 ? "▲" : "▼"}`);   // a quest companion shows their bond instead
     if (m.trust <= A.leaveAt) {
@@ -2543,17 +2543,17 @@ const BOND_SCALE: Record<string, number> = (() => {
     for (const [id, n] of Object.entries(best)) gains[id] = (gains[id] ?? 0) + n;
   }
   const B = (COMP as any).bond, out: Record<string, number> = {};
-  for (const [id, g] of Object.entries(gains)) out[id] = g > 0 ? ((B.perfect ?? 100) - B.start) / g : 1;
+  for (const [id, g] of Object.entries(gains)) out[id] = B.sceneScale === "raw" ? 1 : g > 0 ? ((B.perfect ?? 100) - B.start) / g : 1;   // raw (2026-12-12): alignment drives the bond, scenes add their own numbers
   return out;
 })();
-function bondChange(run: Run, id: string, n: number, key: string, why?: string): string[] {
+function bondChange(run: Run, id: string, n: number, key: string, why?: string, raw = false): string[] {
   const d = CDEF[id];
   if (!d || !n || !run.companions?.[id]) return [];   // only someone we have met can hear of what we did
   const c = companionState(run, id);
   if (c.keys.includes(key)) return [];
   c.keys.push(key);
   const before = bondWord(c.bond);
-  c.bond = clamp(c.bond + (n > 0 ? n * (BOND_SCALE[id] ?? 1) : n), 0, 100);
+  c.bond = clamp(c.bond + (n > 0 && !raw ? n * (BOND_SCALE[id] ?? 1) : n), 0, 100);
   const after = bondWord(c.bond);
   return [`${d.name} ${n > 0 ? "▲" : "▼"}${why ? ` · ${why}` : ""}${after !== before ? ` (${before} → ${after})` : ""}`];
 }
@@ -2655,6 +2655,12 @@ export function load(json: string): Run {
   migrate(run);
   for (const m of run.members || []) if (m.state && !m.state.equipSlots) try { autoEquip(m.state); } catch { /* keep the old gear list */ }   // equipment slots (2026-12-10)
   for (const m of run.members || []) if (m.state?.mutations?.length) recomputeMutations(m.state);   // mutation modifiers (2026-12-11)
+  // Eight Peaks restructure (2026-12-12): Karaz main has four steps now. A save past step 3 without the siege won waits
+  // for the siege (major-ep) instead of a step that no longer exists.
+  if ((run.main?.karaz ?? 0) > 3 && !run.flags?.["k-main-complete"]) {
+    run.main.karaz = 3;
+    if (run.flags["angrund-enlisted"] && !run.flags["done-ep"]) run.flags["ep-siege-ready"] = 1;
+  }
   for (const m of run.members || []) if (m.companion && m.state && CDEF[m.companion]?.gender && !m.state.profile?.gender) m.state.profile = { ...(m.state.profile || {}), gender: CDEF[m.companion].gender };   // genders (2026-12-10)
   for (const [id, c] of Object.entries<any>(run.companions || {})) if (c.state && CDEF[id]?.gender && !c.state.profile?.gender) c.state.profile = { ...(c.state.profile || {}), gender: CDEF[id].gender };
   if (run.ended && !run.ended.retired && !["death", "doom"].includes(run.ended.id) && run.members.some((m: Member) => m.hero)) run.ended.retired = true;   // a run that hit the 20 years before retirement existed

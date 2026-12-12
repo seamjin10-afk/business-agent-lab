@@ -1,7 +1,7 @@
 {
   "_note": "퀘스트 동료. 자유 영입 없음: 사건의 fx.companion으로 만나고(meet) 임시 합류(join)·이탈(leave)하며, 정식 합류는 offer 사건에서만. bond(호감)는 0~100, 화면에는 말로만 표시. 수치는 임시값.",
   "bond": {
-    "start": 10, "refuseBelow": 5,
+    "start": 10, "refuseBelow": 5, "sceneScale": "raw",
     "offer": 60,
     "words": [
       [
@@ -30,7 +30,7 @@
     "_note": "임시 동료가 정원(4명)을 넘으면 직접 싸우지 않고, 남은 한 명당 아군 근접술·사격술 +per (최대 max)"
   },
   "companions": {
-    "leon": {
+    "leon": { "alignScale": 0,
       "name": "레온",
       "species": "Human",
       "careerId": "72",
@@ -44,7 +44,7 @@
       "level": 2,
       "gender": "male"
     },
-    "isilen": {
+    "isilen": { "alignScale": 2.6,
       "name": "이실렌",
       "species": "High Elf",
       "careerId": "64",
@@ -58,7 +58,7 @@
       "level": 2,
       "gender": "female"
     },
-    "kaela": {
+    "kaela": { "alignScale": 4.8,
       "name": "카엘라",
       "species": "High Elf",
       "careerId": "elf-dragon-prince",
@@ -98,7 +98,7 @@
       ],
       "gender": "female"
     },
-    "dorin": {
+    "dorin": { "alignScale": 2.6,
       "name": "도린 구리못",
       "species": "Dwarf",
       "careerId": "58",
@@ -111,7 +111,7 @@
       "region": "karaz",
       "gender": "female"
     },
-    "garm": {
+    "garm": { "alignScale": 5.6,
       "name": "가름 잿수염",
       "species": "Dwarf",
       "careerId": "94",
@@ -124,7 +124,7 @@
       "region": "karaz",
       "gender": "male"
     },
-    "elze": {
+    "elze": { "alignScale": 2.6,
       "name": "엘제 브란트",
       "species": "Human",
       "careerId": "71",
@@ -138,7 +138,7 @@
       "about": "잉크 묻은 손끝, 검소한 시민 복장과 접어 넣은 진정서. 옳은 판결이 좋은 결과를 보장하지 않는다는 것을 배운다. “당신이 말할 수 있게 만드는 것이 먼저예요.”",
       "gender": "female"
     },
-    "marten": {
+    "marten": { "alignScale": 5.6,
       "name": "마르텐 볼프",
       "species": "Human",
       "careerId": "96",
