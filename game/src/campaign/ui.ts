@@ -39,7 +39,7 @@ const SPRITES = import.meta.glob("../assets/sprites/*/idle.webp", { eager: true,
 /** Portrait: the player's picture, else the career illustration, else the delivered battle picture of that type, else the species art. */
 function portraitOf(m: { state: any; portrait?: string }) {
   const s = m.state, cls = R.careers.find((c: any) => c.id === s.career)?.class;
-  const code = allyArt({ species: s.species, careerClass: cls, careerId: s.career, gender: G.genderOf(s), mountProfile: s.mount?.mounted ? s.mount : null });
+  const code = allyArt({ art: s.profile?.art, species: s.species, careerClass: cls, careerId: s.career, gender: G.genderOf(s), mountProfile: s.mount?.mounted ? s.mount : null });
   // a woman is shown by her own stand before the career picture (the career pictures are drawn as men) — 2026-12-10
   const own = SPRITES[`../assets/sprites/${code}/idle.webp`];
   return m.portrait || s.portrait || (code.endsWith("-f") && own) || art(`career-${s.career}.webp`) || own || art(SPECIES_ART[s.species]) || "";

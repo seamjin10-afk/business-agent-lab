@@ -29,6 +29,7 @@ export function memberActor(m: Member, opt: { equip?: string[]; strip?: Set<stri
     memberId: m.id,          // survives the engine's copy; a mount the engine adds as its own participant has none
     careerId: m.state.career,
     gender: genderOf(m.state),   // the battle stand follows it (sprites.allyArt)
+    art: m.state.profile?.art,   // a companion's own picture set (companions.json "art", e.g. Berin H2-f)
     traits: { ...(a.traits || {}), ...mutationTraits(m.state) },   // creature traits from mutations (2026-12-11)
     careerClass: career?.class,
     tactic: (a.spellIds?.length || ranged) ? "ranged" : "melee",

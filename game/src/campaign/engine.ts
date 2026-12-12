@@ -2454,6 +2454,7 @@ function grudgePair(run: Run, id: string): boolean {
 function companionCharacter(id: string): any {
   const d = CDEF[id];
   const s = randomCharacter({ species: d.species, careerId: d.careerId, name: d.name, gender: d.gender });
+  if (d.art) s.profile = { ...(s.profile || {}), art: d.art };   // their own picture set (user 2026-12-12: Berin uses H2-f, the pistol stand)
   s.xp += d.xp || 0; s.xpEarned += d.xp || 0;
   autoSpend(null, s);
   if (d.level) s.level = d.level;   // a companion met mid-career (e.g. Leon, Merchant level 2)
@@ -2680,6 +2681,8 @@ export function load(json: string): Run {
     if (run.flags["angrund-enlisted"] && !run.flags["done-ep"]) run.flags["ep-siege-ready"] = 1;
   }
   for (const m of run.members || []) if (m.companion && m.state && CDEF[m.companion]?.gender && !m.state.profile?.gender) m.state.profile = { ...(m.state.profile || {}), gender: CDEF[m.companion].gender };   // genders (2026-12-10)
+  for (const st of [...(run.members || []).filter((m: any) => m.companion).map((m: any) => [m.companion, m.state]), ...Object.entries<any>(run.companions || {}).map(([id, c]) => [id, c.state])] as [string, any][])
+    if (st[1] && CDEF[st[0]]?.art && st[1].profile?.art !== CDEF[st[0]].art) st[1].profile = { ...(st[1].profile || {}), art: CDEF[st[0]].art };   // picture sets (2026-12-12)
   for (const [id, c] of Object.entries<any>(run.companions || {})) if (c.state && CDEF[id]?.gender && !c.state.profile?.gender) c.state.profile = { ...(c.state.profile || {}), gender: CDEF[id].gender };
   if (run.ended && !run.ended.retired && !["death", "doom"].includes(run.ended.id) && run.members.some((m: Member) => m.hero)) run.ended.retired = true;   // a run that hit the 20 years before retirement existed
   return run;
