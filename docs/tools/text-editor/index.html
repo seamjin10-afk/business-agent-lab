@@ -68,6 +68,10 @@ textarea{width:100%;resize:vertical;min-height:40px;font:16px/1.6 "Gowun Batang"
 .meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--soft)}
 .meta .was{flex:1 1 100%}
 .meta .was::before{content:"원문: ";font-weight:600}
+.meta .diff{flex:1 1 100%;background:color-mix(in srgb,var(--panel) 60%,var(--bg));border-radius:6px;padding:4px 8px;font-size:13px;line-height:1.6}
+.meta .diff::before{content:"달라진 곳: ";font-weight:600;color:var(--soft)}
+.meta del{color:light-dark(#b3263a,#ff8a96);background:light-dark(#fbe3e6,#3d1b20)}
+.meta ins{color:light-dark(#22703f,#8fdba7);background:light-dark(#e2f4e8,#173022);text-decoration:none}
 .meta .warn{color:var(--edit)}
 .who{font-size:11px;border-radius:4px;padding:0 6px;font-weight:600}
 .who.gpt{background:light-dark(#e3ecfa,#1d2a40);color:light-dark(#2b4f8a,#9cc0ff)}
@@ -125,6 +129,19 @@ const st = { cards: [], rows: [], byCard: new Map(), edits: {}, applied: {}, app
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return "t" + (h >>> 0).toString(36) + s.length.toString(36); };
+// word diff (지운 말 / 새로 쓴 말) between the original and the current text
+function diffHtml(a, b) {
+  const T = s => s.match(/\n|\s+|[가-힣A-Za-z0-9{}:()\-]+|./g) || [];
+  const A = T(a), B = T(b), n = A.length, m = B.length;
+  if (n * m > 250000) return esc(b);
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  let i = 0, j = 0, out = "";
+  const put = (cls, t) => { out += cls ? `<${cls}>${esc(t)}</${cls}>` : esc(t); };
+  while (i < n && j < m) { if (A[i] === B[j]) { put("", A[i]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) { if (A[i].trim()) put("del", A[i]); i++; } else { put("ins", B[j]); j++; } }
+  while (i < n) { if (A[i].trim()) put("del", A[i]); i++; } while (j < m) put("ins", B[j++]);
+  return out.replace(/\n/g, "<br>");
+}
 const tokens = s => (s.match(/\{[\w:-]+\}/g) || []).sort().join(" ");
 const status = (msg, warn) => { const el = $("status"); el.textContent = msg; el.className = "status" + (warn ? " warn" : ""); };
 const rowOf = k => st.rowBy?.get(k);
@@ -157,7 +174,7 @@ function field(r) {
   return `<div class="f${mod ? " mod" : ""}${g ? " g" : ""}" data-k="${esc(r.k)}"><label for="${hash(r.k)}">${esc(/^선택지 \d+$/.test(r.f) ? "고르는 문구" : r.f.replace(/^선택지 \d+ · /, ""))}</label>
     <textarea id="${hash(r.k)}" rows="1">${esc(val)}</textarea>
     ${r.note ? `<div class="note">${esc(r.note)}</div>` : ""}
-    ${mod || g ? `<div class="meta">${who}<span class="was">${esc(r.s)}</span>${lost ? `<span class="warn">중괄호 자리표시가 원문과 다릅니다: ${esc(tokens(r.s) || "없음")}</span>` : ""}${mod ? `<button class="undo" data-undo="${esc(r.k)}">원문으로 되돌리기</button>` : ""}${g && val !== g ? `<button class="undo" data-gpt="${esc(r.k)}">GPT 문장으로</button>` : ""}</div>` : ""}</div>`;
+    ${mod || g ? `<div class="meta">${who}<span class="was">${esc(r.s)}</span>${mod ? `<span class="diff">${diffHtml(r.s, val)}</span>` : ""}${lost ? `<span class="warn">중괄호 자리표시가 원문과 다릅니다: ${esc(tokens(r.s) || "없음")}</span>` : ""}${mod ? `<button class="undo" data-undo="${esc(r.k)}">원문으로 되돌리기</button>` : ""}${g && val !== g ? `<button class="undo" data-gpt="${esc(r.k)}">GPT 문장으로</button>` : ""}</div>` : ""}</div>`;
 }
 const fxl = (title, list) => list?.length ? `<div class="fxl"><em>${esc(title)}</em>${list.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : "";
 function cardHtml(c) {

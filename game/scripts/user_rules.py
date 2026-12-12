@@ -77,6 +77,10 @@ def apply(events):
           "당신이 드워프에게 해 준 일들로 인해 당신은 {w} 인정받았다.\n\n하이킹 토그림의 이름으로 당신에게 딱 맞는 그롬릴 갑옷이 하사됐다.")
     by["gift-dwarf"]["text"] = gd.format(w="드워프의 친구로")
     by["gift-dwarf"]["variants"] = [{"req": "hero:Dwarf", "text": gd.format(w="드워프의 자랑으로")}]
+    # GPT's delete candidates the user did not edit (user 2026-12-12: "내가 따로 수정하지 않은 삭제후보는 지워버려").
+    # The "merge review" ones (sp-we5, sp-ha5, relic-e1/e3/u2/t1, u03) stay.
+    gone = {"sp-he9", "sp-we1", "sp-we4", "sp-we12", "sp-ha1", "sp-ha4", "sp-ha6", "sp-ha7", "sp-ha10", "sp-ha11", "sp-ha12"}
+    events[:] = [e for e in events if e["id"] not in gone]
     return events
 
 
