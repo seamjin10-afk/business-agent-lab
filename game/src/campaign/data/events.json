@@ -5598,7 +5598,10 @@
               "rep": {
                 "dwarf": 15
               },
-              "flag": "relic-anvil-allied-support",
+              "flag": [
+                "relic-anvil-allied-support",
+                "relic-anvil-resolved"
+              ],
               "publicDeed": true,
               "anvilSupport": 1
             }
@@ -5636,7 +5639,8 @@
             "fx": {
               "flag": "relic-anvil-resolved",
               "relic": "anvil-of-doom",
-              "anvilSupport": 1
+              "anvilSupport": 1,
+              "anvilRunes": 2
             }
           }
         }

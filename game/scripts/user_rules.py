@@ -102,6 +102,7 @@ def apply(events):
     ok("sp-we8", 2)["gold"] = 200
     ok("sp-we5", 2)["rep"] = {"human": -2}
     drop_rep(ok("sp-he11", 1))
+    ok("relic-anvil-3", 0)["anvilRunes"] = 2   # the user's answer (option 2): two engravings, up to four runes on one item
     gone |= {"sp-we2", "sp-he8", "relic-anvil-3b", "sp-we3", "sp-we11", "k23"}
     # Karaz main without k23: k24 becomes the 23rd step, and what waited on step 23/24 waits on 22/23
     if "k23" in by:

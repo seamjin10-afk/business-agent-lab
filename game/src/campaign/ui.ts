@@ -613,7 +613,8 @@ function runePanel(m: G.Member, job?: G.RuneJob) {
   return `<div class="row" style="margin-top:4px;font-size:12px"><span class="muted">룬 작업 (엔데버 대신)</span>
     <select data-f="rune-no-${m.id}">${runes.map((no: number) => `<option value="${no}">${esc(G.runeName(no))} (성공 등급 ${G.runeInfo(no)["필요 SL"]})</option>`).join("")}</select>
     <select data-f="rune-target-${m.id}">${targets.map(t => `<option value="${t.v}">${esc(t.l)}</option>`).join("")}</select>
-    <button style="font-size:12px;padding:2px 8px" data-act="rune-start-${m.id}">시작</button></div>`;
+    <button style="font-size:12px;padding:2px 8px" data-act="rune-start-${m.id}">시작</button>
+    ${run.anvilRunes ? `<button style="font-size:12px;padding:2px 8px" data-act="rune-anvil-${m.id}" title="연장 판정 없이 바로 새긴다. 한 장비에 룬 4개까지(셋의 법칙을 넘는 넷째 룬 하나)">파멸의 모루로 바로 새기기 (남은 ${run.anvilRunes}회)</button>` : ""}</div>`;
 }
 
 /** Where each region sits on map.webp (percent of width/height). */
@@ -987,6 +988,11 @@ function act(name: string, el: HTMLElement) {
     if (name.startsWith("rune-start-")) {
       const id = name.slice(11), [target, key] = val(`rune-target-${id}`).split("|");
       G.startRuneJob(run, id, target, key, Number(val(`rune-no-${id}`)));
+      save(); return render();
+    }
+    if (name.startsWith("rune-anvil-")) {
+      const id = name.slice(11), [target, key] = val(`rune-target-${id}`).split("|");
+      try { feed(G.anvilEngrave(run, id, target, key, Number(val(`rune-no-${id}`))), "note"); } catch (e) { feed((e as Error).message, "quiet"); }
       save(); return render();
     }
     if (name.startsWith("rune-cancel-")) { G.cancelRuneJob(run, name.slice(12)); save(); return render(); }

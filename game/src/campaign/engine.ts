@@ -79,6 +79,7 @@ export interface Fx {
   magicItem?: { type?: string; name?: string };   // a magic item rolled on the v54 Archives tables (type: weapon, armour, shield, wand, ring, talisman, oddity, arrow, staff, scroll, random)
   titleUp?: boolean;       // one noble rank up (tournament win, human reputation milestones), up to 공작
   relic?: string;          // an ancient relic (giveRelic): dwarf-runic-weapon:axe|hammer, dwarf-runic-armour, asur-magic-hoeth, asur-magic-weapon:spear|sword, asur-magic-armour, anvil-of-doom
+  anvilRunes?: number;     // the Anvil of Doom grants this many instant engravings (up to 4 runes on one item)
   anvilSupport?: number;   // a clan runesmith brings the Anvil of Doom to the next main/major battle this many times
   barding?: "mail" | "plate" | "ithilmar";        // barding for the hero's mount
   companion?: CompanionFx | CompanionFx[];  // quest companion story (several at once: a list)
@@ -197,6 +198,7 @@ export interface Ending { id: string; title: string; text: string; bg?: string; 
 
 export interface Run {
   title?: number;                  // the hero's noble rank (0 none)
+  anvilRunes?: number;             // engravings the company's Anvil of Doom still grants: done at once, up to 4 runes on one item (user 2026-12-12)
   anvilSupport?: number;           // uses left of the clan's Anvil of Doom support (relic event A3)
   market?: { turn: number; offers: MarketOffer[] };   // the black marketeer's cheap goods this visit
   orders?: MarketOrder[];          // designated black-market orders on their way
@@ -921,6 +923,7 @@ export function hintsFor(c: ChoiceDef, kind: string, run?: Run): string[] {
     if (fx.corruption || fx.exposure) note("오염될 수 있다", mode);
     if (fx.purify) note("오염이 줄어든다", mode);
     if (fx.taint) note("오염된다", mode);
+    if (fx.anvilRunes) note(`파멸의 모루 룬 각인 ${fx.anvilRunes}회`, mode);
     if (fx.takeGear) note("장비 반환", mode);
     if (fx.bondAlign && run?.members.some(m => m.companion)) note("동료들이 성향에 따라 반응한다", mode);
     if (fx.cursedRelic) note("저주받은 유물 · 지니는 동안 오염", mode);
@@ -1565,6 +1568,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   }
   if (fx.magicItem) chips.push(giveMagicItem(run, hero(run), fx.magicItem));
   if (fx.relic) chips.push(giveRelic(run, fx.relic));
+  if (fx.anvilRunes) { run.anvilRunes = (run.anvilRunes || 0) + fx.anvilRunes; chips.push(`파멸의 모루 · 룬 각인 ${run.anvilRunes}회 (바로 완성, 한 장비 최대 4개)`); }
   if (fx.anvilSupport) { run.anvilSupport = (run.anvilSupport || 0) + fx.anvilSupport; chips.push(`파멸의 모루 지원 ${run.anvilSupport}회 (다음 본편·대형 전투)`); }
   if (fx.title || fx.titleUp) {
     const T = config.titles, h = hero(run);
@@ -2361,6 +2365,25 @@ export function startRuneJob(run: Run, smithId: string, targetId: string, itemKe
   const why = runeBlock(run, smithId, targetId, itemKey, no);
   if (why) throw Error(why);
   (run.runeJobs ||= []).push({ smith: smithId, target: targetId, itemKey, rune: no, sl: 0, need: Number(runeOf(no)["필요 SL"]) });
+}
+/** An engraving on the Anvil of Doom (relic-anvil-3, user 2026-12-12): no extended test, and one item may go past the
+ *  rule of three to a fourth rune — never a fifth. Uses one of run.anvilRunes. Returns the chip, or throws why not. */
+export function anvilEngrave(run: Run, smithId: string, targetId: string, itemKey: string, no: number): string {
+  if (!(run.anvilRunes! > 0)) throw Error("파멸의 모루로 새길 기회가 남아 있지 않습니다.");
+  const smith = run.members.find(m => m.id === smithId), target = run.members.find(m => m.id === targetId);
+  if (!smith || !target) throw Error("없는 단원입니다.");
+  if (!isRunesmith(smith)) throw Error("룬스미스만 모루 앞에 설 수 있습니다.");
+  if (!E.learnedRunes(smith.state).includes(no)) throw Error("그 룬을 아직 배우지 않았습니다.");
+  const rune = runeOf(no), now = target.state.runeItems?.[itemKey] || [];
+  if (now.length >= 4) throw Error("한 장비에는 파멸의 모루로도 룬을 4개까지만 새길 수 있습니다.");
+  try { E.checkRuneItem(target.state, itemKey, rune); }
+  catch (e) { if (!(now.length === 3 && /최대 3개/.test((e as Error).message))) throw e; }   // the anvil allows the fourth
+  (target.state.runeItems ||= {})[itemKey] = [...now, no];
+  if (now.length + 1 > 3) (target.state.ancientRunes ||= {})[itemKey] = true;
+  run.anvilRunes! -= 1; autoEquip(target.state);
+  const name = rune["한글명"];
+  log(run, `${nameOf(smith)}이(가) 파멸의 모루에서 ${nameOf(target)}의 장비에 ${name}을(를) 새겼다.`, "rune");
+  return `${nameOf(smith)} · 파멸의 모루로 ${nameOf(target)}의 장비에 ${name} (남은 기회 ${run.anvilRunes})`;
 }
 export function cancelRuneJob(run: Run, smithId: string) { run.runeJobs = (run.runeJobs || []).filter(j => j.smith !== smithId); }
 
