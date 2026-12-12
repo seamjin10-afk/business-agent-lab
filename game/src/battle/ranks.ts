@@ -295,7 +295,7 @@ function project(b: any, a: any, t: any, kind: ActionKind, ranged: boolean, f: F
  * Executes a rank action for the current actor and ends their turn.
  * Returns an error message when the engine refuses (the turn is NOT ended then).
  */
-export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?: string, opts: { fortune?: boolean; shieldPush?: "auto" | "ask" } = {}): string | null {
+export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?: string, opts: { fortune?: boolean; shieldPush?: "auto" | "ask"; targets?: string[] } = {}): string | null {
   // A refused engine call restores the battle from a backup, which replaces the actor
   // objects; always work on the live ones.
   a = actor(b, a.id);
@@ -373,6 +373,8 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
 
   const w = act.weaponId ? a.weapons.find((x: any) => x.id === act.weaponId) : null;
   let result: any = null;
+  const verb = C.fastShotPhase(b, a) ? "fast-shot" : "attack";
+  const volley = act.kind === "attack" && w?.ranged ? spreadTargets(b, f, a, act, t.id, opts.targets) : [];
   const unshield = lendShield(b, f, t);
   const restore = project(b, a, t, act.kind, act.kind === "cast" ? !/touch/i.test(C.spellFor(a, act.spellId)?.range || "") : act.kind === "skill" ? ["throw-rune", "rune-fire"].includes(act.action!) : !!w?.ranged, f, act.techniqueId === "phoenix" || act.kind === "charge");
   try {
@@ -380,7 +382,7 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
       // Dual Wielder (4e): a hit with the main weapon lets the second one strike too (engine option dual; bare hands do not count)
       const off = !w?.ranged && (C.talent(a, "Dual Wielder") || C.rune(a, 6, w)) ? a.weapons.find((x: any) => x.id !== w?.id && !x.ranged && !x.dropped && !x.broken && !x.natural && !/맨손|unarmed/i.test(String(x.name) + String(x.id))) : null;
       const called = act.called === "weak" ? weakSpot(t) : act.called;
-      result = C.perform(b, a.id, C.fastShotPhase(b, a) ? "fast-shot" : "attack", { target: t.id, weaponId: act.weaponId, fortuneAdvantage: opts.fortune, ...(called ? { called } : {}), ...(off && !a.extraAttackUsed && !called ? { dual: true, offhandId: off.id } : {}) });
+      result = C.perform(b, a.id, verb, { target: t.id, weaponId: act.weaponId, fortuneAdvantage: opts.fortune, ...(called ? { called } : {}), ...(off && !a.extraAttackUsed && !called ? { dual: true, offhandId: off.id } : {}) });
     }
     else if (act.kind === "charge") result = C.perform(b, a.id, "charge", { target: t.id, weaponId: act.weaponId, fortuneAdvantage: opts.fortune });
     else if (act.kind === "skill") { result = C.perform(b, a.id, act.action, { target: t.id, weaponId: act.weaponId, techniqueId: act.techniqueId, fortuneAdvantage: opts.fortune }); if (act.action === "breath") (f.breathAt ||= {})[a.id] = b.round; }
@@ -390,6 +392,7 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
     return (e as Error).message;
   }
   restore(); unshield();
+  if (act.kind === "attack" && w?.ranged && (salvoOf(w) > 1 || volley.length > 1)) volleyRest(b, f, a.id, w.id, verb, volley, salvoOf(w));
   if (["attack", "charge", "skill"].includes(act.kind) && !w?.ranged && result?.won && canShieldPush(b, f, actor(b, a.id), actor(b, t.id))) {
     if (opts.shieldPush === "ask") f.pendingPush = { attacker: a.id, target: t.id };
     else shieldsmanPush(b, f, a.id, t.id);
@@ -403,6 +406,36 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
   if (!(act.kind === "skill" && act.action === "furious") && furiousOpen(b, actor(b, a.id))) return null;
   endTurn(b, a);
   return null;
+}
+
+// ------------------------------------------------------------------ salvo and spread (user 2026-12-12)
+// Salvo N: one action fires N shots. Spread N: each shot strikes up to N targets the shooter names (the Grudge-raker:
+// Salvo 2, Spread 3 — two shots, each at up to three foes). Every strike is its own attack roll through the engine.
+
+export const salvoOf = (w: any) => Math.max(1, Number(w?.qualities?.Salvo) || 1);
+export const spreadOf = (w: any) => Math.max(1, Number(w?.qualities?.Spread) || 1);
+/** The targets of a spread shot: the first one, then the ones named (the player), or the nearest other reachable foes. */
+export function spreadTargets(b: any, f: Formation, a: any, act: RankAction, first: string, named?: string[]): string[] {
+  const w = act.weaponId ? a.weapons.find((x: any) => x.id === act.weaponId) : null, n = spreadOf(w);
+  const legal = legalTargets(b, f, a, act).filter(id => id !== first);
+  const side = f[(a.team === "allies" ? "enemies" : "allies") as Side], at = side.indexOf(first);
+  const rest = named ? named.filter(id => legal.includes(id)) : legal.slice().sort((x, y) => Math.abs(side.indexOf(x) - at) - Math.abs(side.indexOf(y) - at));
+  return [first, ...[...new Set(rest)].slice(0, n - 1)];
+}
+/** The rest of a salvo / spread after the first strike: re-arms the weapon for each extra strike, one bullet per shot. */
+function volleyRest(b: any, f: Formation, aid: string, wid: string, verb: string, targets: string[], shots: number) {
+  for (let shot = 0; shot < shots; shot++) targets.forEach((tid, i) => {
+    if (shot === 0 && i === 0) return;   // already fired
+    const a = actor(b, aid), t = actor(b, tid), w = a?.weapons.find((x: any) => x.id === wid);
+    if (!a || !w || !C.conscious(a) || !t || !C.active(t)) return;
+    a.actionUsed = false; w.loaded = true; w.shots = 1;
+    const restore = project(b, a, t, "attack", true, f), unshield = lendShield(b, f, t);
+    try { C.perform(b, aid, verb, { target: tid, weaponId: wid }); if (i > 0 && w.ammunition != null) w.ammunition++; }   // a spread is one bullet
+    catch { /* the target slipped out of reach */ }
+    finally { restore(); unshield(); }
+  });
+  const a = actor(b, aid), w = a?.weapons.find((x: any) => x.id === wid);
+  if (a && w) { a.actionUsed = true; const need = Math.max(0, (w.qualities?.Reload || 0) - 2 * C.rune(a, 59, w)); w.loaded = !need; w.shots = need ? 0 : salvoOf(w); w.reloadSL = 0; }
 }
 
 // ------------------------------------------------------------------ simple AI

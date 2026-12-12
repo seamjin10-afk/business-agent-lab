@@ -68,6 +68,7 @@ export class BattleScene extends Phaser.Scene {
   private speed: Speed = "normal";
   private busy = false;
   private choice: K.RankAction | null = null;
+  private spreadPick: string[] = [];   // targets named so far for a spread shot (the Grudge-raker)
   private error = "";
   private marks!: Phaser.GameObjects.Graphics;
   private stats: Record<string, { dealt: number; taken: number; actions: number }> = {};
@@ -394,6 +395,7 @@ export class BattleScene extends Phaser.Scene {
 
   private choose(c: K.RankAction) {
     this.choice = c;
+    this.spreadPick = [];
     this.error = "";
     const a = C.current(this.b);
     if (c.kind === "defend") { this.act(a, c); return; }
@@ -425,7 +427,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.choice.kind === "swap" || this.choice.kind === "guard") {
       const side = this.f[a.team as K.Side], i = side.indexOf(a.id);
       [side[i - 1], side[i + 1]].filter(Boolean).forEach(id => box(id, 0x5aa0ff));
-    } else for (const id of K.legalTargets(this.b, this.f, a, this.choice)) box(id, 0xff4444);
+    } else for (const id of K.legalTargets(this.b, this.f, a, this.choice)) box(id, this.spreadPick.includes(id) ? 0xffd34a : 0xff4444);
   }
 
   private onClick(p: Phaser.Input.Pointer) {
@@ -433,14 +435,26 @@ export class BattleScene extends Phaser.Scene {
     if (this.busy || !a || !this.choice || this.b.status !== "running" || !playerControls(this.setup, this.b, a)) return;
     let hit: Unit | null = null;
     for (const u of this.units.values()) if (Math.abs(p.worldX - u.box.x) < 26 * u.n && p.worldY > GROUND - 75 * u.n && p.worldY < GROUND + 12) hit = u;
-    if (hit) this.act(a, this.choice, hit.id);
+    if (!hit) return;
+    // a spread shot: name up to its Spread number of targets, then it fires (user 2026-12-12)
+    const w = this.choice.kind === "attack" && this.choice.weaponId ? a.weapons.find((x: any) => x.id === this.choice!.weaponId) : null;
+    const legal = K.legalTargets(this.b, this.f, a, this.choice), n = w?.ranged ? Math.min(K.spreadOf(w), legal.length) : 1;
+    if (n > 1 && legal.includes(hit.id)) {
+      const i = this.spreadPick.indexOf(hit.id);
+      if (i >= 0) this.spreadPick.splice(i, 1); else this.spreadPick.push(hit.id);
+      if (this.spreadPick.length < n) { this.error = `산탄 · 대상 ${this.spreadPick.length}/${n} 선택 (다시 누르면 취소)`; this.refreshControls(); return; }
+      const [first, ...rest] = this.spreadPick; this.spreadPick = [];
+      this.act(a, this.choice, first, rest);
+      return;
+    }
+    this.act(a, this.choice, hit.id);
   }
 
-  private async act(a: any, act: K.RankAction, target?: string) {
+  private async act(a: any, act: K.RankAction, target?: string, more?: string[]) {
     const gen = this.generation;
     let err: string | null = null;
     const fortune = this.useFortune && (a.fortune || 0) > 0;
-    await this.resolve(() => { err = K.perform(this.b, this.f, a, act, target, { fortune, shieldPush: "ask" }); });
+    await this.resolve(() => { err = K.perform(this.b, this.f, a, act, target, { fortune, shieldPush: "ask", ...(more?.length ? { targets: more } : {}) }); });
     if (gen !== this.generation) return;
     const push = this.f.pendingPush;
     if (push) { // Shieldsman: the player decides after winning the exchange
