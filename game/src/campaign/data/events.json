@@ -1336,7 +1336,7 @@
       "req": [
         "canbecome:dwarf-hammerer",
         "rep:dwarf>=60",
-        "main:karaz>=23"
+        "main:karaz>=22"
       ],
       "title": "왕의 망치",
       "text": "벨레가르 왕의 근위대 해머러들이 원정 보고를 들으러 왔다. 근위대장은 {who:dwarf-hammerer}의 이름을 장부에서 찾아 짚는다. '왕 곁에 설 자는 피로 증명한 자뿐이다. 너는 증명했다. 맹세하겠느냐?'",
@@ -1412,7 +1412,7 @@
       "req": [
         "canbecome:dwarf-thane",
         "rep:dwarf>=70",
-        "main:karaz>=24"
+        "main:karaz>=23"
       ],
       "title": "가문의 이름",
       "text": "카라크 여덟 봉우리와 관문을 지킨 공으로 원로회가 {who:dwarf-thane}에게 가문의 영지와 이름을 내리겠다고 한다. 테인이 된다는 것은 가문의 원한과 맹세까지 짊어진다는 뜻이다.",
@@ -3713,66 +3713,56 @@
       ]
     },
     {
-      "id": "sp-he8",
+      "id": "sp-he9",
       "kind": "common",
       "tier": "low",
-      "region": "empire",
-      "bg": "event-empire-town",
+      "region": "ulthuan",
+      "bg": "event-ulthuan-coast",
       "req": [
         "hero:High Elf"
       ],
-      "title": "보랏빛 옷감의 용도",
-      "text": "포목상이 하이 엘프 주인공에게 수입한 보랏빛 천의 품질을 묻는다. 옆 손님은 색깔만 보고 수상한 결사의 옷감이 아니냐고 수군거린다.",
+      "title": "익숙하지만 낯선 인사",
+      "text": "항구의 아수르가 주인공의 말투에서 오래 섬을 떠나 있었음을 알아챈다. 반가운 고향말 속에서도 어디에 속하느냐는 질문은 쉽게 끝나지 않는다.",
       "choices": [
         {
-          "label": "물건의 품질과 주인의 혐의는 별개라고 말한다.",
-          "align": "LG",
+          "label": "지금까지 다닌 곳을 숨기지 않고 고향의 소식도 묻는다.",
+          "align": "G",
           "ok": {
-            "text": "색깔만으로 시작된 수군거림이 잦아들었다.",
+            "text": "다른 삶을 살았어도 함께 아는 이름을 찾았다.",
             "fx": {
               "xp": 15,
               "rep": {
-                "human": 2
+                "elf": 2
               },
-              "flag": "he8-cloth-not-proof-done"
+              "flag": "he9-homecoming-talk-done"
             }
           }
         },
         {
-          "label": "직조와 염색을 살펴 실제 값을 설명한다.",
-          "check": {
-            "skill": "Evaluate",
-            "diff": "average"
-          },
+          "label": "가문을 과장하지 않고 필요한 소개만 마친다.",
+          "align": "L",
           "ok": {
-            "text": "품질에 맞는 값을 정해 주고 거래를 마쳤다.",
-            "fx": {
-              "xp": 20,
-              "rep": {
-                "human": 1
-              },
-              "flag": "he8-cloth-appraised-won"
-            }
-          },
-          "fail": {
-            "text": "출처를 확신할 수 없어 품질 평가만 남겼다.",
+            "text": "오해 없는 인사로 항구 일을 이어 갔다.",
             "fx": {
               "xp": 10,
-              "flag": "he8-cloth-appraised-lost"
+              "rep": {
+                "elf": 1
+              },
+              "flag": "he9-plain-lineage-done"
             }
           }
         },
         {
-          "label": "불안한 소문에 맞장구쳐 천값을 깎아 산다.",
-          "align": "CE",
+          "label": "높은 가문과 가까운 척하며 안내비를 면제받는다.",
+          "align": "LE",
           "ok": {
-            "text": "싸게 샀지만 포목상에게는 근거 없는 의심이 남았다.",
+            "text": "안내비는 아꼈지만 인척 관계를 확인하겠다는 말이 돌아왔다.",
             "fx": {
               "gold": 15,
               "rep": {
-                "human": -3
+                "elf": -3
               },
-              "flag": "he8-cloth-rumour-done"
+              "flag": "he9-claimed-lineage-done"
             }
           }
         }
@@ -3838,7 +3828,7 @@
             "fx": {
               "gold": 20,
               "rep": {
-                "elf": -3
+                "human": -3
               },
               "flag": "he10-stone-game-cheat-done"
             }
@@ -3879,9 +3869,6 @@
             "text": "과거를 부정하지 않고 현재의 손님으로 길을 갔다.",
             "fx": {
               "xp": 15,
-              "rep": {
-                "dwarf": 1
-              },
               "flag": "he11-guest-today-done"
             }
           }
@@ -3969,7 +3956,7 @@
       ]
     },
     {
-      "id": "sp-we2",
+      "id": "sp-we4",
       "kind": "common",
       "tier": "low",
       "region": "any",
@@ -3977,115 +3964,45 @@
       "req": [
         "hero:Wood Elf"
       ],
-      "title": "팔리지 않은 사냥감",
-      "text": "사냥꾼이 흠집 난 덫을 들고 우드 엘프 주인공에게 자기가 놓친 짐승을 자랑한다. 덫에 남은 흔적은 사냥꾼의 말과 다른 크기의 발을 보여 준다.",
+      "title": "등 뒤에 둔 의자",
+      "text": "붐비는 숙소에서 우드 엘프 주인공에게 창문에서 가장 먼 자리가 배정된다. 주인공이 출입구와 바깥 소리를 먼저 살피자 주인은 손님이 방을 불평한다고 생각한다.",
       "choices": [
         {
-          "label": "흔적을 읽어 덫이 잘못 놓인 곳을 알려 준다.",
-          "align": "G",
-          "check": {
-            "skill": "Track",
-            "diff": "average"
-          },
-          "ok": {
-            "text": "쓸데없이 짐승을 다치게 할 덫 하나를 거뒀다.",
-            "fx": {
-              "xp": 20,
-              "rep": {
-                "elf": 2
-              },
-              "flag": "we2-trap-traces-won"
-            }
-          },
-          "fail": {
-            "text": "흔적이 흐려 정확히 단정하지 않고 덫만 확인했다.",
-            "fx": {
-              "xp": 10,
-              "flag": "we2-trap-traces-lost"
-            }
-          }
-        },
-        {
-          "label": "사냥꾼의 영역을 확인하고 관여하지 않는다.",
-          "ok": {
-            "text": "서로 지나갈 길을 정하고 헤어졌다.",
-            "fx": {
-              "xp": 10,
-              "flag": "we2-hunter-boundary-done"
-            }
-          }
-        },
-        {
-          "label": "없는 짐승의 흔적을 봤다며 길 안내비를 받는다.",
-          "align": "CE",
-          "ok": {
-            "text": "안내비는 챙겼지만 사냥꾼은 빈 길에서 돌아왔다.",
-            "fx": {
-              "gold": 20,
-              "rep": {
-                "elf": -3
-              },
-              "flag": "we2-false-trail-done"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "sp-we3",
-      "kind": "common",
-      "tier": "low",
-      "region": "any",
-      "bg": "event-road",
-      "req": [
-        "hero:Wood Elf"
-      ],
-      "title": "나무가 된 기념품",
-      "text": "장돌뱅이가 오래된 가지를 깎아 만든 작은 기념품을 내민다. 우드 엘프라면 어느 나무에서 왔는지와 어떤 뜻이 있는지 알아볼 것이라 기대한다.",
-      "choices": [
-        {
-          "label": "확인할 수 없는 정령 이야기는 붙이지 않고 실제 나뭇결을 설명한다.",
+          "label": "주인을 탓하지 않고 자리만 바꿔 달라고 설명한다.",
           "align": "L",
           "ok": {
-            "text": "상인은 없는 전설 대신 재료의 특징을 이야기하게 됐다.",
+            "text": "의자 하나를 옮긴 뒤 평소처럼 식사를 했다.",
+            "fx": {
+              "xp": 10,
+              "flag": "we4-window-seat-done"
+            }
+          }
+        },
+        {
+          "label": "다른 여행자와 잠깐 자리를 나눠 쓴다.",
+          "align": "G",
+          "ok": {
+            "text": "서로 필요한 것을 확인하고 좁은 방을 함께 썼다.",
             "fx": {
               "xp": 15,
               "rep": {
-                "elf": 1
+                "human": 1
               },
-              "flag": "we3-honest-wood-done"
+              "flag": "we4-shared-window-done"
             }
           }
         },
         {
-          "label": "흉터와 껍질을 살펴 떨어진 가지인지 확인한다.",
-          "check": {
-            "skill": "Perception",
-            "diff": "average"
-          },
+          "label": "다른 손님의 짐을 통로로 밀어내고 창가를 차지한다.",
+          "align": "CE",
           "ok": {
-            "text": "잘린 자리와 자연스럽게 갈라진 자리를 구별했다.",
-            "fx": {
-              "xp": 20,
-              "flag": "we3-branch-marks-won"
-            }
-          },
-          "fail": {
-            "text": "상처가 오래돼 출처까지 판단하지는 못했다.",
+            "text": "편한 자리는 얻었지만 짐 주인은 불쾌한 시선을 남겼다.",
             "fx": {
               "xp": 10,
-              "flag": "we3-branch-marks-lost"
-            }
-          }
-        },
-        {
-          "label": "나무의 상태와 무늬만으로 출처까지 알 수는 없다고 답한다.",
-          "align": "G",
-          "ok": {
-            "text": "상인은 모르는 일을 아는 척하지 않은 설명을 받아들였다.",
-            "fx": {
-              "xp": 10,
-              "flag": "we3-uncertain-origin-done"
+              "rep": {
+                "human": -2
+              },
+              "flag": "we4-claimed-window-done"
             }
           }
         }
@@ -4150,7 +4067,7 @@
             "fx": {
               "gold": 15,
               "rep": {
-                "elf": -2
+                "human": -2
               },
               "flag": "we5-sold-shared-wood-done"
             }
@@ -4202,7 +4119,7 @@
             "fx": {
               "gold": 20,
               "rep": {
-                "elf": -3
+                "human": -3
               },
               "flag": "we6-claimed-share-done"
             }
@@ -4332,7 +4249,7 @@
           "ok": {
             "text": "말값을 받았지만 판을 치우던 주인이 빈자리를 알아챘다.",
             "fx": {
-              "gold": 15,
+              "gold": 200,
               "rep": {
                 "human": -3
               },
@@ -4456,69 +4373,6 @@
                 "elf": -3
               },
               "flag": "we10-spirit-boast-done"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "sp-we11",
-      "kind": "common",
-      "tier": "low",
-      "region": "karaz",
-      "bg": "event-karaz-hall",
-      "req": [
-        "hero:Wood Elf"
-      ],
-      "title": "말려 쌓은 숲",
-      "text": "창고에는 갱도 버팀대로 쓸 목재가 질서 있게 쌓여 있다. 장인은 우드 엘프 주인공이 나무의 상태를 오래 살피자 목재가 부족하다는 뜻으로 오해한다.",
-      "choices": [
-        {
-          "label": "젖은 판재와 갈라진 끝을 가리켜 실제 상태만 말한다.",
-          "align": "LG",
-          "check": {
-            "skill": "Perception",
-            "diff": "average"
-          },
-          "ok": {
-            "text": "장인은 버팀대에 맞지 않는 조각을 따로 골랐다.",
-            "fx": {
-              "xp": 20,
-              "rep": {
-                "dwarf": 2
-              },
-              "flag": "we11-timber-checked-won"
-            }
-          },
-          "fail": {
-            "text": "겉만 보고 단정하지 않고 장인의 건조 기록을 들었다.",
-            "fx": {
-              "xp": 10,
-              "flag": "we11-timber-checked-lost"
-            }
-          }
-        },
-        {
-          "label": "목재의 쓰임을 듣고 필요한 조각만 확인한다.",
-          "ok": {
-            "text": "살아 있는 숲과 다른 재료의 일을 구분해 대화를 마쳤다.",
-            "fx": {
-              "xp": 10,
-              "flag": "we11-timber-purpose-done"
-            }
-          }
-        },
-        {
-          "label": "썩은 목재라는 거짓말로 반출값을 깎아 챙긴다.",
-          "align": "E",
-          "ok": {
-            "text": "차액은 얻었지만 다음 검수에서 멀쩡한 목재임이 드러났다.",
-            "fx": {
-              "gold": 20,
-              "rep": {
-                "dwarf": -3
-              },
-              "flag": "we11-false-rot-done"
             }
           }
         }
@@ -4655,6 +4509,73 @@
       ]
     },
     {
+      "id": "sp-ha4",
+      "kind": "common",
+      "tier": "low",
+      "region": "any",
+      "bg": "event-road",
+      "req": [
+        "hero:Halfling"
+      ],
+      "title": "작은 손에 맞는 매듭",
+      "text": "짐꾼이 굵은 손가락으로 풀지 못한 끈을 하플링 주인공에게 내민다. 도구를 훔치는 재주와 이런 손의 솜씨를 같은 말로 칭찬하려다 주변 사람이 말을 고른다.",
+      "choices": [
+        {
+          "label": "겹친 끈의 순서를 읽고 매듭을 푼다.",
+          "align": "G",
+          "check": {
+            "skill": "Perception",
+            "diff": "average"
+          },
+          "ok": {
+            "text": "끈을 자르지 않고 짐을 열어 주었다.",
+            "fx": {
+              "xp": 20,
+              "rep": {
+                "human": 2
+              },
+              "flag": "ha4-knot-loosened-won"
+            }
+          },
+          "fail": {
+            "text": "당긴 방향이 틀려 짐꾼에게 끈을 느슨하게 잡아 달라고 했다.",
+            "fx": {
+              "xp": 10,
+              "flag": "ha4-knot-loosened-lost"
+            }
+          }
+        },
+        {
+          "label": "무슨 일을 했는지 정확히 말해 달라고 요청한다.",
+          "align": "L",
+          "ok": {
+            "text": "짐꾼은 훔친다는 농담 대신 고맙다는 말을 골랐다.",
+            "fx": {
+              "xp": 15,
+              "rep": {
+                "human": 1
+              },
+              "flag": "ha4-fair-credit-done"
+            }
+          }
+        },
+        {
+          "label": "짐을 열어 준 뒤 안의 잔돈도 수고비처럼 챙긴다.",
+          "align": "E",
+          "ok": {
+            "text": "손의 솜씨는 보였지만 없어진 잔돈도 곧 드러났다.",
+            "fx": {
+              "gold": 15,
+              "rep": {
+                "human": -3
+              },
+              "flag": "ha4-knot-payment-done"
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "sp-ha5",
       "kind": "common",
       "tier": "low",
@@ -4673,10 +4594,11 @@
             "text": "긴 식사는 아니어도 몇 사람의 허기가 덜해졌다.",
             "fx": {
               "xp": 15,
-              "rep": {
-                "human": 2
-              },
-              "flag": "ha5-bread-shared-done"
+              "flag": "ha5-bread-shared-done",
+              "bondAlign": {
+                "key": "sp-ha5-bread",
+                "A": 5
+              }
             }
           }
         },
@@ -4824,6 +4746,129 @@
                 "elf": -3
               },
               "flag": "ha9-false-recipe-done"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sp-ha10",
+      "kind": "common",
+      "tier": "low",
+      "region": "ulthuan",
+      "bg": "event-ulthuan-coast",
+      "req": [
+        "hero:Halfling"
+      ],
+      "title": "배에 실을 빵",
+      "text": "선원이 하플링 주인공에게 오래 항해할 빵을 골라 달라고 한다. 주인공이 작은 덩어리를 살피자 선원은 양이 적어 걱정하는 줄로 생각한다.",
+      "choices": [
+        {
+          "label": "갈라진 껍질과 포장 상태를 살펴 적당한 빵을 고른다.",
+          "align": "L",
+          "check": {
+            "skill": "Perception",
+            "diff": "average"
+          },
+          "ok": {
+            "text": "선원은 빨리 상할 빵을 따로 빼고 짐을 꾸렸다.",
+            "fx": {
+              "xp": 20,
+              "rep": {
+                "elf": 2
+              },
+              "flag": "ha10-ship-bread-won"
+            }
+          },
+          "fail": {
+            "text": "겉만으로 판단하지 않고 빵집 주인의 보관법을 확인했다.",
+            "fx": {
+              "xp": 10,
+              "flag": "ha10-ship-bread-lost"
+            }
+          }
+        },
+        {
+          "label": "고르는 대신 빵을 나눠 포장하는 일을 돕는다.",
+          "align": "G",
+          "ok": {
+            "text": "양을 늘리지는 못해도 꺼내 먹기 편한 짐이 됐다.",
+            "fx": {
+              "xp": 15,
+              "rep": {
+                "elf": 1
+              },
+              "flag": "ha10-packed-bread-done"
+            }
+          }
+        },
+        {
+          "label": "모자라게 담은 꾸러미를 정상 분량으로 팔아넘긴다.",
+          "align": "E",
+          "ok": {
+            "text": "값은 받았지만 남은 빵을 세던 선원이 차이를 발견했다.",
+            "fx": {
+              "gold": 20,
+              "rep": {
+                "elf": -3
+              },
+              "flag": "ha10-short-bundle-done"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sp-ha11",
+      "kind": "common",
+      "tier": "low",
+      "region": "karaz",
+      "bg": "event-karaz-hall",
+      "req": [
+        "hero:Halfling"
+      ],
+      "title": "진한 국물의 작은 냄비",
+      "text": "드워프 주방장이 하플링 손님에게 자기 국물이 너무 무거운지 묻는다. 주인공이 작은 냄비를 빌리자 주방장은 자기 요리를 버리려는 줄로 오해한다.",
+      "choices": [
+        {
+          "label": "원래 국물을 살리고 따로 곁들일 가벼운 국물을 만든다.",
+          "align": "CG",
+          "ok": {
+            "text": "두 냄비가 서로 다른 손님의 몫을 맡았다.",
+            "fx": {
+              "xp": 15,
+              "rep": {
+                "dwarf": 2
+              },
+              "flag": "ha11-second-pot-done"
+            }
+          }
+        },
+        {
+          "label": "주방장의 방식대로 한 접시를 받아 맛을 설명한다.",
+          "align": "L",
+          "ok": {
+            "text": "낯선 손님이 요리를 무시하지 않는다는 것을 확인했다.",
+            "fx": {
+              "xp": 10,
+              "rep": {
+                "dwarf": 1
+              },
+              "flag": "ha11-hearty-soup-done"
+            }
+          }
+        },
+        {
+          "label": "주방장 허락 없이 남은 국물을 손님에게 팔고 값을 챙긴다.",
+          "align": "E",
+          "ok": {
+            "text": "국물값은 얻었지만 주방장은 자기 음식이 팔린 것을 알게 됐다.",
+            "fx": {
+              "gold": 20,
+              "rep": {
+                "dwarf": -3
+              },
+              "flag": "ha11-soup-sold-done"
             }
           }
         }
@@ -4995,15 +5040,6 @@
               "relic": "dwarf-runic-weapon:hammer"
             }
           }
-        },
-        {
-          "label": "지나간다.",
-          "ok": {
-            "text": "불어난 물에서 물러난다.",
-            "fx": {
-              "flag": "relic-e2-resolved"
-            }
-          }
         }
       ]
     },
@@ -5046,15 +5082,6 @@
               "gold": -30,
               "flag": "relic-e3-resolved",
               "relic": "asur-magic-armour"
-            }
-          }
-        },
-        {
-          "label": "보관실을 닫고 떠난다.",
-          "ok": {
-            "text": "나무와 옛 건물을 그대로 둔다.",
-            "fx": {
-              "flag": "relic-e3-resolved"
             }
           }
         }
@@ -5194,15 +5221,6 @@
               "relic": "asur-magic-weapon:sword"
             }
           }
-        },
-        {
-          "label": "흔적만 남겨 두고 떠난다.",
-          "ok": {
-            "text": "옛 진지를 건드리지 않는다.",
-            "fx": {
-              "flag": "relic-u2-resolved"
-            }
-          }
         }
       ]
     },
@@ -5286,11 +5304,12 @@
           "ok": {
             "text": "씨족 표식을 대조한 뒤 수령 사실이 돌아온다.",
             "fx": {
-              "gold": 40,
+              "gold": 500,
               "rep": {
-                "dwarf": 4
+                "dwarf": 15
               },
-              "flag": "relic-u4-resolved"
+              "flag": "relic-u4-resolved",
+              "publicDeed": true
             }
           },
           "req": "rep:dwarf>=20"
@@ -5558,7 +5577,8 @@
           "label": "운송과 작업 비용을 내고 독점 회수권을 협의한다.",
           "req": [
             "gold>=120",
-            "!flag:relic-anvil-needs-help"
+            "!flag:relic-anvil-needs-help",
+            "runesmith"
           ],
           "ok": {
             "text": "현지 권리자와 합의한 비용으로 모루의 소유권·운송을 확보한다.",
@@ -5576,10 +5596,11 @@
             "text": "모루는 씨족이 소유하고 모험단은 회수 공로와 약정된 지원권을 얻는다.",
             "fx": {
               "rep": {
-                "dwarf": 4
+                "dwarf": 15
               },
               "flag": "relic-anvil-allied-support",
-              "next": "relic-anvil-3b"
+              "publicDeed": true,
+              "anvilSupport": 1
             }
           }
         },
@@ -5589,7 +5610,7 @@
           "ok": {
             "text": "씨족이 이후 회수를 맡는다. 모험단은 발견 보수만 받는다.",
             "fx": {
-              "gold": 50,
+              "gold": 1000,
               "rep": {
                 "dwarf": 3
               },
@@ -5615,28 +5636,6 @@
             "fx": {
               "flag": "relic-anvil-resolved",
               "relic": "anvil-of-doom",
-              "anvilSupport": 1
-            }
-          }
-        }
-      ],
-      "chain": true
-    },
-    {
-      "id": "relic-anvil-3b",
-      "kind": "scenario",
-      "region": "karaz",
-      "bg": "event-karaz-gate",
-      "title": "울리지 않은 파멸의 모루 · 모루가 놓일 자리",
-      "text": "모루가 지하에서 안전하게 빠져나온다. 룬 장인은 이를 아무나 두들길 수 없으며, 전장에 가져가려면 반입 가능한 작전과 운용 협력이 필요하다고 말한다. 모험단은 이번 발견을 어떤 방식으로 남길지 정한다.",
-      "choices": [
-        {
-          "label": "씨족의 보관소로 옮기고 공동 원정 지원권을 받는다.",
-          "align": "LG",
-          "ok": {
-            "text": "모루는 씨족에 남고, 모험단은 적합한 다음 작전의 지원 1회를 받는다.",
-            "fx": {
-              "flag": "relic-anvil-resolved",
               "anvilSupport": 1
             }
           }
@@ -9575,80 +9574,10 @@
       "advanceOnLoss": true
     },
     {
-      "id": "k23",
-      "kind": "main",
-      "region": "karaz",
-      "order": 23,
-      "scenario": "k6",
-      "bg": "event-karaz-gate",
-      "title": "사절이 가져온 답",
-      "text": "카라크 여덟 봉우리를 향한 지하 길의 보고를 받은 벨레가르의 사절이 돌아온다. 왕의 주력이 오래 막힌 정면을 때리는 동안 새 길로 적의 연결을 끊을 가능성이 생겼다는 것이다. 관문을 지켰다면 병력과 공구가 따라갈 수 있고 잃었다면 더 작은 원정부터 준비해야 한다. 사절은 모험단의 전과뿐 아니라 돌아오지 못한 사람과 남은 위험도 묻는다. 회수품 가운데 은제 측량추가 있다. 엘프 사절은 만든 이의 서명을, 홀의 측량사는 대대로 써 온 수리 자국을 짚었다. 양쪽 모두 인수증을 들고 기다렸다. 사절의 가죽 통에는 벨레가르의 인장이 달려 있었다. 봉랍은 깨졌어도 왕의 답은 한 글자도 젖지 않았다.",
-      "choices": [
-        {
-          "label": "측량추를 만든 가문의 상속인에게 넘긴다.",
-          "align": "L",
-          "stance": "elf",
-          "ok": {
-            "text": "엘프 사절이 부두 회의에서 모험단의 이름으로 반환을 선포했다. 홀의 측량사는 빈 연장함을 닫았다.",
-            "fx": {
-              "rep": {
-                "elf": 10,
-                "dwarf": -5
-              },
-              "publicDeed": true,
-              "flag": "measure-elf"
-            }
-          }
-        },
-        {
-          "label": "마지막까지 측량추를 쓴 홀의 측량조에 돌려준다.",
-          "align": "L",
-          "stance": "dwarf",
-          "ok": {
-            "text": "홀의 서기가 인수증을 낭독했다. 엘프 사절은 빈손으로 돌아간 까닭을 항구의 동족에게 알렸다.",
-            "fx": {
-              "rep": {
-                "dwarf": 10,
-                "elf": -5
-              },
-              "publicDeed": true,
-              "flag": "measure-dwarf"
-            }
-          }
-        },
-        {
-          "label": "안그룬드 사절 앞에서 위험한 길을 고쳐 그리고 원정 물품을 인계한다.",
-          "align": "G",
-          "ok": {
-            "text": "위험 구간을 고쳐 그린 지도와 회수품을 나란히 넘겼다. 가문의 병참관이 그제야 인장을 눌렀다.",
-            "fx": {
-              "xp": 8,
-              "flag": "k-belegar-briefed"
-            }
-          }
-        },
-        {
-          "label": "아직 안전하지 않은 길을 완전한 통로처럼 팔아 사례금을 받는다.",
-          "align": "E",
-          "ok": {
-            "text": "지도에는 끝까지 이어진 길 하나가 그어졌다. 길이 실제로 끊긴 자리는 그린 사람만 알았다.",
-            "fx": {
-              "gold": 36,
-              "rep": {
-                "dwarf": -5
-              },
-              "flag": "k-23-taken"
-            }
-          }
-        }
-      ],
-      "advanceOnLoss": true
-    },
-    {
       "id": "k24",
       "kind": "main",
       "region": "karaz",
-      "order": 24,
+      "order": 23,
       "scenario": "k6",
       "bg": "event-karaz-gate",
       "title": "끝나지 않은 맹세",
@@ -11984,7 +11913,7 @@
       "region": "karaz",
       "repeat": 2,
       "req": [
-        "main:karaz>=23",
+        "main:karaz>=22",
         "rep:dwarf>=50",
         "!flag:done-ep",
         "flag:angrund-enlisted"

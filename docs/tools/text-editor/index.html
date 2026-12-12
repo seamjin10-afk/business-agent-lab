@@ -104,7 +104,7 @@ textarea{width:100%;resize:vertical;min-height:40px;font:16px/1.6 "Gowun Batang"
       <div class="tabs" id="tabs"></div>
       <label class="check"><input type="checkbox" id="onlyAfter"> 사건 뒤 대사가 있는 사건만</label>
       <label class="check"><input type="checkbox" id="onlyMine"> 고친 것만 보기</label>
-      <label class="check gptbox"><input type="checkbox" id="gptOnly"> GPT가 바꾼 문장만 <small id="nGpt"></small></label>
+      <label class="check gptbox"><input type="checkbox" id="gptOnly"> GPT가 쓴 문장만 <small id="nGpt"></small></label>
       <div class="help">
         <code>{mutant}</code> <code>{relicBearer}</code> 처럼 중괄호로 된 자리는 게임이 이름을 넣는 곳입니다. 지우지 마세요.<br>
         초록 꼬리표는 그 선택이 게임에서 바꾸는 것입니다. 문장만 고칠 수 있고 효과는 그대로입니다.
@@ -254,7 +254,7 @@ $("onlyAfter").addEventListener("change", e => { st.after = e.target.checked; st
 $("gptOnly").addEventListener("change", e => { st.gptOnly = e.target.checked; st.page = 0; render(); });
 
 async function start() {
-  try { const d = await (await fetch("texts.json")).json(); st.cards = d.cards; st.rows = d.rows; st.applied = d.applied || {}; st.appliedAt = d.appliedAt || 0; st.gpt = d.gpt || {}; st.cand = new Set(d.gptCandidates || []); st.mine = new Set(Object.keys(st.applied)); st.rowBy = new Map(d.rows.map(r => [r.k, r])); merge(); }
+  try { const d = await (await fetch("texts.json")).json(); st.cards = d.cards; st.rows = d.rows; st.applied = d.applied || {}; st.appliedAt = d.appliedAt || 0; st.gpt = d.gpt || {}; st.cand = new Set(d.gptCandidates || []); st.mine = new Set(d.mine || Object.keys(st.applied)); st.rowBy = new Map(d.rows.map(r => [r.k, r])); merge(); }
   catch { status("문장 목록을 불러오지 못했습니다. 페이지를 새로 열어 주세요.", true); return; }
   for (const r of st.rows) (st.byCard.get(r.c) ?? st.byCard.set(r.c, []).get(r.c)).push(r);
   try { const saved = JSON.parse(localStorage.getItem("owc-text-edits-v2") || "{}"); for (const [k, x] of Object.entries(saved)) if (rowOf(k) && x && typeof x.text === "string") st.saved[k] = x; merge(); } catch {}

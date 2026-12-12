@@ -60,7 +60,7 @@ export interface Fx {
   exposure?: { level: string; test: Check; power?: string };
   purify?: { n: number; who: "mutant" | "all" };
   doomOverride?: boolean;  // the user set this event's Doom change by hand (2026-12-11): past the kind rule above
-  bondAlign?: { key: string; G?: number; E?: number; L?: number; C?: number };   // companions in the company react by their own alignment (G good · E evil · L law · C chaos)
+  bondAlign?: { key: string; A?: number; G?: number; E?: number; L?: number; C?: number };   // A: every companion in the company   // companions in the company react by their own alignment (G good · E evil · L law · C chaos)
   taint?: { n: number; power?: string };   // Corruption points for every member outright (they gave in to it), then the limit test
   takeGear?: string;       // the catalogue item handed back (whoever carries it)
   cursedRelic?: boolean;   // take the cursed relic this event showed (view detail): it keeps corrupting its bearer
@@ -1592,8 +1592,8 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
     const B = fx.bondAlign;
     for (const m of run.members.filter(x => x.companion)) {
       const a = CDEF[m.companion!]?.align ?? { law: 0, good: 0 };
-      const n = (a.good > 0 ? B.G ?? 0 : a.good < 0 ? B.E ?? 0 : 0) + (a.law > 0 ? B.L ?? 0 : a.law < 0 ? B.C ?? 0 : 0);
-      if (n) chips.push(...bondChange(run, m.companion!, n, `${B.key}-${m.companion}`, n > 0 ? "성향에 맞는 선택" : "성향에 어긋난 선택"));
+      const n = (B.A ?? 0) + (a.good > 0 ? B.G ?? 0 : a.good < 0 ? B.E ?? 0 : 0) + (a.law > 0 ? B.L ?? 0 : a.law < 0 ? B.C ?? 0 : 0);
+      if (n) chips.push(...bondChange(run, m.companion!, n, `${B.key}-${m.companion}`, B.A ? (n > 0 ? "함께 나눈 일" : "일행을 서운하게 함") : n > 0 ? "성향에 맞는 선택" : "성향에 어긋난 선택"));
     }
   }
   if (fx.taint) {

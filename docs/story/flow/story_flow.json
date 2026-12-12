@@ -1154,32 +1154,11 @@
     }
    },
    {
-    "id": "k23",
-    "title": "사절이 가져온 답",
-    "kind": "main",
-    "region": "카라즈 앙코르",
-    "order": 23,
-    "bundle": false,
-    "advanceOnLoss": true,
-    "chain": false,
-    "urgent": false,
-    "req": null,
-    "next": [],
-    "reads_records_from": [],
-    "records_read_by": [
-     "「치욕의 맹세」(career-slayer)"
-    ],
-    "variants_by": [],
-    "addenda_by": [],
-    "companions": [],
-    "bond_changes": {}
-   },
-   {
     "id": "k24",
     "title": "끝나지 않은 맹세",
     "kind": "main",
     "region": "카라즈 앙코르",
-    "order": 24,
+    "order": 23,
     "bundle": false,
     "advanceOnLoss": true,
     "chain": false,
@@ -1952,7 +1931,7 @@
    "chain": false,
    "urgent": false,
    "req": [
-    "main:karaz>=23",
+    "main:karaz>=22",
     "rep:dwarf>=50",
     "!flag:done-ep",
     "flag:angrund-enlisted"
@@ -4310,7 +4289,6 @@
     "「새 장치를 만드는 손」(k20)",
     "「문을 닫는 시각」(k21)",
     "「검은 갑옷이 오는 길」(k22)",
-    "「사절이 가져온 답」(k23)",
     "「끝나지 않은 맹세」(k24)"
    ],
    "records_read_by": [],
@@ -4512,8 +4490,7 @@
    "urgent": false,
    "req": null,
    "next": [
-    "바로 이어짐 → 「울리지 않은 파멸의 모루 · 모루가 놓일 자리」(relic-anvil-3)",
-    "바로 이어짐 → 「울리지 않은 파멸의 모루 · 모루가 놓일 자리」(relic-anvil-3b)"
+    "바로 이어짐 → 「울리지 않은 파멸의 모루 · 모루가 놓일 자리」(relic-anvil-3)"
    ],
    "reads_records_from": [
     "「울리지 않은 파멸의 모루 · 무너진 수레길」(relic-anvil)"
@@ -4526,25 +4503,6 @@
   },
   {
    "id": "relic-anvil-3",
-   "title": "울리지 않은 파멸의 모루 · 모루가 놓일 자리",
-   "kind": "scenario",
-   "region": "카라즈 앙코르",
-   "order": null,
-   "bundle": false,
-   "advanceOnLoss": false,
-   "chain": true,
-   "urgent": false,
-   "req": null,
-   "next": [],
-   "reads_records_from": [],
-   "records_read_by": [],
-   "variants_by": [],
-   "addenda_by": [],
-   "companions": [],
-   "bond_changes": {}
-  },
-  {
-   "id": "relic-anvil-3b",
    "title": "울리지 않은 파멸의 모루 · 모루가 놓일 자리",
    "kind": "scenario",
    "region": "카라즈 앙코르",
@@ -5217,7 +5175,6 @@
    "「새 장치를 만드는 손」(k20)",
    "「문을 닫는 시각」(k21)",
    "「검은 갑옷이 오는 길」(k22)",
-   "「사절이 가져온 답」(k23)",
    "「끝나지 않은 맹세」(k24)",
    "「입성하는 값」(e01)",
    "「법대로 나쁜 일」(e02)",

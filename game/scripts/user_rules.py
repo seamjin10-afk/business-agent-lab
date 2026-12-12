@@ -79,7 +79,38 @@ def apply(events):
     by["gift-dwarf"]["variants"] = [{"req": "hero:Dwarf", "text": gd.format(w="드워프의 자랑으로")}]
     # GPT's delete candidates the user did not edit (user 2026-12-12: "내가 따로 수정하지 않은 삭제후보는 지워버려").
     # The "merge review" ones (sp-we5, sp-ha5, relic-e1/e3/u2/t1, u03) stay.
-    gone = {"sp-he9", "sp-we1", "sp-we4", "sp-we12", "sp-ha1", "sp-ha4", "sp-ha6", "sp-ha7", "sp-ha10", "sp-ha11", "sp-ha12"}
+    # sp-he9, sp-we4, sp-ha4, sp-ha10 and sp-ha11 had the user's own edits in the editor and stay (fixed 2026-12-12)
+    gone = {"sp-we1", "sp-we12", "sp-ha1", "sp-ha6", "sp-ha7", "sp-ha12"}
+
+    # second round of the user's notes in the editor (2026-12-12)
+    ok("relic-anvil-2", 0)  # only a company with a runesmith may claim the Anvil
+    ch = by["relic-anvil-2"]["choices"][0]
+    req = ch.get("req") or []
+    req = [req] if isinstance(req, str) else req
+    if "runesmith" not in req:
+        ch["req"] = req + ["runesmith"]
+    f = ok("relic-anvil-2", 1)   # handing it back: big dwarf favour, and the clan's support at once (relic-anvil-3b removed)
+    f["rep"] = {"dwarf": 15}; f["publicDeed"] = True; f.pop("next", None); f["anvilSupport"] = 1; f["flag"] = ["relic-anvil-allied-support", "relic-anvil-resolved"]
+    ok("relic-anvil-2", 2)["gold"] = 1000
+    for eid in ("relic-e2", "relic-u2", "relic-e3"):
+        if len(by[eid]["choices"]) == 3:
+            by[eid]["choices"].pop(2)
+    f = ok("relic-u4", 1); f.update({"gold": 500, "rep": {"dwarf": 15}, "publicDeed": True})
+    f = ok("sp-ha5", 0); drop_rep(f); bonds(f, "sp-ha5-bread", A=UP)
+    ok("sp-he10", 2)["rep"] = {"human": -3}
+    ok("sp-we6", 2)["rep"] = {"human": -3}
+    ok("sp-we8", 2)["gold"] = 200
+    ok("sp-we5", 2)["rep"] = {"human": -2}
+    drop_rep(ok("sp-he11", 1))
+    gone |= {"sp-we2", "sp-he8", "relic-anvil-3b", "sp-we3", "sp-we11", "k23"}
+    # Karaz main without k23: k24 becomes the 23rd step, and what waited on step 23/24 waits on 22/23
+    if "k23" in by:
+        by["k24"]["order"] = 23
+        for e in events:
+            for c in [e] + e["choices"]:
+                r = c.get("req")
+                if isinstance(r, list):
+                    c["req"] = [{"main:karaz>=23": "main:karaz>=22", "main:karaz>=24": "main:karaz>=23"}.get(x, x) if isinstance(x, str) else x for x in r]
     events[:] = [e for e in events if e["id"] not in gone]
     return events
 
