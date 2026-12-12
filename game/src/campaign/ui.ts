@@ -54,7 +54,7 @@ const REGION_BG: Record<string, string> = { empire: "event-empire-town", ulthuan
 
 // ------------------------------------------------------------------ state
 
-type View = "title" | "create" | "forge" | "play" | "shop" | "gear" | "hospital";
+type View = "title" | "create" | "forge" | "play" | "shop" | "gear" | "hospital" | "base";
 const ui = {
   view: "title" as View,
   run: null as G.Run | null,
@@ -66,6 +66,8 @@ const ui = {
   shopMember: "",
   gearMember: "",
   hospGrew: false,
+  forgeSmith: "",
+  baseTab: "" as string,                // the base building open on the base screen ("" = the grounds)
   shopTab: "buy" as "buy" | "sell",
   draft: [] as (any | null)[],         // company being created: [hero, companions...]
   error: "",
@@ -136,13 +138,13 @@ function draw() {
   else if (ui.view === "create") root.innerHTML = createView();
   else if (ui.view === "forge" && ui.forge) root.innerHTML = forgeView(ui.forge, ui.forge.slot === 0 ? "주인공" : `동료 ${ui.forge.slot}`, sp => art(SPECIES_ART[sp]) || "");
   else if (ui.view === "shop") root.innerHTML = bar() + shopView();
-  else if (ui.view === "hospital") root.innerHTML = bar() + hospitalView();
+  else if (ui.view === "hospital" || ui.view === "base") root.innerHTML = bar() + baseView();
   else if (ui.view === "gear") root.innerHTML = bar() + gearView();
   else root.innerHTML = bar() + playView();
   paintPhoto(ui.view === "forge" ? ui.forge : ui.photoEdit);   // the portrait preview is drawn on its canvas after the page
   bind(root);
   // the whole screen darkens with the world: 0 고요 · 1 불안 · 2 암흑 · 3 종말 직전 (title and creation stay clean)
-  document.body.dataset.doom = ui.run && !ui.run.ended && ["play", "shop", "gear", "hospital"].includes(ui.view) ? String(G.doomTier(ui.run.doom)) : "0";
+  document.body.dataset.doom = ui.run && !ui.run.ended && ["play", "shop", "gear", "hospital", "base"].includes(ui.view) ? String(G.doomTier(ui.run.doom)) : "0";
   doomWatch();
   if (ui.view === "play" && ui.step?.kind === "fight" && ui.cutin !== ui.step.fight) { ui.cutin = ui.step.fight; bossCutin(ui.step.fight); }
 }
@@ -295,7 +297,7 @@ function bar() {
     <button class="quiet" data-act="map">지도</button>
     <button class="quiet" data-act="play">모험</button>
     <button class="quiet" data-act="shop">상점</button>
-    <button class="quiet" data-act="hospital">병원</button>
+    <button class="quiet" data-act="base">본거지</button>
     <button class="quiet" data-act="gear" title="능력치 · 기술 · 재능 · 장비">캐릭터 시트</button>
     <button class="quiet" data-act="export">저장 파일</button>
     <button class="quiet" data-act="title">타이틀</button>
@@ -666,6 +668,7 @@ function runePanel(m: G.Member, job?: G.RuneJob) {
     const t = run.members.find(x => x.id === job.target);
     return `<div class="stats">룬 작업: ${esc(G.runeName(job.rune))} → ${esc(t ? G.nameOf(t) : "?")} (성공 등급 ${job.sl}/${job.need}) <button class="quiet" style="font-size:12px;padding:1px 6px" data-act="rune-cancel-${m.id}">중단</button></div>`;
   }
+  if (!run.anvilRunes) return `<div class="stats muted">룬 각인은 본거지의 대장간에서 한다${G.baseLevel(run, "forge") ? "" : " (아직 대장간이 없다)"}.</div>`;
   const runes = E.learnedRunes(m.state).filter((no: number) => Number(G.runeInfo(no)?.["필요 SL"]) > 0);
   // anything that takes runes (weapons, metal armour, jewellery, the battle standard), equipped or not
   const targets = run.members.flatMap(t => G.runeTargets(t).map(r => ({ v: `${t.id}|${r.key}`, l: `${G.nameOf(t)} · ${r.name} (${r.forms.join("·")})` })));
@@ -837,25 +840,100 @@ function shopView() {
     </table>`}</div>`;
 }
 
-/** The hospital (user 2026-12-12): one button — found it, then build it out — and the picture grows with it
- *  (bg hospital-0 … hospital-3; until those arrive, the Empire town). */
-function hospitalView() {
+/** The base (user 2026-12-12): the grounds with five plots (bg base-ground, buildings base-<id>-<level> laid on their plots);
+ *  a plot opens its building's screen, whose backdrop is that building's own picture (hospital-1…3, forge-1…3, …). */
+const PLOT_POS: Record<string, [number, number, number]> = { A: [22, 38, 22], B: [78, 38, 22], C: [50, 56, 28], D: [22, 80, 22], E: [78, 80, 22] };
+const BASE_BACK: Record<string, string> = { hospital: "hospital", forge: "event-karaz-hall", training: "battle-town", tavern: "event-empire-inn", workshop: "event-market" };
+function baseView() {
+  const run = ui.run!, info = G.baseInfo(run);
+  if (!info.unlocked) return `<div class="sheet"><h2>본거지</h2><div class="hosp-pic" style="background-image:url('${bgUrl("hospital-0")}')"><span class="hosp-stage">아직 없음</span></div><p>남작 작위를 받으면 제국 도시 안에 본거지로 쓸 땅을 얻는다. 거기에 병원 · 대장간 · 훈련장 · 선술집 · 공방을 세울 수 있다.</p></div>`;
+  if (ui.baseTab) return buildingView(ui.baseTab);
+  const ground = bgUrl("base-ground") || bgUrl("hospital-0");
+  const plots = info.buildings.map(b => {
+    const [x, y, w] = PLOT_POS[b.plot], pic = b.level ? bgUrl(`base-${b.id}-${b.level}`) : "";
+    return `<button class="plot ${b.level ? "built" : "empty"}" style="left:${x}%;top:${y}%;width:${w}%" data-act="base-open-${b.id}" title="${esc(b.name)}">
+      ${pic ? `<img src="${pic}" alt="">` : ""}<span class="plot-tag">${b.level ? `${esc(b.levelName)} · ${b.level}단계` : `빈 터 · ${esc(b.name)}`}</span></button>`;
+  }).join("");
+  return `<div class="sheet"><h2>본거지 <small class="muted">제국 · ${esc(info.title)} · 증축 한도 ${info.cap}단계 · 골드 ${run.gold.toLocaleString()}</small></h2>
+    <div class="base-ground" style="background-image:url('${ground}')">${plots}</div>
+    <p class="muted">터를 누르면 그 건물로 들어간다. 빈 터는 들어가서 세운다. 남작은 1단계, 백작은 2단계, 공작부터는 3단계까지 올릴 수 있다.</p></div>`;
+}
+function buildingView(id: string) {
+  const run = ui.run!, b = G.baseInfo(run).buildings.find(x => x.id === id)!;
+  const back = bgUrl(id === "hospital" ? `hospital-${b.level}` : `${id}-${Math.max(1, b.level)}`) || bgUrl(BASE_BACK[id]) || "";
+  const grew = ui.hospGrew; ui.hospGrew = false;
+  const btn = b.cost == null ? `<span class="muted">더 넓힐 곳이 없다.</span>` : b.capped ? `<span class="muted">${esc(b.capTitle)} 작위가 있어야 ${b.level + 1}단계로 증축할 수 있다.</span>`
+    : `<button class="primary" data-act="base-build-${id}" ${b.afford ? "" : "disabled"}>${b.level ? "증축" : "설립"} · ${b.cost.toLocaleString()} 골드</button>${b.afford ? "" : ` <span class="muted">골드가 모자라다</span>`}`;
+  const body = !b.level ? `<p>${esc(BUILDING_INTRO[id])}</p>` : id === "hospital" ? hospitalBody() : id === "forge" ? forgeBody() : id === "training" ? trainingBody() : id === "tavern" ? tavernBody() : workshopBody();
+  return `<div class="sheet hospital"><div class="row"><button class="quiet" data-act="base-home">← 본거지</button></div>
+    <h2>${b.level ? esc(b.levelName) : `${esc(b.name)} 터`} <small class="muted">${b.level ? `${b.level}단계` : "빈 터"} · 골드 ${run.gold.toLocaleString()}</small></h2>
+    <div class="hosp-pic${grew ? " grew" : ""}" style="background-image:url('${back}')"><span class="hosp-stage">${b.level ? `${b.level}단계` : "빈 터"}</span></div>
+    ${ui.error ? `<p class="err">${esc(ui.error)}</p>` : ""}
+    <div class="row">${btn}</div>${body}</div>`;
+}
+const BUILDING_INTRO: Record<string, string> = {
+  hospital: "병원을 세우면 파멸이 조금씩 물러나고, 지친 단원을 요양 보내 오염을 덜 수 있다.",
+  forge: "대장간이 있어야 룬스미스가 룬을 새긴다. 근접 무기도 여기서 만든다. 2단계부터 마스터 룬, 3단계에서는 걸작에 도전한다.",
+  training: "훈련장이 있으면 엔데버로 능력치가 오를 확률이 높아진다.",
+  tavern: "선술집에는 해마다 모험단에 들어오려는 사람들이 모인다. 단계가 오를수록 노련한 이들이 온다.",
+  workshop: "총기는 공방에서만 만든다. 엔지니어가 있어야 하고, 1단계 권총류 · 2단계 장총류 · 3단계 공학 총기다.",
+};
+function hospitalBody() {
   const run = ui.run!, h = G.hospitalInfo(run);
   const pur = (p: any) => p === "all" ? "오염을 모두 씻어 낸다" : `오염이 ${p} 줄어든다`;
-  const pic = bgUrl(`hospital-${h.level}`) || bgUrl("event-empire-town");
-  const grew = ui.hospGrew; ui.hospGrew = false;
   const rows = run.members.map(m => `<tr><td>${esc(G.nameOf(m))}${m.hero ? ` <small class="muted">(주인공)</small>` : ""}</td><td>${m.state.corruption || 0} / ${G.corruptionCap(m.state)}</td>
       <td><button style="padding:2px 10px" data-act="hosp-send-${m.id}">요양 보내기</button></td></tr>`).join("");
-  return `<div class="sheet hospital"><h2>${h.level ? esc(h.name) : "병원 터"} <small class="muted">${esc(h.place)} · 골드 ${run.gold.toLocaleString()}</small></h2>
-    <div class="hosp-pic${grew ? " grew" : ""}" style="background-image:url('${pic}')"><span class="hosp-stage">${h.level ? `${h.level}단계` : "빈 터"}</span></div>
-    <p>${h.level ? `매 턴 파멸이 ${h.doomPerTurn}씩 내려간다. 요양하면 ${pur(h.purify)}.` : "아직 아무것도 없는 빈 터다. 병원을 세우면 파멸이 조금씩 물러나고, 지친 단원을 요양 보낼 수 있다."}</p>
-    ${ui.error ? `<p class="err">${esc(ui.error)}</p>` : ""}
-    <div class="row">${h.next ? `<button class="primary" data-act="hosp-build" ${h.next.afford ? "" : "disabled"}>${h.level ? "증축" : "설립"} · ${h.next.cost.toLocaleString()} 골드</button>${h.next.afford ? "" : ` <span class="muted">골드가 모자라다</span>`}` : `<span class="muted">더 넓힐 곳이 없다.</span>`}</div>
-    ${h.level ? `<h3 style="margin-top:16px">요양</h3>
-    <p class="muted">요양 간 단원은 ${h.stayTurns * 2}개월 동안 모험단에서 빠진다. 주인공이 요양하면 다음 턴은 사건 없이 쉬어 간다.</p>
+  return `<p>매 턴 파멸이 ${h.doomPerTurn}씩 내려간다. 요양하면 ${pur(h.purify)}.</p>
+    <h3 style="margin-top:16px">요양</h3><p class="muted">요양 간 단원은 ${h.stayTurns * 2}개월 동안 모험단에서 빠진다. 주인공이 요양하면 다음 턴은 사건 없이 쉬어 간다.</p>
     <table class="list"><tr><th>단원</th><th>오염</th><th></th></tr>${rows}</table>
-    ${h.ward.length ? `<h3 style="margin-top:16px">요양 중</h3><ul>${h.ward.map(w => `<li>${esc(w.name)} · ${w.back}턴에 돌아온다 (오염 ${w.corruption})</li>`).join("")}</ul>` : ""}` : ""}
-  </div>`;
+    ${h.ward.length ? `<h3 style="margin-top:16px">요양 중</h3><ul>${h.ward.map(w => `<li>${esc(w.name)} · ${w.back}턴에 돌아온다 (오염 ${w.corruption})</li>`).join("")}</ul>` : ""}`;
+}
+function memberPick(run: G.Run) {
+  const who = run.members.find(x => x.id === ui.shopMember) ?? run.members[0]; ui.shopMember = who.id;
+  return `<div class="row">받을 사람 ${run.members.map(x => `<button class="${x.id === who.id ? "primary" : ""}" data-act="shopfor-${x.id}">${esc(G.nameOf(x))}</button>`).join("")}</div>`;
+}
+function craftTable(run: G.Run, where: "forge" | "workshop") {
+  const rows = G.craftList(run, where);
+  return `${memberPick(run)}<table class="list"><tr><th>물건</th><th>수치</th><th>값</th><th></th></tr>${rows.map(x => `<tr${x.locked ? ` class="muted"` : ""}><td>${esc(x.name)}${where === "workshop" ? ` <small class="muted">${x.tier}단계</small>` : ""}</td><td class="muted">${esc(x.stats)}</td><td>${x.price.toLocaleString()}</td>
+    <td>${x.locked ? `<small class="muted">${esc(x.locked)}</small>` : `<button style="padding:2px 10px" data-act="craft-${where}:${encodeURIComponent(x.id)}" ${x.price > run.gold ? "disabled" : ""}>만들기</button>`}</td></tr>`).join("")}</table>`;
+}
+function forgeBody() {
+  const run = ui.run!, lv = G.baseLevel(run, "forge"), jobs = run.runeJobs || [], smiths = run.members.filter(m => G.isRunesmith(m));
+  const slots = Array.from({ length: lv }, (_, i) => { const j = jobs[i]; if (!j) return `<div class="fslot empty">빈 칸</div>`;
+    const sm = run.members.find(m => m.id === j.smith), t = run.members.find(m => m.id === j.target);
+    return `<div class="fslot"><b>${esc(G.runeName(j.rune))}</b><small>${esc(t ? G.nameOf(t) : "?")}의 장비 · ${esc(sm ? G.nameOf(sm) : "?")}</small><div class="meter"><i style="width:${Math.round(100 * j.sl / j.need)}%"></i></div><small>성공 등급 ${j.sl}/${j.need}</small><button class="quiet" style="font-size:12px;padding:1px 6px" data-act="rj-cancel-${j.id ?? j.smith}">꺼내기</button></div>`; }).join("");
+  const targets = run.members.flatMap(t => G.runeTargets(t).map(r => ({ v: `${t.id}|${r.key}`, l: `${G.nameOf(t)} · ${r.name} (${r.forms.join("·")})` })));
+  const smith = smiths.find(m => m.id === ui.forgeSmith) ?? smiths[0]; if (smith) ui.forgeSmith = smith.id;
+  const runes = smith ? E.learnedRunes(smith.state).filter((no: number) => Number(G.runeInfo(no)?.["필요 SL"]) > 0 && (lv >= 2 || G.runeInfo(no)?.["종류"] !== "마스터")) : [];
+  const form = !smiths.length ? `<p class="muted">모험단에 룬스미스가 없다.</p>` : jobs.length >= lv ? `<p class="muted">화로 칸이 모두 찼다.</p>` : `<div class="row" style="font-size:13px">
+    ${smiths.map(m => `<button class="${m === smith ? "primary" : ""}" data-act="rjsmith-${m.id}">${esc(G.nameOf(m))}</button>`).join("")}
+    <select data-f="rj-target">${targets.map(t => `<option value="${t.v}">${esc(t.l)}</option>`).join("")}</select>
+    <select data-f="rj-rune">${runes.map((no: number) => `<option value="${no}">${esc(G.runeName(no))}${G.runeInfo(no)?.["종류"] === "마스터" ? " (마스터)" : ""} · 성공 등급 ${G.runeInfo(no)["필요 SL"]}</option>`).join("")}</select>
+    <button data-act="rj-start">화로에 넣기</button></div>`;
+  const trial = lv >= 3 && smiths.length ? `<h3 style="margin-top:16px">걸작 도전</h3><p class="muted">룬스미스가 손재주 판정(${(G.config as any).base.forge.trialMod})에 성공하면 그 장비에 룬 네 개, 또는 마스터 룬 두 개를 새길 수 있다. 장비마다 단 한 번이고, 룬을 새기는 판정은 따로 한다.</p>
+    <div class="row" style="font-size:13px"><select data-f="rjt-smith">${smiths.map(m => `<option value="${m.id}">${esc(G.nameOf(m))} (손재주 ${G.totalStat(m.state, "Dex")})</option>`).join("")}</select>
+    <select data-f="rjt-target">${targets.map(t => `<option value="${t.v}">${esc(t.l)}${run.forgeTrials?.[t.v] ? ` — ${run.forgeTrials[t.v] === "failed" ? "실패함" : "걸작"}` : ""}</option>`).join("")}</select>
+    <select data-f="rjt-mode"><option value="four">룬 네 개</option><option value="twomaster">마스터 룬 두 개</option></select><button data-act="rj-trial">도전</button></div>` : "";
+  return `<p>화로 ${lv}칸 · ${lv >= 2 ? "마스터 룬까지" : "일반 룬만"} 새길 수 있다. 룬스미스 한 명이 여러 칸을 함께 맡을 수 있고, 그동안 엔데버는 쉰다.</p>
+    <div class="furnace">${slots}</div>${form}${trial}
+    <h3 style="margin-top:16px">근접 무기 제작</h3><p class="muted">값을 내면 바로 만든다.</p>${craftTable(run, "forge")}`;
+}
+function trainingBody() {
+  const run = ui.run!, mul = (G.config as any).base.training.chanceMul, lv = G.baseLevel(run, "training");
+  return `<p>엔데버로 능력치가 오를 확률이 기본의 ${Math.round(mul[lv] * 100)}%다 (훈련장이 없으면 ${Math.round(mul[0] * 100)}%). 다음 단계는 ${lv < 3 ? Math.round(mul[lv + 1] * 100) + "%" : "없음"}.</p>`;
+}
+function tavernBody() {
+  const run = ui.run!, list = G.tavernList(run), full = run.members.length >= G.config.partyMax;
+  const card = (c: any, i: number) => { const s = c.state, mains = (E.availableStats(R, s) as string[]), avg = mains.length ? Math.round(mains.reduce((a, k) => a + G.totalStat(s, k), 0) / mains.length) : 0;
+    const pic = portraitOf({ state: s });
+    return `<div class="recruit">${pic ? `<img src="${pic}" alt="">` : ""}<div><b>${esc(G.nameOf({ state: s } as any))}</b><small>${SPECIES_KO[s.species]} ${G.genderOf(s) === "female" ? "여성" : "남성"} · ${esc(careerName(s))}</small>
+      <small>주 능력치 평균 ${avg} · 성향 ${esc(G.alignLabel(c.align, false))}</small>
+      <button data-act="tavern-hire-${i}" ${full || c.price > run.gold ? "disabled" : ""}>고용 · ${c.price.toLocaleString()} 골드</button></div></div>`; };
+  return `<p class="muted">후보는 해마다 바뀐다. ${full ? `모험단이 가득 찼다 (${G.config.partyMax}명).` : ""}</p><div class="recruits">${list.map(card).join("") || `<p class="muted">올해는 더 찾아온 사람이 없다.</p>`}</div>`;
+}
+function workshopBody() {
+  const run = ui.run!;
+  return `<p>${run.members.some(m => G.isEngineer(m)) ? "엔지니어가 있어 총기를 만들 수 있다." : "엔지니어가 없어 총기를 만들 수 없다."} 값을 내면 바로 만든다.</p>${craftTable(run, "workshop")}`;
 }
 
 /** The selling side of the shop: the member's gear, valued with runes and magic, at the best haggler's rate. */
@@ -980,8 +1058,20 @@ function act(name: string, el: HTMLElement) {
       };
       return; }
     if (name === "shop") return go("shop");
-    if (name === "hospital") return go("hospital");
-    if (name === "hosp-build" && run) { const h = G.hospitalInfo(run); if (h.next && !confirm(`병원을 ${h.level ? "증축" : "설립"}합니까? 골드 ${h.next.cost.toLocaleString()}`)) return; feed(G.buildHospital(run), "note"); ui.hospGrew = true; save(); return render(); }
+    if (name === "hospital" || name === "base") { ui.baseTab = name === "hospital" ? "hospital" : ""; return go("base"); }
+    if (name === "base-home") { ui.baseTab = ""; ui.error = ""; return render(); }
+    if (name.startsWith("base-open-")) { ui.baseTab = name.slice(10); ui.error = ""; return render(); }
+    if (name.startsWith("base-build-") && run) {
+      const id = name.slice(11), b = G.baseInfo(run).buildings.find(x => x.id === id)!;
+      if (!confirm(`${b.name}을(를) ${b.level ? "증축" : "설립"}합니까? 골드 ${(b.cost ?? 0).toLocaleString()}`)) return;
+      feed(G.buildBase(run, id), "note"); ui.baseTab = id; ui.hospGrew = true; save(); return render();
+    }
+    if (name.startsWith("rj-cancel-") && run) { G.cancelRuneJob(run, name.slice(10)); save(); return render(); }
+    if (name === "rj-start" && run) { const [target, key] = val("rj-target").split("|"); G.startRuneJob(run, ui.forgeSmith, target, key, Number(val("rj-rune"))); save(); return render(); }
+    if (name === "rj-trial" && run) { const [target, key] = val("rjt-target").split("|"); if (!confirm("걸작 도전은 장비마다 단 한 번입니다. 실패하면 다시는 도전할 수 없습니다. 굴릴까요?")) return; feed(G.forgeTrial(run, val("rjt-smith"), target, key, val("rjt-mode") as any), "note"); save(); return render(); }
+    if (name.startsWith("craft-") && run) { const [where, id] = name.slice(6).split(":"); feed(G.craft(run, where as any, ui.shopMember, decodeURIComponent(id)), "note"); save(); return render(); }
+    if (name.startsWith("tavern-hire-") && run) { feed(G.tavernHire(run, Number(name.slice(12))), "note"); save(); return render(); }
+    if (name.startsWith("rjsmith-")) { ui.forgeSmith = name.slice(8); return render(); }
     if (name.startsWith("hosp-send-") && run) { feed(G.sendToHospital(run, name.slice(10)), "note"); save(); return render(); }
     if (name === "gear") return go("gear");
     if (name.startsWith("gearfor-")) { ui.gearMember = name.slice(8); return render(); }

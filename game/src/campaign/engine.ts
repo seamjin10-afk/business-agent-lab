@@ -192,7 +192,7 @@ export interface CompanionState {
 /** A company runesmith's engraving work (v54 extended Runesmithing test, SL piles up each turn). */
 export interface MarketOffer { id: string; base: number; price: number; stolen: boolean; bought?: boolean }
 export interface MarketOrder { id: string; member: string; due: number; price: number }
-export interface RuneJob { smith: string; target: string; itemKey: string; rune: number; sl: number; need: number }
+export interface RuneJob { id?: string; smith: string; target: string; itemKey: string; rune: number; sl: number; need: number }
 
 export interface LogEntry { turn: number; text: string; kind: string }
 
@@ -237,7 +237,10 @@ export interface Run {
   main?: Record<string, number>;   // region -> main story events completed
   companions?: Record<string, CompanionState>;
   nextMain?: number;               // turn from which the next main story event may come
-  hospital?: number;               // the company's hospital in the Empire, 0 (none) to 3 (config.hospital)
+  hospital?: number;               // the company's hospital in the Empire, 0 (none) to 3 (config.hospital) — a base building
+  base?: Record<string, number>;   // the other base buildings' levels: forge, training, tavern, workshop (config.base)
+  tavern?: { turn: number; list: { state: any; race: Race; price: number; align: Align; tier: number }[] };   // this year's recruits
+  forgeTrials?: Record<string, string>;   // item (member|key) → "four" / "twomaster" won, or "failed" (one try per item)
   hospitalAcc?: number;            // the hospital's doom relief not yet whole
   ward?: { member: Member; back: number }[];   // members away at the hospital until turn `back`
   restTurn?: number;               // a turn kept free for rest and repair (after a scenario ends or a main fight is lost)
@@ -741,6 +744,40 @@ function crisisTick(run: Run): string[] {
   if (doomTier(run.doom) !== t0) { const m = `세상이 ${doomName(run.doom)}에 접어들었다`; notes.push(m); log(run, m, "doom"); }
   return notes;
 }
+// ---------------------------------------------------------------- the base (user 2026-12-12)
+
+const BASE = () => (config as any).base;
+export const BASE_IDS = ["hospital", "forge", "training", "tavern", "workshop"] as const;
+export type BaseId = typeof BASE_IDS[number];
+/** A base building's level, 0 (not built) to 3. The hospital keeps its own field (it came first). */
+export const baseLevel = (run: Run, id: string): number => id === "hospital" ? run.hospital ?? 0 : run.base?.[id] ?? 0;
+/** The base comes with the first noble title (남작); a hospital built before that keeps the base open. */
+export const baseUnlocked = (run: Run) => (run.title ?? 0) >= 1 || BASE_IDS.some(id => baseLevel(run, id) > 0);
+/** How far the title lets any building grow: 남작 1, 백작 2, 공작 and up 3. */
+export const baseCap = (run: Run) => BASE().titleCap[run.title ?? 0] ?? 3;
+export function baseInfo(run: Run) {
+  const B = BASE(), cap = baseCap(run);
+  return { unlocked: baseUnlocked(run), cap, title: config.titles.names[run.title ?? 0] || "",
+    buildings: BASE_IDS.map(id => { const lv = baseLevel(run, id), cost = B.costs[lv];
+      return { id, name: B.buildings[id].name, plot: B.buildings[id].plot, level: lv, levelName: lv ? B.buildings[id].levels[lv - 1] : "", cost: lv < 3 ? cost : null,
+        capped: lv < 3 && lv >= cap, capTitle: lv < 3 ? config.titles.names[B.titleCap.findIndex((x: number) => x > lv)] ?? "" : "", afford: lv < 3 && run.gold >= cost }; }) };
+}
+/** Founds a base building, or builds it out one level (gold 100 → 1,000 → 5,000; the title caps the level). */
+export function buildBase(run: Run, id: string): string {
+  const B = BASE(), lv = baseLevel(run, id), b = B.buildings[id];
+  if (!b) throw Error("없는 건물입니다.");
+  if (!baseUnlocked(run)) throw Error("본거지는 남작 작위를 받으면 얻는다.");
+  if (lv >= 3) throw Error(`${b.name}은(는) 이미 가장 높은 단계입니다.`);
+  if (lv >= baseCap(run)) { const need = config.titles.names[B.titleCap.findIndex((x: number) => x > lv)]; throw Error(`${need} 작위가 있어야 ${lv + 1}단계로 증축할 수 있습니다.`); }
+  const cost = B.costs[lv];
+  if (run.gold < cost) throw Error(`골드가 모자랍니다 (${cost.toLocaleString()} 필요).`);
+  run.gold -= cost;
+  if (id === "hospital") run.hospital = lv + 1; else (run.base ??= {})[id] = lv + 1;
+  const name = b.levels[lv], m = lv ? `본거지의 ${josa(b.name, "을", "를")} ${josa(name, "으로", "로")} 증축했다` : `본거지에 ${josa(name, "을", "를")} 세웠다`;
+  log(run, `${m} (${cost.toLocaleString()} 골드).`, "event");
+  return m;
+}
+
 // ---------------------------------------------------------------- the hospital (user 2026-12-12)
 
 const HOSP = () => (config as any).hospital;
@@ -757,15 +794,7 @@ export function hospitalInfo(run: Run) {
     ward: (run.ward ?? []).map(w => ({ name: nameOf(w.member), back: w.back, corruption: w.member.state.corruption || 0 })) };
 }
 /** Founds the hospital, or raises it one level (100 → 1,000 → 5,000 gold). */
-export function buildHospital(run: Run): string {
-  const H = HOSP(), lv = run.hospital ?? 0, nxt = H.levels[lv];
-  if (!nxt) throw Error("병원은 이미 가장 높은 단계입니다.");
-  if (run.gold < nxt.cost) throw Error(`골드가 모자랍니다 (${nxt.cost.toLocaleString()} 필요).`);
-  run.gold -= nxt.cost; run.hospital = lv + 1;
-  const m = lv ? `${H.place}의 병원을 ${josa(nxt.name, "으로", "로")} 넓혔다` : `${H.place}에 모험단의 ${josa(nxt.name, "을", "를")} 세웠다`;
-  log(run, `${m} (${nxt.cost.toLocaleString()} 골드).`, "event");
-  return m;
-}
+export function buildHospital(run: Run): string { return buildBase(run, "hospital"); }
 /** Sends a member to recuperate: their Corruption falls by the hospital's level and they are away config.hospital.stayTurns
  *  turns. The hero may go too: the company then rests (the next turn has no event). */
 export function sendToHospital(run: Run, memberId: string): string {
@@ -1661,6 +1690,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
     run.title = fx.title ? Math.max(run.title ?? 0, fx.title) : Math.min(T.maxStep, (run.title ?? 0) + 1); h.title = T.names[run.title];
     chips.push(`작위 · ${T.names[run.title]}${T.discount[run.title] ? ` (제국 상점 ${Math.round(T.discount[run.title] * 100)}% 할인)` : ""}`);
     log(run, `${nameOf(h)}: ${T.names[run.title]} 작위를 받았다.`, "fame");
+    if (run.title === 1 && !run.flags["base-granted"]) { run.flags["base-granted"] = 1; chips.push("본거지를 얻었다 · 제국 도시 안의 빈 터"); log(run, "작위와 함께 제국 도시 안에 본거지로 쓸 땅을 받았다.", "fame"); }
   }
   if (fx.learnRune) chips.push(learnLostRune(run, fx.learnRune === "engineering" ? "engineering" : "lore"));
   if (fx.bless) { const s = hero(run).state; s.blessed = [...(s.blessed || []).filter((b: any) => b.key !== fx.bless!.key), fx.bless]; chips.push(`지그마의 축복 · ${fx.bless.name} (마법 무기)`); }
@@ -1876,8 +1906,8 @@ function endeavours(run: Run): string[] {
   const K = config.endeavour, notes: string[] = [];
   for (const m of run.members) {
     const s = m.state;
-    const job = run.runeJobs?.find(j => j.smith === m.id);
-    if (job) { notes.push(runeWork(run, m, job)); continue; }   // rune work instead of the endeavour
+    const jobs = (run.runeJobs || []).filter(j => j.smith === m.id);
+    if (jobs.length) { for (const job of jobs) notes.push(runeWork(run, m, job)); continue; }   // rune work instead of the endeavour
     if (m.endeavour.startsWith("career:")) {   // career change instead of training this turn
       const id = m.endeavour.slice(7), cost = careerChangeCost(s, id);
       if (s.xp < cost) { notes.push(`${nameOf(m)} · 직업 변경 대기 (경험치 ${cost} 필요)`); continue; }
@@ -1896,6 +1926,7 @@ function endeavours(run: Run): string[] {
     if (base >= K.cap) { notes.push(`${nameOf(m)} · ${statName(key)} 상한`); continue; }
     let p = 1;
     for (const t of K.chance) if (base >= t.at) p = t.p;
+    p *= BASE().training.chanceMul[baseLevel(run, "training")] ?? 1;   // the base's training ground (2026-12-12)
     if (next(run) < p) {
       s.trained[key] = (s.trained[key] || 0) + K.gain;
       notes.push(`${nameOf(m)} · ${statName(key)} +${K.gain} (${baseStat(s, key)})`);
@@ -2218,12 +2249,100 @@ export function shopItems(run: Run): ShopItem[] {
     if (!extra && !/^(무기|방어구|소모품)$/.test(it.category)) continue;
     if (!extra && /비매품|불가/.test(String(it.fields?.["상점판매"] || "") + String(it.fields?.["구매가능"] || ""))) continue;
     if (!extra && it.zones?.length && !it.zones.includes(zone)) continue;
+    if (isFirearm(it)) continue;   // user 2026-12-12: firearms are made only at the base's workshop
     const base = gcOf(it);
     if (!base || seen.has(it.name)) continue;
     seen.add(it.name);
     out.push({ id: it.id, name: it.name, category: it.category, stats: statsKo(it.fields?.["핵심 수치"] || ""), price: Math.max(1, Math.ceil(base * mul)) });
   }
   return out.sort((a, b) => a.category.localeCompare(b.category) || a.price - b.price);
+}
+
+// ---------------------------------------------------------------- base crafting (user 2026-12-12)
+
+const ALL_ITEMS = () => [...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[];
+const subCat = (it: any) => String(it.fields?.["하위분류"] ?? "");
+/** Dwarf gunpowder weapons and Empire firearms: ranged blackpowder and engineering weapons. */
+export const isFirearm = (it: any) => it?.category === "무기" && /^원거리\/(BLACKPOWDER|ENGINEERING)$/.test(subCat(it));
+const isMelee = (it: any) => it?.category === "무기" && /^근접\//.test(subCat(it));
+/** Workshop tier of a firearm: 1 pistols, 2 long guns, 3 engineering pieces (config.base.workshop.tier, else by kind). */
+export const firearmTier = (it: any): number => (config as any).base.workshop.tier[it.id] ?? (/ENGINEERING$/.test(subCat(it)) ? 3 : 2);
+/** The going price, with the same fame and title discounts as a shop (no regional stock). */
+function craftPrice(run: Run, it: any): number {
+  const lv = config.fame.levels[fameLevel(run.fame)], titleOff = config.titles.discount[run.title ?? 0] ?? 0;
+  return Math.max(1, Math.ceil(gcOf(it) * (1 - Math.min(0.5, lv.discount + titleOff))));
+}
+export const isEngineer = (m: Member) => (config as any).base.workshop.engineers.includes(String(m.state.career));
+/** What the forge (melee weapons) or the workshop (firearms) can make now, with the price and why not. */
+export function craftList(run: Run, where: "forge" | "workshop"): { id: string; name: string; stats: string; price: number; tier: number; locked: string }[] {
+  const lv = baseLevel(run, where), eng = run.members.some(isEngineer), seen = new Set<string>(), out: any[] = [];
+  for (const it of ALL_ITEMS()) {
+    if (!(where === "forge" ? isMelee(it) : isFirearm(it)) || !gcOf(it) || seen.has(it.name)) continue;
+    seen.add(it.name);
+    const tier = where === "workshop" ? firearmTier(it) : 1;
+    const locked = !lv ? `${where === "forge" ? "대장간" : "공방"}이 없다` : tier > lv ? `${tier}단계 공방에서 만든다` : where === "workshop" && !eng ? "엔지니어가 있어야 만든다" : "";
+    out.push({ id: it.id, name: it.name, stats: statsKo(it.fields?.["핵심 수치"] || ""), price: craftPrice(run, it), tier, locked });
+  }
+  return out.sort((a, b) => a.tier - b.tier || a.price - b.price);
+}
+/** Makes an item at once for its going price: melee weapons at the forge, firearms at the workshop (an engineer needed). */
+export function craft(run: Run, where: "forge" | "workshop", memberId: string, itemId: string): string {
+  const row = craftList(run, where).find(x => x.id === itemId), m = run.members.find(x => x.id === memberId);
+  if (!row || !m) throw Error("만들 수 없는 물건입니다.");
+  if (row.locked) throw Error(row.locked + ".");
+  if (run.gold < row.price) throw Error("골드가 부족합니다.");
+  const src = ALL_ITEMS().find(x => x.id === itemId);
+  run.gold -= row.price;
+  m.state.extraGear.push({ item: src.english || src.name, specId: src.id, automatic: false });
+  autoEquip(m.state);
+  log(run, `${where === "forge" ? "대장간" : "공방"}에서 ${nameOf(m)}의 ${row.name}을(를) 만들었다 (골드 ${row.price}).`, "shop");
+  return `${row.name} 제작 · ${nameOf(m)} · 골드 -${row.price}`;
+}
+
+// ---------------------------------------------------------------- the tavern (user 2026-12-12)
+
+/** This year's recruits at the tavern: three, new every year, by the tavern's level (config.base.tavern). */
+export function tavernList(run: Run) {
+  const T = (config as any).base.tavern, lv = baseLevel(run, "tavern");
+  if (!lv) return [];
+  if (!run.tavern || run.turn - run.tavern.turn >= T.refreshTurns || (run.tavern as any).level !== lv) {   // a new year, or a bigger tavern
+    const list = [];
+    for (let i = 0; i < T.count; i++) list.push(tavernRecruit(run, Math.min(lv, T.tiers.length) - (i === T.count - 1 || lv === 1 ? 0 : Math.floor(next(run) * lv))));
+    run.tavern = { turn: run.turn, list, level: lv } as any;
+  }
+  return run.tavern!.list;
+}
+function tavernRecruit(run: Run, tierNo: number) {
+  const T = (config as any).base.tavern, t = T.tiers[Math.max(1, tierNo) - 1];
+  const races: Race[] = ["human", "human", "dwarf", "elf"], race = races[Math.floor(next(run) * races.length)], species = RACE_SPECIES[race];
+  const elites = (config.careers.elite as string[]).filter(id => species === "Dwarf" ? /^dwarf-|^94$/.test(id) : species === "High Elf" ? /^elf-/.test(id) : false);
+  const careerId = t.elite && elites.length && next(run) < T.eliteChance ? elites[Math.floor(next(run) * elites.length)] : undefined;
+  let state: any;
+  try { state = randomCharacter({ species, careerId }, run.members.map(nameOf)); } catch { state = randomCharacter({ species }, run.members.map(nameOf)); }
+  state.level = t.levels[Math.floor(next(run) * t.levels.length)];
+  const mains = (E.availableStats(R, state) as string[]).length ? E.availableStats(R, state) as string[] : STATS.slice(0, 3);
+  const want = t.avg[0] + Math.floor(next(run) * (t.avg[1] - t.avg[0] + 1));
+  state.trained = state.trained || {};
+  for (let guard = 0; guard < 400; guard++) {   // raise the career's main characteristics until their average meets the mark
+    const avg = mains.reduce((a, k) => a + totalStat(state, k), 0) / mains.length;
+    if (avg >= want) break;
+    const k = mains.slice().sort((a, b) => totalStat(state, a) - totalStat(state, b))[0];
+    state.trained[k] = (state.trained[k] || 0) + 1;
+  }
+  autoEquip(state);
+  return { state, race, price: t.price, align: randomAlign(run), tier: tierNo };
+}
+/** Hires one of this year's recruits (a free place in the company needed). */
+export function tavernHire(run: Run, index: number): string {
+  const list = tavernList(run), c = list[index];
+  if (!c) throw Error("없는 후보입니다.");
+  if (run.members.length >= config.partyMax) throw Error(`모험단이 가득 찼다 (${config.partyMax}명).`);
+  if (run.gold < c.price) throw Error("골드가 부족합니다.");
+  run.gold -= c.price;
+  const m = addMember(run, c.state, false, c.align, c.race);
+  run.tavern!.list.splice(index, 1);
+  log(run, `선술집에서 ${nameOf(m)}을(를) 고용했다 (골드 ${c.price}).`, "party");
+  return `${nameOf(m)} 고용 · 골드 -${c.price}`;
 }
 
 export function buy(run: Run, memberId: string, itemId: string) {
@@ -2247,7 +2366,7 @@ const LORE_OWNED = new Set(["117"]);   // Ghal Maraz (Karl Franz). Unpriced famo
 const catKey = (it: any) => `${it.category}/${it.fields?.["대분류"] ?? ""}`;
 
 function marketable(it: any): boolean {
-  return gcOf(it) > 0 && !LORE_OWNED.has(it.id) && !MARKET_SKIP.test(catKey(it));
+  return gcOf(it) > 0 && !LORE_OWNED.has(it.id) && !MARKET_SKIP.test(catKey(it)) && !isFirearm(it);
 }
 
 /** The cheap goods of this visit: weapons, armour and magic things, at least a few gold worth. */
@@ -2419,15 +2538,41 @@ export function runeBlock(run: Run, smithId: string, targetId: string, itemKey: 
   if (!smith || !target) return "없는 단원입니다.";
   if (!isRunesmith(smith)) return "룬스미싱 기술과 룬 지식이 있는 드워프만 룬을 새길 수 있습니다.";
   if (!E.learnedRunes(smith.state).includes(no)) return "그 룬을 아직 배우지 않았습니다.";
-  if (run.runeJobs?.some(j => j.smith === smithId)) return "이미 다른 룬 작업 중입니다.";
+  const forge = baseLevel(run, "forge");   // user 2026-12-12: a runesmith engraves only at the base's forge (events still engrave)
+  if (!forge) return "본거지에 대장간이 있어야 룬스미스가 룬을 새길 수 있습니다.";
+  if (isMaster(no) && forge < 2) return "마스터 룬은 2단계 대장간부터 새길 수 있습니다.";
+  if ((run.runeJobs || []).length >= forge) return `화로 칸이 모두 찼습니다 (${forge}칸).`;
+  if ((run.runeJobs || []).some(j => j.target === targetId && j.itemKey === itemKey)) return "그 장비는 이미 화로에 들어 있습니다.";
   const rune = runeOf(no);
   if (!rune || !Number(rune["필요 SL"])) return "연장 판정으로 새기는 룬이 아닙니다.";
   if (target !== smith && !smith.hero) {
     const need = config.rune.memberTrust[isMaster(no) ? "master" : "normal"];
     if (smith.trust < need) return `${nameOf(smith)}의 신뢰가 ${need} 이상이어야 남의 장비에 ${isMaster(no) ? "마스터 " : ""}룬을 새겨 줍니다 (지금 ${smith.trust}).`;
   }
-  try { E.checkRuneItem(target.state, itemKey, rune); } catch (e) { return (e as Error).message; }
+  try { withRuneCap(run, target, itemKey, () => E.checkRuneItem(target.state, itemKey, rune)); } catch (e) { return (e as Error).message; }
   return "";
+}
+/** Runs a rules call with the item's masterwork trial result in force (four runes, or two master runes). */
+function withRuneCap<T>(run: Run, target: Member, itemKey: string, f: () => T): T {
+  const won = run.forgeTrials?.[`${target.id}|${itemKey}`];
+  target.state.runeCaps = { ...(target.state.runeCaps || {}) };
+  if (won === "four" || won === "twomaster") target.state.runeCaps[itemKey] = won; else delete target.state.runeCaps[itemKey];
+  return f();
+}
+/** The masterwork trial at a level-3 forge (user 2026-12-12): the runesmith's Dexterity at -50; a win lets that item take
+ *  four runes, or two master runes. One try per item, ever; engraving still takes its own tests. */
+export function forgeTrial(run: Run, smithId: string, targetId: string, itemKey: string, mode: "four" | "twomaster"): string {
+  const smith = run.members.find(m => m.id === smithId), target = run.members.find(m => m.id === targetId);
+  if (!smith || !target) throw Error("없는 단원입니다.");
+  if (baseLevel(run, "forge") < 3) throw Error("3단계 룬 대장간에서만 도전할 수 있습니다.");
+  if (!isRunesmith(smith)) throw Error("룬스미스만 도전할 수 있습니다.");
+  const k = `${targetId}|${itemKey}`, done = run.forgeTrials?.[k];
+  if (done) throw Error(done === "failed" ? "이 장비는 이미 도전에 실패했습니다. 다시는 걸작이 될 수 없습니다." : "이 장비는 이미 걸작 도전에 성공했습니다.");
+  const target_ = totalStat(smith.state, "Dex") + BASE().forge.trialMod, roll = d100(run), ok = roll <= 5 || (roll <= target_ && roll < 96);
+  (run.forgeTrials ??= {})[k] = ok ? mode : "failed";
+  const what = mode === "four" ? "룬 네 개" : "마스터 룬 두 개", item = ownedItems(target.state).find((r: any) => r.key === itemKey), nm = item?.item?.name || item?.name || "장비";
+  log(run, `${nameOf(smith)}의 걸작 도전 (${nm}, ${what}) · 손재주 ${target_} · ${roll} → ${ok ? "성공" : "실패"}`, "rune");
+  return `${nameOf(smith)} · 걸작 도전 ${ok ? "성공" : "실패"} (손재주 ${target_}, 굴림 ${roll}) · ${nm}${ok ? `에 ${what}를 새길 수 있다` : "은(는) 다시 도전할 수 없다"}`;
 }
 
 /** Forgotten rune lore: the party's runesmith learns a rune they lack — a master rune one time in four (config.rune.lore). */
@@ -2450,7 +2595,7 @@ function learnLostRune(run: Run, from: "lore" | "engineering" = "lore"): string 
 export function startRuneJob(run: Run, smithId: string, targetId: string, itemKey: string, no: number) {
   const why = runeBlock(run, smithId, targetId, itemKey, no);
   if (why) throw Error(why);
-  (run.runeJobs ||= []).push({ smith: smithId, target: targetId, itemKey, rune: no, sl: 0, need: Number(runeOf(no)["필요 SL"]) });
+  (run.runeJobs ||= []).push({ id: `rj${run.nextId++}`, smith: smithId, target: targetId, itemKey, rune: no, sl: 0, need: Number(runeOf(no)["필요 SL"]) });
 }
 /** An engraving on the Anvil of Doom (relic-anvil-3, user 2026-12-12): no extended test; the rule of three still holds
  *  (user: "4개 이상 금지" = three at most). Uses one of run.anvilRunes. Returns the chip, or throws why not. */
@@ -2461,18 +2606,20 @@ export function anvilEngrave(run: Run, smithId: string, targetId: string, itemKe
   if (!isRunesmith(smith)) throw Error("룬스미스만 모루 앞에 설 수 있습니다.");
   if (!E.learnedRunes(smith.state).includes(no)) throw Error("그 룬을 아직 배우지 않았습니다.");
   const rune = runeOf(no), now = target.state.runeItems?.[itemKey] || [];
-  E.checkRuneItem(target.state, itemKey, rune);   // three runes at most, one master rune, the right kind of item
+  withRuneCap(run, target, itemKey, () => E.checkRuneItem(target.state, itemKey, rune));   // three runes at most (four after a masterwork trial), one master rune (two), the right kind of item
   (target.state.runeItems ||= {})[itemKey] = [...now, no];
   run.anvilRunes! -= 1; autoEquip(target.state);
   const name = rune["한글명"];
   log(run, `${nameOf(smith)}이(가) 파멸의 모루에서 ${nameOf(target)}의 장비에 ${name}을(를) 새겼다.`, "rune");
   return `${nameOf(smith)} · 파멸의 모루로 ${nameOf(target)}의 장비에 ${name} (남은 기회 ${run.anvilRunes})`;
 }
-export function cancelRuneJob(run: Run, smithId: string) { run.runeJobs = (run.runeJobs || []).filter(j => j.smith !== smithId); }
+/** Stops one engraving (its id), or every engraving of that smith (their member id). */
+export function cancelRuneJob(run: Run, key: string) { run.runeJobs = (run.runeJobs || []).filter(j => j.id !== key && j.smith !== key); }
+const dropJob = (run: Run, job: RuneJob) => { run.runeJobs = (run.runeJobs || []).filter(j => j !== job); };
 
 function runeWork(run: Run, m: Member, job: RuneJob): string {
   const target = run.members.find(x => x.id === job.target);
-  if (!target) { cancelRuneJob(run, m.id); return `${nameOf(m)} · 룬 작업 대상이 떠나 작업을 접었다`; }
+  if (!target) { dropJob(run, job); return `${nameOf(m)} · 룬 작업 대상이 떠나 작업을 접었다`; }
   const skill = skillValue(m.state, "Runesmithing"), mod = hasAnvil(run) ? config.rune.anvilBonus : 0;
   const name = runeOf(job.rune)["한글명"];
   // v54: one extended test per week; a turn is config.rune.testsPerTurn weeks
@@ -2482,8 +2629,8 @@ function runeWork(run: Run, m: Member, job: RuneJob): string {
     job.sl = Math.max(0, job.sl + t.sl);
   }
   if (job.sl < job.need) return `${nameOf(m)} · ${name} 각인 ${weeks}주 작업${mod ? " (파멸의 모루 +" + mod + ")" : ""} → 진행 ${job.sl}/${job.need}`;
-  cancelRuneJob(run, m.id);
-  try { E.attachRune(target.state, job.itemKey, job.rune, true); } catch (e) { return `${nameOf(m)} · 각인 실패: ${(e as Error).message}`; }
+  dropJob(run, job);
+  try { withRuneCap(run, target, job.itemKey, () => E.attachRune(target.state, job.itemKey, job.rune, true)); } catch (e) { return `${nameOf(m)} · 각인 실패: ${(e as Error).message}`; }
   log(run, `${nameOf(m)}이(가) ${nameOf(target)}의 장비에 ${name}을(를) 새겼다.`, "rune");
   return `${nameOf(m)} · ${nameOf(target)}의 장비에 ${name} 완성`;
 }
@@ -2525,6 +2672,15 @@ function companionCharacter(id: string): any {
   if (d.level) s.level = d.level;   // a companion met mid-career (e.g. Leon, Merchant level 2)
   if (d.mount) s.mount = { ...d.mount, custom: true };   // a companion's own mount is theirs to keep
   for (const id of d.gear ?? []) giveGear(s, id);
+  if (d.runes?.length) {   // a runesmith companion (Nio): the runes they know from the start, and the craft to use them
+    s.runeRecipes = [...new Set([...(s.runeRecipes || []), ...d.runes])];
+    for (let i = 0; i < 5 && !((E.skillRanks(s).Runesmithing || 0) > 0); i++) {
+      const cost = E.advancementCost(R, s, "skill", "Runesmithing");
+      if (cost == null) break;
+      s.xp += cost; s.xpEarned += cost;
+      try { E.buy(R, s, "skill", "Runesmithing"); } catch { break; }
+    }
+  }
   autoEquip(s);
   return s;
 }

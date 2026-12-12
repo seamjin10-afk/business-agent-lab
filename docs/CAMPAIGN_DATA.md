@@ -862,3 +862,11 @@ d100 ≤ 목표값이면 성공. 01–05는 항상 성공, 96–00은 항상 실
 - 참고로 측정한 파멸 상승은 초반 턴당 약 0.1, 후반 위기 평균 1, 마지막 해 2.2다.
 - **요양**: 보낸 단원은 `stayTurns`(1턴, 2개월) 동안 모험단에서 빠졌다가 돌아온다(`run.ward`). 비용은 없다.
 - 주인공도 요양할 수 있다. 주인공은 빠지지 않는 대신 다음 턴이 사건 없는 정비 턴이 된다.
+
+## 본거지 (2026-12-12)
+
+- 설계와 구현 내용은 `docs/design/BASE_DESIGN.md`에 있다. 설정은 `config.json`의 `base`에 있다.
+- 엔진 함수: `baseInfo`, `buildBase`, `craftList`/`craft`(대장간·공방), `forgeTrial`, `tavernList`/`tavernHire`, `isFirearm`, `isEngineer`.
+- 룬 작업(`run.runeJobs`)에는 이제 `id`가 있고, 룬스미스 한 명이 여러 개를 맡는다.
+- 걸작 도전 결과는 `run.forgeTrials`에 남는다. 셋의 법칙 검사(`checkRuneItem`)는 `state.runeCaps`를 읽는다.
+- 니오는 정해 둔 룬 세 개(`companions.json` `runes`)와 룬스미싱 기술을 갖고 시작한다.
