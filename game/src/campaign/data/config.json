@@ -126,23 +126,115 @@
     "_note": "user 2026-12-10: XP buys only the career's main characteristics; every such purchase also grants one random talent of the career (levels reached so far), free. talentRanks: a talent already held can come again while the rules allow another rank (Strike Mighty Blow up to SB, etc.). perBuy: talents per step by career level. order newest: the current level before the lower ones. ahead: levels above the current one that may give a talent (0: none, user 2026-12-10). giftTracker: a gifted talent fills one promotion tracker slot, as a talent bought inside the career does. any: the choices for career talents written as (Any One)",
     "talentPerStat": true,
     "talentRanks": true,
-    "perBuy": [1, 1, 1, 1],
+    "perBuy": [
+      1,
+      1,
+      1,
+      1
+    ],
     "order": "newest",
     "ahead": 0,
     "giftTracker": true,
     "any": {
-      "Etiquette": ["Criminals", "Cultists", "Guilders", "Nobles", "Scholars", "Servants", "Soldiers"],
-      "Fearless": ["Beasts", "Criminals", "Outlaws", "Undead", "Witches", "Greenskins"],
-      "Hatred": ["Greenskins", "Undead", "Beastmen", "Skaven", "Outlaws", "Heretics"],
-      "Craftsman": ["Smith", "Carpenter", "Brewer", "Herbalist", "Engineer", "Apothecary"],
-      "Master Tradesman": ["Smith", "Carpenter", "Brewer", "Herbalist", "Engineer", "Apothecary"],
-      "Acute Sense": ["Sight", "Hearing", "Smell", "Taste", "Touch"],
-      "Resistant": ["Disease", "Poison", "Chaos", "Mutation"],
-      "Striding Gait": ["Woodlands", "Rocky", "Wetland", "Coastal"],
-      "Artistic": ["Painting", "Sculpture", "Calligraphy"],
-      "Arcane Magic": ["Beasts", "Death", "Fire", "Heavens", "Life", "Light", "Metal", "Shadows"],
-      "Bless": ["Sigmar", "Ulric", "Taal", "Rhya", "Manann", "Morr", "Myrmidia", "Shallya", "Verena", "Ranald"],
-      "Invoke": ["Sigmar", "Ulric", "Taal", "Rhya", "Manann", "Morr", "Myrmidia", "Shallya", "Verena", "Ranald"]
+      "Etiquette": [
+        "Criminals",
+        "Cultists",
+        "Guilders",
+        "Nobles",
+        "Scholars",
+        "Servants",
+        "Soldiers"
+      ],
+      "Fearless": [
+        "Beasts",
+        "Criminals",
+        "Outlaws",
+        "Undead",
+        "Witches",
+        "Greenskins"
+      ],
+      "Hatred": [
+        "Greenskins",
+        "Undead",
+        "Beastmen",
+        "Skaven",
+        "Outlaws",
+        "Heretics"
+      ],
+      "Craftsman": [
+        "Smith",
+        "Carpenter",
+        "Brewer",
+        "Herbalist",
+        "Engineer",
+        "Apothecary"
+      ],
+      "Master Tradesman": [
+        "Smith",
+        "Carpenter",
+        "Brewer",
+        "Herbalist",
+        "Engineer",
+        "Apothecary"
+      ],
+      "Acute Sense": [
+        "Sight",
+        "Hearing",
+        "Smell",
+        "Taste",
+        "Touch"
+      ],
+      "Resistant": [
+        "Disease",
+        "Poison",
+        "Chaos",
+        "Mutation"
+      ],
+      "Striding Gait": [
+        "Woodlands",
+        "Rocky",
+        "Wetland",
+        "Coastal"
+      ],
+      "Artistic": [
+        "Painting",
+        "Sculpture",
+        "Calligraphy"
+      ],
+      "Arcane Magic": [
+        "Beasts",
+        "Death",
+        "Fire",
+        "Heavens",
+        "Life",
+        "Light",
+        "Metal",
+        "Shadows"
+      ],
+      "Bless": [
+        "Sigmar",
+        "Ulric",
+        "Taal",
+        "Rhya",
+        "Manann",
+        "Morr",
+        "Myrmidia",
+        "Shallya",
+        "Verena",
+        "Ranald"
+      ],
+      "Invoke": [
+        "Sigmar",
+        "Ulric",
+        "Taal",
+        "Rhya",
+        "Manann",
+        "Morr",
+        "Myrmidia",
+        "Shallya",
+        "Verena",
+        "Ranald"
+      ]
     }
   },
   "travel": {
@@ -150,7 +242,14 @@
     "turns": 3,
     "locks": {
       "_note": "user 2026-12-10: Karaz Ankor is closed until the company accepts the Angrund envoy's call (angrund-envoy, Empire); then the map opens the road. A run that starts there is already there.",
-      "karaz": { "flag": "angrund-enlisted", "orRep": { "dwarf": 10 }, "why": "안그룬드 사절의 권유를 받거나 드워프 평판이 10 이상이어야 카라즈 앙코르로 가는 통행이 열립니다.", "opened": "카라즈 앙코르 통행 열림 · 지도에서 떠날 수 있다" }
+      "karaz": {
+        "flag": "angrund-enlisted",
+        "orRep": {
+          "dwarf": 10
+        },
+        "why": "안그룬드 사절의 권유를 받거나 드워프 평판이 10 이상이어야 카라즈 앙코르로 가는 통행이 열립니다.",
+        "opened": "카라즈 앙코르 통행 열림 · 지도에서 떠날 수 있다"
+      }
     }
   },
   "endeavour": {
@@ -232,7 +331,10 @@
     "_note": "사용자 지시 2026-12-10: 이름 있는 보스(config.bosses · 대악마)를 이기면 주인공에게 확정 보상. 장비는 명작(룬 3 · 마법 2), masterwork 확률로 걸작(룬 4 · 마법 3). 드워프 주인공은 그롬릴 룬 장비(갑옷 한 벌 → 무기 → 탈리스만 차례), 하이엘프는 아수르 마법 장비(이실마르 · 드래곤 프린스는 드래곤 아머 → 손에 든 무기에 맞는 검·창·호에스의 대검), 그 밖의 종족은 싸운 지역에 따라 울수안 이실마르 갑옷 · 카라즈 앙코르 그롬릴 룬 장비 · 제국 empireGold 골드. exclude는 보상 없는 보스(용은 길들이기 전투)",
     "masterwork": 0.25,
     "empireGold": 20000,
-    "exclude": ["dragon", "dragon-elite"]
+    "exclude": [
+      "dragon",
+      "dragon-elite"
+    ]
   },
   "solo": {
     "xpMult": 4,
@@ -261,7 +363,11 @@
     }
   },
   "fight": {
-    "winStat": { "normal": 1, "boss": 2, "_note": "전투에서 이기면 살아남은 단원마다 직업 주력 능력치(반값으로 사는 능력치) 하나가 오른다. 보스·대형 퀘스트 전투는 boss만큼 (사용자 지시 2026-12-10)" },
+    "winStat": {
+      "normal": 1,
+      "boss": 2,
+      "_note": "전투에서 이기면 살아남은 단원마다 직업 주력 능력치(반값으로 사는 능력치) 하나가 오른다. 보스·대형 퀘스트 전투는 boss만큼 (사용자 지시 2026-12-10)"
+    },
     "recruitChance": 0.6,
     "recruitXpPerRep": 5
   },
@@ -274,7 +380,10 @@
     "_trust": "user 2026-12-10: conservative rise. A game has about 45 alignment-tagged choices (|law|+|good| summing to about 50), start 20 (lowered: romance will need 70) and +1.7 per matching point reach 100 only when nearly every choice suits the member; a clash costs 2 per point (it was 5 both ways)",
     "trustGain": 1.7,
     "trustLoss": 2,
-    "leaveAt": 0, "bondGain": 1, "bondLoss": 1, "_bond": "user 2026-12-12: quest companions' bond is driven by the alignment of nearly every choice: +1 per matching axis, -1 per clashing axis, times the companion's alignScale (companions.json), tuned by simulation so that picking the companion's side in 70% of the choices that split over 20 years reaches about 100. Story bond scenes add their own numbers unscaled (bond.sceneScale raw)"
+    "leaveAt": 0,
+    "bondGain": 1,
+    "bondLoss": 1,
+    "_bond": "user 2026-12-12: quest companions' bond is driven by the alignment of nearly every choice: +1 per matching axis, -1 per clashing axis, times the companion's alignScale (companions.json), tuned by simulation so that picking the companion's side in 70% of the choices that split over 20 years reaches about 100. Story bond scenes add their own numbers unscaled (bond.sceneScale raw)"
   },
   "checks": {
     "very-easy": 60,
@@ -684,12 +793,35 @@
     "_note": "저주받은 유물 (사용자 2026-12-11): 지니는 동안 every턴마다 지닌 사람이 오염 노출 판정. 얻을 때도 한 번. 신전에 금화를 내면 정화(값 = 물건 값 × cleanseShare, 최소 cleanseMin). kinds: 드워프 룬 장비 · 아수르 마법 장비 · 아무 마법 물품",
     "every": 2,
     "exposure": "minor",
-    "test": {"skill": "Cool", "diff": "challenging"},
-    "powers": ["khorne", "nurgle", "slaanesh", "tzeentch", "any"],
+    "test": {
+      "skill": "Cool",
+      "diff": "challenging"
+    },
+    "powers": [
+      "khorne",
+      "nurgle",
+      "slaanesh",
+      "tzeentch",
+      "any"
+    ],
     "kinds": {
-      "rune": ["dwarf-runic-weapon:axe", "dwarf-runic-weapon:hammer", "dwarf-runic-armour", "dwarf-runic-talisman:ring", "dwarf-runic-talisman:amulet", "dwarf-runic-talisman:necklace"],
-      "asur": ["asur-magic-weapon:sword", "asur-magic-weapon:spear", "asur-magic-hoeth", "asur-magic-armour"],
-      "magic": ["random"]
+      "rune": [
+        "dwarf-runic-weapon:axe",
+        "dwarf-runic-weapon:hammer",
+        "dwarf-runic-armour",
+        "dwarf-runic-talisman:ring",
+        "dwarf-runic-talisman:amulet",
+        "dwarf-runic-talisman:necklace"
+      ],
+      "asur": [
+        "asur-magic-weapon:sword",
+        "asur-magic-weapon:spear",
+        "asur-magic-hoeth",
+        "asur-magic-armour"
+      ],
+      "magic": [
+        "random"
+      ]
     },
     "cleanseShare": 0.25,
     "cleanseMin": 60
@@ -701,6 +833,31 @@
       0.09,
       0.01,
       0.001
+    ]
+  },
+  "hospital": {
+    "_note": "병원 (사용자 2026-12-12): 신전 후원·정화 제안을 병원 설립으로 바꿈. 어디서나 세우고 올릴 수 있지만 병원은 제국에 있다는 설정. 단계마다 파멸이 매 턴 doomPerTurn만큼 꾸준히 내려가고(소수점은 쌓아 두었다가 1이 되면 내림), 단원을 요양 보내면 stayTurns턴 동안 모험단에서 빠지고 오염점이 purify만큼 준다(all = 전부). 주인공도 요양할 수 있고, 그동안 모험단은 사건 없이 쉰다(다음 턴이 정비 턴).",
+    "place": "제국",
+    "stayTurns": 1,
+    "levels": [
+      {
+        "name": "진료소",
+        "cost": 100,
+        "doomPerTurn": 0.2,
+        "purify": 2
+      },
+      {
+        "name": "병원",
+        "cost": 1000,
+        "doomPerTurn": 0.6,
+        "purify": 4
+      },
+      {
+        "name": "대병원",
+        "cost": 5000,
+        "doomPerTurn": 1.5,
+        "purify": "all"
+      }
     ]
   }
 }

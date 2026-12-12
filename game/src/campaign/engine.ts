@@ -237,6 +237,9 @@ export interface Run {
   main?: Record<string, number>;   // region -> main story events completed
   companions?: Record<string, CompanionState>;
   nextMain?: number;               // turn from which the next main story event may come
+  hospital?: number;               // the company's hospital in the Empire, 0 (none) to 3 (config.hospital)
+  hospitalAcc?: number;            // the hospital's doom relief not yet whole
+  ward?: { member: Member; back: number }[];   // members away at the hospital until turn `back`
   restTurn?: number;               // a turn kept free for rest and repair (after a scenario ends or a main fight is lost)
 }
 
@@ -555,7 +558,7 @@ export function advance(run: Run): Step {
   if (!ev) {
     if (!run.endless && run.turn >= maxTurns()) return finish(run, retirement(run));
     run.turn++;
-    notes.push(...crisisTick(run));
+    notes.push(...crisisTick(run), ...hospitalTick(run));
     if (run.doom >= config.doom.max) return finish(run, endingById("doom"));
     joinOffers(run);   // a bond that already meets the bar (old saves, eased bars) asks at once
     notes.push(...deliverOrders(run));
@@ -738,6 +741,68 @@ function crisisTick(run: Run): string[] {
   if (doomTier(run.doom) !== t0) { const m = `세상이 ${doomName(run.doom)}에 접어들었다`; notes.push(m); log(run, m, "doom"); }
   return notes;
 }
+// ---------------------------------------------------------------- the hospital (user 2026-12-12)
+
+const HOSP = () => (config as any).hospital;
+/** A Korean particle after a word: `a` after a final consonant, `b` otherwise (으로/로 also treats ㄹ as no consonant). */
+export function josa(word: string, a: string, b: string): string {
+  const c = word.charCodeAt(word.length - 1) - 0xac00; if (c < 0 || c > 11171) return word + b;
+  const fin = c % 28; return word + (fin && !(a === "으로" && fin === 8) ? a : b);
+}
+/** The hospital's state for the panel: level, what it does now, the next upgrade, who is away. */
+export function hospitalInfo(run: Run) {
+  const H = HOSP(), lv = run.hospital ?? 0, cur = lv ? H.levels[lv - 1] : null, nxt = H.levels[lv] ?? null;
+  return { level: lv, name: cur?.name ?? "", place: H.place, doomPerTurn: cur?.doomPerTurn ?? 0, purify: cur?.purify ?? 0, stayTurns: H.stayTurns,
+    next: nxt ? { name: nxt.name, cost: nxt.cost, doomPerTurn: nxt.doomPerTurn, purify: nxt.purify, afford: run.gold >= nxt.cost } : null,
+    ward: (run.ward ?? []).map(w => ({ name: nameOf(w.member), back: w.back, corruption: w.member.state.corruption || 0 })) };
+}
+/** Founds the hospital, or raises it one level (100 → 1,000 → 5,000 gold). */
+export function buildHospital(run: Run): string {
+  const H = HOSP(), lv = run.hospital ?? 0, nxt = H.levels[lv];
+  if (!nxt) throw Error("병원은 이미 가장 높은 단계입니다.");
+  if (run.gold < nxt.cost) throw Error(`골드가 모자랍니다 (${nxt.cost.toLocaleString()} 필요).`);
+  run.gold -= nxt.cost; run.hospital = lv + 1;
+  const m = lv ? `${H.place}의 병원을 ${josa(nxt.name, "으로", "로")} 넓혔다` : `${H.place}에 모험단의 ${josa(nxt.name, "을", "를")} 세웠다`;
+  log(run, `${m} (${nxt.cost.toLocaleString()} 골드).`, "event");
+  return m;
+}
+/** Sends a member to recuperate: their Corruption falls by the hospital's level and they are away config.hospital.stayTurns
+ *  turns. The hero may go too: the company then rests (the next turn has no event). */
+export function sendToHospital(run: Run, memberId: string): string {
+  const H = HOSP(), lv = run.hospital ?? 0;
+  if (!lv) throw Error("병원을 먼저 세워야 합니다.");
+  if (run.pending?.kind === "fight") throw Error("전투 중에는 보낼 수 없습니다.");
+  const m = run.members.find(x => x.id === memberId); if (!m) throw Error("없는 단원입니다.");
+  const p = H.levels[lv - 1].purify, before = m.state.corruption || 0, after = p === "all" ? 0 : Math.max(0, before - p);
+  m.state.corruption = after;
+  if (m.hero) {
+    run.restTurn = run.turn + 1;
+    log(run, `${nameOf(m)}이(가) 병원에서 요양했다 · 오염 ${before} → ${after}. 모험단은 쉬어 간다.`, "event");
+    return `${nameOf(m)} 요양 · 오염 ${before} → ${after} · 다음 턴은 쉬어 간다`;
+  }
+  run.members = run.members.filter(x => x !== m);
+  (run.ward ??= []).push({ member: m, back: run.turn + H.stayTurns });
+  arrangeParty(run);
+  log(run, `${nameOf(m)}이(가) ${H.place}의 병원으로 요양을 떠났다 · 오염 ${before} → ${after}.`, "event");
+  return `${nameOf(m)} 요양 · 오염 ${before} → ${after} · ${H.stayTurns * config.calendar.monthsPerTurn}개월 뒤 돌아온다`;
+}
+/** Each turn: the hospital eases Doom, and members whose stay is over come back. */
+function hospitalTick(run: Run): string[] {
+  const notes: string[] = [], lv = run.hospital ?? 0;
+  if (lv) {
+    const acc = (run.hospitalAcc || 0) + HOSP().levels[lv - 1].doomPerTurn, whole = Math.floor(acc);
+    run.hospitalAcc = acc - whole; const n = Math.min(whole, run.doom);
+    if (n > 0) { const t0 = doomTier(run.doom); run.doom -= n; notes.push(`병원 · 파멸 -${n}`); if (doomTier(run.doom) !== t0) log(run, `세상이 ${doomName(run.doom)}(으)로 물러났다`, "doom"); }
+  }
+  const back = (run.ward ?? []).filter(w => run.turn >= w.back);
+  if (back.length) {
+    run.ward = (run.ward ?? []).filter(w => run.turn < w.back);
+    for (const w of back) { run.members.push(w.member); notes.push(`${nameOf(w.member)} · 요양을 마치고 돌아왔다`); log(run, `${nameOf(w.member)}이(가) 요양을 마치고 돌아왔다.`, "party"); }
+    arrangeParty(run);
+  }
+  return notes;
+}
+
 /** The late crisis at a glance (journal): not yet / under way, how much it has added, and what holds it back. */
 export function crisisInfo(run: Run): { started: boolean; inYears: number; added: number; total: number; ward: number } {
   const K = (config as any).crisis, start = Math.round(K.startYear * 12 / config.calendar.monthsPerTurn);
@@ -749,7 +814,7 @@ function roadTurns(run: Run): string[] {
   for (let i = 0; i < (config as any).travel.turns; i++) {
     if (!run.endless && run.turn >= maxTurns()) break;
     run.turn++;
-    notes.push(...crisisTick(run), ...deliverOrders(run), ...endeavours(run), ...autoGrowth(run));
+    notes.push(...crisisTick(run), ...hospitalTick(run), ...deliverOrders(run), ...endeavours(run), ...autoGrowth(run));
   }
   return notes;
 }

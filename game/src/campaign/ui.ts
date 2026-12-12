@@ -54,7 +54,7 @@ const REGION_BG: Record<string, string> = { empire: "event-empire-town", ulthuan
 
 // ------------------------------------------------------------------ state
 
-type View = "title" | "create" | "forge" | "play" | "shop" | "gear";
+type View = "title" | "create" | "forge" | "play" | "shop" | "gear" | "hospital";
 const ui = {
   view: "title" as View,
   run: null as G.Run | null,
@@ -135,12 +135,13 @@ function draw() {
   else if (ui.view === "create") root.innerHTML = createView();
   else if (ui.view === "forge" && ui.forge) root.innerHTML = forgeView(ui.forge, ui.forge.slot === 0 ? "주인공" : `동료 ${ui.forge.slot}`, sp => art(SPECIES_ART[sp]) || "");
   else if (ui.view === "shop") root.innerHTML = bar() + shopView();
+  else if (ui.view === "hospital") root.innerHTML = bar() + hospitalView();
   else if (ui.view === "gear") root.innerHTML = bar() + gearView();
   else root.innerHTML = bar() + playView();
   paintPhoto(ui.view === "forge" ? ui.forge : ui.photoEdit);   // the portrait preview is drawn on its canvas after the page
   bind(root);
   // the whole screen darkens with the world: 0 고요 · 1 불안 · 2 암흑 · 3 종말 직전 (title and creation stay clean)
-  document.body.dataset.doom = ui.run && !ui.run.ended && ["play", "shop", "gear"].includes(ui.view) ? String(G.doomTier(ui.run.doom)) : "0";
+  document.body.dataset.doom = ui.run && !ui.run.ended && ["play", "shop", "gear", "hospital"].includes(ui.view) ? String(G.doomTier(ui.run.doom)) : "0";
   doomWatch();
   if (ui.view === "play" && ui.step?.kind === "fight" && ui.cutin !== ui.step.fight) { ui.cutin = ui.step.fight; bossCutin(ui.step.fight); }
 }
@@ -293,6 +294,7 @@ function bar() {
     <button class="quiet" data-act="map">지도</button>
     <button class="quiet" data-act="play">모험</button>
     <button class="quiet" data-act="shop">상점</button>
+    <button class="quiet" data-act="hospital">병원</button>
     <button class="quiet" data-act="gear" title="능력치 · 기술 · 재능 · 장비">캐릭터 시트</button>
     <button class="quiet" data-act="export">저장 파일</button>
     <button class="quiet" data-act="title">타이틀</button>
@@ -834,6 +836,26 @@ function shopView() {
     </table>`}</div>`;
 }
 
+/** The hospital (user 2026-12-12): found it, raise it, send members to recuperate. */
+function hospitalView() {
+  const run = ui.run!, h = G.hospitalInfo(run), H = G.config as any;
+  const pur = (p: any) => p === "all" ? "오염 전부" : `오염 -${p}`;
+  const levels = H.hospital.levels.map((l: any, i: number) => `<tr class="${i + 1 === h.level ? "on" : ""}"><td>${i + 1}단계 · ${esc(l.name)}</td><td>${l.cost.toLocaleString()}</td><td>매 턴 파멸 -${l.doomPerTurn}</td><td>요양 시 ${pur(l.purify)}</td></tr>`).join("");
+  const rows = run.members.map(m => { const c = m.state.corruption || 0, lim = G.corruptionCap(m.state);
+    return `<tr><td>${esc(G.nameOf(m))}${m.hero ? ` <small class="muted">(주인공)</small>` : ""}</td><td>${c}${lim != null ? ` / ${lim}` : ""}</td>
+      <td><button style="padding:2px 10px" data-act="hosp-send-${m.id}" ${!h.level ? "disabled" : ""}>요양 보내기</button></td></tr>`; }).join("");
+  return `<div class="sheet"><h2>병원 <small class="muted">${esc(h.place)} · 골드 ${run.gold.toLocaleString()}</small></h2>
+    <p>${h.level ? `지금은 <b>${h.level}단계 ${esc(h.name)}</b>. 매 턴 파멸이 ${h.doomPerTurn}씩 내려가고, 요양하면 ${pur(h.purify)}.` : "아직 병원이 없다. 세우면 매 턴 파멸이 조금씩 내려가고, 단원을 요양 보내 오염을 덜 수 있다."}</p>
+    ${ui.error ? `<p class="err">${esc(ui.error)}</p>` : ""}
+    <div class="row">${h.next ? `<button class="primary" data-act="hosp-build" ${h.next.afford ? "" : "disabled"}>${h.level ? `${esc(G.josa(h.next.name, "으로", "로"))} 넓히기` : `${esc(h.next.name)} 세우기`} · ${h.next.cost.toLocaleString()} 골드</button>` : `<span class="muted">가장 높은 단계다.</span>`}</div>
+    <table class="list" style="margin-top:10px"><tr><th>단계</th><th>비용</th><th>파멸</th><th>요양</th></tr>${levels}</table>
+    <h3 style="margin-top:16px">요양</h3>
+    <p class="muted">요양 간 단원은 ${h.stayTurns * 2}개월 동안 모험단에서 빠진다. 주인공이 요양하면 다음 턴은 사건 없이 쉬어 간다.</p>
+    <table class="list"><tr><th>단원</th><th>오염</th><th></th></tr>${rows}</table>
+    ${h.ward.length ? `<h3 style="margin-top:16px">요양 중</h3><ul>${h.ward.map(w => `<li>${esc(w.name)} · ${w.back}턴에 돌아온다 (오염 ${w.corruption})</li>`).join("")}</ul>` : ""}
+  </div>`;
+}
+
 /** The selling side of the shop: the member's gear, valued with runes and magic, at the best haggler's rate. */
 function sellList(run: G.Run, who: G.Member) {
   const rows = G.sellOffers(run, who.id), r = G.sellRate(run), S = G.config.sell;
@@ -956,6 +978,9 @@ function act(name: string, el: HTMLElement) {
       };
       return; }
     if (name === "shop") return go("shop");
+    if (name === "hospital") return go("hospital");
+    if (name === "hosp-build" && run) { const h = G.hospitalInfo(run); if (h.next && !confirm(`${h.level ? G.josa(h.next.name, "으로", "로") + " 넓힙" : G.josa(h.next.name, "을", "를") + " 세웁"}니까? 골드 ${h.next.cost.toLocaleString()}`)) return; feed(G.buildHospital(run), "note"); save(); return render(); }
+    if (name.startsWith("hosp-send-") && run) { feed(G.sendToHospital(run, name.slice(10)), "note"); save(); return render(); }
     if (name === "gear") return go("gear");
     if (name.startsWith("gearfor-")) { ui.gearMember = name.slice(8); return render(); }
     if (name === "export" && run) return download(`old-world-company-${run.turn}.json`, G.save(run));
