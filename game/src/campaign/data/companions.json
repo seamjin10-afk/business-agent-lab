@@ -32,7 +32,8 @@
       "^cl-",
       "^cr-",
       "^mr-",
-      "^ms-"
+      "^ms-",
+      "^meet-"
     ],
     "_sceneExclude": "2026-12-12: the 70 that personal scenes give is counted over the scenes every run passes (main-line scenes and personal acts 1-2). Situational scenes (amends at low bond, benched return, mutation reactions) and scenes that open only at bond >= perfect (act 3) are left out of the count; they still give their scaled bond.",
     "_alignScale": "per companion alignScale: alignment choices alone add about +40 net when 85% of split choices go their way (measured 2026-12-12, scratchpad bondsim ALIGN_NET); with personal scenes at the same 85% (about +51) that reaches 100. At 70% it stays near 80."
@@ -171,6 +172,38 @@
       "region": "empire",
       "about": "해안 수비대의 낡은 군복, 수선 자국이 많은 방패와 짧은 수염. 명령의 목적을 지키려다 명령의 문장과 충돌한다. “사람을 지키는 선을 그어야지, 지도에만 긋지 마.”",
       "gender": "male"
+    },
+    "nio": {
+      "alignScale": 2.15,
+      "name": "니오",
+      "species": "Dwarf",
+      "careerId": "dwarf-runesmith",
+      "xp": 600,
+      "align": {
+        "law": 1,
+        "good": -1
+      },
+      "region": "empire",
+      "gender": "female",
+      "about": "(임시) 제국 도시에 머무는 드워프 룬스미스. 맹세와 계약은 끝까지 지키지만, 계약서 밖의 사람에게는 자비가 없다. “적힌 대로 받는다. 그 이상도, 그 이하도 아니야.”",
+      "_note": "user 2026-12-12: 드워프 여성 룬스미스, 질서 악, 제국에서 합류. 합류 이야기는 미정 — meet-nio는 임시 사건(편집 사이트에서 고침).",
+      "_alignScale": "임시: 개인 사건이 아직 없어 성향 선택만으로 85%면 약 +90이 되도록 맞춤. 개인 사건을 넣으면 다른 동료처럼 +40 기준으로 다시 맞춘다."
+    },
+    "berin": {
+      "alignScale": 6.5,
+      "name": "베린",
+      "species": "Human",
+      "careerId": "58",
+      "xp": 300,
+      "align": {
+        "law": 0,
+        "good": -1
+      },
+      "region": "empire",
+      "gender": "female",
+      "about": "(임시) 제국의 떠돌이 기술자. 결과와 대금만 따지고, 시험대에 누가 서든 개의치 않는다. “터지면 설계가 틀린 거고, 안 터지면 값을 올리는 거지.”",
+      "_note": "user 2026-12-12: 인간 여성 엔지니어, 중립 악, 제국에서 합류. 그림은 사용자 확인 대기(H4라고 했으나 H4는 기병 그림). 합류 이야기는 미정 — meet-berin은 임시 사건.",
+      "_alignScale": "임시: 개인 사건이 아직 없어 성향 선택만으로 85%면 약 +90이 되도록 맞춤. 개인 사건을 넣으면 다른 동료처럼 +40 기준으로 다시 맞춘다."
     }
   },
   "recruit": {

@@ -4595,59 +4595,6 @@
       ]
     },
     {
-      "id": "sp-ha5",
-      "kind": "common",
-      "tier": "low",
-      "region": "any",
-      "bg": "event-road",
-      "req": [
-        "hero:Halfling"
-      ],
-      "title": "두 번째 끼니의 자리",
-      "text": "여행 일행은 아침 식사를 마쳤다며 조리 도구를 접는다. 하플링 주인공이 챙긴 작은 빵을 보자 몇 사람이 남은 몫을 서로 살핀다.",
-      "choices": [
-        {
-          "label": "작은 빵을 잘라 길을 나서기 전에 나눈다.",
-          "align": "G",
-          "ok": {
-            "text": "긴 식사는 아니어도 몇 사람의 허기가 덜해졌다.",
-            "fx": {
-              "xp": 15,
-              "flag": "ha5-bread-shared-done",
-              "bondAlign": {
-                "key": "sp-ha5-bread",
-                "A": 5
-              }
-            }
-          }
-        },
-        {
-          "label": "자기 간식은 따로 챙기고 출발 준비를 마친다.",
-          "ok": {
-            "text": "다른 사람의 일정에 끼니를 강요하지 않았다.",
-            "fx": {
-              "xp": 10,
-              "flag": "ha5-packed-snack-done"
-            }
-          }
-        },
-        {
-          "label": "공동으로 챙긴 빵을 자기 물건이라며 되판다.",
-          "align": "E",
-          "ok": {
-            "text": "빵값은 받았지만 함께 준비한 사람이 몫을 물었다.",
-            "fx": {
-              "gold": 15,
-              "rep": {
-                "human": -3
-              },
-              "flag": "ha5-resold-bread-done"
-            }
-          }
-        }
-      ]
-    },
-    {
       "id": "sp-ha8",
       "kind": "common",
       "tier": "mid",
@@ -15909,6 +15856,208 @@
       "noAfterLines": true
     },
     {
+      "id": "meet-nio",
+      "kind": "scenario",
+      "region": "empire",
+      "bg": "event-empire-town",
+      "weight": 3,
+      "title": "(임시) 니오 — 적힌 대로",
+      "text": "도시 대장간 골목에서 드워프 여인이 귀족 집사의 멱살을 잡고 있다. 룬스미스 니오라고 했다. 주문받은 룬 칼날을 넘겼는데 대금이 계약서의 절반만 왔다는 것이다. 집사는 경비를 부르겠다고 소리친다. 니오는 당신 쪽을 보지도 않고 말한다. “증인이 필요해. 아니면 비켜.”",
+      "req": [
+        "!met:nio"
+      ],
+      "choices": [
+        {
+          "label": "계약서를 읽고 증인이 되어 준다.",
+          "align": "L",
+          "ok": {
+            "text": "집사는 나머지 대금을 세어 내놓았다. 니오는 한 푼까지 확인한 뒤에야 고개를 끄덕였다. 다음 일에 같이 가겠다고 한다.",
+            "fx": {
+              "companion": {
+                "id": "nio",
+                "do": "join"
+              },
+              "bond": {
+                "id": "nio",
+                "n": 5,
+                "key": "meet-nio-witness",
+                "why": "계약서의 증인이 되어 주었다"
+              },
+              "flag": "meet-nio-done"
+            }
+          }
+        },
+        {
+          "label": "집사가 내지 않은 몫만큼 그의 짐을 털어 가게 둔다.",
+          "align": "E",
+          "ok": {
+            "text": "니오는 집사의 지갑과 반지까지 셈에 넣었다. “이자야.” 그녀는 당신의 모험단이 마음에 든다고 했다.",
+            "fx": {
+              "companion": {
+                "id": "nio",
+                "do": "join"
+              },
+              "bond": {
+                "id": "nio",
+                "n": 8,
+                "key": "meet-nio-collect",
+                "why": "빚을 거둬 가게 두었다"
+              },
+              "rep": {
+                "human": -2
+              },
+              "flag": "meet-nio-done"
+            }
+          }
+        },
+        {
+          "label": "남의 계약에는 끼지 않는다.",
+          "ok": {
+            "text": "골목을 빠져나왔다. 뒤에서 경비의 호루라기 소리가 들렸다.",
+            "fx": {
+              "flag": "meet-nio-passed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "meet-berin",
+      "kind": "scenario",
+      "region": "empire",
+      "bg": "event-market",
+      "weight": 3,
+      "title": "(임시) 베린 — 시험 사격",
+      "text": "장터 끝 공터에 기묘한 연발총이 받침대에 묶여 있다. 기술자 베린이 구경꾼에게 은화를 흔든다. “방아쇠만 당겨 주면 이 돈을 줘요. 터지면… 뭐, 그건 설계가 틀린 거고.” 아무도 나서지 않자 그녀가 당신을 본다.",
+      "req": [
+        "!met:berin"
+      ],
+      "choices": [
+        {
+          "label": "받침대와 화약 양을 먼저 같이 점검하고 쏜다.",
+          "align": "L",
+          "ok": {
+            "text": "총은 여섯 발을 내리 뱉었다. 베린은 당신의 꼼꼼함이 쓸모 있다며 다음 의뢰에 따라나서겠다고 했다.",
+            "fx": {
+              "companion": {
+                "id": "berin",
+                "do": "join"
+              },
+              "bond": {
+                "id": "berin",
+                "n": 5,
+                "key": "meet-berin-check",
+                "why": "시험 사격을 꼼꼼히 도왔다"
+              },
+              "flag": "meet-berin-done"
+            }
+          }
+        },
+        {
+          "label": "구경꾼 하나에게 돈을 쥐여 주고 대신 쏘게 한다.",
+          "align": "E",
+          "ok": {
+            "text": "총신이 터지며 그 사람의 소매가 그을렸다. 베린은 기록을 적으며 웃었다. “좋은 자료네요. 당신, 일 잘하겠어.”",
+            "fx": {
+              "companion": {
+                "id": "berin",
+                "do": "join"
+              },
+              "bond": {
+                "id": "berin",
+                "n": 8,
+                "key": "meet-berin-proxy",
+                "why": "남을 시험대에 세웠다"
+              },
+              "rep": {
+                "human": -2
+              },
+              "flag": "meet-berin-done"
+            }
+          }
+        },
+        {
+          "label": "위험한 장난에는 끼지 않는다.",
+          "ok": {
+            "text": "공터를 떠났다. 잠시 뒤 등 뒤에서 둔한 폭음이 울렸다.",
+            "fx": {
+              "flag": "meet-berin-passed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "offer-nio",
+      "kind": "scenario",
+      "region": "any",
+      "chain": true,
+      "bg": "event-road",
+      "title": "(임시) 니오의 다음 길",
+      "text": "니오가 짐을 정리하다 모험단을 바라본다. 이번 일만이 아니라 앞으로도 함께할지 묻는다.",
+      "choices": [
+        {
+          "label": "니오에게 정식으로 함께하자고 한다",
+          "ok": {
+            "text": "손이 맞잡혔다.",
+            "fx": {
+              "companion": {
+                "id": "nio",
+                "do": "accept"
+              }
+            }
+          }
+        },
+        {
+          "label": "각자의 길을 존중한다",
+          "ok": {
+            "text": "니오는 자기 일로 돌아갔다.",
+            "fx": {
+              "companion": {
+                "id": "nio",
+                "do": "part"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "offer-berin",
+      "kind": "scenario",
+      "region": "any",
+      "chain": true,
+      "bg": "event-road",
+      "title": "(임시) 베린의 다음 길",
+      "text": "베린이 짐을 정리하다 모험단을 바라본다. 이번 일만이 아니라 앞으로도 함께할지 묻는다.",
+      "choices": [
+        {
+          "label": "베린에게 정식으로 함께하자고 한다",
+          "ok": {
+            "text": "손이 맞잡혔다.",
+            "fx": {
+              "companion": {
+                "id": "berin",
+                "do": "accept"
+              }
+            }
+          }
+        },
+        {
+          "label": "각자의 길을 존중한다",
+          "ok": {
+            "text": "베린은 자기 일로 돌아갔다.",
+            "fx": {
+              "companion": {
+                "id": "berin",
+                "do": "part"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "rom-lover-leon",
       "kind": "scenario",
       "region": "any",
@@ -16490,6 +16639,174 @@
             "fx": {
               "flag": [
                 "rom-spouse-marten-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-lover-nio",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "니오 — 불가의 고백",
+      "text": "야영지의 불이 잦아들 무렵, 니오가 당신 곁에 남는다. 한참을 말없이 불씨만 뒤적이다가, 이제는 동료 이상의 무언가로 당신 곁에 있고 싶다고 털어놓는다. 대답을 재촉하지는 않는다.",
+      "req": [
+        "joined:nio",
+        "bond:nio>=70",
+        "romance:nio",
+        "!flag:has-partner",
+        "!flag:rom-lover-nio-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "니오의 손을 잡는다.",
+          "ok": {
+            "text": "두 사람은 연인이 된다",
+            "fx": {
+              "flag": [
+                "lover-nio",
+                "has-partner",
+                "rom-lover-nio-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금처럼 믿을 수 있는 동료로 남자고 말한다.",
+          "ok": {
+            "text": "마음은 받아 두되 선을 긋는다",
+            "fx": {
+              "flag": [
+                "rom-lover-nio-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-spouse-nio",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "니오 — 함께 늙어 갈 약속",
+      "text": "니오는 오래 품어 온 것을 꺼내 보인다. 이 길이 어디서 끝나든 그 끝까지 당신의 반려로 함께하고 싶다고, 신들과 동료들 앞에서 맹세하자고 청한다.",
+      "req": [
+        "joined:nio",
+        "flag:lover-nio",
+        "bond:nio>=90",
+        "!flag:rom-spouse-nio-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "맹세를 받아들인다.",
+          "ok": {
+            "text": "두 사람은 부부가 된다",
+            "fx": {
+              "flag": [
+                "spouse-nio",
+                "rom-spouse-nio-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금의 관계로 충분하다고 답한다.",
+          "ok": {
+            "text": "연인으로 남는다",
+            "fx": {
+              "flag": [
+                "rom-spouse-nio-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-lover-berin",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "베린 — 불가의 고백",
+      "text": "야영지의 불이 잦아들 무렵, 베린이 당신 곁에 남는다. 한참을 말없이 불씨만 뒤적이다가, 이제는 동료 이상의 무언가로 당신 곁에 있고 싶다고 털어놓는다. 대답을 재촉하지는 않는다.",
+      "req": [
+        "joined:berin",
+        "bond:berin>=70",
+        "romance:berin",
+        "!flag:has-partner",
+        "!flag:rom-lover-berin-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "베린의 손을 잡는다.",
+          "ok": {
+            "text": "두 사람은 연인이 된다",
+            "fx": {
+              "flag": [
+                "lover-berin",
+                "has-partner",
+                "rom-lover-berin-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금처럼 믿을 수 있는 동료로 남자고 말한다.",
+          "ok": {
+            "text": "마음은 받아 두되 선을 긋는다",
+            "fx": {
+              "flag": [
+                "rom-lover-berin-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-spouse-berin",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "베린 — 함께 늙어 갈 약속",
+      "text": "베린은 오래 품어 온 것을 꺼내 보인다. 이 길이 어디서 끝나든 그 끝까지 당신의 반려로 함께하고 싶다고, 신들과 동료들 앞에서 맹세하자고 청한다.",
+      "req": [
+        "joined:berin",
+        "flag:lover-berin",
+        "bond:berin>=90",
+        "!flag:rom-spouse-berin-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "맹세를 받아들인다.",
+          "ok": {
+            "text": "두 사람은 부부가 된다",
+            "fx": {
+              "flag": [
+                "spouse-berin",
+                "rom-spouse-berin-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금의 관계로 충분하다고 답한다.",
+          "ok": {
+            "text": "연인으로 남는다",
+            "fx": {
+              "flag": [
+                "rom-spouse-berin-asked"
               ]
             }
           }

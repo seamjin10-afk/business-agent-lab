@@ -3493,6 +3493,86 @@
     "「배보다 먼저 온 약탈자」(e18)",
     "「초소의 암구호」(mr-marten)"
    ]
+  },
+  "니오": {
+   "id": "nio",
+   "species": "Dwarf",
+   "region": "제국",
+   "about": "(임시) 제국 도시에 머무는 드워프 룬스미스. 맹세와 계약은 끝까지 지키지만, 계약서 밖의 사람에게는 자비가 없다. “적힌 대로 받는다. 그 이상도, 그 이하도 아니야.”",
+   "met_in": [
+    "「(임시) 니오 — 적힌 대로」(meet-nio)"
+   ],
+   "travels_in": [
+    "「(임시) 니오 — 적힌 대로」(meet-nio)"
+   ],
+   "formal_join": "offer-nio: 호감 35 이상(엘프 주인공 25, 엘프 단원 30)이고 그 지역 종족 평판을 깎은 본편 선택이 1번 이하(2·3)일 때",
+   "arc": [
+    {
+     "id": "offer-nio",
+     "title": "(임시) 니오의 다음 길",
+     "kind": "scenario",
+     "region": "어디서나",
+     "order": null,
+     "bundle": false,
+     "advanceOnLoss": false,
+     "chain": true,
+     "urgent": false,
+     "req": null,
+     "next": [],
+     "reads_records_from": [],
+     "records_read_by": [],
+     "variants_by": [],
+     "addenda_by": [],
+     "companions": [
+      "니오 정식 합류",
+      "니오 결별"
+     ],
+     "bond_changes": {}
+    }
+   ],
+   "bond_changed_by": [
+    "「(임시) 니오 — 적힌 대로」(meet-nio)"
+   ]
+  },
+  "베린": {
+   "id": "berin",
+   "species": "Human",
+   "region": "제국",
+   "about": "(임시) 제국의 떠돌이 기술자. 결과와 대금만 따지고, 시험대에 누가 서든 개의치 않는다. “터지면 설계가 틀린 거고, 안 터지면 값을 올리는 거지.”",
+   "met_in": [
+    "「(임시) 베린 — 시험 사격」(meet-berin)"
+   ],
+   "travels_in": [
+    "「(임시) 베린 — 시험 사격」(meet-berin)"
+   ],
+   "formal_join": "offer-berin: 호감 35 이상(엘프 주인공 25, 엘프 단원 30)이고 그 지역 종족 평판을 깎은 본편 선택이 1번 이하(2·3)일 때",
+   "arc": [
+    {
+     "id": "offer-berin",
+     "title": "(임시) 베린의 다음 길",
+     "kind": "scenario",
+     "region": "어디서나",
+     "order": null,
+     "bundle": false,
+     "advanceOnLoss": false,
+     "chain": true,
+     "urgent": false,
+     "req": null,
+     "next": [],
+     "reads_records_from": [],
+     "records_read_by": [],
+     "variants_by": [],
+     "addenda_by": [],
+     "companions": [
+      "베린 정식 합류",
+      "베린 결별"
+     ],
+     "bond_changes": {}
+    }
+   ],
+   "bond_changed_by": [
+    "「(임시) 베린 — 시험 사격」(meet-berin)"
+   ]
   }
  },
  "chains": [
@@ -4961,6 +5041,112 @@
    "next": [],
    "reads_records_from": [
     "「마르텐 — 불가의 고백」(rom-lover-marten)"
+   ],
+   "records_read_by": [],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-lover-nio",
+   "title": "니오 — 불가의 고백",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:nio",
+    "bond:nio>=70",
+    "romance:nio",
+    "!flag:has-partner",
+    "!flag:rom-lover-nio-asked"
+   ],
+   "next": [],
+   "reads_records_from": [],
+   "records_read_by": [
+    "「니오 — 함께 늙어 갈 약속」(rom-spouse-nio)"
+   ],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-spouse-nio",
+   "title": "니오 — 함께 늙어 갈 약속",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:nio",
+    "flag:lover-nio",
+    "bond:nio>=90",
+    "!flag:rom-spouse-nio-asked"
+   ],
+   "next": [],
+   "reads_records_from": [
+    "「니오 — 불가의 고백」(rom-lover-nio)"
+   ],
+   "records_read_by": [],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-lover-berin",
+   "title": "베린 — 불가의 고백",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:berin",
+    "bond:berin>=70",
+    "romance:berin",
+    "!flag:has-partner",
+    "!flag:rom-lover-berin-asked"
+   ],
+   "next": [],
+   "reads_records_from": [],
+   "records_read_by": [
+    "「베린 — 함께 늙어 갈 약속」(rom-spouse-berin)"
+   ],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-spouse-berin",
+   "title": "베린 — 함께 늙어 갈 약속",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:berin",
+    "flag:lover-berin",
+    "bond:berin>=90",
+    "!flag:rom-spouse-berin-asked"
+   ],
+   "next": [],
+   "reads_records_from": [
+    "「베린 — 불가의 고백」(rom-lover-berin)"
    ],
    "records_read_by": [],
    "variants_by": [],

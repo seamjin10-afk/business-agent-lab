@@ -104,6 +104,7 @@ def apply(events):
     drop_rep(ok("sp-he11", 1))
     ok("relic-anvil-3", 0)["anvilRunes"] = 2   # the user's answer (option 2): two instant engravings; three runes per item at most ("4개 이상 금지")
     gone |= {"sp-we2", "sp-he8", "relic-anvil-3b", "sp-we3", "sp-we11", "k23"}
+    gone |= {"sp-ha5"}   # user 2026-12-12: sp-we5 and sp-ha5 had the same shape (share / keep / sell the common goods) — sp-we5 stays
     # Karaz main without k23: k24 becomes the 23rd step, and what waited on step 23/24 waits on 22/23
     if "k23" in by:
         by["k24"]["order"] = 23

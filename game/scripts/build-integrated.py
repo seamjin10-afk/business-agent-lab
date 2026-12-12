@@ -538,6 +538,8 @@ def main():
     apply_eight_peaks(data["events"])
     from align_rules import apply as apply_align_rules   # alignment of the choices that had none (2026-12-12)
     apply_align_rules(data["events"])
+    from new_companions import apply as apply_new_companions   # Nio and Berin, stand-in meetings (2026-12-12)
+    apply_new_companions(data["events"])
     from romance import apply as apply_romance           # lover / spouse scenes (2026-12-12), last
     apply_romance(data["events"])
     EVP.write_text(normalize(json.dumps(data, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
