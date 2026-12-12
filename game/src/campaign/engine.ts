@@ -286,6 +286,10 @@ export const totalStat = (s: any, key: string) => E.statBreakdown(s, key).total;
 /** A character's gender (user 2026-12-10: the player chooses; NPCs have their own) — kept in the profile; older saves: male. */
 export type Gender = "male" | "female";
 export const genderOf = (s: any): Gender => s?.profile?.gender === "female" ? "female" : "male";
+/** A partner's death frees the heart for someone new; the stage they reached stays in the record (flags). */
+function widow(run: Run, id: string) { if (romanceOf(run, id)) { delete run.flags["has-partner"]; run.flags[`widowed-${id}`] = 1; } }
+/** Where the hero stands with a companion (user 2026-12-12: two stages — lover at bond 70, spouse at 90, each by choice). */
+export const romanceOf = (run: Run, id: string): "spouse" | "lover" | null => run.flags[`spouse-${id}`] ? "spouse" : run.flags[`lover-${id}`] ? "lover" : null;
 export function randomCharacter(opts: { species?: string; careerId?: string; name?: string; gender?: Gender } = {}, taken: string[] = []) {
   const s = E.randomCharacter(R, opts);
   const gender: Gender = opts.gender ?? (Math.random() < 0.5 ? "female" : "male");
@@ -522,6 +526,7 @@ export function test(run: Run, req: Req | undefined): boolean {
       case "with": ok = run.members.some(m => m.companion === sub); break;               // travelling with us now
       case "joined": ok = run.members.some(m => m.companion === sub && !m.temp); break;    // formal companion, in the company now
       case "met": ok = !!run.companions?.[sub]; break;
+      case "romance": ok = !!CDEF[sub]?.gender && !!hero(run) && genderOf(hero(run)!.state) !== CDEF[sub].gender; break;   // user 2026-12-12: romance only between a man and a woman
       case "recruit": ok = canRecruit(run, sub); break;
       case "canbecome": ok = !!careerCandidate(run, sub); break;                           // someone can take up this career
       case "dragontamer": ok = !!dragonTamer(run); break;
@@ -700,7 +705,9 @@ function moveEvent(run: Run): EventDef {
  *  the Angrund envoy's call is accepted). Story moves (fx.move) are not held back. */
 export function regionLock(run: Run, to: string): string {
   const l = (config as any).travel.locks?.[to];
-  return l && !run.flags[l.flag] ? l.why : "";
+  if (!l || run.flags[l.flag]) return "";
+  for (const [race, n] of Object.entries<number>(l.orRep || {})) if ((run.rep[race as Race] ?? 0) >= n) return "";   // or enough standing with that people (user 2026-12-12: Karaz at dwarf 10)
+  return l.why;
 }
 /** Why the company cannot set off now ("" when it can): a story choice, a fight or a same-night chain is waiting. */
 export function travelBlock(run: Run): string {
@@ -1139,7 +1146,7 @@ function shiftAlign(run: Run, a: Align, stance?: ChoiceDef["stance"], eventId = 
     if (!delta) continue;
     if (stance && m.companion) chips.push(...bondChange(run, m.companion, delta, "public-choice-" + eventId, stance === "patron" ? "귀족의 전표를 봉함" : "엘프와 드워프의 권리 분쟁"));
     // a quest companion's bond follows the choice's alignment too (user 2026-12-12), once per event
-    if (m.companion && dot) chips.push(...bondChange(run, m.companion, (dot > 0 ? dot * (A.bondGain ?? 1) : dot * (A.bondLoss ?? 1)) * (CDEF[m.companion]?.alignScale ?? 1), "align-" + eventId + "-" + run.turn, dot > 0 ? "성향이 맞는 선택" : "성향에 어긋난 선택", true));
+    if (m.companion && dot) chips.push(...bondChange(run, m.companion, (dot > 0 ? dot * (A.bondGain ?? 1) : dot * (A.bondLoss ?? 1)) * (CDEF[m.companion]?.alignScale ?? 1) * (grudgePair(run, m.companion) ? (COMP as any).bond.grudgeAlignScale ?? 1 : 1), "align-" + eventId + "-" + run.turn, dot > 0 ? "성향이 맞는 선택" : "성향에 어긋난 선택", true));
     m.trust = clamp(m.trust + delta, 0, A.trustMax);
     if (!m.companion) chips.push(`${nameOf(m)} 신뢰 ${delta > 0 ? "▲" : "▼"}`);   // a quest companion shows their bond instead
     if (m.trust <= A.leaveAt) {
@@ -1746,7 +1753,7 @@ export function finishFight(run: Run, r: FightResult): Outcome {
       run.members = run.members.filter(x => x !== m);
       run.fallen.push({ name: nameOf(m), turn: run.turn, cause: f.label, ...(m.hero ? { hero: true } : {}) });
       if (m.hero) run.heroState = m.state;
-      if (m.companion) companionState(run, m.companion).stage = "dead";   // their remaining story closes
+      if (m.companion) { companionState(run, m.companion).stage = "dead"; widow(run, m.companion); }   // their remaining story closes
       chips.push(`${nameOf(m)} 사망`);
       log(run, `${nameOf(m)}이(가) ${f.label}에서 쓰러졌다.`, "death");
       if (m.hero) { finish(run, endingById("death")); return { text: "", chips }; }
@@ -2433,7 +2440,15 @@ export function bondWord(n: number): string {
 
 function companionState(run: Run, id: string): CompanionState {
   const all = (run.companions ||= {});
-  return all[id] ||= { stage: "met", bond: (COMP as any).bond.start, keys: [] };
+  return all[id] ||= { stage: "met", bond: grudgePair(run, id) ? (COMP as any).bond.startGrudge ?? 0 : (COMP as any).bond.start, keys: [] };
+}
+
+/** An elf hero with a dwarf companion, or a dwarf hero with an elf companion: the old grudge (user 2026-12-12) — the bond
+ *  starts lower and alignment gains are scaled up so that the same share of fitting choices still reaches 100. */
+function grudgePair(run: Run, id: string): boolean {
+  const h = run.members.find(m => m.hero)?.state.species ?? run.heroState?.species ?? "", c = CDEF[id]?.species ?? "";
+  const elf = (sp: string) => sp === "High Elf" || sp === "Wood Elf";
+  return (elf(h) && c === "Dwarf") || (h === "Dwarf" && elf(c));
 }
 
 function companionCharacter(id: string): any {
@@ -2464,7 +2479,7 @@ function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "
   if (step === "meet") return [`${d.name}을(를) 만났다`];
   if (step === "die") {   // a companion gives their life in the story (Eight Peaks: Garm stays behind, GPT 2026-12-12)
     if (inParty) { c.state = inParty.state; run.members = run.members.filter(m => m !== inParty); arrangeParty(run); }
-    c.stage = "dead";
+    c.stage = "dead"; widow(run, id);
     run.fallen.push({ name: d.name, turn: run.turn, cause: "스스로 남아 길을 열었다" });
     log(run, `${d.name}이(가) 돌아오지 못했다.`, "death");
     return [`${d.name} · 돌아오지 못했다`];
@@ -2537,7 +2552,10 @@ function joinOffers(run: Run) {
  *  run to companions.json bond.perfect (user 2026-12-10: reaching 100 takes nearly every choice their way). */
 const BOND_SCALE: Record<string, number> = (() => {
   const gains: Record<string, number> = {}, of = (fx: any): any[] => !fx ? [] : [...[fx.bond ?? []].flat(), ...of(fx.fight?.win?.fx), ...of(fx.fight?.lose?.fx)];
+  const B0 = (COMP as any).bond, skip = (B0.sceneExclude ?? []).map((x: string) => new RegExp(x));
   for (const e of EVENTS as any[]) {
+    if (skip.some((x: RegExp) => x.test(e.id))) continue;   // situational scenes are not on every run's path
+    if ([e.req ?? []].flat().some((r: any) => typeof r === "string" && /^bond:\w+>=(\d+)$/.test(r) && Number(r.split(">=")[1]) >= (B0.perfect ?? 100))) continue;   // opens only past the scene target
     const best: Record<string, number> = {};
     for (const c of e.choices ?? []) for (const o of [c.ok, c.fail]) for (const b of of(o?.fx)) best[b.id] = Math.max(best[b.id] ?? 0, b.n ?? 0);
     for (const [id, n] of Object.entries(best)) gains[id] = (gains[id] ?? 0) + n;

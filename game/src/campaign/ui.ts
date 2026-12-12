@@ -612,7 +612,7 @@ function endeavourLabel(m: G.Member) {
 /** One member in the party column: portrait, career and stats, the endeavour now, and the buttons to pick it. */
 function memberSlot(m: G.Member) {
   const s = m.state, run = ui.run!, job = run.runeJobs?.find(j => j.smith === m.id);
-  const sub = m.companion ? (m.support ? "임시 동행 · 뒤에서 지원" : m.temp ? "임시 동행" : `정식 동료 · ${G.bondWord(run.companions?.[m.companion]?.bond ?? 0)}`) : m.hero ? "주인공" : "단원";
+  const sub = m.companion ? (m.support ? "임시 동행 · 뒤에서 지원" : m.temp ? "임시 동행" : `정식 동료 · ${G.bondWord(run.companions?.[m.companion]?.bond ?? 0)}${({ spouse: " · 배우자", lover: " · 연인" } as any)[G.romanceOf(run, m.companion) ?? ""] ?? ""}`) : m.hero ? "주인공" : "단원";
   const stats = E.STATS.map((k: string) => `<span class="st"><i>${STAT_SHORT[k] ?? k}</i><b>${G.totalStat(s, k)}</b></span>`).join("");
   const btns = E.STATS.map((k: string) => `<button class="eb ${m.endeavour === k ? "on" : ""}" data-act="endv-${m.id}-${k}" title="${G.statName(k)} 단련 (지금 ${G.baseStat(s, k)})">${STAT_SHORT[k] ?? k}</button>`).join("");
   const careers = G.careerOptions(m);

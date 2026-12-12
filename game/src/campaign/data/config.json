@@ -150,7 +150,7 @@
     "turns": 3,
     "locks": {
       "_note": "user 2026-12-10: Karaz Ankor is closed until the company accepts the Angrund envoy's call (angrund-envoy, Empire); then the map opens the road. A run that starts there is already there.",
-      "karaz": { "flag": "angrund-enlisted", "why": "안그룬드 사절의 권유를 받아야 카라즈 앙코르로 가는 통행이 열립니다.", "opened": "카라즈 앙코르 통행 열림 · 지도에서 떠날 수 있다" }
+      "karaz": { "flag": "angrund-enlisted", "orRep": { "dwarf": 10 }, "why": "안그룬드 사절의 권유를 받거나 드워프 평판이 10 이상이어야 카라즈 앙코르로 가는 통행이 열립니다.", "opened": "카라즈 앙코르 통행 열림 · 지도에서 떠날 수 있다" }
     }
   },
   "endeavour": {

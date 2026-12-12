@@ -10,7 +10,7 @@ import OMENS from "../src/campaign/data/doom-omens.json";
 import { applyTextEditsById } from "../src/campaign/textEdits";
 import { DIALOGUE_TABLES } from "../src/campaign/partyDialogue";
 import { REPLY_TABLES } from "../src/campaign/storyReplies";
-import { checkLabel } from "../src/campaign/engine";
+import { checkLabel, careerTitle, alignLabel } from "../src/campaign/engine";
 
 type Row = { k: string; c: string; sec: string; f: string; s: string; note?: string };
 type Card = { c: string; g: string; t: string; sub: string; when?: string[]; choices?: { check?: string; req?: string[]; fx: string[]; fail?: string[]; win?: string[]; lose?: string[] }[]; next?: string[]; order: number };
@@ -186,5 +186,13 @@ const applied = Object.fromEntries(Object.entries<string>(TE.edits || {}).filter
 const gpt: Record<string, string> = Object.fromEntries((TE.gptKeys || []).filter((k: string) => k in applied).map((k: string) => [k, applied[k]]));
 const mine: string[] = (TE.userKeys || Object.keys(applied)).filter((k: string) => k in applied);
 const gptCandidates: string[] = [];
-writeFileSync(process.argv[2], JSON.stringify({ cards: Object.values(cards).sort((x, y) => x.order - y.order), rows, applied, appliedAt: TE.appliedAt ?? Date.now(), gpt, gptCandidates, mine }));
+// companion sheet for the editor's "동료 정보" tab (user 2026-12-12: careers and alignments, to plan new companions)
+const CB = (COMP as any).bond;
+const companions = Object.entries<any>((COMP as any).companions).map(([id, d]) => ({
+  id, name: d.name, gender: d.gender === "female" ? "여" : "남", species: SPECIES[d.species] ?? d.species, career: careerTitle(String(d.careerId)),
+  align: alignLabel({ law: d.align?.law ?? 0, good: d.align?.good ?? 0 } as any, false), law: d.align?.law ?? 0, good: d.align?.good ?? 0,
+  grudge: d.species === "Dwarf" ? "엘프 주인공이면 호감 0에서 시작" : /Elf/.test(d.species) ? "드워프 주인공이면 호감 0에서 시작" : "",
+}));
+const bondRules = [`시작 호감 ${CB.start} (엘프·드워프 앙숙이면 ${CB.startGrudge})`, `개인 사건을 모두 동료 쪽으로 고르면 ${CB.perfect}`, `선택지의 약 85%를 동료 성향 쪽으로 고르면 100 (숨은 결말 조건)`, "로맨스: 이성만 · 호감 70 연인 · 90 부부 · 단계마다 받아들일지 고름 · 한 명만"];
+writeFileSync(process.argv[2], JSON.stringify({ companions, bondRules, cards: Object.values(cards).sort((x, y) => x.order - y.order), rows, applied, appliedAt: TE.appliedAt ?? Date.now(), gpt, gptCandidates, mine }));
 console.log(rows.length, "texts ·", Object.keys(cards).length, "cards · after-lines on events:", rows.filter(r => r.sec === "after" && !r.c.startsWith("orphan")).length, "· orphans:", Object.keys(cards).filter(c => c.startsWith("orphan")));

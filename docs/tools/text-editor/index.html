@@ -87,6 +87,8 @@ textarea{width:100%;resize:vertical;min-height:40px;font:16px/1.6 "Gowun Batang"
 .pager button:disabled{opacity:.4;cursor:default}
 .empty{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--soft)}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static}.tabs{flex-direction:row;flex-wrap:wrap}.tabs h3{flex-basis:100%}.tab{width:auto}.f{grid-template-columns:minmax(0,1fr)}.f label{padding-top:0}.meta,.note{grid-column:1}.ch .sub{margin-left:0}}
+.ct,.ag{border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 14px}.ct th,.ct td,.ag th,.ag td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.ct th,.ag th{background:var(--band);font-weight:600}.ag td{text-align:center;width:30%}.ag td.empty-cell{color:var(--soft);font-style:italic}.sec ul{margin:4px 0 0;padding-left:20px}
+@media (max-width:600px){.ct{font-size:12px}.ct th,.ct td{padding:4px}}
 </style>
 
 <div class="wrap">
@@ -125,9 +127,10 @@ const FILTERS = [
   ["모두", c => true], ["본편 · 제국", c => c.sub.startsWith("본편 · 제국")], ["본편 · 카라즈 앙코르", c => c.sub.startsWith("본편 · 카라즈")], ["본편 · 울쑤안", c => c.sub.startsWith("본편 · 울쑤안")],
   ["대형 퀘스트", c => c.sub.startsWith("대형")], ["이야기 · 동료", c => c.sub.startsWith("이야기")], ["일반 사건", c => /^(일반|보상|파멸|원한)/.test(c.sub)],
   ["동료 대화", c => c.g === "동료 대화"], ["결말", c => c.g === "결말"], ["파멸 예고", c => c.g === "파멸 예고"],
+  ["로맨스", c => c.c.startsWith("rom-")], ["동료 정보", c => false],
 ];
 const WHO = [["전체", "all"], ["내가 쓴 문장이 있는 사건", "mine"], ["GPT가 쓴 문장이 있는 사건 (그 줄만)", "gpt"], ["둘 다 손대지 않은 사건", "none"]];
-const st = { who: "all", cards: [], rows: [], byCard: new Map(), edits: {}, applied: {}, appliedAt: 0, saved: {}, gpt: {}, cand: new Set(), gptOnly: false, mine: new Set(), filter: "모두", q: "", only: false, after: false, page: 0, db: null, local: false };
+const st = { who: "all", companions: [], bondRules: [], cards: [], rows: [], byCard: new Map(), edits: {}, applied: {}, appliedAt: 0, saved: {}, gpt: {}, cand: new Set(), gptOnly: false, mine: new Set(), filter: "모두", q: "", only: false, after: false, page: 0, db: null, local: false };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return "t" + (h >>> 0).toString(36) + s.length.toString(36); };
@@ -169,7 +172,7 @@ function visible() {
   });
 }
 function renderTabs() {
-  $("tabs").innerHTML = FILTERS.map(([name, f], i) => `${i === 1 ? "<h3>본편</h3>" : i === 4 ? "<h3>그 밖의 사건</h3>" : i === 7 ? "<h3>사건 밖</h3>" : ""}<button class="tab" data-g="${esc(name)}" aria-pressed="${st.filter === name}">${esc(name.replace(/^본편 · /, ""))} <small>${st.cards.filter(f).length}</small></button>`).join("");
+  $("tabs").innerHTML = FILTERS.map(([name, f], i) => `${i === 1 ? "<h3>본편</h3>" : i === 4 ? "<h3>그 밖의 사건</h3>" : i === 7 ? "<h3>사건 밖</h3>" : i === 10 ? "<h3>동료</h3>" : ""}<button class="tab" data-g="${esc(name)}" aria-pressed="${st.filter === name}">${esc(name.replace(/^본편 · /, ""))} <small>${name === "동료 정보" ? st.companions.length : st.cards.filter(f).length}</small></button>`).join("");
 }
 function field(r) {
   if ((st.who === "gpt") && !(r.k in st.gpt)) return "";
@@ -199,7 +202,17 @@ function cardHtml(c) {
     ${after.length ? `<div class="after"><h4>사건 뒤 대사</h4>${after.map(field).join("")}</div>` : ""}
   </article>`;
 }
+function companionSheet() {
+  const C = st.companions, cell = (law, good) => C.filter(c => c.law === law && c.good === good);
+  const L = [[1, "질서"], [0, "중립"], [-1, "혼돈"]], Gd = [[1, "선"], [0, "중립"], [-1, "악"]];
+  const grid = `<table class="ag"><tr><th></th>${L.map(([, l]) => `<th>${l}</th>`).join("")}</tr>${Gd.map(([g, gl]) => `<tr><th>${gl}</th>${L.map(([l]) => { const xs = cell(l, g); return `<td class="${xs.length ? "" : "empty-cell"}">${xs.length ? xs.map(c => esc(c.name.split(" ")[0])).join("<br>") : "비어 있음"}</td>`; }).join("")}</tr>`).join("")}</table>`;
+  return `<article class="card"><div class="ch"><h2>동료 정보</h2><span class="sub">게임 데이터에서 바로 읽어 온 표입니다</span></div>
+    <div class="sec"><div style="overflow-x:auto"><table class="ct"><thead><tr><th>이름</th><th>성별</th><th>종족</th><th>직업</th><th>성향</th><th>비고</th></tr></thead><tbody>${C.map(c => `<tr><td>${esc(c.name)}</td><td>${c.gender}</td><td>${esc(c.species)}</td><td>${esc(c.career)}</td><td>${esc(c.align)}</td><td>${esc(c.grudge)}</td></tr>`).join("")}</tbody></table></div>
+    <h4>성향 칸</h4><p class="lead" style="margin:0 0 8px">가로는 질서·중립·혼돈, 세로는 선·중립·악입니다. 빈 칸이 새 동료를 넣을 자리입니다.</p>${grid}
+    <h4>호감도 규칙</h4><ul>${(st.bondRules || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></article>`;
+}
 function render() {
+  if (st.filter === "동료 정보") { $("cards").innerHTML = companionSheet(); $("pager").innerHTML = ""; renderTabs(); return; }
   const list = visible(), pages = Math.max(1, Math.ceil(list.length / PER));
   st.page = Math.min(st.page, pages - 1);
   const slice = list.slice(st.page * PER, st.page * PER + PER);
@@ -258,7 +271,7 @@ $("onlyAfter").addEventListener("change", e => { st.after = e.target.checked; st
 $("who").addEventListener("click", e => { const b = e.target.closest("[data-who]"); if (!b) return; st.who = b.dataset.who; st.page = 0; render(); });
 
 async function start() {
-  try { const d = await (await fetch("texts.json")).json(); st.cards = d.cards; st.rows = d.rows; st.applied = d.applied || {}; st.appliedAt = d.appliedAt || 0; st.gpt = d.gpt || {}; st.cand = new Set(d.gptCandidates || []); st.mine = new Set(d.mine || Object.keys(st.applied)); st.rowBy = new Map(d.rows.map(r => [r.k, r])); merge(); }
+  try { const d = await (await fetch("texts.json")).json(); st.cards = d.cards; st.companions = d.companions || []; st.bondRules = d.bondRules || []; st.rows = d.rows; st.applied = d.applied || {}; st.appliedAt = d.appliedAt || 0; st.gpt = d.gpt || {}; st.cand = new Set(d.gptCandidates || []); st.mine = new Set(d.mine || Object.keys(st.applied)); st.rowBy = new Map(d.rows.map(r => [r.k, r])); merge(); }
   catch { status("문장 목록을 불러오지 못했습니다. 페이지를 새로 열어 주세요.", true); return; }
   for (const r of st.rows) (st.byCard.get(r.c) ?? st.byCard.set(r.c, []).get(r.c)).push(r);
   try { const saved = JSON.parse(localStorage.getItem("owc-text-edits-v2") || "{}"); for (const [k, x] of Object.entries(saved)) if (rowOf(k) && x && typeof x.text === "string") st.saved[k] = x; merge(); } catch {}

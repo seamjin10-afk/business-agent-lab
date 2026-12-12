@@ -4596,6 +4596,377 @@
    "addenda_by": [],
    "companions": [],
    "bond_changes": {}
+  },
+  {
+   "id": "rom-lover-leon",
+   "title": "레온 — 불가의 고백",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:leon",
+    "bond:leon>=70",
+    "romance:leon",
+    "!flag:has-partner",
+    "!flag:rom-lover-leon-asked"
+   ],
+   "next": [],
+   "reads_records_from": [],
+   "records_read_by": [
+    "「레온 — 함께 늙어 갈 약속」(rom-spouse-leon)"
+   ],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-spouse-leon",
+   "title": "레온 — 함께 늙어 갈 약속",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:leon",
+    "flag:lover-leon",
+    "bond:leon>=90",
+    "!flag:rom-spouse-leon-asked"
+   ],
+   "next": [],
+   "reads_records_from": [
+    "「레온 — 불가의 고백」(rom-lover-leon)"
+   ],
+   "records_read_by": [],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-lover-isilen",
+   "title": "이실렌 — 불가의 고백",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:isilen",
+    "bond:isilen>=70",
+    "romance:isilen",
+    "!flag:has-partner",
+    "!flag:rom-lover-isilen-asked"
+   ],
+   "next": [],
+   "reads_records_from": [],
+   "records_read_by": [
+    "「이실렌 — 함께 늙어 갈 약속」(rom-spouse-isilen)"
+   ],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-spouse-isilen",
+   "title": "이실렌 — 함께 늙어 갈 약속",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:isilen",
+    "flag:lover-isilen",
+    "bond:isilen>=90",
+    "!flag:rom-spouse-isilen-asked"
+   ],
+   "next": [],
+   "reads_records_from": [
+    "「이실렌 — 불가의 고백」(rom-lover-isilen)"
+   ],
+   "records_read_by": [],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-lover-kaela",
+   "title": "카엘라 — 불가의 고백",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:kaela",
+    "bond:kaela>=70",
+    "romance:kaela",
+    "!flag:has-partner",
+    "!flag:rom-lover-kaela-asked"
+   ],
+   "next": [],
+   "reads_records_from": [],
+   "records_read_by": [
+    "「카엘라 — 함께 늙어 갈 약속」(rom-spouse-kaela)"
+   ],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-spouse-kaela",
+   "title": "카엘라 — 함께 늙어 갈 약속",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:kaela",
+    "flag:lover-kaela",
+    "bond:kaela>=90",
+    "!flag:rom-spouse-kaela-asked"
+   ],
+   "next": [],
+   "reads_records_from": [
+    "「카엘라 — 불가의 고백」(rom-lover-kaela)"
+   ],
+   "records_read_by": [],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-lover-dorin",
+   "title": "도린 — 불가의 고백",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:dorin",
+    "bond:dorin>=70",
+    "romance:dorin",
+    "!flag:has-partner",
+    "!flag:rom-lover-dorin-asked"
+   ],
+   "next": [],
+   "reads_records_from": [],
+   "records_read_by": [
+    "「도린 — 함께 늙어 갈 약속」(rom-spouse-dorin)"
+   ],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-spouse-dorin",
+   "title": "도린 — 함께 늙어 갈 약속",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:dorin",
+    "flag:lover-dorin",
+    "bond:dorin>=90",
+    "!flag:rom-spouse-dorin-asked"
+   ],
+   "next": [],
+   "reads_records_from": [
+    "「도린 — 불가의 고백」(rom-lover-dorin)"
+   ],
+   "records_read_by": [],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-lover-garm",
+   "title": "가름 — 불가의 고백",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:garm",
+    "bond:garm>=70",
+    "romance:garm",
+    "!flag:has-partner",
+    "!flag:rom-lover-garm-asked"
+   ],
+   "next": [],
+   "reads_records_from": [],
+   "records_read_by": [
+    "「가름 — 함께 늙어 갈 약속」(rom-spouse-garm)"
+   ],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-spouse-garm",
+   "title": "가름 — 함께 늙어 갈 약속",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:garm",
+    "flag:lover-garm",
+    "bond:garm>=90",
+    "!flag:rom-spouse-garm-asked"
+   ],
+   "next": [],
+   "reads_records_from": [
+    "「가름 — 불가의 고백」(rom-lover-garm)"
+   ],
+   "records_read_by": [],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-lover-elze",
+   "title": "엘제 — 불가의 고백",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:elze",
+    "bond:elze>=70",
+    "romance:elze",
+    "!flag:has-partner",
+    "!flag:rom-lover-elze-asked"
+   ],
+   "next": [],
+   "reads_records_from": [],
+   "records_read_by": [
+    "「엘제 — 함께 늙어 갈 약속」(rom-spouse-elze)"
+   ],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-spouse-elze",
+   "title": "엘제 — 함께 늙어 갈 약속",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:elze",
+    "flag:lover-elze",
+    "bond:elze>=90",
+    "!flag:rom-spouse-elze-asked"
+   ],
+   "next": [],
+   "reads_records_from": [
+    "「엘제 — 불가의 고백」(rom-lover-elze)"
+   ],
+   "records_read_by": [],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-lover-marten",
+   "title": "마르텐 — 불가의 고백",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:marten",
+    "bond:marten>=70",
+    "romance:marten",
+    "!flag:has-partner",
+    "!flag:rom-lover-marten-asked"
+   ],
+   "next": [],
+   "reads_records_from": [],
+   "records_read_by": [
+    "「마르텐 — 함께 늙어 갈 약속」(rom-spouse-marten)"
+   ],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "rom-spouse-marten",
+   "title": "마르텐 — 함께 늙어 갈 약속",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "joined:marten",
+    "flag:lover-marten",
+    "bond:marten>=90",
+    "!flag:rom-spouse-marten-asked"
+   ],
+   "next": [],
+   "reads_records_from": [
+    "「마르텐 — 불가의 고백」(rom-lover-marten)"
+   ],
+   "records_read_by": [],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
   }
  ],
  "party_talk": {

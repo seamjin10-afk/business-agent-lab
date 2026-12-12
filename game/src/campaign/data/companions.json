@@ -1,7 +1,9 @@
 {
   "_note": "퀘스트 동료. 자유 영입 없음: 사건의 fx.companion으로 만나고(meet) 임시 합류(join)·이탈(leave)하며, 정식 합류는 offer 사건에서만. bond(호감)는 0~100, 화면에는 말로만 표시. 수치는 임시값.",
   "bond": {
-    "start": 10, "refuseBelow": 5, "sceneScale": "raw",
+    "start": 10,
+    "refuseBelow": 5,
+    "sceneScale": "scaled",
     "offer": 60,
     "words": [
       [
@@ -21,8 +23,19 @@
         "깊은 신뢰"
       ]
     ],
-    "perfect": 103,
-    "_perfect": "user 2026-12-10: start 10 (romance will need 70); each companion's bond gains are scaled so that every bond scene chosen their way ends at about 103 (cap 100)"
+    "perfect": 70,
+    "_perfect": "user 2026-12-10: start 10 (romance will need 70); each companion's bond gains are scaled so that every bond scene chosen their way ends at about 103 (cap 100)",
+    "startGrudge": 0,
+    "grudgeAlignScale": 1.25,
+    "_design": "user 2026-12-12: personal scenes chosen their way take a companion from 10 to 70 (romance can start); the alignment of nearly every choice fills the rest — 85% of choices on their side reach 100 (their hidden ending). An elf hero with a dwarf companion, or the reverse, starts at 0 (startGrudge) with alignment gains x grudgeAlignScale.",
+    "sceneExclude": [
+      "^cl-",
+      "^cr-",
+      "^mr-",
+      "^ms-"
+    ],
+    "_sceneExclude": "2026-12-12: the 70 that personal scenes give is counted over the scenes every run passes (main-line scenes and personal acts 1-2). Situational scenes (amends at low bond, benched return, mutation reactions) and scenes that open only at bond >= perfect (act 3) are left out of the count; they still give their scaled bond.",
+    "_alignScale": "per companion alignScale: alignment choices alone add about +40 net when 85% of split choices go their way (measured 2026-12-12, scratchpad bondsim ALIGN_NET); with personal scenes at the same 85% (about +51) that reaches 100. At 70% it stays near 80."
   },
   "supportBonus": {
     "per": 5,
@@ -30,21 +43,23 @@
     "_note": "임시 동료가 정원(4명)을 넘으면 직접 싸우지 않고, 남은 한 명당 아군 근접술·사격술 +per (최대 max)"
   },
   "companions": {
-    "leon": { "alignScale": 0,
+    "leon": {
+      "alignScale": 1.57,
       "name": "레온",
       "species": "Human",
       "careerId": "72",
       "xp": 300,
       "align": {
-        "law": 0,
-        "good": 0
+        "law": -1,
+        "good": 1
       },
       "about": "단정한 인간 상인의 외투, 닳은 장부집과 염분 묻은 장화. 돈과 약속을 구분한다. “좋은 일도 계산은 하고 하자고.”",
       "region": "ulthuan",
       "level": 2,
       "gender": "male"
     },
-    "isilen": { "alignScale": 2.6,
+    "isilen": {
+      "alignScale": 0.69,
       "name": "이실렌",
       "species": "High Elf",
       "careerId": "64",
@@ -58,7 +73,8 @@
       "level": 2,
       "gender": "female"
     },
-    "kaela": { "alignScale": 4.8,
+    "kaela": {
+      "alignScale": 1.31,
       "name": "카엘라",
       "species": "High Elf",
       "careerId": "elf-dragon-prince",
@@ -98,7 +114,8 @@
       ],
       "gender": "female"
     },
-    "dorin": { "alignScale": 2.6,
+    "dorin": {
+      "alignScale": 0.63,
       "name": "도린 구리못",
       "species": "Dwarf",
       "careerId": "58",
@@ -111,7 +128,8 @@
       "region": "karaz",
       "gender": "female"
     },
-    "garm": { "alignScale": 5.6,
+    "garm": {
+      "alignScale": 1.5,
       "name": "가름 잿수염",
       "species": "Dwarf",
       "careerId": "94",
@@ -124,7 +142,8 @@
       "region": "karaz",
       "gender": "male"
     },
-    "elze": { "alignScale": 2.6,
+    "elze": {
+      "alignScale": 0.64,
       "name": "엘제 브란트",
       "species": "Human",
       "careerId": "71",
@@ -138,7 +157,8 @@
       "about": "잉크 묻은 손끝, 검소한 시민 복장과 접어 넣은 진정서. 옳은 판결이 좋은 결과를 보장하지 않는다는 것을 배운다. “당신이 말할 수 있게 만드는 것이 먼저예요.”",
       "gender": "female"
     },
-    "marten": { "alignScale": 5.6,
+    "marten": {
+      "alignScale": 1.38,
       "name": "마르텐 볼프",
       "species": "Human",
       "careerId": "96",

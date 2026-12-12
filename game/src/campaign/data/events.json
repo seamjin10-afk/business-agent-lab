@@ -15700,6 +15700,7 @@
             "fx": {
               "fight": {
                 "enemies": [
+                  "plaguebearer",
                   "plaguebearer"
                 ],
                 "label": "취수로의 악마 잔재",
@@ -15906,6 +15907,594 @@
         }
       ],
       "noAfterLines": true
+    },
+    {
+      "id": "rom-lover-leon",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "레온 — 불가의 고백",
+      "text": "야영지의 불이 잦아들 무렵, 레온이 당신 곁에 남는다. 한참을 말없이 불씨만 뒤적이다가, 이제는 동료 이상의 무언가로 당신 곁에 있고 싶다고 털어놓는다. 대답을 재촉하지는 않는다.",
+      "req": [
+        "joined:leon",
+        "bond:leon>=70",
+        "romance:leon",
+        "!flag:has-partner",
+        "!flag:rom-lover-leon-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "레온의 손을 잡는다.",
+          "ok": {
+            "text": "두 사람은 연인이 된다",
+            "fx": {
+              "flag": [
+                "lover-leon",
+                "has-partner",
+                "rom-lover-leon-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금처럼 믿을 수 있는 동료로 남자고 말한다.",
+          "ok": {
+            "text": "마음은 받아 두되 선을 긋는다",
+            "fx": {
+              "flag": [
+                "rom-lover-leon-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-spouse-leon",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "레온 — 함께 늙어 갈 약속",
+      "text": "레온은 오래 품어 온 것을 꺼내 보인다. 이 길이 어디서 끝나든 그 끝까지 당신의 반려로 함께하고 싶다고, 신들과 동료들 앞에서 맹세하자고 청한다.",
+      "req": [
+        "joined:leon",
+        "flag:lover-leon",
+        "bond:leon>=90",
+        "!flag:rom-spouse-leon-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "맹세를 받아들인다.",
+          "ok": {
+            "text": "두 사람은 부부가 된다",
+            "fx": {
+              "flag": [
+                "spouse-leon",
+                "rom-spouse-leon-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금의 관계로 충분하다고 답한다.",
+          "ok": {
+            "text": "연인으로 남는다",
+            "fx": {
+              "flag": [
+                "rom-spouse-leon-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-lover-isilen",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "이실렌 — 불가의 고백",
+      "text": "야영지의 불이 잦아들 무렵, 이실렌이 당신 곁에 남는다. 한참을 말없이 불씨만 뒤적이다가, 이제는 동료 이상의 무언가로 당신 곁에 있고 싶다고 털어놓는다. 대답을 재촉하지는 않는다.",
+      "req": [
+        "joined:isilen",
+        "bond:isilen>=70",
+        "romance:isilen",
+        "!flag:has-partner",
+        "!flag:rom-lover-isilen-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "이실렌의 손을 잡는다.",
+          "ok": {
+            "text": "두 사람은 연인이 된다",
+            "fx": {
+              "flag": [
+                "lover-isilen",
+                "has-partner",
+                "rom-lover-isilen-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금처럼 믿을 수 있는 동료로 남자고 말한다.",
+          "ok": {
+            "text": "마음은 받아 두되 선을 긋는다",
+            "fx": {
+              "flag": [
+                "rom-lover-isilen-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-spouse-isilen",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "이실렌 — 함께 늙어 갈 약속",
+      "text": "이실렌은 오래 품어 온 것을 꺼내 보인다. 이 길이 어디서 끝나든 그 끝까지 당신의 반려로 함께하고 싶다고, 신들과 동료들 앞에서 맹세하자고 청한다.",
+      "req": [
+        "joined:isilen",
+        "flag:lover-isilen",
+        "bond:isilen>=90",
+        "!flag:rom-spouse-isilen-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "맹세를 받아들인다.",
+          "ok": {
+            "text": "두 사람은 부부가 된다",
+            "fx": {
+              "flag": [
+                "spouse-isilen",
+                "rom-spouse-isilen-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금의 관계로 충분하다고 답한다.",
+          "ok": {
+            "text": "연인으로 남는다",
+            "fx": {
+              "flag": [
+                "rom-spouse-isilen-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-lover-kaela",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "카엘라 — 불가의 고백",
+      "text": "야영지의 불이 잦아들 무렵, 카엘라가 당신 곁에 남는다. 한참을 말없이 불씨만 뒤적이다가, 이제는 동료 이상의 무언가로 당신 곁에 있고 싶다고 털어놓는다. 대답을 재촉하지는 않는다.",
+      "req": [
+        "joined:kaela",
+        "bond:kaela>=70",
+        "romance:kaela",
+        "!flag:has-partner",
+        "!flag:rom-lover-kaela-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "카엘라의 손을 잡는다.",
+          "ok": {
+            "text": "두 사람은 연인이 된다",
+            "fx": {
+              "flag": [
+                "lover-kaela",
+                "has-partner",
+                "rom-lover-kaela-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금처럼 믿을 수 있는 동료로 남자고 말한다.",
+          "ok": {
+            "text": "마음은 받아 두되 선을 긋는다",
+            "fx": {
+              "flag": [
+                "rom-lover-kaela-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-spouse-kaela",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "카엘라 — 함께 늙어 갈 약속",
+      "text": "카엘라는 오래 품어 온 것을 꺼내 보인다. 이 길이 어디서 끝나든 그 끝까지 당신의 반려로 함께하고 싶다고, 신들과 동료들 앞에서 맹세하자고 청한다.",
+      "req": [
+        "joined:kaela",
+        "flag:lover-kaela",
+        "bond:kaela>=90",
+        "!flag:rom-spouse-kaela-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "맹세를 받아들인다.",
+          "ok": {
+            "text": "두 사람은 부부가 된다",
+            "fx": {
+              "flag": [
+                "spouse-kaela",
+                "rom-spouse-kaela-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금의 관계로 충분하다고 답한다.",
+          "ok": {
+            "text": "연인으로 남는다",
+            "fx": {
+              "flag": [
+                "rom-spouse-kaela-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-lover-dorin",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "도린 — 불가의 고백",
+      "text": "야영지의 불이 잦아들 무렵, 도린이 당신 곁에 남는다. 한참을 말없이 불씨만 뒤적이다가, 이제는 동료 이상의 무언가로 당신 곁에 있고 싶다고 털어놓는다. 대답을 재촉하지는 않는다.",
+      "req": [
+        "joined:dorin",
+        "bond:dorin>=70",
+        "romance:dorin",
+        "!flag:has-partner",
+        "!flag:rom-lover-dorin-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "도린의 손을 잡는다.",
+          "ok": {
+            "text": "두 사람은 연인이 된다",
+            "fx": {
+              "flag": [
+                "lover-dorin",
+                "has-partner",
+                "rom-lover-dorin-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금처럼 믿을 수 있는 동료로 남자고 말한다.",
+          "ok": {
+            "text": "마음은 받아 두되 선을 긋는다",
+            "fx": {
+              "flag": [
+                "rom-lover-dorin-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-spouse-dorin",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "도린 — 함께 늙어 갈 약속",
+      "text": "도린은 오래 품어 온 것을 꺼내 보인다. 이 길이 어디서 끝나든 그 끝까지 당신의 반려로 함께하고 싶다고, 신들과 동료들 앞에서 맹세하자고 청한다.",
+      "req": [
+        "joined:dorin",
+        "flag:lover-dorin",
+        "bond:dorin>=90",
+        "!flag:rom-spouse-dorin-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "맹세를 받아들인다.",
+          "ok": {
+            "text": "두 사람은 부부가 된다",
+            "fx": {
+              "flag": [
+                "spouse-dorin",
+                "rom-spouse-dorin-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금의 관계로 충분하다고 답한다.",
+          "ok": {
+            "text": "연인으로 남는다",
+            "fx": {
+              "flag": [
+                "rom-spouse-dorin-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-lover-garm",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "가름 — 불가의 고백",
+      "text": "야영지의 불이 잦아들 무렵, 가름이 당신 곁에 남는다. 한참을 말없이 불씨만 뒤적이다가, 이제는 동료 이상의 무언가로 당신 곁에 있고 싶다고 털어놓는다. 대답을 재촉하지는 않는다.",
+      "req": [
+        "joined:garm",
+        "bond:garm>=70",
+        "romance:garm",
+        "!flag:has-partner",
+        "!flag:rom-lover-garm-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "가름의 손을 잡는다.",
+          "ok": {
+            "text": "두 사람은 연인이 된다",
+            "fx": {
+              "flag": [
+                "lover-garm",
+                "has-partner",
+                "rom-lover-garm-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금처럼 믿을 수 있는 동료로 남자고 말한다.",
+          "ok": {
+            "text": "마음은 받아 두되 선을 긋는다",
+            "fx": {
+              "flag": [
+                "rom-lover-garm-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-spouse-garm",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "가름 — 함께 늙어 갈 약속",
+      "text": "가름은 오래 품어 온 것을 꺼내 보인다. 이 길이 어디서 끝나든 그 끝까지 당신의 반려로 함께하고 싶다고, 신들과 동료들 앞에서 맹세하자고 청한다.",
+      "req": [
+        "joined:garm",
+        "flag:lover-garm",
+        "bond:garm>=90",
+        "!flag:rom-spouse-garm-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "맹세를 받아들인다.",
+          "ok": {
+            "text": "두 사람은 부부가 된다",
+            "fx": {
+              "flag": [
+                "spouse-garm",
+                "rom-spouse-garm-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금의 관계로 충분하다고 답한다.",
+          "ok": {
+            "text": "연인으로 남는다",
+            "fx": {
+              "flag": [
+                "rom-spouse-garm-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-lover-elze",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "엘제 — 불가의 고백",
+      "text": "야영지의 불이 잦아들 무렵, 엘제가 당신 곁에 남는다. 한참을 말없이 불씨만 뒤적이다가, 이제는 동료 이상의 무언가로 당신 곁에 있고 싶다고 털어놓는다. 대답을 재촉하지는 않는다.",
+      "req": [
+        "joined:elze",
+        "bond:elze>=70",
+        "romance:elze",
+        "!flag:has-partner",
+        "!flag:rom-lover-elze-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "엘제의 손을 잡는다.",
+          "ok": {
+            "text": "두 사람은 연인이 된다",
+            "fx": {
+              "flag": [
+                "lover-elze",
+                "has-partner",
+                "rom-lover-elze-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금처럼 믿을 수 있는 동료로 남자고 말한다.",
+          "ok": {
+            "text": "마음은 받아 두되 선을 긋는다",
+            "fx": {
+              "flag": [
+                "rom-lover-elze-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-spouse-elze",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "엘제 — 함께 늙어 갈 약속",
+      "text": "엘제는 오래 품어 온 것을 꺼내 보인다. 이 길이 어디서 끝나든 그 끝까지 당신의 반려로 함께하고 싶다고, 신들과 동료들 앞에서 맹세하자고 청한다.",
+      "req": [
+        "joined:elze",
+        "flag:lover-elze",
+        "bond:elze>=90",
+        "!flag:rom-spouse-elze-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "맹세를 받아들인다.",
+          "ok": {
+            "text": "두 사람은 부부가 된다",
+            "fx": {
+              "flag": [
+                "spouse-elze",
+                "rom-spouse-elze-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금의 관계로 충분하다고 답한다.",
+          "ok": {
+            "text": "연인으로 남는다",
+            "fx": {
+              "flag": [
+                "rom-spouse-elze-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-lover-marten",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "마르텐 — 불가의 고백",
+      "text": "야영지의 불이 잦아들 무렵, 마르텐이 당신 곁에 남는다. 한참을 말없이 불씨만 뒤적이다가, 이제는 동료 이상의 무언가로 당신 곁에 있고 싶다고 털어놓는다. 대답을 재촉하지는 않는다.",
+      "req": [
+        "joined:marten",
+        "bond:marten>=70",
+        "romance:marten",
+        "!flag:has-partner",
+        "!flag:rom-lover-marten-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "마르텐의 손을 잡는다.",
+          "ok": {
+            "text": "두 사람은 연인이 된다",
+            "fx": {
+              "flag": [
+                "lover-marten",
+                "has-partner",
+                "rom-lover-marten-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금처럼 믿을 수 있는 동료로 남자고 말한다.",
+          "ok": {
+            "text": "마음은 받아 두되 선을 긋는다",
+            "fx": {
+              "flag": [
+                "rom-lover-marten-asked"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rom-spouse-marten",
+      "kind": "scenario",
+      "region": "any",
+      "bg": "event-empire-inn",
+      "urgent": true,
+      "title": "마르텐 — 함께 늙어 갈 약속",
+      "text": "마르텐은 오래 품어 온 것을 꺼내 보인다. 이 길이 어디서 끝나든 그 끝까지 당신의 반려로 함께하고 싶다고, 신들과 동료들 앞에서 맹세하자고 청한다.",
+      "req": [
+        "joined:marten",
+        "flag:lover-marten",
+        "bond:marten>=90",
+        "!flag:rom-spouse-marten-asked"
+      ],
+      "noAfterLines": true,
+      "choices": [
+        {
+          "label": "맹세를 받아들인다.",
+          "ok": {
+            "text": "두 사람은 부부가 된다",
+            "fx": {
+              "flag": [
+                "spouse-marten",
+                "rom-spouse-marten-asked"
+              ]
+            }
+          }
+        },
+        {
+          "label": "지금의 관계로 충분하다고 답한다.",
+          "ok": {
+            "text": "연인으로 남는다",
+            "fx": {
+              "flag": [
+                "rom-spouse-marten-asked"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }
