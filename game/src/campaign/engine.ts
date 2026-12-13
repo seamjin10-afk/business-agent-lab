@@ -2285,9 +2285,14 @@ const isGromrilArmour = (it: any) => it?.category === "방어구" && /그롬릴/
 /** Workshop tier of a firearm: 1 pistols, 2 long guns, 3 engineering pieces (config.base.workshop.tier, else by kind). */
 export const firearmTier = (it: any): number => (config as any).base.workshop.tier[it.id] ?? (/ENGINEERING$/.test(subCat(it)) ? 3 : 2);
 /** The going price, with the same fame and title discounts as a shop (no regional stock). */
-function craftPrice(run: Run, it: any): number {
-  const lv = config.fame.levels[fameLevel(run.fame)], titleOff = config.titles.discount[run.title ?? 0] ?? 0;
-  return Math.max(1, Math.ceil(gcOf(it) * (1 - Math.min(0.5, lv.discount + titleOff))));
+function craftPrice(run: Run, it: any, where: "forge" | "workshop" = "workshop"): number {
+  const F = (config as any).base.forge, lv = config.fame.levels[fameLevel(run.fame)], titleOff = config.titles.discount[run.title ?? 0] ?? 0;
+  let price = gcOf(it) * (1 - Math.min(0.5, lv.discount + titleOff));
+  if (where === "forge") {
+    price *= 1 - (F.discount[baseLevel(run, "forge")] ?? 0);   // the forge's own discount by level (user 2026-12-13)
+    if (isGromrilArmour(it)) price *= F.gromrilPrice;         // gromril armour at half its going price
+  }
+  return Math.max(1, Math.ceil(price));
 }
 export const isEngineer = (m: Member) => (config as any).base.workshop.engineers.includes(String(m.state.career));
 /** What the forge (melee weapons) or the workshop (firearms) can make now, with the price and why not. */
@@ -2296,9 +2301,10 @@ export function craftList(run: Run, where: "forge" | "workshop"): { id: string; 
   for (const it of ALL_ITEMS()) {
     if (!(where === "forge" ? isMelee(it) || isGromrilArmour(it) : isFirearm(it)) || !gcOf(it) || seen.has(it.name)) continue;
     seen.add(it.name);
-    const tier = where === "workshop" ? firearmTier(it) : isGromrilArmour(it) ? 2 : 1;
-    const locked = !lv ? `${where === "forge" ? "대장간" : "공방"}이 없다` : tier > lv ? `${tier}단계 ${where === "forge" ? "대장간" : "공방"}에서 만든다` : where === "workshop" && !eng ? "엔지니어가 있어야 만든다" : "";
-    out.push({ id: it.id, name: it.name, stats: statsKo(it.fields?.["핵심 수치"] || ""), price: craftPrice(run, it), tier, locked });
+    const gromril = where === "forge" && isGromrilArmour(it), tier = where === "workshop" ? firearmTier(it) : 1;
+    const locked = !lv ? `${where === "forge" ? "대장간" : "공방"}이 없다` : tier > lv ? `${tier}단계 ${where === "forge" ? "대장간" : "공방"}에서 만든다`
+      : gromril && !run.flags[(config as any).base.forge.gromrilFlag] ? "카라크 여덟 봉우리 이야기를 끝내야 주조할 수 있다" : where === "workshop" && !eng ? "엔지니어가 있어야 만든다" : "";
+    out.push({ id: it.id, name: it.name, stats: statsKo(it.fields?.["핵심 수치"] || ""), price: craftPrice(run, it, where), tier, locked, gromril } as any);
   }
   return out.sort((a, b) => a.tier - b.tier || a.price - b.price);
 }
