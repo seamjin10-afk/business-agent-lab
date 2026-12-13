@@ -11,7 +11,8 @@
       "repeat": 8,
       "req": [
         "!flag:angrund-enlisted",
-        "!flag:done-ep"
+        "!flag:done-ep",
+        "year>=6"
       ],
       "text": "안그룬드 사절이 술집에 들어와 모르는 사람들 잔까지 채웠다. 팔봉산 아래에 왕의 진지가 서 있고, 먼저 가는 사람에게는 지붕 아래 잘 자리와 일당을 준다고 했다. 다위 석공들이 구체적으로 무슨 일이냐고 묻자, 사절은 도착하면 알게 될 거라며 빈 잔을 또 채웠다.",
       "choices": [
@@ -673,7 +674,8 @@
       "repeat": 8,
       "req": [
         "!flag:angrund-enlisted",
-        "!flag:done-ep"
+        "!flag:done-ep",
+        "year>=6"
       ],
       "text": "산길에 세운 여관에서 안그룬드 사절이 잔을 돌렸다. 왕의 진지까지만 따라가면 지붕 아래 잘 자리와 일당을 준다며, 이름을 올릴 사람을 찾았다.",
       "choices": [

@@ -8,6 +8,7 @@ import END from "../src/campaign/data/endings.json";
 import COMP from "../src/campaign/data/companions.json";
 import OMENS from "../src/campaign/data/doom-omens.json";
 import EPI from "../src/campaign/data/base-epilogue.json";
+import CONFIG from "../src/campaign/data/config.json";
 import { applyTextEditsById } from "../src/campaign/textEdits";
 import { DIALOGUE_TABLES } from "../src/campaign/partyDialogue";
 import { REPLY_TABLES } from "../src/campaign/storyReplies";
@@ -62,6 +63,7 @@ function reqText(r: any): string[] {
     case "corruption": return [`가장 높은 오염 ${op} ${n}`];
     case "grudge": return [sub ? `${RACE[sub] ?? sub}의 원한을 삼` : "어느 종족의 원한을 삼"];
     case "turn": return [`${n}턴 ${op}`];
+    case "year": return [`${n}년 차 ${op === ">=" ? "이상" : op}`];
     case "since": return [`${evName(sub!)} 뒤로 ${n}턴 ${op === ">=" ? "이상" : op} 지남`];
     case "region": return [`지역이 ${REGION[sub!] ?? sub}`];
     case "dragontamer": return ["용을 길들일 드레이크마스터가 있음"];
@@ -161,7 +163,7 @@ for (const e of story) {
   const when = [...(e.variants ? [] : []), ...reqText(e.req)];
   if (e.tier) when.unshift(`등장 빈도: ${TIER[e.tier] ?? e.tier}${e.repeat ? ` · ${e.repeat}턴 뒤 다시 나올 수 있음` : " · 한 번만"}`);
   if (e.urgent) when.unshift("조건이 맞으면 다음 차례에 먼저 나옴");
-  if (e.kind === "main") when.unshift(`${REGION[e.region] ?? e.region} 본편 ${e.order}번째 — 그 지역에서 앞 본편을 끝내면 나옴`);
+  if (e.kind === "main") when.unshift(`${REGION[e.region] ?? e.region} 본편 ${e.order}번째 — 그 지역에서 앞 본편을 끝내면 나옴 (본편은 ${(CONFIG as any).main.fromYear ?? 1}년 차부터)`);
   if (line.get(e.id)) when.unshift(`${REGION[line.get(e.id)!]} 본편 흐름의 ${lineAt.get(e.id)}번째 사건`);
   if (e.kind === "major") when.unshift("대형 퀘스트 — 조건이 맞으면 지도·일지에 열림");
   if (e.chain) { const from = events.filter(x => JSON.stringify(x.choices).includes(`"${e.id}"`)).slice(0, 4).map(x => evName(x.id)); when.unshift(`다른 사건에서 이어짐${from.length ? `: ${from.join(", ")}` : ""}`); }

@@ -604,6 +604,7 @@ const eligible = (run: Run, e: EventDef) =>
 /** The region's next main story event if its turn has come (the line goes in `order`). */
 function nextMain(run: Run): EventDef | null {
   if (run.turn < (run.nextMain ?? 0)) return null;
+  if ((value(run, "year") ?? 1) < ((config.main as any).fromYear ?? 1)) return null;   // the story begins in its year (user 2026-12-13: year 2)
   const done = run.main?.[run.region] ?? 0;
   return EVENTS.find(e => e.kind === "main" && e.region === run.region && e.order === done + 1 && test(run, e.req)) ?? null;
 }

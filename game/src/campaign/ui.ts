@@ -12,6 +12,7 @@ import { ICON } from "./icons";
 import { allyArt } from "../battle/sprites";
 
 import * as FX from "./bossfx";
+import WinRateWorker from "./winrate.worker?worker&inline";
 import { newForge, forgeView, forgeAct, forgeInput, loadPhoto, paintPhoto, photoView, type Forge } from "./forge";
 
 const SAVE_KEY = "owc-run";
@@ -568,10 +569,12 @@ function fightView(f: G.FightRequest) {
     <div class="row"><button class="primary" data-act="fight-manual">직접 지휘</button><button data-act="fight-auto">자동 전투</button></div></div>${(setTimeout(() => winRateKick(f), 0), "")}`;
 }
 
-/** Auto-battle win rate before a fight (user 2026-12-12): WR_N simulated auto battles on a copy of the run, a few per
- *  tick so the page stays responsive. The real battle's seed and the run's dice are untouched. */
+/** Auto-battle win rate before a fight (user 2026-12-12): WR_N simulated auto battles on a copy of the run. They run in a
+ *  worker (2026-12-13: on the page's thread a boss battle took up to 0.8 s each and a boss's entrance stuttered); where a
+ *  worker cannot start, one battle per tick on the page, waiting while a boss scene plays. The real battle's seed and
+ *  the run's dice are untouched. */
 const WR_N = 40;
-const WR = { key: "", wins: 0, n: 0, timer: 0 as any };
+const WR = { key: "", wins: 0, n: 0, timer: 0 as any, worker: null as Worker | null, noWorker: false };
 function winRateText() {
   return WR.n < WR_N ? `자동 전투 승률 계산 중… (${WR.n}/${WR_N})` : `자동 전투 승률 약 ${Math.round(WR.wins / WR.n * 100)}% (모의 전투 ${WR.n}번)`;
 }
@@ -580,19 +583,32 @@ function winRateKick(f: G.FightRequest) {
   const key = `${run.turn}|${run.log.length}|${f.label}|${f.enemies.join(",")}|${run.members.map(m => m.id).join(",")}`;
   const paint = () => { const el = document.getElementById("winrate"); if (el) el.textContent = winRateText(); };
   if (WR.key === key) return paint();
-  clearTimeout(WR.timer); Object.assign(WR, { key, wins: 0, n: 0 });
+  clearTimeout(WR.timer); WR.worker?.terminate(); WR.worker = null;
+  Object.assign(WR, { key, wins: 0, n: 0 });
   const json = G.save(run), anvil = run.anvilSupport;
-  const tick = () => {
-    if (WR.key !== key || ui.step?.kind !== "fight") return;
-    for (let k = 0; k < 2 && WR.n < WR_N; k++) {
+  const onPage = () => {
+    const tick = () => {
+      if (WR.key !== key || ui.step?.kind !== "fight") return;
+      if (document.getElementById("cutin")) { WR.timer = setTimeout(tick, 250); return; }   // a boss scene is playing: wait
       const sim = G.load(json); sim.anvilSupport = anvil;
       try { if (autoBattle(sim, f, (WR.n + 1) * 2654435761 >>> 0).winner === "allies") WR.wins++; } catch { /* a failed sim counts as a loss */ }
-      WR.n++;
-    }
-    paint();
-    if (WR.n < WR_N) WR.timer = setTimeout(tick, 0);
+      WR.n++; paint();
+      if (WR.n < WR_N) WR.timer = setTimeout(tick, 16);
+    };
+    WR.timer = setTimeout(tick, 0);
   };
-  WR.timer = setTimeout(tick, 0);
+  if (WR.noWorker || typeof Worker === "undefined") return onPage();
+  try {
+    const w = new WinRateWorker(); WR.worker = w;
+    w.onmessage = (e: MessageEvent) => {
+      if (WR.key !== e.data.key || WR.worker !== w) return;
+      if (ui.step?.kind !== "fight") { w.terminate(); WR.worker = null; WR.key = ""; return; }   // the battle began: stop
+      WR.wins = e.data.wins; WR.n = e.data.n; paint();
+      if (WR.n >= WR_N) { w.terminate(); if (WR.worker === w) WR.worker = null; }
+    };
+    w.onerror = () => { w.terminate(); if (WR.worker !== w) return; WR.worker = null; WR.noWorker = true; if (WR.key === key) { WR.wins = 0; WR.n = 0; onPage(); } };
+    w.postMessage({ key, json, anvil, fight: JSON.parse(JSON.stringify(f)), n: WR_N });
+  } catch { WR.noWorker = true; onPage(); }
 }
 
 // ------------------------------------------------------------------ side panel

@@ -491,7 +491,9 @@
     "stepGap": 1,
     "gapMin": 2,
     "gapMax": 3,
-    "_note": "같은 시나리오의 다음 단계는 stepGap턴 뒤(그 사이 작은 일들이 흐른다), 시나리오가 끝나면 정비 1턴 뒤 gapMin~gapMax턴 뒤에 다음 시나리오. 본편 전투에서 지면 정비 1턴."
+    "_note": "같은 시나리오의 다음 단계는 stepGap턴 뒤(그 사이 작은 일들이 흐른다), 시나리오가 끝나면 정비 1턴 뒤 gapMin~gapMax턴 뒤에 다음 시나리오. 본편 전투에서 지면 정비 1턴.",
+    "fromYear": 2,
+    "_fromYear": "user 2026-12-13: the main story (Empire, Ulthuan) begins in the second year; the Eight Peaks envoys (angrund-envoy, ep-local-envoy) come from the sixth (year>=6). Measured with real auto battles: the first main fights then land near year 3 (36-51%), k03 at year 6 is 45%."
   },
   "nkari": {
     "_note": "느카리(말레리온의 사슬) 구속 단계. 게임 전체 파멸 단계와 별개. 0~20 처치만 / 21~59 오염 판정만 / 60~84 너프 전투 / 85~ 완전 현현",
