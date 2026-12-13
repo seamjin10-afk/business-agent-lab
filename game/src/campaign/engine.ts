@@ -2944,7 +2944,10 @@ export function load(json: string): Run {
   }
   for (const m of run.members || []) if (m.companion && m.state && CDEF[m.companion]?.gender && !m.state.profile?.gender) m.state.profile = { ...(m.state.profile || {}), gender: CDEF[m.companion].gender };   // genders (2026-12-10)
   for (const [cid, st] of [...(run.members || []).filter((m: any) => m.companion).map((m: any) => [m.companion, m.state]), ...Object.entries<any>(run.companions || {}).map(([id, c]) => [id, c.state])] as [string, any][])
+  {
+    if (st && CDEF[cid]?.runes?.length && CDEF[cid].runes.some((no: number) => !(st.runeRecipes || []).includes(no))) st.runeRecipes = [...new Set([...(st.runeRecipes || []), ...CDEF[cid].runes])];   // runes a companion knows from the start (added later: Nio 2026-12-13)
     if (st && CDEF[cid]?.signature && !st.profile?.signatureGiven) { giveSignature(st, CDEF[cid]); st.profile = { ...(st.profile || {}), signatureGiven: 1 }; }   // signature items (2026-12-13)
+  }
   for (const st of [...(run.members || []).filter((m: any) => m.companion).map((m: any) => [m.companion, m.state]), ...Object.entries<any>(run.companions || {}).map(([id, c]) => [id, c.state])] as [string, any][])
     if (st[1] && CDEF[st[0]]?.art && st[1].profile?.art !== CDEF[st[0]].art) st[1].profile = { ...(st[1].profile || {}), art: CDEF[st[0]].art };   // picture sets (2026-12-12)
   for (const [id, c] of Object.entries<any>(run.companions || {})) if (c.state && CDEF[id]?.gender && !c.state.profile?.gender) c.state.profile = { ...(c.state.profile || {}), gender: CDEF[id].gender };
