@@ -686,7 +686,7 @@
     ],
     "reads_records_from": [
      "「돌아오는 그린스킨」(k04)",
-     "「카라크 여덟 봉우리 탈환 · 전당의 마지막 문」(major-ep-3)"
+     "「왕의 방패벽」(major-ep-2)"
     ],
     "records_read_by": [
      "「가문의 이름」(career-thane)"
@@ -1453,19 +1453,20 @@
    "req": [
     "flag:angrund-enlisted",
     "flag:ep-siege-ready",
-    "!flag:done-ep"
+    "!flag:done-ep",
+    "!flag:ep-midhold"
    ],
-   "next": [
-    "바로 이어짐 → 「카라크 여덟 봉우리 탈환 · 전당의 마지막 문」(major-ep-3)"
-   ],
+   "next": [],
    "reads_records_from": [
     "「제국 맥주를 한 잔 더」(angrund-envoy)",
     "「안그룬드 사절이 돌리는 잔」(ep-local-envoy)",
     "「벨레가르가 왔다」(ep-rally)",
     "「지붕이 있다는 말」(k01)",
+    "「왕의 방패벽」(major-ep-2)"
+   ],
+   "records_read_by": [
     "「카라크 여덟 봉우리 탈환 · 전당의 마지막 문」(major-ep-3)"
    ],
-   "records_read_by": [],
    "variants_by": [],
    "addenda_by": [],
    "companions": [],
@@ -1474,19 +1475,31 @@
   {
    "id": "major-ep-2",
    "title": "왕의 방패벽",
-   "kind": "scenario",
+   "kind": "major",
    "region": "카라즈 앙코르",
    "order": null,
    "bundle": false,
    "advanceOnLoss": false,
    "chain": true,
-   "urgent": false,
-   "req": null,
-   "next": [
-    "바로 이어짐 → 「벨레가르가 왔다」(ep-rally)"
+   "urgent": true,
+   "req": [
+    "flag:ep-skarsnik-down",
+    "!flag:done-ep"
    ],
-   "reads_records_from": [],
-   "records_read_by": [],
+   "next": [
+    "바로 이어짐 → 「사절이 약속했던 방」(k24)"
+   ],
+   "reads_records_from": [
+    "「카라크 여덟 봉우리 탈환 · 전당의 마지막 문」(major-ep-3)"
+   ],
+   "records_read_by": [
+    "「제국 맥주를 한 잔 더」(angrund-envoy)",
+    "「왕의 망치」(career-hammerer)",
+    "「안그룬드 사절이 돌리는 잔」(ep-local-envoy)",
+    "「사절이 약속했던 방」(k24)",
+    "「대형 퀘스트 · 포위된 스카스닉」(major-ep)",
+    "「카라크 여덟 봉우리 탈환 · 전당의 마지막 문」(major-ep-3)"
+   ],
    "variants_by": [],
    "addenda_by": [],
    "companions": [],
@@ -1500,22 +1513,25 @@
    "order": null,
    "bundle": false,
    "advanceOnLoss": false,
-   "chain": true,
-   "urgent": false,
-   "req": null,
+   "chain": false,
+   "urgent": true,
+   "req": [
+    "flag:ep-midhold",
+    "since:major-ep>=3",
+    "!flag:ep-skarsnik-down",
+    "!flag:done-ep"
+   ],
    "next": [
-    "바로 이어짐 → 「사절이 약속했던 방」(k24)"
+    "바로 이어짐 → 「왕의 방패벽」(major-ep-2)"
    ],
    "reads_records_from": [
     "「스카스닉이 모르고 있을 때」(k03)",
-    "「돌아오는 그린스킨」(k04)"
+    "「돌아오는 그린스킨」(k04)",
+    "「대형 퀘스트 · 포위된 스카스닉」(major-ep)",
+    "「왕의 방패벽」(major-ep-2)"
    ],
    "records_read_by": [
-    "「제국 맥주를 한 잔 더」(angrund-envoy)",
-    "「왕의 망치」(career-hammerer)",
-    "「안그룬드 사절이 돌리는 잔」(ep-local-envoy)",
-    "「사절이 약속했던 방」(k24)",
-    "「대형 퀘스트 · 포위된 스카스닉」(major-ep)"
+    "「왕의 방패벽」(major-ep-2)"
    ],
    "variants_by": [
     "flag:ep-front-favourable",
@@ -3891,11 +3907,14 @@
    "req": [
     "canbecome:dwarf-hammerer",
     "rep:dwarf>=60",
+    "flag:done-ep",
+    "flag:done-ep",
+    "flag:done-ep",
     "flag:done-ep"
    ],
    "next": [],
    "reads_records_from": [
-    "「카라크 여덟 봉우리 탈환 · 전당의 마지막 문」(major-ep-3)"
+    "「왕의 방패벽」(major-ep-2)"
    ],
    "records_read_by": [],
    "variants_by": [],
@@ -3947,6 +3966,9 @@
    "req": [
     "canbecome:dwarf-thane",
     "rep:dwarf>=70",
+    "flag:k-main-complete",
+    "flag:k-main-complete",
+    "flag:k-main-complete",
     "flag:k-main-complete"
    ],
    "next": [],
@@ -4176,7 +4198,7 @@
     "바로 이어짐 → 「지붕이 있다는 말」(k01)"
    ],
    "reads_records_from": [
-    "「카라크 여덟 봉우리 탈환 · 전당의 마지막 문」(major-ep-3)"
+    "「왕의 방패벽」(major-ep-2)"
    ],
    "records_read_by": [
     "「대형 퀘스트 · 포위된 스카스닉」(major-ep)"
@@ -4761,7 +4783,7 @@
     "바로 이어짐 → 「지붕이 있다는 말」(k01)"
    ],
    "reads_records_from": [
-    "「카라크 여덟 봉우리 탈환 · 전당의 마지막 문」(major-ep-3)"
+    "「왕의 방패벽」(major-ep-2)"
    ],
    "records_read_by": [
     "「대형 퀘스트 · 포위된 스카스닉」(major-ep)"

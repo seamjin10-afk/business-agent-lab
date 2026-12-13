@@ -495,6 +495,7 @@ function value(run: Run, key: string): number | null {
     case "gold": return run.gold;
     case "title": return run.title ?? 0;   // noble rank: 1 남작 2 백작 3 공작 4 선제후
     case "turn": return run.turn;
+    case "since": return sub in run.seen ? run.turn - run.seen[sub] : -999;   // turns since that event was seen (Eight Peaks, 2026-12-13)
     case "year": return Math.floor((run.turn - 1) * config.calendar.monthsPerTurn / 12) + 1;
     case "party": return run.members.length;
     case "align": return run.align[sub as keyof Align] ?? null;

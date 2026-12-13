@@ -62,6 +62,7 @@ function reqText(r: any): string[] {
     case "corruption": return [`가장 높은 오염 ${op} ${n}`];
     case "grudge": return [sub ? `${RACE[sub] ?? sub}의 원한을 삼` : "어느 종족의 원한을 삼"];
     case "turn": return [`${n}턴 ${op}`];
+    case "since": return [`${evName(sub!)} 뒤로 ${n}턴 ${op === ">=" ? "이상" : op} 지남`];
     case "region": return [`지역이 ${REGION[sub!] ?? sub}`];
     case "dragontamer": return ["용을 길들일 드레이크마스터가 있음"];
     case "cursed": return ["저주받은 물건을 지님"];

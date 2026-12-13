@@ -404,7 +404,8 @@
       "req": [
         "flag:angrund-enlisted",
         "flag:ep-siege-ready",
-        "!flag:done-ep"
+        "!flag:done-ep",
+        "!flag:ep-midhold"
       ],
       "bg": "major-eight-peaks",
       "title": "대형 퀘스트 · 포위된 스카스닉",
@@ -415,7 +416,9 @@
           "ok": {
             "text": "왕의 나팔이 울렸다. 멀리서 같은 신호가 돌아왔다.",
             "fx": {
-              "next": "major-ep-3"
+              "flag": [
+                "ep-midhold"
+              ]
             }
           }
         },
@@ -426,11 +429,12 @@
             "fx": {}
           }
         }
-      ]
+      ],
+      "_note": "2026-12-13 사용자: 첫날 중층부 지하 통로의 요충지를 되찾는 것으로 이 사건은 끝난다. 전당의 마지막 문(major-ep-3)은 몇 턴(3턴) 뒤에 이어진다."
     },
     {
       "id": "major-ep-2",
-      "kind": "scenario",
+      "kind": "major",
       "region": "karaz",
       "chain": true,
       "bg": "battle-hall",
@@ -438,21 +442,60 @@
       "text": "벨레가르의 전령이 포위 진지로 오라고 했다.",
       "choices": [
         {
-          "label": "왕의 전령을 따라간다.",
+          "label": "지친 몸을 일으켜 퀵 헤드테이커를 막아선다.",
           "ok": {
-            "text": "전령은 산길 뒤에 선 다위 깃발을 가리켰다.",
+            "text": "",
             "fx": {
-              "next": "ep-rally"
+              "fight": {
+                "label": "퀵 헤드테이커",
+                "enemies": [
+                  "queek",
+                  "stormvermin",
+                  "stormvermin"
+                ],
+                "win": {
+                  "text": "(틀) 퀵이 쓰러지고 전리품 장대가 바닥에 굴렀다. 그제야 안그룬드의 깃발이 카라크 여덟 봉우리에 올라갔다.",
+                  "fx": {
+                    "flag": [
+                      "done-ep",
+                      "kg-complete",
+                      "kz-eight-peaks-won",
+                      "ep-queek-down"
+                    ],
+                    "next": "k24",
+                    "gold": 40,
+                    "rep": {
+                      "dwarf": 15
+                    },
+                    "doom": -20,
+                    "fame": 5,
+                    "xp": 200
+                  }
+                },
+                "lose": {
+                  "text": "(틀) 퀵의 스톰버민이 전당 입구를 다시 틀어막았다. 벨레가르는 남은 병력을 모아 다시 칠 때를 기다린다.",
+                  "fx": {
+                    "flag": "ep-queek-regroup"
+                  }
+                }
+              }
             }
           }
         }
-      ]
+      ],
+      "urgent": true,
+      "repeat": 2,
+      "req": [
+        "flag:ep-skarsnik-down",
+        "!flag:done-ep"
+      ],
+      "_note": "2026-12-13 사용자: 스카스닉 전투 직후 지친 일행을 퀵이 습격한다. 곧바로 퀵과의 최종전으로 이어진다. 이기면 팔봉산 탈환(done-ep) → 약속했던 보수(k24). 지면 2턴 뒤 다시."
     },
     {
       "id": "major-ep-3",
       "kind": "major",
       "region": "karaz",
-      "chain": true,
+      "chain": false,
       "bg": "battle-hall",
       "title": "카라크 여덟 봉우리 탈환 · 전당의 마지막 문",
       "text": "전당 안에서 막다른 곳에 몰린 고블린들이 버섯 기름 등잔을 걷어찼다. 뒤에서 스카스닉의 가시창이 켜진 불을 지나갔다. 고블라가 바닥을 긁다가 모험단 쪽으로 뛰었다. 반대편에서는 벨레가르의 방패병들이 문짝을 밀고 있었다.",
@@ -500,18 +543,10 @@
                   "text": "스카스닉의 대열이 무너지자 벨레가르의 방패벽이 전당 안으로 들어왔다. 왕은 추격하자는 기수에게 깃대를 일단 내려놓으라고 했다. 새 보초와 보급대가 모두 문을 넘은 뒤에야 안그룬드의 깃발이 올라갔다.",
                   "fx": {
                     "xp": 200,
-                    "gold": 40,
-                    "rep": {
-                      "dwarf": 15
-                    },
-                    "doom": -20,
-                    "fame": 5,
                     "flag": [
-                      "done-ep",
-                      "kg-complete",
-                      "kz-eight-peaks-won"
+                      "ep-skarsnik-down"
                     ],
-                    "next": "k24"
+                    "next": "major-ep-2"
                   }
                 },
                 "lose": {
@@ -528,7 +563,16 @@
             }
           }
         }
-      ]
+      ],
+      "urgent": true,
+      "repeat": 2,
+      "req": [
+        "flag:ep-midhold",
+        "since:major-ep>=3",
+        "!flag:ep-skarsnik-down",
+        "!flag:done-ep"
+      ],
+      "_note": "2026-12-13 사용자: 요충지 탈환 3턴 뒤 저절로 나온다(지면 2턴 뒤 다시). 스카스닉을 꺾으면 곧바로 퀵의 습격(major-ep-2)."
     },
     {
       "id": "k24",
