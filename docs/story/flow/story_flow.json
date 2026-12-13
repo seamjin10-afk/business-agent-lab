@@ -3528,10 +3528,102 @@
       "니오 결별"
      ],
      "bond_changes": {}
+    },
+    {
+     "id": "p-ni1",
+     "title": "(틀) 니오 — 1막: 계약서 밖의 사람",
+     "kind": "scenario",
+     "region": "어디서나",
+     "order": null,
+     "bundle": false,
+     "advanceOnLoss": false,
+     "chain": false,
+     "urgent": false,
+     "req": [
+      "joined:nio",
+      "bond:nio>=20",
+      "!flag:p-ni1-done"
+     ],
+     "next": [],
+     "reads_records_from": [],
+     "records_read_by": [
+      "「(틀) 니오 — 2막: 룬에 새긴 값」(p-ni2)",
+      "「(틀) 니오 — 3막: 새로 쓰는 맹세」(p-ni3)"
+     ],
+     "variants_by": [],
+     "addenda_by": [],
+     "companions": [],
+     "bond_changes": {
+      "니오": 2
+     }
+    },
+    {
+     "id": "p-ni2",
+     "title": "(틀) 니오 — 2막: 룬에 새긴 값",
+     "kind": "scenario",
+     "region": "어디서나",
+     "order": null,
+     "bundle": false,
+     "advanceOnLoss": false,
+     "chain": false,
+     "urgent": false,
+     "req": [
+      "joined:nio",
+      "bond:nio>=20",
+      "flag:p-ni1-done",
+      "!flag:p-ni2-done"
+     ],
+     "next": [],
+     "reads_records_from": [
+      "「(틀) 니오 — 1막: 계약서 밖의 사람」(p-ni1)"
+     ],
+     "records_read_by": [
+      "「(틀) 니오 — 3막: 새로 쓰는 맹세」(p-ni3)"
+     ],
+     "variants_by": [],
+     "addenda_by": [],
+     "companions": [],
+     "bond_changes": {
+      "니오": 2
+     }
+    },
+    {
+     "id": "p-ni3",
+     "title": "(틀) 니오 — 3막: 새로 쓰는 맹세",
+     "kind": "scenario",
+     "region": "어디서나",
+     "order": null,
+     "bundle": false,
+     "advanceOnLoss": false,
+     "chain": false,
+     "urgent": false,
+     "req": [
+      "joined:nio",
+      "bond:nio>=70",
+      "flag:p-ni2-done",
+      "!flag:p-ni3-done"
+     ],
+     "next": [],
+     "reads_records_from": [
+      "「(틀) 니오 — 1막: 계약서 밖의 사람」(p-ni1)",
+      "「(틀) 니오 — 2막: 룬에 새긴 값」(p-ni2)"
+     ],
+     "records_read_by": [],
+     "variants_by": [],
+     "addenda_by": [],
+     "companions": [
+      "니오 realign"
+     ],
+     "bond_changes": {
+      "니오": 3
+     }
     }
    ],
    "bond_changed_by": [
-    "「(임시) 니오 — 적힌 대로」(meet-nio)"
+    "「(임시) 니오 — 적힌 대로」(meet-nio)",
+    "「(틀) 니오 — 1막: 계약서 밖의 사람」(p-ni1)",
+    "「(틀) 니오 — 2막: 룬에 새긴 값」(p-ni2)",
+    "「(틀) 니오 — 3막: 새로 쓰는 맹세」(p-ni3)"
    ]
   },
   "베린": {
@@ -4680,6 +4772,56 @@
    "bond_changes": {}
   },
   {
+   "id": "title-buy-1",
+   "title": "빚진 백작의 특허장",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": false,
+   "req": [
+    "title<1",
+    "gold>=500",
+    "!flag:title-1"
+   ],
+   "next": [],
+   "reads_records_from": [],
+   "records_read_by": [
+    "「궁정의 반지」(title-2)"
+   ],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
+   "id": "title-buy-2",
+   "title": "백작가의 마지막 영지",
+   "kind": "scenario",
+   "region": "어디서나",
+   "order": null,
+   "bundle": false,
+   "advanceOnLoss": false,
+   "chain": false,
+   "urgent": false,
+   "req": [
+    "title==1",
+    "gold>=3000",
+    "!flag:title-2"
+   ],
+   "next": [],
+   "reads_records_from": [],
+   "records_read_by": [
+    "「제국이 빚진 이름」(title-3)"
+   ],
+   "variants_by": [],
+   "addenda_by": [],
+   "companions": [],
+   "bond_changes": {}
+  },
+  {
    "id": "rom-lover-leon",
    "title": "레온 — 불가의 고백",
    "kind": "scenario",
@@ -5151,56 +5293,6 @@
     "「베린 — 불가의 고백」(rom-lover-berin)"
    ],
    "records_read_by": [],
-   "variants_by": [],
-   "addenda_by": [],
-   "companions": [],
-   "bond_changes": {}
-  },
-  {
-   "id": "title-buy-1",
-   "title": "빚진 백작의 특허장",
-   "kind": "scenario",
-   "region": "어디서나",
-   "order": null,
-   "bundle": false,
-   "advanceOnLoss": false,
-   "chain": false,
-   "urgent": false,
-   "req": [
-    "title<1",
-    "gold>=500",
-    "!flag:title-1"
-   ],
-   "next": [],
-   "reads_records_from": [],
-   "records_read_by": [
-    "「궁정의 반지」(title-2)"
-   ],
-   "variants_by": [],
-   "addenda_by": [],
-   "companions": [],
-   "bond_changes": {}
-  },
-  {
-   "id": "title-buy-2",
-   "title": "백작가의 마지막 영지",
-   "kind": "scenario",
-   "region": "어디서나",
-   "order": null,
-   "bundle": false,
-   "advanceOnLoss": false,
-   "chain": false,
-   "urgent": false,
-   "req": [
-    "title==1",
-    "gold>=3000",
-    "!flag:title-2"
-   ],
-   "next": [],
-   "reads_records_from": [],
-   "records_read_by": [
-    "「제국이 빚진 이름」(title-3)"
-   ],
    "variants_by": [],
    "addenda_by": [],
    "companions": [],

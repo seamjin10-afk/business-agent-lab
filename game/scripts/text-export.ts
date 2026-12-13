@@ -198,7 +198,7 @@ const gptCandidates: string[] = [];
 const CB = (COMP as any).bond;
 const companions = Object.entries<any>((COMP as any).companions).map(([id, d]) => ({
   id, name: d.name, gender: d.gender === "female" ? "여" : "남", species: SPECIES[d.species] ?? d.species, career: careerTitle(String(d.careerId)),
-  align: alignLabel({ law: d.align?.law ?? 0, good: d.align?.good ?? 0 } as any, false), law: d.align?.law ?? 0, good: d.align?.good ?? 0,
+  align: alignLabel({ law: d.align?.law ?? 0, good: d.align?.good ?? 0 } as any, false) + (d.alignLater ? ` → ${alignLabel(d.alignLater, false)} (개인 사건으로 개심)` : ""), law: d.align?.law ?? 0, good: d.align?.good ?? 0,
   grudge: d.species === "Dwarf" ? "엘프 주인공이면 호감 0에서 시작" : /Elf/.test(d.species) ? "드워프 주인공이면 호감 0에서 시작" : "",
 }));
 const bondRules = [`시작 호감 ${CB.start} (엘프·드워프 앙숙이면 ${CB.startGrudge})`, `개인 사건을 모두 동료 쪽으로 고르면 ${CB.perfect}`, `선택지의 약 85%를 동료 성향 쪽으로 고르면 100 (숨은 결말 조건)`, "로맨스: 이성만 · 호감 70 연인 · 90 부부 · 단계마다 받아들일지 고름 · 한 명만"];

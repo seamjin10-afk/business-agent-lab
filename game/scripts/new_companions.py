@@ -67,8 +67,68 @@ def offer(cid, name, josa_i, josa_eun):
     }
 
 
+def bond(cid, n, key, why):
+    return {"id": cid, "n": n, "key": key, "why": why}
+
+
+# Nio's personal line (user 2026-12-13): she starts lawful evil and, through her personal scenes, can turn lawful
+# neutral. Only the frame is here — the user writes the scenes. Acts 1 and 2 each offer a "push her toward mercy"
+# choice (record nio-turn-1 / nio-turn-2) or a "take her way" choice; act 3 (bond 70) opens the turn only when both
+# pushes were made. Both choices of an act give the same bond, so either road reaches act 3.
+NIO_STORY = [
+    {
+        "id": "p-ni1", "kind": "scenario", "region": "any", "bg": "event-road", "weight": 3,
+        "title": "(틀) 니오 — 1막: 계약서 밖의 사람",
+        "text": "(사용자가 채울 자리) 니오가 계약서에 이름이 없는 사람을 외면하는 일이 벌어진다. "
+                "당신은 그녀를 말려 볼 수도, 그녀의 방식대로 두게 할 수도 있다.",
+        "req": ["joined:nio", "bond:nio>=20", "!flag:p-ni1-done"],
+        "choices": [
+            {"label": "(틀) 계약서 밖의 사람도 사람이라고 니오를 설득한다", "align": "G",
+             "ok": {"text": "(틀) 니오는 대꾸하지 않았지만 손을 멈췄다.",
+                    "fx": {"flag": ["p-ni1-done", "nio-turn-1"], "bond": bond("nio", 5, "p-ni1-mercy", "계약서 밖의 사람을 감쌌다")}}},
+            {"label": "(틀) 계약은 계약이라며 니오의 방식을 따른다", "align": "L",
+             "ok": {"text": "(틀) 니오는 당신을 쓸 만한 사람이라고 여긴다.",
+                    "fx": {"flag": "p-ni1-done", "bond": bond("nio", 5, "p-ni1-contract", "그녀의 방식을 따랐다")}}},
+        ],
+    },
+    {
+        "id": "p-ni2", "kind": "scenario", "region": "any", "bg": "event-karaz-hall", "weight": 3,
+        "title": "(틀) 니오 — 2막: 룬에 새긴 값",
+        "text": "(사용자가 채울 자리) 니오가 룬을 새겨 준 대가로 지나친 값을 받아 내려 한다. 그 값을 치를 수 없는 사람이 있다.",
+        "req": ["joined:nio", "bond:nio>=20", "flag:p-ni1-done", "!flag:p-ni2-done"],
+        "choices": [
+            {"label": "(틀) 이번만은 값을 깎아 주자고 니오에게 청한다", "align": "G",
+             "ok": {"text": "(틀) 니오는 처음으로 장부에 적지 않은 일을 했다.",
+                    "fx": {"flag": ["p-ni2-done", "nio-turn-2"], "bond": bond("nio", 8, "p-ni2-mercy", "값을 깎아 주자고 청했다")}}},
+            {"label": "(틀) 정한 값은 받아야 한다며 니오 편에 선다", "align": "L",
+             "ok": {"text": "(틀) 니오는 값을 끝까지 받아 냈다.",
+                    "fx": {"flag": "p-ni2-done", "bond": bond("nio", 8, "p-ni2-price", "정한 값을 받게 했다")}}},
+        ],
+    },
+    {
+        "id": "p-ni3", "kind": "scenario", "region": "any", "bg": "event-karaz-hall", "weight": 3,
+        "title": "(틀) 니오 — 3막: 새로 쓰는 맹세",
+        "text": "(사용자가 채울 자리) 니오가 오래 지켜 온 맹세 앞에 선다. 지금까지 당신이 보여 준 길이 그녀의 선택을 가른다.",
+        "req": ["joined:nio", "bond:nio>=70", "flag:p-ni2-done", "!flag:p-ni3-done"],
+        "choices": [
+            {"label": "(틀) 니오가 계약 밖의 사람들까지 지키겠다고 새로 맹세하게 돕는다", "align": "L",
+             "req": ["flag:nio-turn-1", "flag:nio-turn-2"],
+             "ok": {"text": "(틀) 니오는 낡은 맹세 위에 새 룬을 새겼다. 그녀는 더 이상 장부만 보지 않는다.",
+                    "fx": {"flag": ["p-ni3-done", "nio-redeemed"], "bond": bond("nio", 10, "p-ni3-oath", "새 맹세를 함께 새겼다"),
+                           "companion": {"id": "nio", "do": "realign", "align": {"law": 1, "good": 0}}}}},
+            {"label": "(틀) 니오의 맹세는 그대로 두고 그 무게를 함께 진다", "align": "L",
+             "ok": {"text": "(틀) 니오는 변하지 않았다. 그래도 당신을 계약서 첫 줄에 적었다.",
+                    "fx": {"flag": ["p-ni3-done", "nio-unchanged"], "bond": bond("nio", 10, "p-ni3-keep", "그녀의 맹세를 존중했다")}}},
+            {"label": "(틀) 맹세를 깬 대가를 니오에게서 받아 낸다", "align": "E",
+             "ok": {"text": "(틀) 니오는 값을 치렀다. 그리고 당신의 이름을 장부에서 지웠다.",
+                    "fx": {"flag": ["p-ni3-done", "nio-betrayed"], "bond": bond("nio", -12, "p-ni3-betray", "그녀의 약점을 이용했다")}}},
+        ],
+    },
+]
+
+
 def apply(events):
-    new = EVENTS + [offer("nio", "니오", "가", "는"), offer("berin", "베린", "이", "은")]
+    new = EVENTS + NIO_STORY + [offer("nio", "니오", "가", "는"), offer("berin", "베린", "이", "은")]
     ids = {e["id"] for e in new}
     events[:] = [e for e in events if e["id"] not in ids] + new
     return events

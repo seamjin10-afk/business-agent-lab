@@ -87,7 +87,7 @@ export interface Fx {
   bond?: { id: string; n: number; key: string; why?: string } | { id: string; n: number; key: string; why?: string }[];
 }
 
-export interface CompanionFx { id: string; do: "meet" | "join" | "leave" | "accept" | "part" | "die" }
+export interface CompanionFx { id: string; do: "meet" | "join" | "leave" | "accept" | "part" | "die" | "realign"; align?: Align }   // realign: the companion's alignment changes for good (Nio's turn, 2026-12-13)
 
 export interface FightDef {
   enemies?: string[];      // D.ENEMY_PROFILES ids
@@ -1316,6 +1316,18 @@ function skillValue(s: any, skill: string): number {
   return info.basic ? base : Math.floor(base / 2);
 }
 
+/** A companion's signature item (companions.json "signature", user 2026-12-13): given once; a rune may come on it. */
+function giveSignature(s: any, d: any) {
+  for (const id of d?.signature ?? []) {
+    if ((s.extraGear || []).some((g: any) => g.specId === id)) continue;
+    giveGear(s, id);
+    if (d.signatureRunes?.length) {
+      const row = ownedItems(s).find((r: any) => r.item?.id === id);
+      if (row) (s.runeItems ||= {})[row.key] = [...(s.runeItems[row.key] || []), ...d.signatureRunes];
+      autoEquip(s);
+    }
+  }
+}
 /** Puts a catalogue item (by id) into a character's gear and lets them wear it. */
 function giveGear(s: any, id: string): string {
   const it = [...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS].find((x: any) => x.id === id);
@@ -1696,7 +1708,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   }
   if (fx.learnRune) chips.push(learnLostRune(run, fx.learnRune === "engineering" ? "engineering" : "lore"));
   if (fx.bless) { const s = hero(run).state; s.blessed = [...(s.blessed || []).filter((b: any) => b.key !== fx.bless!.key), fx.bless]; chips.push(`지그마의 축복 · ${fx.bless.name} (마법 무기)`); }
-  for (const x of [fx.companion ?? []].flat()) chips.push(...companionStep(run, x.id, x.do));
+  for (const x of [fx.companion ?? []].flat()) chips.push(...(x.do === "realign" ? realign(run, x.id, x.align) : companionStep(run, x.id, x.do)));
   for (const b of [fx.bond ?? []].flat()) chips.push(...bondChange(run, b.id, b.n, b.key.replace("#mut", String(run.flags["mutation-serial"] || 0)), b.why));   // "#mut": once per mutation seen
   if (fx.bond) joinOffers(run);
   if (fx.barding) {
@@ -1713,7 +1725,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   if (fx.bondAlign) {
     const B = fx.bondAlign;
     for (const m of run.members.filter(x => x.companion)) {
-      const a = CDEF[m.companion!]?.align ?? { law: 0, good: 0 };
+      const a = companionAlign(run, m.companion!);
       const n = (B.A ?? 0) + (a.good > 0 ? B.G ?? 0 : a.good < 0 ? B.E ?? 0 : 0) + (a.law > 0 ? B.L ?? 0 : a.law < 0 ? B.C ?? 0 : 0);
       if (n) chips.push(...bondChange(run, m.companion!, n, `${B.key}-${m.companion}`, B.A ? (n > 0 ? "함께 나눈 일" : "일행을 서운하게 함") : n > 0 ? "성향에 맞는 선택" : "성향에 어긋난 선택"));
     }
@@ -2267,6 +2279,8 @@ const subCat = (it: any) => String(it.fields?.["하위분류"] ?? "");
 /** Dwarf gunpowder weapons and Empire firearms: ranged blackpowder and engineering weapons. */
 export const isFirearm = (it: any) => it?.category === "무기" && /^원거리\/(BLACKPOWDER|ENGINEERING)$/.test(subCat(it));
 const isMelee = (it: any) => it?.category === "무기" && /^근접\//.test(subCat(it));
+/** Gromril armour (user 2026-12-13): made at a level-2 forge for its going price. */
+const isGromrilArmour = (it: any) => it?.category === "방어구" && /그롬릴/.test(subCat(it));
 /** Workshop tier of a firearm: 1 pistols, 2 long guns, 3 engineering pieces (config.base.workshop.tier, else by kind). */
 export const firearmTier = (it: any): number => (config as any).base.workshop.tier[it.id] ?? (/ENGINEERING$/.test(subCat(it)) ? 3 : 2);
 /** The going price, with the same fame and title discounts as a shop (no regional stock). */
@@ -2279,10 +2293,10 @@ export const isEngineer = (m: Member) => (config as any).base.workshop.engineers
 export function craftList(run: Run, where: "forge" | "workshop"): { id: string; name: string; stats: string; price: number; tier: number; locked: string }[] {
   const lv = baseLevel(run, where), eng = run.members.some(isEngineer), seen = new Set<string>(), out: any[] = [];
   for (const it of ALL_ITEMS()) {
-    if (!(where === "forge" ? isMelee(it) : isFirearm(it)) || !gcOf(it) || seen.has(it.name)) continue;
+    if (!(where === "forge" ? isMelee(it) || isGromrilArmour(it) : isFirearm(it)) || !gcOf(it) || seen.has(it.name)) continue;
     seen.add(it.name);
-    const tier = where === "workshop" ? firearmTier(it) : 1;
-    const locked = !lv ? `${where === "forge" ? "대장간" : "공방"}이 없다` : tier > lv ? `${tier}단계 공방에서 만든다` : where === "workshop" && !eng ? "엔지니어가 있어야 만든다" : "";
+    const tier = where === "workshop" ? firearmTier(it) : isGromrilArmour(it) ? 2 : 1;
+    const locked = !lv ? `${where === "forge" ? "대장간" : "공방"}이 없다` : tier > lv ? `${tier}단계 ${where === "forge" ? "대장간" : "공방"}에서 만든다` : where === "workshop" && !eng ? "엔지니어가 있어야 만든다" : "";
     out.push({ id: it.id, name: it.name, stats: statsKo(it.fields?.["핵심 수치"] || ""), price: craftPrice(run, it), tier, locked });
   }
   return out.sort((a, b) => a.tier - b.tier || a.price - b.price);
@@ -2674,6 +2688,7 @@ function companionCharacter(id: string): any {
   if (d.level) s.level = d.level;   // a companion met mid-career (e.g. Leon, Merchant level 2)
   if (d.mount) s.mount = { ...d.mount, custom: true };   // a companion's own mount is theirs to keep
   for (const id of d.gear ?? []) giveGear(s, id);
+  giveSignature(s, d); s.profile = { ...(s.profile || {}), signatureGiven: 1 };
   if (d.runes?.length) {   // a runesmith companion (Nio): the runes they know from the start, and the craft to use them
     s.runeRecipes = [...new Set([...(s.runeRecipes || []), ...d.runes])];
     for (let i = 0; i < 5 && !((E.skillRanks(s).Runesmithing || 0) > 0); i++) {
@@ -2693,7 +2708,18 @@ function arrangeParty(run: Run) {
   for (const m of run.members.filter(x => x.temp)) { m.support = room <= 0; if (room > 0) room--; }
 }
 
-function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "accept" | "part" | "die"): string[] {
+/** A companion's alignment in this run: changed by the story (realign), else the one in companions.json. */
+export const companionAlign = (run: Run, id: string): Align => (run.companions?.[id] as any)?.align ?? CDEF[id]?.align ?? { law: 0, good: 0 };
+/** The story changes a companion's alignment for good (Nio: lawful evil -> lawful neutral, user 2026-12-13). */
+function realign(run: Run, id: string, a?: Align): string[] {
+  const d = CDEF[id]; if (!d || !a) return [];
+  const c: any = companionState(run, id); c.align = { law: a.law, good: a.good };
+  for (const m of run.members) if (m.companion === id) m.align = { ...c.align };
+  const word = alignLabel(c.align, false);
+  log(run, `${d.name}의 성향이 ${word}(으)로 바뀌었다.`, "party");
+  return [`${d.name} · 성향이 ${word}(으)로 바뀌었다`];
+}
+function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "accept" | "part" | "die" | "realign"): string[] {
   const d = CDEF[id];
   if (!d) { run.warnings.push(`없는 동료: ${id}`); return []; }
   if ((step === "part" || step === "leave") && !run.companions?.[id]) return [];   // never met: nothing to part from
@@ -2714,7 +2740,7 @@ function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "
     // bond word (20) while bonds now start at 10, so no story companion ever travelled with the company
     if (c.stage !== "joined" && c.bond < ((COMP as any).bond.refuseBelow ?? 5)) return [`${d.name}은(는) 함께하지 않는다 (관계: ${bondWord(c.bond)})`];
     const state = c.state ?? companionCharacter(id);
-    const m = addMember(run, state, false, { ...d.align }, undefined);
+    const m = addMember(run, state, false, { ...companionAlign(run, id) }, undefined);
     m.companion = id; m.temp = c.stage !== "joined";
     c.stage = c.stage === "joined" ? "joined" : "temp";
     arrangeParty(run);
@@ -2736,7 +2762,7 @@ function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "
     }
     c.stage = "joined"; delete run.flags[`benched-${id}`];
     if (inParty) inParty.temp = false;
-    else { const m = addMember(run, c.state ?? companionCharacter(id), false, { ...d.align }); m.companion = id; m.temp = false; }
+    else { const m = addMember(run, c.state ?? companionCharacter(id), false, { ...companionAlign(run, id) }); m.companion = id; m.temp = false; }
     arrangeParty(run);
     log(run, `${d.name}이(가) 정식으로 모험단에 합류했다.`, "party");
     return [`${d.name} 정식 합류`];
@@ -2910,6 +2936,8 @@ export function load(json: string): Run {
     if (run.flags["angrund-enlisted"] && !run.flags["done-ep"]) run.flags["ep-siege-ready"] = 1;
   }
   for (const m of run.members || []) if (m.companion && m.state && CDEF[m.companion]?.gender && !m.state.profile?.gender) m.state.profile = { ...(m.state.profile || {}), gender: CDEF[m.companion].gender };   // genders (2026-12-10)
+  for (const [cid, st] of [...(run.members || []).filter((m: any) => m.companion).map((m: any) => [m.companion, m.state]), ...Object.entries<any>(run.companions || {}).map(([id, c]) => [id, c.state])] as [string, any][])
+    if (st && CDEF[cid]?.signature && !st.profile?.signatureGiven) { giveSignature(st, CDEF[cid]); st.profile = { ...(st.profile || {}), signatureGiven: 1 }; }   // signature items (2026-12-13)
   for (const st of [...(run.members || []).filter((m: any) => m.companion).map((m: any) => [m.companion, m.state]), ...Object.entries<any>(run.companions || {}).map(([id, c]) => [id, c.state])] as [string, any][])
     if (st[1] && CDEF[st[0]]?.art && st[1].profile?.art !== CDEF[st[0]].art) st[1].profile = { ...(st[1].profile || {}), art: CDEF[st[0]].art };   // picture sets (2026-12-12)
   for (const [id, c] of Object.entries<any>(run.companions || {})) if (c.state && CDEF[id]?.gender && !c.state.profile?.gender) c.state.profile = { ...(c.state.profile || {}), gender: CDEF[id].gender };

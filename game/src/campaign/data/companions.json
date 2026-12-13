@@ -58,7 +58,10 @@
       "region": "ulthuan",
       "level": 2,
       "gender": "male",
-      "art": "c-leon"
+      "art": "c-leon",
+      "signature": [
+        "supp-sword"
+      ]
     },
     "isilen": {
       "alignScale": 0.69,
@@ -74,7 +77,10 @@
       "region": "ulthuan",
       "level": 2,
       "gender": "female",
-      "art": "c-isilen"
+      "art": "c-isilen",
+      "signature": [
+        "supp-high-elf-spear"
+      ]
     },
     "kaela": {
       "alignScale": 1.31,
@@ -131,7 +137,10 @@
       "about": "구릿빛 수염 고정쇠, 기름 묻은 앞치마와 작은 공구통. 만들어 보고 싶어 하지만 자기 계산이 틀릴 수 있음을 배운다. “한 번만 더 버티게 할 수는 있소.”",
       "region": "karaz",
       "gender": "female",
-      "art": "c-dorin"
+      "art": "c-dorin",
+      "signature": [
+        "10"
+      ]
     },
     "garm": {
       "alignScale": 1.5,
@@ -146,7 +155,10 @@
       "about": "주황빛으로 세운 머리와 잿빛 뿌리, 오래된 문신과 닳은 도끼. 자기 목숨의 값은 낮게 매기지만 남의 목숨은 대신 걸지 않으려 한다. “나를 따라 죽을 필요는 없어.”",
       "region": "karaz",
       "gender": "male",
-      "art": "c-garm"
+      "art": "c-garm",
+      "signature": [
+        "8"
+      ]
     },
     "elze": {
       "alignScale": 0.64,
@@ -162,7 +174,10 @@
       "region": "empire",
       "about": "잉크 묻은 손끝, 검소한 시민 복장과 접어 넣은 진정서. 옳은 판결이 좋은 결과를 보장하지 않는다는 것을 배운다. “당신이 말할 수 있게 만드는 것이 먼저예요.”",
       "gender": "female",
-      "art": "c-elze"
+      "art": "c-elze",
+      "signature": [
+        "supp-fine-clothing"
+      ]
     },
     "marten": {
       "alignScale": 1.38,
@@ -178,10 +193,13 @@
       "region": "empire",
       "about": "해안 수비대의 낡은 군복, 수선 자국이 많은 방패와 짧은 수염. 명령의 목적을 지키려다 명령의 문장과 충돌한다. “사람을 지키는 선을 그어야지, 지도에만 긋지 마.”",
       "gender": "male",
-      "art": "c-marten"
+      "art": "c-marten",
+      "signature": [
+        "supp-shield"
+      ]
     },
     "nio": {
-      "alignScale": 2.15,
+      "alignScale": 0.96,
       "name": "니오",
       "species": "Dwarf",
       "careerId": "dwarf-runesmith",
@@ -194,14 +212,25 @@
       "gender": "female",
       "about": "(임시) 제국 도시에 머무는 드워프 룬스미스. 맹세와 계약은 끝까지 지키지만, 계약서 밖의 사람에게는 자비가 없다. “적힌 대로 받는다. 그 이상도, 그 이하도 아니야.”",
       "_note": "user 2026-12-12: 드워프 여성 룬스미스, 질서 악, 제국에서 합류. 합류 이야기는 미정 — meet-nio는 임시 사건(편집 사이트에서 고침).",
-      "_alignScale": "임시: 개인 사건이 아직 없어 성향 선택만으로 85%면 약 +90이 되도록 맞춤. 개인 사건을 넣으면 다른 동료처럼 +40 기준으로 다시 맞춘다.",
+      "_alignScale": "개인 사건(p-ni1~3)이 생겨 다른 동료처럼 '개인 사건으로 70, 성향 선택 85%로 +40' 기준으로 낮춤 (2026-12-13, 측정 전 추정치)",
       "runes": [
         1,
         8,
         20
       ],
       "_runes": "처음부터 아는 룬(룬 번호): 쪼개기의 룬 · 힘의 룬 · 철의 룬. 무작위 성장으로는 룬을 하나도 못 배울 때가 있어 정해 둠 (2026-12-12).",
-      "art": "c-nio"
+      "art": "c-nio",
+      "signature": [
+        "2"
+      ],
+      "signatureRunes": [
+        8
+      ],
+      "alignLater": {
+        "law": 1,
+        "good": 0
+      },
+      "_story": "개인 사건 p-ni1~3 (틀, 사용자가 채움): 1·2막에서 자비 쪽을 고르면 nio-turn-1/2, 둘 다면 3막에서 질서 중립으로 개심(realign). scripts/new_companions.py"
     },
     "berin": {
       "alignScale": 6.5,
@@ -218,7 +247,10 @@
       "about": "(임시) 제국의 떠돌이 기술자. 결과와 대금만 따지고, 시험대에 누가 서든 개의치 않는다. “터지면 설계가 틀린 거고, 안 터지면 값을 올리는 거지.”",
       "_note": "user 2026-12-12: 인간 여성 엔지니어, 중립 악, 제국에서 합류. 전용 그림 c-berin (2026-12-13). 합류 이야기는 미정 — meet-berin은 임시 사건.",
       "_alignScale": "임시: 개인 사건이 아직 없어 성향 선택만으로 85%면 약 +90이 되도록 맞춤. 개인 사건을 넣으면 다른 동료처럼 +40 기준으로 다시 맞춘다.",
-      "art": "c-berin"
+      "art": "c-berin",
+      "signature": [
+        "supp-pistol"
+      ]
     }
   },
   "recruit": {
@@ -237,5 +269,6 @@
     }
   },
   "_gender_note": "퀘스트 동료의 성별(사용자 지정 2026-12-10): 여성 엘제 · 이실렌 · 카엘라 · 도린, 남성 레온 · 마르텐 · 가름. 전투 스탠드가 성별을 따른다.",
-  "_art": "art: 동료 전용 그림 세트(game/src/assets/sprites/c-<id>, 초상화 assets/portraits/portrait-<id>.webp, GPT 2026-12-13). 카엘라는 용을 타면 c-kaela-dragon."
+  "_art": "art: 동료 전용 그림 세트(game/src/assets/sprites/c-<id>, 초상화 assets/portraits/portrait-<id>.webp, GPT 2026-12-13). 카엘라는 용을 타면 c-kaela-dragon.",
+  "_signature": "signature: 직업 컨셉에 맞춰 동료가 처음부터 들고 오는 물건(사용자 2026-12-13). 카엘라는 이미 드래곤 아머(gear). 니오의 드워프 워해머에는 힘의 룬(signatureRunes). 예전 저장 파일은 불러올 때 없으면 받는다."
 }

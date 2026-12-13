@@ -897,7 +897,7 @@ function memberPick(run: G.Run) {
 }
 function craftTable(run: G.Run, where: "forge" | "workshop") {
   const rows = G.craftList(run, where);
-  return `${memberPick(run)}<table class="list"><tr><th>물건</th><th>수치</th><th>값</th><th></th></tr>${rows.map(x => `<tr${x.locked ? ` class="muted"` : ""}><td>${esc(x.name)}${where === "workshop" ? ` <small class="muted">${x.tier}단계</small>` : ""}</td><td class="muted">${esc(x.stats)}</td><td>${x.price.toLocaleString()}</td>
+  return `${memberPick(run)}<table class="list"><tr><th>물건</th><th>수치</th><th>값</th><th></th></tr>${rows.map(x => `<tr${x.locked ? ` class="muted"` : ""}><td>${esc(x.name)}${where === "workshop" || x.tier > 1 ? ` <small class="muted">${x.tier}단계</small>` : ""}</td><td class="muted">${esc(x.stats)}</td><td>${x.price.toLocaleString()}</td>
     <td>${x.locked ? `<small class="muted">${esc(x.locked)}</small>` : `<button style="padding:2px 10px" data-act="craft-${where}:${encodeURIComponent(x.id)}" ${x.price > run.gold ? "disabled" : ""}>만들기</button>`}</td></tr>`).join("")}</table>`;
 }
 /** The furnace's slots, drawn inside the furnace mouth of the forge picture (user design 2026-12-12). */
@@ -923,7 +923,7 @@ function forgeBody() {
     <select data-f="rjt-mode"><option value="four">룬 네 개</option><option value="twomaster">마스터 룬 두 개</option></select><button data-act="rj-trial">도전</button></div>` : "";
   return `<p>화로 ${lv}칸 · ${lv >= 2 ? "마스터 룬까지" : "일반 룬만"} 새길 수 있다. 룬스미스 한 명이 여러 칸을 함께 맡을 수 있고, 그동안 엔데버는 쉰다.</p>
     ${form}${trial}
-    <h3 style="margin-top:16px">근접 무기 제작</h3><p class="muted">값을 내면 바로 만든다.</p>${craftTable(run, "forge")}`;
+    <h3 style="margin-top:16px">제작</h3><p class="muted">값을 내면 바로 만든다. 근접 무기는 1단계부터, 그롬릴 갑옷은 2단계부터.</p>${craftTable(run, "forge")}`;
 }
 function trainingBody() {
   const run = ui.run!, mul = (G.config as any).base.training.chanceMul, lv = G.baseLevel(run, "training");
