@@ -124,6 +124,34 @@ for (const e of (REACT_ENEMIES as any).enemies) {
     source: { book: "GPT 제안", page: 0, note: e.source },
   });
 }
+// user 2026-12-13 (Nio act 3 「피로 쓰는 맹세」): the Hrungil hunters — three bands of three rangers and a Runelord, ten
+// dwarfs. [제안 수치] A ranger is the core dwarf sheet a little lowered, with a crossbow; a band is three of them as one
+// fighter (the engine's Swarm rule, core p.342, at three members instead of five). The Runelord: a rune hammer (magical).
+// Tuned with the game's auto battle (2026-12-13): the whole hunt about as hard for four as k03's outpost fight.
+derive("dwarf", "hrungil-ranger", {
+  name: "흐룽길 레인저", maxWounds: 10, stats: { WS: 35, BS: 30, T: 35 }, armour: AP(1),
+  weapons: [weapon("도끼", 7), ranged("쇠뇌", 9, "Crossbow", 60, { qualities: { Reload: 1 } })],
+  skills: { "Melee (Basic)": 40, "Ranged (Crossbow)": 35 },
+});
+{
+  const r = D.ENEMY_PROFILES.find((p: any) => p.id === "hrungil-ranger");
+  if (r && !D.ENEMY_PROFILES.some((p: any) => p.id === "hrungil-ranger-swarm")) {
+    const p = JSON.parse(JSON.stringify(r));
+    p.id = "hrungil-ranger-swarm"; p.name = "흐룽길 레인저 무리"; p.maxWounds *= 3;   // no +10 WS (balance: about k03's outpost fight)
+    p.traits = { ...p.traits, Swarm: 1 }; p.swarmMembers = 3; p.baseProfileId = r.id; p.footprintSize = "Large";
+    p.source = { book: "campaign", note: "흐룽길 레인저 셋을 한 참가자로 (Swarm 특성, 4판 코어 342쪽의 무리 규칙을 셋으로)" };
+    D.ENEMY_PROFILES.push(p);
+  }
+}
+derive("dwarf", "dwarf-runelord", {
+  name: "룬로드", stats: { WS: 50, BS: 35, S: 40, T: 40, I: 35, Ag: 30, Dex: 60, Int: 50, WP: 70, Fel: 35 }, maxWounds: 14, armour: AP(3),
+  weapons: [weapon("룬 망치", 7, { magical: true })], skills: { "Melee (Basic)": 60 },
+  traits: { MagicResistance: 3, NightVision: 1 },
+});
+{
+  const p = D.ENEMY_PROFILES.find((x: any) => x.id === "dwarf-runelord");
+  if (p) p.source = { book: "campaign", note: "제안 수치: 룬 망치(마법 무기), 갑옷 3, 마법 저항 3" };
+}
 export const BOOK_ENEMIES = ["ph-cultist", "ph-magus", "tzeentch-lesser", "stormvermin", "skaven-warrior", "thug", "pit-fighter", "minotaur", "doppelganger"];
 
 // 호드 보스 (사용자 설계 2026-12-08): 보스가 서 있는 동안 매 라운드 부하가 빈 열을 메운다.

@@ -74,7 +74,7 @@ const ART_ALIAS: Record<string, string> = {
   stormvermin: "clanrat", thug: "bandit", "pit-fighter": "bandit", human: "bandit", "tzeentch-lesser": "pink-horror",
   "scion-sentinel": "scion", dwarf: "D1", elf: "E1", "blue-horror": "pink-horror",
   "druchii-corsair": "scion", "druchii-assassin": "cult-noble", nkari: "keeper-of-secrets", "nkari-bound": "keeper-of-secrets", "nkari-abroad": "keeper-of-secrets",
-  "dragon-elite": "dragon", "witch-hunter-retainer": "bandit", swordmaster: "E1", "karak-ranger": "D2",
+  "dragon-elite": "dragon", "witch-hunter-retainer": "bandit", swordmaster: "E1", "karak-ranger": "D2", "hrungil-ranger": "D2", "dwarf-runelord": "D3",
 };
 /** The picture set to draw for a unit id: its own, a stand-in, or the id itself (placeholder path). */
 export const artFor = (unit: string) => (painted.has(unit) ? unit : ART_ALIAS[unit] && painted.has(ART_ALIAS[unit]) ? ART_ALIAS[unit] : unit);

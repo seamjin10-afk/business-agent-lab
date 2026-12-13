@@ -7952,8 +7952,7 @@
         }
       ],
       "advanceOnLoss": true,
-      "bundle": true,
-      "noAfterLines": true
+      "bundle": true
     },
     {
       "id": "k03",
@@ -8016,7 +8015,8 @@
                     "flag": [
                       "ep-front-unfavourable",
                       "k-outpost-lost",
-                      "ep-first-strike-lost"
+                      "ep-first-strike-lost",
+                      "ep-siege-ready"
                     ],
                     "unflag": [
                       "ep-front-favourable",
@@ -8024,7 +8024,7 @@
                       "k-outpost-held",
                       "k-gate-held"
                     ],
-                    "next": "ep-rally"
+                    "next": "major-ep"
                   }
                 }
               }
@@ -8036,14 +8036,16 @@
           "ok": {
             "text": "벨레가르는 보고를 듣고 방패조를 불렀다. 그사이 스카스닉도 진지 문이 열리지 않은 걸 알아차렸다. 첫 다위 정찰병이 다시 나왔을 때 초소에는 벌써 새 보초가 서 있었다. 전황은 그대로다.",
             "fx": {
-              "flag": "ep-tunnel-reported",
-              "next": "ep-rally"
+              "flag": [
+                "ep-tunnel-reported",
+                "ep-siege-ready"
+              ],
+              "next": "major-ep"
             }
           }
         }
       ],
-      "advanceOnLoss": true,
-      "noAfterLines": true
+      "advanceOnLoss": true
     },
     {
       "id": "k04",
@@ -8119,7 +8121,7 @@
                     "next": "ep-rally",
                     "xp": 40,
                     "rep": {
-                      "dwarf": 8
+                      "dwarf": 4
                     },
                     "bond": [
                       {
@@ -8134,7 +8136,8 @@
                         "key": "ep-hold-dorin",
                         "why": "함께 남아 임시 진지를 지켰다"
                       }
-                    ]
+                    ],
+                    "publicDeed": true
                   }
                 },
                 "lose": {
@@ -8142,7 +8145,8 @@
                   "fx": {
                     "flag": [
                       "ep-front-unfavourable",
-                      "k-outpost-lost"
+                      "k-outpost-lost",
+                      "ep-siege-ready"
                     ],
                     "unflag": [
                       "ep-front-favourable",
@@ -8150,7 +8154,7 @@
                       "k-outpost-held",
                       "k-gate-held"
                     ],
-                    "next": "ep-rally"
+                    "next": "major-ep"
                   }
                 }
               }
@@ -8164,7 +8168,8 @@
             "fx": {
               "flag": [
                 "ep-front-unfavourable",
-                "k-outpost-lost"
+                "k-outpost-lost",
+                "ep-siege-ready"
               ],
               "unflag": [
                 "ep-front-favourable",
@@ -8172,15 +8177,9 @@
                 "k-outpost-held",
                 "k-gate-held"
               ],
-              "next": "ep-rally"
+              "next": "major-ep"
             }
           }
-        }
-      ],
-      "variants": [
-        {
-          "req": "!with:garm",
-          "text": "큰 전당 쪽에서 북이 울렸다. 스카스닉이 검은 오크와 고블린을 임시 진지로 보낸 모양이다. 벨레가르가 이쪽으로 오고 있다는 기별은 왔지만, 계단 아래에서는 벌써 방패에 도끼 부딪히는 소리가 난다."
         }
       ],
       "noAfterLines": true
@@ -8200,7 +8199,7 @@
           "ok": {
             "text": "벨레가르는 먼저 죽은 사람들의 몫을 떼어 놓았다. 다 받은 사람이 제 자리로 돌아갈 때까지 왕도 명부를 덮지 않았다.",
             "fx": {
-              "gold": 30,
+              "gold": 1000,
               "flag": "k-main-complete",
               "nextAll": [
                 {
@@ -8232,13 +8231,18 @@
         "flag:done-ep",
         "!flag:k-main-complete"
       ],
-      "variants": [
+      "noAfterLines": true,
+      "addenda": [
         {
-          "req": "flag:ep-garm-sacrificed",
-          "text": "전당에 아침 불이 들자 가름이 쓰던 도끼를 가져왔다. 도끼자루에는 계단에서 굴렀을 때 묻은 돌가루가 남았다. 벨레가르는 가름의 이름부터 읽은 뒤, 어제 그가 막아 준 문으로 새 교대조를 들였다. 사람들 침상이 놓인 방에는 스카스닉의 등잔이 아직 걸려 있었다."
+          "req": {
+            "any": [
+              "hero:High Elf",
+              "hero:Wood Elf"
+            ]
+          },
+          "text": "\"비록 자네가 엘기라는 점은 아쉽지만 뭐.....\n그대만큼은 특별히 명예 맨링으로 기록하면 될 일이지.\n귀가 뾰족한 걸 제외하면 둘이 그렇게 다를 것도 없지 아마?\""
         }
-      ],
-      "noAfterLines": true
+      ]
     },
     {
       "id": "e01",
@@ -10496,7 +10500,7 @@
         {
           "label": "지친 몸을 일으켜 퀵 헤드테이커를 막아선다.",
           "ok": {
-            "text": "",
+            "text": "퀵은 눈으로 좇기도 어려운 속도로 드워프 왕에게 달려들었다.",
             "fx": {
               "fight": {
                 "label": "퀵 헤드테이커",
@@ -10506,7 +10510,7 @@
                   "stormvermin"
                 ],
                 "win": {
-                  "text": "(틀) 퀵이 쓰러지고 전리품 장대가 바닥에 굴렀다. 그제야 안그룬드의 깃발이 카라크 여덟 봉우리에 올라갔다.",
+                  "text": "이 쓰러지고 전리품 장대가 바닥에 굴렀다. 그제야 안그룬드의 깃발이 카라크 여덟 봉우리에 올라갔다.",
                   "fx": {
                     "flag": [
                       "done-ep",
@@ -10525,7 +10529,7 @@
                   }
                 },
                 "lose": {
-                  "text": "(틀) 퀵의 스톰버민이 전당 입구를 다시 틀어막았다. 벨레가르는 남은 병력을 모아 다시 칠 때를 기다린다.",
+                  "text": "의 스톰버민이 전당 입구를 다시 틀어막았다. 벨레가르는 남은 병력을 모아 다시 칠 때를 기다린다.",
                   "fx": {
                     "flag": "ep-queek-regroup"
                   }
@@ -15827,17 +15831,16 @@
           }
         }
       ],
-      "variants": [
-        {
-          "req": "flag:ep-counterattack-held",
-          "text": "벨레가르가 임시 진지 계단을 올라왔다. 안쪽 문이 아직 잠겨 있는 것을 보고 왕은 전령 하나를 도로 보냈다. 큰 문을 압박하는 본대는 그 자리에 두고, 방패조 하나를 이 초소 너머로 보내 스카스닉의 뒤를 막을 참이었다. 얼마 지나지 않아 전당 양쪽에서 다위 나팔이 울렸다."
-        },
-        {
-          "req": "flag:ep-tunnel-reported",
-          "text": "벨레가르는 스카스닉이 비밀 통로에 보초를 세웠다는 말을 듣고 방패조를 둘로 나눴다. 하나는 큰 문을 압박하고, 다른 하나는 통로 입구를 막아 그린스킨이 진지 뒤로 돌지 못하게 했다. 스카스닉도 두 출구에 병력을 나눠야 했다. 왕은 그때 전열을 앞으로 옮겼다."
-        }
+      "noAfterLines": true,
+      "req": [
+        "flag:ep-foothold"
       ],
-      "noAfterLines": true
+      "addenda": [
+        {
+          "req": "flag:ep-garm-sacrificed",
+          "text": "다음 날 가름이 쓰던 도끼를 발견했다.\n도낏자루는 아직까지도 그린스킨의 피로 젖어있었다.\n벨레가르는 가름의 이름을 내뱉은 뒤, 그의 영광스러운 죽음은 영원히 기억되리라 약속했다."
+        }
+      ]
     },
     {
       "id": "ep-sendoff",
@@ -15979,7 +15982,7 @@
       "region": "empire",
       "bg": "event-empire-town",
       "weight": 3,
-      "title": "(임시) 니오 — 적힌 대로",
+      "title": "니오 — 적힌 대로",
       "text": "도시 대장간 골목에서 드워프 여인이 귀족 집사의 멱살을 잡고 있다. 룬스미스 니오라고 했다. 주문받은 룬 칼날을 넘겼는데 대금이 계약서의 절반만 왔다는 것이다. 집사는 경비를 부르겠다고 소리친다. 니오는 당신 쪽을 보지도 않고 말한다. “증인이 필요해. 아니면 비켜.”",
       "req": [
         "!met:nio"
@@ -16045,7 +16048,7 @@
       "region": "empire",
       "bg": "event-market",
       "weight": 3,
-      "title": "(임시) 베린 — 시험 사격",
+      "title": "베린 — 시험 사격",
       "text": "장터 끝 공터에 기묘한 연발총이 받침대에 묶여 있다. 기술자 베린이 구경꾼에게 은화를 흔든다. “방아쇠만 당겨 주면 이 돈을 줘요. 터지면… 뭐, 그건 설계가 틀린 거고.” 아무도 나서지 않자 그녀가 당신을 본다.",
       "req": [
         "!met:berin"
@@ -16111,8 +16114,8 @@
       "region": "any",
       "bg": "event-road",
       "weight": 3,
-      "title": "(틀) 니오 — 1막: 계약서 밖의 사람",
-      "text": "(사용자가 채울 자리) 니오가 계약서에 이름이 없는 사람을 외면하는 일이 벌어진다. 당신은 그녀를 말려 볼 수도, 그녀의 방식대로 두게 할 수도 있다.",
+      "title": "침묵의 형제단",
+      "text": "\"나랑 오래 엮여서 좋을 게 없을걸, 이래 봬도 분노한 난쟁이 수백에게 쫓기는 몸이거든.\"\n곧이어 그녀는 자신과 같은 정식 도제 과정을 밟지 않고 무단으로 룬을 새기는 드워프를 침묵의 형제단이라 부른다 설명했다.\n\"저번에는 거의 아슬아슬했지, 흐룽길 결사단 놈들이 내 뒤통수에 총알을 갈겨댔으니까. 두고 보라고 언젠가 그놈들 모두 밟아 줄 테니까.\"",
       "req": [
         "joined:nio",
         "bond:nio>=20",
@@ -16120,37 +16123,34 @@
       ],
       "choices": [
         {
-          "label": "(틀) 계약서 밖의 사람도 사람이라고 니오를 설득한다",
+          "label": "제국 땅에서 카라즈 앙코르의 규칙은 안 통한다.",
           "align": "G",
           "ok": {
-            "text": "(틀) 니오는 대꾸하지 않았지만 손을 멈췄다.",
+            "text": "니오는 그 말에 비웃는 듯한 미소를 지었지만\n굳이 대꾸하진 않았다.",
             "fx": {
               "flag": [
                 "p-ni1-done",
                 "nio-turn-1"
               ],
+              "rep": {
+                "dwarf": -5
+              },
               "bond": {
                 "id": "nio",
                 "n": 5,
                 "key": "p-ni1-mercy",
-                "why": "계약서 밖의 사람을 감쌌다"
+                "why": "배짱을 보여주었다."
               }
             }
           }
         },
         {
-          "label": "(틀) 계약은 계약이라며 니오의 방식을 따른다",
+          "label": "문제가 생기면 그때 헤어지면 된다.",
           "align": "L",
           "ok": {
-            "text": "(틀) 니오는 당신을 쓸 만한 사람이라고 여긴다.",
+            "text": "\"맞는 말이네.\"\n그 말을 끝으로 한동안 침묵이 이어졌다.",
             "fx": {
-              "flag": "p-ni1-done",
-              "bond": {
-                "id": "nio",
-                "n": 5,
-                "key": "p-ni1-contract",
-                "why": "그녀의 방식을 따랐다"
-              }
+              "flag": "p-ni1-done"
             }
           }
         }
@@ -16162,8 +16162,8 @@
       "region": "any",
       "bg": "event-karaz-hall",
       "weight": 3,
-      "title": "(틀) 니오 — 2막: 룬에 새긴 값",
-      "text": "(사용자가 채울 자리) 니오가 룬을 새겨 준 대가로 지나친 값을 받아 내려 한다. 그 값을 치를 수 없는 사람이 있다.",
+      "title": "계산서",
+      "text": "그린스킨 무리로부터 상단을 구해냈다.\n니오는 살려준 대가로 지나친 값을 받아 내려 한다.\n그 값을 치를 수 없는 사람이 있다.",
       "req": [
         "joined:nio",
         "bond:nio>=20",
@@ -16172,29 +16172,23 @@
       ],
       "choices": [
         {
-          "label": "(틀) 이번만은 값을 깎아 주자고 니오에게 청한다",
+          "label": "이번만은 값을 깎아 주자고 니오에게 청한다.",
           "align": "G",
           "ok": {
-            "text": "(틀) 니오는 처음으로 장부에 적지 않은 일을 했다.",
+            "text": "니오는 처음으로 돈을 받지 않고 이타적인 행위를 했다.",
             "fx": {
               "flag": [
                 "p-ni2-done",
                 "nio-turn-2"
-              ],
-              "bond": {
-                "id": "nio",
-                "n": 8,
-                "key": "p-ni2-mercy",
-                "why": "값을 깎아 주자고 청했다"
-              }
+              ]
             }
           }
         },
         {
-          "label": "(틀) 정한 값은 받아야 한다며 니오 편에 선다",
+          "label": "정한 값은 받아야 한다며 니오 편에 선다",
           "align": "L",
           "ok": {
-            "text": "(틀) 니오는 값을 끝까지 받아 냈다.",
+            "text": "니오는 값을 끝까지 받아 냈다.",
             "fx": {
               "flag": "p-ni2-done",
               "bond": {
@@ -16214,8 +16208,8 @@
       "region": "any",
       "bg": "event-karaz-hall",
       "weight": 3,
-      "title": "(틀) 니오 — 3막: 새로 쓰는 맹세",
-      "text": "(사용자가 채울 자리) 니오가 오래 지켜 온 맹세 앞에 선다. 지금까지 당신이 보여 준 길이 그녀의 선택을 가른다.",
+      "title": "피로 쓰는 맹세",
+      "text": "니오를 추적하는 흐룽길 결사단이 마침내 그녀를 따라잡았다.\n룬의 비밀은 입이 무거운 드워프 사회에서도 가장 귀중한 비밀.\n타협의 여지는 없다.",
       "req": [
         "joined:nio",
         "bond:nio>=70",
@@ -16224,60 +16218,63 @@
       ],
       "choices": [
         {
-          "label": "(틀) 니오가 계약 밖의 사람들까지 지키겠다고 새로 맹세하게 돕는다",
+          "label": "니오와 함께 싸운다.",
           "align": "L",
-          "req": [
-            "flag:nio-turn-1",
-            "flag:nio-turn-2"
-          ],
           "ok": {
-            "text": "(틀) 니오는 낡은 맹세 위에 새 룬을 새겼다. 그녀는 더 이상 장부만 보지 않는다.",
+            "text": "니오는 놀란 표정을 짓는다.\n내가 그녀를 팔아치우거나, 혹은 버리고 도망갈 거라 예상했던 듯하다.\n\"오늘은 그룽니께 참으로 슬픈 날이 될 거요.\"",
             "fx": {
-              "flag": [
-                "p-ni3-done",
-                "nio-redeemed"
-              ],
-              "bond": {
-                "id": "nio",
-                "n": 10,
-                "key": "p-ni3-oath",
-                "why": "새 맹세를 함께 새겼다"
-              },
-              "companion": {
-                "id": "nio",
-                "do": "realign",
-                "align": {
-                  "law": 1,
-                  "good": 0
+              "fight": {
+                "enemies": [
+                  "hrungil-ranger-swarm",
+                  "hrungil-ranger-swarm",
+                  "hrungil-ranger-swarm",
+                  "dwarf-runelord"
+                ],
+                "label": "흐룽길 결사단",
+                "background": "battle-forest",
+                "win": {
+                  "text": "",
+                  "fx": {
+                    "flag": [
+                      "p-ni3-done",
+                      "p-ni3-fought"
+                    ],
+                    "next": "p-ni4",
+                    "bond": {
+                      "id": "nio",
+                      "n": 20,
+                      "key": "p-ni3-oath",
+                      "why": "이제 서로는 단순한 친구를 넘어 가족처럼 가까운 전우이자 맹세로 맺어진 동료다.",
+                      "raw": true
+                    }
+                  }
+                },
+                "lose": {
+                  "text": "결사단의 쇠뇌가 빗발치자 더는 버틸 수 없었다. 니오를 부축해 간신히 몸을 뺐지만, 그들은 다시 찾아올 것이다.",
+                  "fx": {}
                 }
               }
             }
           }
         },
         {
-          "label": "(틀) 니오의 맹세는 그대로 두고 그 무게를 함께 진다",
+          "label": "니오를 두고 도망친다.",
           "align": "L",
           "ok": {
-            "text": "(틀) 니오는 변하지 않았다. 그래도 당신을 계약서 첫 줄에 적었다.",
+            "text": "니오 역시도 품속에서 뭔가를 터트리더니\n당신의 뒤를 금방 쫓아왔다.",
             "fx": {
               "flag": [
                 "p-ni3-done",
                 "nio-unchanged"
-              ],
-              "bond": {
-                "id": "nio",
-                "n": 10,
-                "key": "p-ni3-keep",
-                "why": "그녀의 맹세를 존중했다"
-              }
+              ]
             }
           }
         },
         {
-          "label": "(틀) 맹세를 깬 대가를 니오에게서 받아 낸다",
+          "label": "니오를 붙잡아 흐룽길 결사단에 넘긴다.",
           "align": "E",
           "ok": {
-            "text": "(틀) 니오는 값을 치렀다. 그리고 당신의 이름을 장부에서 지웠다.",
+            "text": "니오는 여태껏 살아오며 벌인 일들의 값을 치렀다.\n드워프들은 원한의 서에서 당신의 이름을 지웠다.\n여전히 경멸하는 표정이긴 하다만.",
             "fx": {
               "flag": [
                 "p-ni3-done",
@@ -16295,12 +16292,72 @@
       ]
     },
     {
+      "id": "p-ni4",
+      "kind": "scenario",
+      "region": "any",
+      "chain": true,
+      "bg": "event-karaz-hall",
+      "title": "살아가는 방식",
+      "text": "당신에게 덤벼든 거의 모든 드워프는 죽거나 죽어가고 있다.\n개중 아직 치료받으면 목숨을 건질 수 있는 자들이 눈에 밟힌다.\n\n물론 살려준다고 해서 그들이 당신에게 고마워할 일은 없을 것이다.\n오히려 죽이려 들면 들었지.",
+      "choices": [
+        {
+          "label": "살려준다.",
+          "align": "G",
+          "ok": {
+            "text": "드워프들은 원수에게 치료받느니 얼굴에 침을 뱉고 차라리 죽기를 택했다.",
+            "fx": {
+              "flag": "p-ni4-done",
+              "rep": {
+                "dwarf": -15
+              }
+            }
+          },
+          "okIf": [
+            {
+              "req": [
+                "flag:nio-turn-1",
+                "flag:nio-turn-2"
+              ],
+              "text": "모든 드워프들은 놀랍게도 숨이 붙어있었다.\n당신과 다니며 여러 심경의 변화가 있었던 니오가 손속에 자비를 두었던 듯하다.\n\"이쯤 하자고, 영감님들도 나처럼 70살도 안 된 영비어드한테 처맞은 게 소문나긴 싫을 거 아니야.\"\n\"그러지.... 니오라는 드워프는 여기서 죽은 거야.\"",
+              "fx": {
+                "flag": [
+                  "p-ni4-done",
+                  "nio-redeemed"
+                ],
+                "companion": {
+                  "id": "nio",
+                  "do": "realign",
+                  "align": {
+                    "law": 1,
+                    "good": 0
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "처리한다.",
+          "align": "E",
+          "ok": {
+            "text": "당장은 추격자들을 처리했지만\n앞으로 평생을 드워프 습격자들에게 시달리며 살아야 한다.",
+            "fx": {
+              "flag": "p-ni4-done",
+              "rep": {
+                "dwarf": -15
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "offer-nio",
       "kind": "scenario",
       "region": "any",
       "chain": true,
       "bg": "event-road",
-      "title": "(임시) 니오의 다음 길",
+      "title": "니오의 다음 길",
       "text": "니오가 짐을 정리하다 모험단을 바라본다. 이번 일만이 아니라 앞으로도 함께할지 묻는다.",
       "choices": [
         {
@@ -16335,7 +16392,7 @@
       "region": "any",
       "chain": true,
       "bg": "event-road",
-      "title": "(임시) 베린의 다음 길",
+      "title": "베린의 다음 길",
       "text": "베린이 짐을 정리하다 모험단을 바라본다. 이번 일만이 아니라 앞으로도 함께할지 묻는다.",
       "choices": [
         {

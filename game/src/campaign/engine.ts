@@ -84,7 +84,7 @@ export interface Fx {
   anvilSupport?: number;   // a clan runesmith brings the Anvil of Doom to the next main/major battle this many times
   barding?: "mail" | "plate" | "ithilmar";        // barding for the hero's mount
   companion?: CompanionFx | CompanionFx[];  // quest companion story (several at once: a list)
-  bond?: { id: string; n: number; key: string; why?: string } | { id: string; n: number; key: string; why?: string }[];
+  bond?: { id: string; n: number; key: string; why?: string; raw?: boolean } | { id: string; n: number; key: string; why?: string; raw?: boolean }[];   // raw: exactly n, not scaled (user 2026-12-13, Nio's act 3 +20)
 }
 
 export interface CompanionFx { id: string; do: "meet" | "join" | "leave" | "accept" | "part" | "die" | "realign"; align?: Align }   // realign: the companion's alignment changes for good (Nio's turn, 2026-12-13)
@@ -116,6 +116,7 @@ export interface ChoiceDef {
   align?: string | Partial<Align>;
   check?: Check;
   ok?: Result;
+  okIf?: (Result & { req: Req })[];   // the first whose req holds replaces ok (user 2026-12-13: Nio's 「살아가는 방식」 reads her whole line)
   fail?: Result;
   act?: { kind: "move"; region: string } | { kind: "stay" } | { kind: "hire"; replace?: string } | { kind: "decline" } | { kind: "swap"; companion: string; replace?: string };
 }
@@ -957,7 +958,7 @@ const fill = (run: Run, t: string) => t.replace(/\{who:([\w-]+)\}/g, (_, id) => 
 export function view(run: Run, ev: EventDef): EventView {
   if (ev.id === "black-market" && run.market?.turn !== run.turn) stockMarket(run);
   return {
-    id: ev.id, kind: ev.kind, title: ev.title, text: fill(run, [ev.variants?.find(v => test(run, v.req))?.text ?? ev.text, ...(ev.addenda ?? []).filter(a => test(run, a.req)).map(a => a.text)].join(" ")), bg: ev.bg, figure: ev.figure,
+    id: ev.id, kind: ev.kind, title: ev.title, text: fill(run, ((base: string) => [base, ...(ev.addenda ?? []).filter(a => test(run, a.req)).map(a => a.text)].join(base.includes("\n") ? "\n\n" : " "))(ev.variants?.find(v => test(run, v.req))?.text ?? ev.text)), bg: ev.bg, figure: ev.figure,
     detail: ev.offer === "cursed" ? [cursedOffer(run).spec] : ev.offer === "cleanse" ? cursedItems(run).map(x => ({ title: `${x.item} — ${nameOf(x.member)}`, lines: [`${POWER_KO[x.power] ?? x.power}의 저주 · ${x.since}턴부터`, `정화 비용 ${x.cost.toLocaleString()} 골드`] })) : undefined,
     choices: ev.choices.map((c, i) => {
       const v: ChoiceView = { i, label: fill(run, c.label), hints: [] };
@@ -1042,7 +1043,7 @@ export function hintsFor(c: ChoiceDef, kind: string, run?: Run): string[] {
     if (after && after.choices.length === 1 && !followed.has(after.id)) followed.add(after.id), walk(after.choices[0].ok?.fx, mode);
     if (fx.fight) { note("전투", mode); walk(fx.fight.win?.fx, mode === "sure" ? "win" : mode); walk(fx.fight.lose?.fx, mode === "sure" ? "lose" : mode); }
   };
-  walk(c.ok?.fx, "sure");
+  walk((run && c.okIf?.find(x => test(run, x.req)) || c.ok)?.fx, "sure");
   walk(c.fail?.fx, c.check ? "fail" : "sure");
   const a = alignVec(c.align);
   if (a && (!run || run.members.some(m => !m.hero && (a.law * m.align.law + a.good * m.align.good !== 0 || !!c.stance)))) note("동료들이 반응한다", "sure");
@@ -1120,6 +1121,7 @@ export function choose(run: Run, i: number): Outcome {
     res = roll.ok ? c.ok : c.fail;
     chips.push(`${roll.who} · ${roll.label} ${roll.roll}/${roll.target} ${roll.ok ? "성공" : "실패"} (성공 등급 ${roll.sl >= 0 ? "+" : ""}${roll.sl})`);
   }
+  if (res === c.ok && c.okIf) res = c.okIf.find(x => test(run, x.req)) ?? res;
   text = res?.text ?? "";
   if (ev.kind === "main") countSlip(run, ev.region!, res?.fx);
   // resolving the event pays by what it was (config.rewards.event); an event that turns into a fight pays when it is won
@@ -1710,7 +1712,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   if (fx.learnRune) chips.push(learnLostRune(run, fx.learnRune === "engineering" ? "engineering" : "lore"));
   if (fx.bless) { const s = hero(run).state; s.blessed = [...(s.blessed || []).filter((b: any) => b.key !== fx.bless!.key), fx.bless]; chips.push(`지그마의 축복 · ${fx.bless.name} (마법 무기)`); }
   for (const x of [fx.companion ?? []].flat()) chips.push(...(x.do === "realign" ? realign(run, x.id, x.align) : companionStep(run, x.id, x.do)));
-  for (const b of [fx.bond ?? []].flat()) chips.push(...bondChange(run, b.id, b.n, b.key.replace("#mut", String(run.flags["mutation-serial"] || 0)), b.why));   // "#mut": once per mutation seen
+  for (const b of [fx.bond ?? []].flat()) chips.push(...bondChange(run, b.id, b.n, b.key.replace("#mut", String(run.flags["mutation-serial"] || 0)), b.why, !!b.raw));   // "#mut": once per mutation seen
   if (fx.bond) joinOffers(run);
   if (fx.barding) {
     const s = hero(run).state;
@@ -2814,7 +2816,7 @@ const BOND_SCALE: Record<string, number> = (() => {
     if (skip.some((x: RegExp) => x.test(e.id))) continue;   // situational scenes are not on every run's path
     if ([e.req ?? []].flat().some((r: any) => typeof r === "string" && /^bond:\w+>=(\d+)$/.test(r) && Number(r.split(">=")[1]) >= (B0.perfect ?? 100))) continue;   // opens only past the scene target
     const best: Record<string, number> = {};
-    for (const c of e.choices ?? []) for (const o of [c.ok, c.fail]) for (const b of of(o?.fx)) best[b.id] = Math.max(best[b.id] ?? 0, b.n ?? 0);
+    for (const c of e.choices ?? []) for (const o of [c.ok, c.fail]) for (const b of of(o?.fx)) if (!b.raw) best[b.id] = Math.max(best[b.id] ?? 0, b.n ?? 0);
     for (const [id, n] of Object.entries(best)) gains[id] = (gains[id] ?? 0) + n;
   }
   const B = (COMP as any).bond, out: Record<string, number> = {};

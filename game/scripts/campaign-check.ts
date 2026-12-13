@@ -51,7 +51,7 @@ for (const e of G.events) {
     const w = `${["main", "major", "doom"].includes(e.kind) ? e.kind + ":" : ""}${e.id}#${i + 1}`;
     if (c.check && !c.fail) problems.push(`${w}: 판정이 있으면 fail이 필요`);
     if (c.check?.skill && !E.skillInfo(R, c.check.skill)) problems.push(`${w}: 없는 기술 ${c.check.skill}`);
-    checkFx(w, c.ok?.fx); checkFx(w + "/fail", c.fail?.fx);
+    checkFx(w, c.ok?.fx); checkFx(w + "/fail", c.fail?.fx); (c.okIf ?? []).forEach((o: any, j: number) => checkFx(`${w}/okIf${j + 1}`, o.fx));
   });
 }
 for (const [id, r] of Object.entries<any>(G.regions)) {

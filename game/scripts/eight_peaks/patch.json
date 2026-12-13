@@ -197,7 +197,8 @@
                     "flag": [
                       "ep-front-unfavourable",
                       "k-outpost-lost",
-                      "ep-first-strike-lost"
+                      "ep-first-strike-lost",
+                      "ep-siege-ready"
                     ],
                     "unflag": [
                       "ep-front-favourable",
@@ -205,7 +206,7 @@
                       "k-outpost-held",
                       "k-gate-held"
                     ],
-                    "next": "ep-rally"
+                    "next": "major-ep"
                   }
                 }
               }
@@ -217,8 +218,11 @@
           "ok": {
             "text": "벨레가르는 보고를 듣고 방패조를 불렀다. 그사이 스카스닉도 진지 문이 열리지 않은 걸 알아차렸다. 첫 다위 정찰병이 다시 나왔을 때 초소에는 벌써 새 보초가 서 있었다. 전황은 그대로다.",
             "fx": {
-              "flag": "ep-tunnel-reported",
-              "next": "ep-rally"
+              "flag": [
+                "ep-tunnel-reported",
+                "ep-siege-ready"
+              ],
+              "next": "major-ep"
             }
           }
         }
@@ -299,7 +303,7 @@
                     "next": "ep-rally",
                     "xp": 40,
                     "rep": {
-                      "dwarf": 8
+                      "dwarf": 4
                     },
                     "bond": [
                       {
@@ -314,7 +318,8 @@
                         "key": "ep-hold-dorin",
                         "why": "함께 남아 임시 진지를 지켰다"
                       }
-                    ]
+                    ],
+                    "publicDeed": true
                   }
                 },
                 "lose": {
@@ -322,7 +327,8 @@
                   "fx": {
                     "flag": [
                       "ep-front-unfavourable",
-                      "k-outpost-lost"
+                      "k-outpost-lost",
+                      "ep-siege-ready"
                     ],
                     "unflag": [
                       "ep-front-favourable",
@@ -330,7 +336,7 @@
                       "k-outpost-held",
                       "k-gate-held"
                     ],
-                    "next": "ep-rally"
+                    "next": "major-ep"
                   }
                 }
               }
@@ -344,7 +350,8 @@
             "fx": {
               "flag": [
                 "ep-front-unfavourable",
-                "k-outpost-lost"
+                "k-outpost-lost",
+                "ep-siege-ready"
               ],
               "unflag": [
                 "ep-front-favourable",
@@ -352,15 +359,9 @@
                 "k-outpost-held",
                 "k-gate-held"
               ],
-              "next": "ep-rally"
+              "next": "major-ep"
             }
           }
-        }
-      ],
-      "variants": [
-        {
-          "req": "!with:garm",
-          "text": "큰 전당 쪽에서 북이 울렸다. 스카스닉이 검은 오크와 고블린을 임시 진지로 보낸 모양이다. 벨레가르가 이쪽으로 오고 있다는 기별은 왔지만, 계단 아래에서는 벌써 방패에 도끼 부딪히는 소리가 난다."
         }
       ]
     },
@@ -384,14 +385,13 @@
           }
         }
       ],
-      "variants": [
+      "req": [
+        "flag:ep-foothold"
+      ],
+      "addenda": [
         {
-          "req": "flag:ep-counterattack-held",
-          "text": "벨레가르가 임시 진지 계단을 올라왔다. 안쪽 문이 아직 잠겨 있는 것을 보고 왕은 전령 하나를 도로 보냈다. 큰 문을 압박하는 본대는 그 자리에 두고, 방패조 하나를 이 초소 너머로 보내 스카스닉의 뒤를 막을 참이었다. 얼마 지나지 않아 전당 양쪽에서 다위 나팔이 울렸다."
-        },
-        {
-          "req": "flag:ep-tunnel-reported",
-          "text": "벨레가르는 스카스닉이 비밀 통로에 보초를 세웠다는 말을 듣고 방패조를 둘로 나눴다. 하나는 큰 문을 압박하고, 다른 하나는 통로 입구를 막아 그린스킨이 진지 뒤로 돌지 못하게 했다. 스카스닉도 두 출구에 병력을 나눠야 했다. 왕은 그때 전열을 앞으로 옮겼다."
+          "req": "flag:ep-garm-sacrificed",
+          "text": "다음 날 가름이 쓰던 도끼를 발견했다.\n도낏자루는 아직까지도 그린스킨의 피로 젖어있었다.\n벨레가르는 가름의 이름을 내뱉은 뒤, 그의 영광스러운 죽음은 영원히 기억되리라 약속했다."
         }
       ]
     },
@@ -444,7 +444,7 @@
         {
           "label": "지친 몸을 일으켜 퀵 헤드테이커를 막아선다.",
           "ok": {
-            "text": "",
+            "text": "퀵은 눈으로 좇기도 어려운 속도로 드워프 왕에게 달려들었다.",
             "fx": {
               "fight": {
                 "label": "퀵 헤드테이커",
@@ -454,7 +454,7 @@
                   "stormvermin"
                 ],
                 "win": {
-                  "text": "(틀) 퀵이 쓰러지고 전리품 장대가 바닥에 굴렀다. 그제야 안그룬드의 깃발이 카라크 여덟 봉우리에 올라갔다.",
+                  "text": "이 쓰러지고 전리품 장대가 바닥에 굴렀다. 그제야 안그룬드의 깃발이 카라크 여덟 봉우리에 올라갔다.",
                   "fx": {
                     "flag": [
                       "done-ep",
@@ -473,7 +473,7 @@
                   }
                 },
                 "lose": {
-                  "text": "(틀) 퀵의 스톰버민이 전당 입구를 다시 틀어막았다. 벨레가르는 남은 병력을 모아 다시 칠 때를 기다린다.",
+                  "text": "의 스톰버민이 전당 입구를 다시 틀어막았다. 벨레가르는 남은 병력을 모아 다시 칠 때를 기다린다.",
                   "fx": {
                     "flag": "ep-queek-regroup"
                   }
@@ -589,7 +589,7 @@
           "ok": {
             "text": "벨레가르는 먼저 죽은 사람들의 몫을 떼어 놓았다. 다 받은 사람이 제 자리로 돌아갈 때까지 왕도 명부를 덮지 않았다.",
             "fx": {
-              "gold": 30,
+              "gold": 1000,
               "flag": "k-main-complete",
               "nextAll": [
                 {
@@ -621,10 +621,15 @@
         "flag:done-ep",
         "!flag:k-main-complete"
       ],
-      "variants": [
+      "addenda": [
         {
-          "req": "flag:ep-garm-sacrificed",
-          "text": "전당에 아침 불이 들자 가름이 쓰던 도끼를 가져왔다. 도끼자루에는 계단에서 굴렀을 때 묻은 돌가루가 남았다. 벨레가르는 가름의 이름부터 읽은 뒤, 어제 그가 막아 준 문으로 새 교대조를 들였다. 사람들 침상이 놓인 방에는 스카스닉의 등잔이 아직 걸려 있었다."
+          "req": {
+            "any": [
+              "hero:High Elf",
+              "hero:Wood Elf"
+            ]
+          },
+          "text": "\"비록 자네가 엘기라는 점은 아쉽지만 뭐.....\n그대만큼은 특별히 명예 맨링으로 기록하면 될 일이지.\n귀가 뾰족한 걸 제외하면 둘이 그렇게 다를 것도 없지 아마?\""
         }
       ]
     },
@@ -715,8 +720,6 @@
   "disabledNarration": [
     "angrund-envoy",
     "k01",
-    "k02",
-    "k03",
     "k04",
     "ep-rally",
     "major-ep",

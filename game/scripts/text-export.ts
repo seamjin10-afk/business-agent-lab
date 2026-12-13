@@ -77,8 +77,8 @@ function fxText(fx: any): string[] {
   for (const [r, n] of Object.entries<number>(fx.rep ?? {})) out.push(`${RACE[r] ?? r} 평판 ${sg(n)}`);
   if (fx.doom) out.push(`파멸 ${sg(fx.doom)}`);
   if (fx.fame) out.push(`명성 ${sg(fx.fame)}`);
-  for (const b of [fx.bond ?? []].flat()) out.push(`${CNAME[b.id] ?? b.id} 호감 ${sg(b.n)}`);
-  for (const c of [fx.companion ?? []].flat()) out.push(`${CNAME[c.id] ?? c.id} ${({ meet: "만남", join: "동행", leave: "떠남", accept: "정식 합류", part: "결별" } as any)[c.do] ?? c.do}`);
+  for (const b of [fx.bond ?? []].flat()) out.push(`${CNAME[b.id] ?? b.id} 호감 ${sg(b.n)}${b.raw ? " (배율 없이 그대로)" : ""}`);
+  for (const c of [fx.companion ?? []].flat()) out.push(`${CNAME[c.id] ?? c.id} ${({ meet: "만남", join: "동행", leave: "떠남", accept: "정식 합류", part: "결별", realign: "성향 바뀜", die: "죽음" } as any)[c.do] ?? c.do}`);
   if (fx.fight) out.push(`전투${fx.fight.label ? ` 「${fx.fight.label}」` : ""}${fx.fight.enemies?.length ? `: ${fx.fight.enemies.join(", ")}` : fx.fight.table ? ": 지역 적" : ""}`);
   if (fx.exposure) out.push(`오염 노출 (${({ minor: "가벼움", moderate: "보통", major: "중대" } as any)[fx.exposure.level] ?? fx.exposure.level}, ${POWER[fx.exposure.power] ?? "혼돈"})`);
   if (fx.corruption) out.push("오염 판정");
@@ -107,6 +107,7 @@ function label(path: (string | number)[], hasCheck: boolean): string {
     else if (k === "text" && i === p.length - 1 && parts.length === 0) parts.push("본문");
     else if (k === "variants") { parts.push(`본문 변형 ${n + 1}`); i++; }
     else if (k === "addenda") { parts.push(`덧붙임 ${n + 1}`); i++; }
+    else if (k === "okIf") { parts.push(`결과 변형 ${n + 1}`); i++; }
     else if (k === "choices") { parts.push(`선택지 ${n + 1}`); i++; }
     else if (k === "label") { if (p.includes("fight")) parts.push("전투 이름"); else if (parts.length !== 1) parts.push("이름"); }
     else if (k === "ok") parts.push(hasCheck ? "성공" : "결과");
@@ -169,7 +170,7 @@ for (const e of story) {
     sub: line.get(e.id) && e.kind !== "main" ? `본편 · ${REGION[line.get(e.id)!]} · 이어지는 ${KIND[e.kind] ?? e.kind}` : `${KIND[e.kind] ?? e.kind} · ${REGION[e.region] ?? e.region ?? "어디서나"}${e.order ? ` · ${e.order}번째` : ""}`, when,
     choices: e.choices.map((ch: any) => ({
       check: ch.check ? checkLabel(ch.check) : undefined, req: reqText(ch.req),
-      fx: fxText(ch.ok?.fx), fail: fxText(ch.fail?.fx), win: fxText(ch.ok?.fx?.fight?.win?.fx), lose: fxText(ch.ok?.fx?.fight?.lose?.fx),
+      fx: [...fxText(ch.ok?.fx), ...(ch.okIf ?? []).flatMap((o: any, j: number) => [`결과 변형 ${j + 1} 조건: ${reqText(o.req).join(" · ")}`, ...fxText(o.fx).map(x => `  ${x}`)])], fail: fxText(ch.fail?.fx), win: fxText(ch.ok?.fx?.fight?.win?.fx), lose: fxText(ch.ok?.fx?.fight?.lose?.fx),
     })),
   };
   walk(e, [], (p, s) => {
@@ -199,7 +200,8 @@ for (const [tier, o] of Object.entries<any>((OMENS as any).omens)) {
 }
 // lines said after an event, attached to that event's card (storyReplies.ts storyReply, partyDialogue.ts sceneAside)
 const D: any = DIALOGUE_TABLES, R: any = REPLY_TABLES, TIERW = ["관계 낮음", "관계 보통", "관계 높음"];
-const host = (id: string) => (cards[id] ? id : (cards["orphan-" + id] ??= { c: "orphan-" + id, g: "사건 뒤 대사", t: `사건 ${id}`, sub: "사건을 찾지 못함", order: order++ }).c);
+const host = (id: string) => (cards[id] && !byId.get(id)?.noAfterLines ? id :   // a scene whose after-lines stay silent in the game lists none
+   (cards["orphan-" + id] ??= { c: "orphan-" + id, g: "사건 뒤 대사", t: `사건 ${id}`, sub: "사건을 찾지 못함", order: order++ }).c);
 for (const [id, t] of Object.entries<any>(R.lines)) (t as string[]).forEach((s, j) =>
   rows.push({ k: `lines|${JSON.stringify([id, j])}`, c: host(id), sec: "after", f: j === 0 ? "말하는 이" : `선택지 ${j}로 성공한 뒤`, s, note: j === 0 ? "아래 두 줄을 말하는 인물의 이름" : `선택지 ${j}을(를) 고르고 성공(또는 전투 승리)했을 때 이 인물이 한 말`}));
 for (const [id, t] of Object.entries<any>(R.personal)) (t as string[]).forEach((s, j) => {
