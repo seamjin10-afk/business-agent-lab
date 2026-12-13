@@ -129,7 +129,7 @@ NIO_STORY = [
                     "fx": {"flag": ["p-ni3-done", "nio-unchanged"]}}},
             {"label": "니오를 붙잡아 흐룽길 결사단에 넘긴다.", "align": "E",
              "ok": {"text": "니오는 여태껏 살아오며 벌인 일들의 값을 치렀다.\n드워프들은 원한의 서에서 당신의 이름을 지웠다.\n여전히 경멸하는 표정이긴 하다만.",
-                    "fx": {"flag": ["p-ni3-done", "nio-betrayed"], "bond": bond("nio", -12, "p-ni3-betray", "그녀의 약점을 이용했다")}}},
+                    "fx": {"flag": ["p-ni3-done", "nio-betrayed"], "companion": {"id": "nio", "do": "die"}}}},   # user 2026-12-13: handed over, she dies
         ],
     },
     {

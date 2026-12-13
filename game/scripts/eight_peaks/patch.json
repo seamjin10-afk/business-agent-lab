@@ -188,7 +188,8 @@
                       }
                     ],
                     "unflag": "ep-front-unfavourable",
-                    "next": "k04"
+                    "next": "k04",
+                    "publicDeed": true
                   }
                 },
                 "lose": {

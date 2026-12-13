@@ -8006,7 +8006,8 @@
                       }
                     ],
                     "unflag": "ep-front-unfavourable",
-                    "next": "k04"
+                    "next": "k04",
+                    "publicDeed": true
                   }
                 },
                 "lose": {
@@ -16280,11 +16281,9 @@
                 "p-ni3-done",
                 "nio-betrayed"
               ],
-              "bond": {
+              "companion": {
                 "id": "nio",
-                "n": -12,
-                "key": "p-ni3-betray",
-                "why": "그녀의 약점을 이용했다"
+                "do": "die"
               }
             }
           }
