@@ -125,17 +125,47 @@ function walk(o: any, path: (string | number)[], visit: (path: (string | number)
     else if (k !== "req" && typeof v === "object") walk(v, [...path, k], visit);
   }
 }
+// story order (user 2026-12-13): each region's main line in order, with every event its steps lead to (next / nextAll /
+// nextBy, fight results) right after the step, and the events that lead into a step (an envoy who starts the line) just
+// before it; those all count as that region's main line on the editor, wherever they happen. Then each major quest's own
+// chain, then the rest as before.
+const linksOf = (e: any): string[] => { const out: string[] = []; eachFx(e.choices, fx => { if (fx.next) out.push(fx.next); for (const x of [...(fx.nextAll ?? []), ...(fx.nextBy ?? [])]) out.push(x.id); }); return [...new Set(out)].filter(id => byId.has(id) && id !== e.id); };
+const placed = new Set<string>(), seq: string[] = [], line = new Map<string, string>();
+const visit = (id: string, region: string) => {
+  if (placed.has(id)) return; placed.add(id); seq.push(id); line.set(id, region);
+  for (const t of linksOf(byId.get(id))) if (byId.get(t).kind !== "main") visit(t, region);
+};
+for (const region of Object.keys(REGION).filter(r => r !== "any")) {
+  const mains = events.filter(e => e.kind === "main" && e.region === region).sort((x, y) => (x.order ?? 0) - (y.order ?? 0));
+  for (const m of mains) {
+    for (const e of events) if (!placed.has(e.id) && e.kind !== "main" && linksOf(e).includes(m.id)) visit(e.id, region);   // who leads into this step
+    visit(m.id, region);
+  }
+}
+for (let grew = true; grew;) {   // events that lead into the line from outside it (an orphan quest step) go just before their target
+  grew = false;
+  for (const e of events) {
+    if (placed.has(e.id) || e.kind === "main") continue;
+    const t = linksOf(e).find(id => line.has(id));
+    if (!t) continue;
+    placed.add(e.id); line.set(e.id, line.get(t)!); seq.splice(seq.indexOf(t), 0, e.id); grew = true;
+  }
+}
+for (const e of events) if (e.kind === "major" && !placed.has(e.id)) { const start = seq.length; visit(e.id, ""); for (const id of seq.slice(start)) line.delete(id); }
+const story = [...seq.map(id => byId.get(id)), ...events.filter(e => !placed.has(e.id))];
+const lineAt = new Map<string, number>(); { const n: Record<string, number> = {}; for (const id of seq) { const r = line.get(id); if (r) lineAt.set(id, n[r] = (n[r] ?? 0) + 1); } }
 let order = 0;
-for (const e of events) {
+for (const e of story) {
   const when = [...(e.variants ? [] : []), ...reqText(e.req)];
   if (e.tier) when.unshift(`등장 빈도: ${TIER[e.tier] ?? e.tier}${e.repeat ? ` · ${e.repeat}턴 뒤 다시 나올 수 있음` : " · 한 번만"}`);
   if (e.urgent) when.unshift("조건이 맞으면 다음 차례에 먼저 나옴");
   if (e.kind === "main") when.unshift(`${REGION[e.region] ?? e.region} 본편 ${e.order}번째 — 그 지역에서 앞 본편을 끝내면 나옴`);
+  if (line.get(e.id)) when.unshift(`${REGION[line.get(e.id)!]} 본편 흐름의 ${lineAt.get(e.id)}번째 사건`);
   if (e.kind === "major") when.unshift("대형 퀘스트 — 조건이 맞으면 지도·일지에 열림");
   if (e.chain) { const from = events.filter(x => JSON.stringify(x.choices).includes(`"${e.id}"`)).slice(0, 4).map(x => evName(x.id)); when.unshift(`다른 사건에서 이어짐${from.length ? `: ${from.join(", ")}` : ""}`); }
   cards[e.id] = {
     c: e.id, g: "사건", t: e.title, order: order++,
-    sub: `${KIND[e.kind] ?? e.kind} · ${REGION[e.region] ?? e.region ?? "어디서나"}${e.order ? ` · ${e.order}번째` : ""}`, when,
+    sub: line.get(e.id) && e.kind !== "main" ? `본편 · ${REGION[line.get(e.id)!]} · 이어지는 ${KIND[e.kind] ?? e.kind}` : `${KIND[e.kind] ?? e.kind} · ${REGION[e.region] ?? e.region ?? "어디서나"}${e.order ? ` · ${e.order}번째` : ""}`, when,
     choices: e.choices.map((ch: any) => ({
       check: ch.check ? checkLabel(ch.check) : undefined, req: reqText(ch.req),
       fx: fxText(ch.ok?.fx), fail: fxText(ch.fail?.fx), win: fxText(ch.ok?.fx?.fight?.win?.fx), lose: fxText(ch.ok?.fx?.fight?.lose?.fx),
