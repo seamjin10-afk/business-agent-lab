@@ -36,13 +36,15 @@ function bgUrl(name?: string) {
 }
 const SPECIES_ART: Record<string, string> = { Human: "Human.webp", Dwarf: "Dwarf.webp", "High Elf": "High-Elf.webp", "Wood Elf": "Wood-Elf.webp", Halfling: "Halfling-portrait.webp" };
 const SPRITES = import.meta.glob("../assets/sprites/*/idle.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const PORTRAITS = import.meta.glob("../assets/portraits/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;   // companions' own portraits (2026-12-13)
 /** Portrait: the player's picture, else the career illustration, else the delivered battle picture of that type, else the species art. */
 function portraitOf(m: { state: any; portrait?: string }) {
   const s = m.state, cls = R.careers.find((c: any) => c.id === s.career)?.class;
   const code = allyArt({ art: s.profile?.art, species: s.species, careerClass: cls, careerId: s.career, gender: G.genderOf(s), mountProfile: s.mount?.mounted ? s.mount : null });
   // a woman is shown by her own stand before the career picture (the career pictures are drawn as men) — 2026-12-10
   const own = SPRITES[`../assets/sprites/${code}/idle.webp`];
-  return m.portrait || s.portrait || (code.endsWith("-f") && own) || art(`career-${s.career}.webp`) || own || art(SPECIES_ART[s.species]) || "";
+  const mine = s.profile?.art?.startsWith("c-") ? PORTRAITS[`../assets/portraits/portrait-${s.profile.art.slice(2)}.webp`] : "";
+  return m.portrait || s.portrait || mine || (code.endsWith("-f") && own) || art(`career-${s.career}.webp`) || own || art(SPECIES_ART[s.species]) || "";
 }
 /** Item grades in Total War colours (user 2026-12-10): white for plain gear, then green 수작 · blue 명작 · purple 걸작. */
 const GRADE_CLS: Record<string, string> = { "수작": "g1", "명작": "g2", "걸작": "g3" };
@@ -852,7 +854,7 @@ function baseView() {
   const ground = bgUrl("base-ground") || bgUrl("hospital-0");
   const plots = info.buildings.map(b => {
     const [x, y, w] = PLOT_POS[b.plot], pic = b.level ? bgUrl(`base-${b.id}-${b.level}`) : "";
-    return `<button class="plot ${b.level ? "built" : "empty"}" style="left:${x}%;top:${y}%;width:${w}%" data-act="base-open-${b.id}" title="${esc(b.name)}">
+    return `<button class="plot ${b.level ? "built" : "empty"}" style="left:${x}%;top:${y}%;width:${b.level && pic ? (w / 0.7).toFixed(1) : w}%" data-act="base-open-${b.id}" title="${esc(b.name)}">
       ${pic ? `<img src="${pic}" alt="">` : ""}<span class="plot-tag">${b.level ? `${esc(b.levelName)} · ${b.level}단계` : `빈 터 · ${esc(b.name)}`}</span></button>`;
   }).join("");
   return `<div class="sheet"><h2>본거지 <small class="muted">제국 · ${esc(info.title)} · 증축 한도 ${info.cap}단계 · 골드 ${run.gold.toLocaleString()}</small></h2>
@@ -868,7 +870,7 @@ function buildingView(id: string) {
   const body = !b.level ? `<p>${esc(BUILDING_INTRO[id])}</p>` : id === "hospital" ? hospitalBody() : id === "forge" ? forgeBody() : id === "training" ? trainingBody() : id === "tavern" ? tavernBody() : workshopBody();
   return `<div class="sheet hospital"><div class="row"><button class="quiet" data-act="base-home">← 본거지</button></div>
     <h2>${b.level ? esc(b.levelName) : `${esc(b.name)} 터`} <small class="muted">${b.level ? `${b.level}단계` : "빈 터"} · 골드 ${run.gold.toLocaleString()}</small></h2>
-    <div class="hosp-pic${grew ? " grew" : ""}" style="background-image:url('${back}')"><span class="hosp-stage">${b.level ? `${b.level}단계` : "빈 터"}</span></div>
+    <div class="hosp-pic${grew ? " grew" : ""}" style="background-image:url('${back}')"><span class="hosp-stage">${b.level ? `${b.level}단계` : "빈 터"}</span>${id === "forge" && b.level ? `<div class="furnace in-pic">${forgeSlots()}</div>` : ""}</div>
     ${ui.error ? `<p class="err">${esc(ui.error)}</p>` : ""}
     <div class="row">${btn}</div>${body}</div>`;
 }
@@ -898,11 +900,15 @@ function craftTable(run: G.Run, where: "forge" | "workshop") {
   return `${memberPick(run)}<table class="list"><tr><th>물건</th><th>수치</th><th>값</th><th></th></tr>${rows.map(x => `<tr${x.locked ? ` class="muted"` : ""}><td>${esc(x.name)}${where === "workshop" ? ` <small class="muted">${x.tier}단계</small>` : ""}</td><td class="muted">${esc(x.stats)}</td><td>${x.price.toLocaleString()}</td>
     <td>${x.locked ? `<small class="muted">${esc(x.locked)}</small>` : `<button style="padding:2px 10px" data-act="craft-${where}:${encodeURIComponent(x.id)}" ${x.price > run.gold ? "disabled" : ""}>만들기</button>`}</td></tr>`).join("")}</table>`;
 }
-function forgeBody() {
-  const run = ui.run!, lv = G.baseLevel(run, "forge"), jobs = run.runeJobs || [], smiths = run.members.filter(m => G.isRunesmith(m));
-  const slots = Array.from({ length: lv }, (_, i) => { const j = jobs[i]; if (!j) return `<div class="fslot empty">빈 칸</div>`;
+/** The furnace's slots, drawn inside the furnace mouth of the forge picture (user design 2026-12-12). */
+function forgeSlots() {
+  const run = ui.run!, lv = G.baseLevel(run, "forge"), jobs = run.runeJobs || [];
+  return Array.from({ length: lv }, (_, i) => { const j = jobs[i]; if (!j) return `<div class="fslot empty">빈 칸</div>`;
     const sm = run.members.find(m => m.id === j.smith), t = run.members.find(m => m.id === j.target);
     return `<div class="fslot"><b>${esc(G.runeName(j.rune))}</b><small>${esc(t ? G.nameOf(t) : "?")}의 장비 · ${esc(sm ? G.nameOf(sm) : "?")}</small><div class="meter"><i style="width:${Math.round(100 * j.sl / j.need)}%"></i></div><small>성공 등급 ${j.sl}/${j.need}</small><button class="quiet" style="font-size:12px;padding:1px 6px" data-act="rj-cancel-${j.id ?? j.smith}">꺼내기</button></div>`; }).join("");
+}
+function forgeBody() {
+  const run = ui.run!, lv = G.baseLevel(run, "forge"), jobs = run.runeJobs || [], smiths = run.members.filter(m => G.isRunesmith(m));
   const targets = run.members.flatMap(t => G.runeTargets(t).map(r => ({ v: `${t.id}|${r.key}`, l: `${G.nameOf(t)} · ${r.name} (${r.forms.join("·")})` })));
   const smith = smiths.find(m => m.id === ui.forgeSmith) ?? smiths[0]; if (smith) ui.forgeSmith = smith.id;
   const runes = smith ? E.learnedRunes(smith.state).filter((no: number) => Number(G.runeInfo(no)?.["필요 SL"]) > 0 && (lv >= 2 || G.runeInfo(no)?.["종류"] !== "마스터")) : [];
@@ -916,7 +922,7 @@ function forgeBody() {
     <select data-f="rjt-target">${targets.map(t => `<option value="${t.v}">${esc(t.l)}${run.forgeTrials?.[t.v] ? ` — ${run.forgeTrials[t.v] === "failed" ? "실패함" : "걸작"}` : ""}</option>`).join("")}</select>
     <select data-f="rjt-mode"><option value="four">룬 네 개</option><option value="twomaster">마스터 룬 두 개</option></select><button data-act="rj-trial">도전</button></div>` : "";
   return `<p>화로 ${lv}칸 · ${lv >= 2 ? "마스터 룬까지" : "일반 룬만"} 새길 수 있다. 룬스미스 한 명이 여러 칸을 함께 맡을 수 있고, 그동안 엔데버는 쉰다.</p>
-    <div class="furnace">${slots}</div>${form}${trial}
+    ${form}${trial}
     <h3 style="margin-top:16px">근접 무기 제작</h3><p class="muted">값을 내면 바로 만든다.</p>${craftTable(run, "forge")}`;
 }
 function trainingBody() {

@@ -48,7 +48,10 @@ export const isPainted = (unit: string) => painted.has(unit);
  * 4 mounted.
  */
 export function allyArt(a: any): string {
-  if (a.art && delivered(a.art)) return a.art;   // a companion's own picture set (companions.json "art")
+  if (a.art && delivered(a.art)) {   // a companion's own picture set (companions.json "art"); on a dragon, its dragon set
+    if (a.mountProfile?.id === "dragon" && delivered(a.art + "-dragon")) return a.art + "-dragon";
+    return a.art;
+  }
   const sp = ({ Human: "H", Dwarf: "D", "High Elf": "E", "Wood Elf": "W", Halfling: "F" } as Record<string, string>)[a.species] || "H";
   // dwarves have no cavalry art (no mounted dwarves): a mounted dwarf is drawn as a warrior
   const type = a.mountProfile && sp !== "D" ? 4 : a.careerClass === "Warrior" || a.mountProfile ? 1 : a.careerClass === "Ranger" ? 2 : 3;
@@ -87,6 +90,7 @@ const RELATIVE: Record<string, number> = {
 const SIZE: Record<string, number> = { Large: 1.6, Enormous: 2.4, Monstrous: 3 };
 export function relativeHeight(unit: string, a: any): number {
   if (a.mountProfile) return 1.7;
+  if (unit.startsWith("c-")) return RELATIVE[({ Human: "H", Dwarf: "D", "High Elf": "E", "Wood Elf": "W", Halfling: "F" } as Record<string, string>)[a.species] ?? "H"] ?? 1;   // a companion's own set: by species
   return RELATIVE[unit] ?? RELATIVE[unit[0]] ?? SIZE[a.size] ?? 1;
 }
 
