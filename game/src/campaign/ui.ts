@@ -705,16 +705,18 @@ function runePanel(m: G.Member, job?: G.RuneJob) {
 const MAP_POS: Record<string, [number, number]> = { ulthuan: [17, 38], empire: [60, 22], karaz: [78, 34] };
 
 /** The journey board: regions on the map with their story progress, where the company is, and Doom darkening it. */
-function mapBoard(highlight?: string) {
+/** The map. With `travel`, every other region's mark is the way there (user 2026-12-14: click the region, not a button). */
+function mapBoard(highlight?: string, travel?: Record<string, string>) {
   const run = ui.run!;
   const marks = Object.keys(MAP_POS).map(r => {
     const [x, y] = MAP_POS[r], done = G.mainDone(run, r), total = G.mainTotal(r);
     const majors = G.visibleMajors(run, r);
     const won = majors.filter(e => run.flags["done-" + e.id.replace(/^major-/, "")]).length;
-    const here = run.region === r, known = run.visited.includes(r);
-    return `<div class="map-mark ${here ? "here" : ""} ${highlight === r ? "target" : ""}" style="left:${x}%;top:${y}%">
+    const here = run.region === r, known = run.visited.includes(r), why = travel?.[r];
+    const go = travel && !here ? (why ? `<em class="map-go no">🔒 ${esc(why)}</em>` : `<em class="map-go">누르면 떠난다 · ${G.config.travel.turns * 2}개월</em>`) : "";
+    return `<div class="map-mark ${here ? "here" : ""} ${highlight === r ? "target" : ""} ${travel && !here ? (why ? "locked" : "can-go") : ""}" style="left:${x}%;top:${y}%"${travel && !here && !why ? ` data-travel="${r}" role="button" tabindex="0"` : ""}>
       <b>${esc(G.regionName(r))}</b>${here ? " <span>· 모험단</span>" : ""}
-      <small>${known ? `이야기 ${done}/${total}${majors.length ? ` · 대형 퀘스트 ${won}/${majors.length}` : ""}` : "아직 가 보지 않음"}</small></div>`;
+      <small>${known ? `이야기 ${done}/${total}${majors.length ? ` · 대형 퀘스트 ${won}/${majors.length}` : ""}` : "아직 가 보지 않음"}</small>${go}</div>`;
   }).join("");
   const dark = Math.min(0.7, run.doom / 100 * 0.8);
   return `<div class="map-board"><img src="${uiArt("map")}" alt="구세계 지도"><div class="map-doom" style="opacity:${dark}"></div>${marks}</div>`;
@@ -723,13 +725,12 @@ function mapBoard(highlight?: string) {
 function mapLayer() {
   const run = ui.run!;
   const why = ui.step?.kind === "fight" ? "전투를 마친 뒤 떠날 수 있습니다." : G.travelBlock(run);
-  const go = Object.keys(G.regions).filter(r => r !== run.region).map(r => { const lock = G.regionLock(run, r);
-    return `<button class="primary" data-travel="${r}" ${why || lock ? "disabled" : ""} ${lock ? `title="${esc(lock)}"` : ""}>${lock ? "🔒 " : ""}${esc(G.regionName(r))}(으)로 떠난다 · ${G.config.travel.turns * 2}개월</button>`; }).join(" ");
+  // each other region: "" when the road is open, else why not (a story to finish first, or the region still closed)
+  const travel = Object.fromEntries(Object.keys(G.regions).filter(r => r !== run.region).map(r => [r, why ? "이어지는 일을 마친 뒤" : G.regionLock(run, r) ? "아직 길이 닫혀 있다" : ""]));
   const locks = Object.keys(G.regions).filter(r => r !== run.region).map(r => G.regionLock(run, r)).filter(Boolean);
-  return `<div id="map-layer"><div class="card">${mapBoard()}
-    <p>지금 있는 곳: <b>${esc(G.regionName(run.region))}</b> · 파멸 ${run.doom} (${esc(G.doomName(run.doom))}) <span class="muted">— 파멸이 오를수록 지도가 어두워집니다. 바깥을 누르면 닫힙니다.</span></p>
-    <div class="row" style="justify-content:center;gap:8px">${go}</div>
-    <p class="muted" style="font-size:12px;text-align:center">길 위의 ${G.config.travel.turns * 2}개월 동안에는 사건이 없고, 단련·성장·주문 도착은 평소처럼 진행됩니다. 임시 동행은 자기 지역을 떠나면 돌아갑니다.${why ? `<br><b>${esc(why)}</b>` : ""}${locks.map(l => `<br>🔒 ${esc(l)}`).join("")}</p></div></div>`;
+  return `<div id="map-layer"><div class="card">${mapBoard(undefined, travel)}
+    <p class="map-info">지금 있는 곳: <b>${esc(G.regionName(run.region))}</b> · 파멸 ${run.doom} (${esc(G.doomName(run.doom))}) <span class="muted">— 갈 지역을 지도에서 누르세요. 길 위의 ${G.config.travel.turns * 2}개월 동안 사건은 없고 단련·성장·주문 도착은 평소처럼 진행됩니다. 임시 동행은 자기 지역을 떠나면 돌아갑니다. 바깥을 누르면 닫힙니다.</span></p>
+    ${why ? `<p class="map-info" style="color:var(--bad)">${esc(why)}</p>` : ""}${locks.length ? `<p class="map-info muted">${locks.map(esc).join(" · ")}</p>` : ""}</div></div>`;
 }
 
 function journalView() {
