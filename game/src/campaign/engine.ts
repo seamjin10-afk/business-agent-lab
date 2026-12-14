@@ -1871,7 +1871,9 @@ export function finishFight(run: Run, r: FightResult): Outcome {
     const m = run.members.find(x => x.id === a.memberId);
     if (!m) continue;
     let fate = a.fate ?? fateOf(m.state);
-    const loss = (a.dead ? 1 : 0) + (wipe ? 1 + config.fate.wipeExtra - (a.dead ? 1 : 0) : 0);
+    // a won fight costs no Fate, even for those who fell in it (user 2026-12-14: the front rank was all but sure to die);
+    // a wiped-out company still pays 1 + wipeExtra each
+    const loss = wipe ? 1 + config.fate.wipeExtra : 0;
     if (!loss) { setFate(m.state, fate); continue; }
     fate -= loss;
     setFate(m.state, fate);
@@ -3036,7 +3038,8 @@ export interface GearRow { key: string; name: string; runes: string[]; group: st
 export function rangedTraining(s: any): (row: any) => boolean {
   let a: any; try { a = C.fromBuilder(R, s, ownedItems(s)); } catch { return () => true; }
   return row => { if (!slotsFor(row).includes("ranged")) return true; const g = rangedGroup(row);
-    return !g || ["Crossbow", "Throwing"].includes(g) || (a.skills?.[`Ranged (${g})`] ?? 0) > (a.stats?.BS ?? 0); };
+    return !g || ["Crossbow", "Throwing", "Blackpowder", "Engineering"].includes(g) ||   // guns: no Ranged (Blackpowder) needed (user 2026-12-14)
+      (a.skills?.[`Ranged (${g})`] ?? 0) > (a.stats?.BS ?? 0); };
 }
 setRangedCheck(rangedTraining);
 const RANGED_KO: Record<string, string> = { Bow: "활", Blackpowder: "화약", Sling: "투석", Engineering: "공학", Explosives: "폭발물", Entangling: "얽기" };

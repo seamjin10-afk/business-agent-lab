@@ -207,7 +207,7 @@ export function actionsFor(b: any, f: Formation, a: any): RankAction[] {
  * character cannot shoot it at all, except crossbows and throwing weapons (−1 SL instead).
  */
 function cannotShoot(a: any, w: any): boolean {
-  if (!w.ranged || a.npc || ["Crossbow", "Throwing"].includes(w.group)) return false;
+  if (!w.ranged || a.npc || ["Crossbow", "Throwing", "Blackpowder", "Engineering"].includes(w.group)) return false;   // anyone may fire a gun (user 2026-12-14)
   const trained = a.skills?.[`Ranged (${w.group})`];
   return !(trained > a.stats.BS);
 }

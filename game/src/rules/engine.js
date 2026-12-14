@@ -3079,7 +3079,7 @@ function fumble(b,a,w){const n=random(b,10);log(b,`${a.name} · 5판 실수 표 
  else{let allies=b.actors.filter(t=>t.team===a.team&&t.id!==a.id&&conscious(t)&&distance(a,t)<=(w.ranged?weaponRange(a,w):reach(w))),t=allies.length?allies[random(b,allies.length)-1]:null;if(t)inflictDamage(b,a,t,w.damage+(w.sb!==false?bonus(stat(a,'S')):0)+(a.lastAttack?.roll%10||0),w,hitLocation(random(b)),{ranged:w.ranged});else addCondition(b,a,'Stunned')}
 }
 
-function unskilled(a,w){if(a.npc)return false;return !(skill(a,(w.ranged?'Ranged':'Melee')+' ('+w.group+')')>a.stats[w.ranged?'BS':'WS'])}
+function unskilled(a,w){if(a.npc)return false;if(w.ranged&&['Blackpowder','Engineering'].includes(w.group))return false;/* campaign 2026-12-14: anyone may fire a gun, with its full qualities */return !(skill(a,(w.ranged?'Ranged':'Melee')+' ('+w.group+')')>a.stats[w.ranged?'BS':'WS'])}
 function qualities(a,w){let q=clone(w.qualities||{});for(let e of a.effects.filter(e=>e.kind==='weaponBuff'&&e.weapon===w.id)){q[e.quality||'Magical']=1;q.Unbreakable=1}if(rune(a,17,w))q.Fast=1;if(effect(a,'slow')||a.conditions.Fatigued&&effect(a,'coldBreathSlow'))q.Slow=1;if(unskilled(a,w)){for(let k of Object.keys(q))if(!['Dangerous','Imprecise','Reload','Slow','Tiring','Undamaging','Unbalanced'].includes(k))delete q[k];if(w.group==='Flail')q.Dangerous=1}if(talent(a,'Strike to Stun')&&/improvised|임시/i.test(w.name))q.Pummel=1;if(artifactActive(w.magicalArtifact)){q.Magical=1;if(arcaneAbility(a,'mercurial',w)&&a.mercurialRound===a.roundNumber&&a.mercurialQuality)q[a.mercurialQuality]=1;}return q}
 // 사용자 지정 반격: Fast 무기, 근접 방어 승리, 행동 차례마다 등급 횟수.
 function riposteInfo(b,a){
@@ -3111,7 +3111,7 @@ function resolveCombatTest(b,a,t,w,o={}){
  if(sizeDifference(t,a)>0)add('큰 표적',size(t)===4?2:1);if(sizeDifference(t,a)<0&&!talent(a,'Sharpshooter'))add('작은 표적',size(t)===0?-2:-1);
  const group=b.actors.filter(x=>x.team===t.team&&conscious(x)&&distance(x,t)<=2);if(group.length>=6)av++;
  if(engaged(b,t).length){dv++;}if(rune(t,63))add('방어의 룬',-3);if(aura(b,t,51))dv++;
- if(unskilled(a,w)&&!['Crossbow','Throwing'].includes(w.group))throw Error('이 원거리 무기의 전문 기술이 필요합니다.');if(unskilled(a,w))add('미훈련 사격',-1);
+ if(unskilled(a,w)&&!['Crossbow','Throwing','Blackpowder','Engineering'].includes(w.group))throw Error('이 원거리 무기의 전문 기술이 필요합니다.');if(unskilled(a,w)&&!['Blackpowder','Engineering'].includes(w.group))add('미훈련 사격',-1);
  }else{
  if(t.conditions.Prone||t.conditions.Blinded&&!a.conditions.Blinded)av++;if(t.fearTargets?.[a.id])av++;if(effect(t,'beatBlade'))av++;
  if(!trait(a,'Swarm')&&!trait(t,'Swarm')&&mountOf(b,a)&&mountScale(t)<mountedSize(b,a))add('기승 높이 우세',2);if(!trait(a,'Swarm')&&!trait(t,'Swarm')&&mountOf(b,t)&&mountedSize(b,a)<mountedSize(b,t)&&!['Long','Very Long','Massive'].includes(w.reach))add('높은 기수 공격',-1);if(t.conditions.Surprised)add('기습당함',2);
@@ -3835,7 +3835,7 @@ function readyProjection(b,id,patch={}){const sim=clone(forecastState(b)),a=sim.
 function meleeCapability(b,a,t){const sim=readyProjection(b,a.id),aa=sim.actors.find(x=>x.id===a.id),tt=sim.actors.find(x=>x.id===t.id);sim.actors=[aa,tt];sim.terrain=[];aa.x=2;aa.y=2;tt.x=2+footprint(aa);tt.y=2;for(const x of sim.actors){x.wounds=x.maxWounds=1000;x.dead=x.escaped=x.banished=false;}let best=0;
  for(const w of aa.weapons.filter(w=>!w.ranged&&!w.broken&&!w.dropped))best=Math.max(best,expectedValue(forecast(sim,a.id,'attack',{target:t.id,weaponId:w.id,dual:!!(rune(aa,6,w)||talent(aa,'Dual Wielder'))},{samples:40,followUps:true})));return best;}
 const duelCache=new Map;
-function duelRangedRanges(a){return [...a.weapons.filter(w=>w.ranged&&!w.broken&&!w.dropped&&(w.ammunition==null||w.ammunition>0)&&(!unskilled(a,w)||['Crossbow','Throwing'].includes(w.group))).map(w=>weaponRange(a,w)),...offensiveSpells(a).filter(offensiveSpell).map(sp=>magicRange(a,sp.range)).filter(n=>n>2),...(a.techniques||[]).filter(id=>['phoenix','hawk'].includes(id)).map(id=>bonus(stat(a,'WP'))+(id==='phoenix'?bonus(stat(a,'S')):0)),...(a.doomRunes?.includes(69)?[25]:[]),...a.weapons.filter(w=>!w.broken&&!w.dropped&&rune(a,13,w)).map(()=>3*bonus(stat(a,'S'))),...a.weapons.filter(w=>!w.broken&&!w.dropped&&rune(a,5,w)>=2).map(()=>3*bonus(stat(a,'WP')))];}
+function duelRangedRanges(a){return [...a.weapons.filter(w=>w.ranged&&!w.broken&&!w.dropped&&(w.ammunition==null||w.ammunition>0)&&(!unskilled(a,w)||['Crossbow','Throwing','Blackpowder','Engineering'].includes(w.group))).map(w=>weaponRange(a,w)),...offensiveSpells(a).filter(offensiveSpell).map(sp=>magicRange(a,sp.range)).filter(n=>n>2),...(a.techniques||[]).filter(id=>['phoenix','hawk'].includes(id)).map(id=>bonus(stat(a,'WP'))+(id==='phoenix'?bonus(stat(a,'S')):0)),...(a.doomRunes?.includes(69)?[25]:[]),...a.weapons.filter(w=>!w.broken&&!w.dropped&&rune(a,13,w)).map(()=>3*bonus(stat(a,'S'))),...a.weapons.filter(w=>!w.broken&&!w.dropped&&rune(a,5,w)>=2).map(()=>3*bonus(stat(a,'WP')))];}
 function duelRange(a){return Math.max(4,Math.min(20,Math.max(4,...duelRangedRanges(a))-2));}
 function duelSignature(a){const x={...a};for(const k of ['id','name','slot','x','y','actionUsed','moveUsed','movementSpent','moved','combatInitiative','initiativeRoll','initiativeTie','reactions','lastCombatMode','lastDuelOdds','lastAttack','furiousAvailable','furiousUsed','freeFrenzyUsed','extraAttackUsed'])delete x[k];return x;}
 function duelStrategy(b,id,targetId,mode){const sim=readyProjection(b,id),a=sim.actors.find(x=>x.id===id),t=sim.actors.find(x=>x.id===targetId);sim.actors=[a,t];sim.terrain=[];a.x=2;a.y=3;t.x=2+footprint(a)-1+(mode==='melee'?1:Math.ceil(duelRange(a)/2));t.y=3;sim.config.width=Math.max(24,t.x+footprint(t)+2);
@@ -3890,7 +3890,7 @@ function combatMode(b,a,t){const type=D.combatTactic(a).id,odds=duelOdds(b,a.id,
 function planAction(b,id,targetId,mode){
  const a=b.actors.find(x=>x.id===id),t=b.actors.find(x=>x.id===targetId);if(!a||!t)return null;const list=[],samples=40;
  const add=(type,o={},turns=1,project=b)=>{const options={target:t.id,...o},f=forecast(project,id,type,options,{samples,followUps:true});if(f.available&&!f.requiresGM)list.push({action:type,options,forecast:f,turns,score:expectedValue(f)/turns});return f;};
- const weapons=a.weapons.filter(w=>!w.freeOnly&&!w.broken&&!w.dropped&&!!w.ranged===(mode==='ranged')&&(!w.ranged||(w.ammunition==null||w.ammunition>0)&&(!unskilled(a,w)||['Crossbow','Throwing'].includes(w.group))));
+ const weapons=a.weapons.filter(w=>!w.freeOnly&&!w.broken&&!w.dropped&&!!w.ranged===(mode==='ranged')&&(!w.ranged||(w.ammunition==null||w.ammunition>0)&&(!unskilled(a,w)||['Crossbow','Throwing','Blackpowder','Engineering'].includes(w.group))));
  for(const w of weapons){const o={weaponId:w.id,dual:!w.ranged&&!!(rune(a,6,w)||talent(a,'Dual Wielder'))};
   if(!w.ranged||w.loaded)add('attack',o);
   if(!w.ranged&&distance(a,t)>reach(w)&&!a.moveUsed&&!a.moved&&!engaged(b,a).length&&distance(toward(b,{...a,weaponIndex:a.weapons.indexOf(w)},t,movementRemaining(b,a,{run:true})),t)<=reach(w))add('charge',o);

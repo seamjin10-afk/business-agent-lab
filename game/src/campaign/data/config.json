@@ -279,7 +279,8 @@
     "wipeExtra": 1,
     "onFame": 1,
     "onMajor": 1,
-    "_note": "onFame: 명성 단계가 오를 때 전원 +, onMajor: 대형 퀘스트 전투 승리 때 전원 +"
+    "_note": "onFame: 명성 단계가 오를 때 전원 +, onMajor: 대형 퀘스트 전투 승리 때 전원 +",
+    "_onWin": "user 2026-12-14: a won fight costs no Fate, even for members who fell in it; only a lost fight (wipe) costs 1 + wipeExtra each"
   },
   "xpGain": {
     "_note": "사용자 지시 2026-12-10: 성장이 너무 빨라 얻는 경험치(사건·전투 보상)를 2/3로 줄인다. 혼자일 때의 배수는 그 뒤에 곱한다. 동료·용병이 합류할 때 가진 경험치는 그대로",
@@ -693,8 +694,8 @@
     "queek": {
       "epithet": "헤드테이커 · 클랜 모르스의 군주",
       "power": "skaven",
-      "victory": "tunnel",
-      "caption": "스케이븐의 길이 무너지고, 왕의 깃발이 전진한다",
+      "victory": "banner",
+      "caption": "퀵 헤드테이커가 쓰러지고, 카라크 여덟 봉우리에 드워프의 깃발이 오른다",
       "shout": "네 머리도 내 전리품 기둥에 걸릴 것이다!",
       "scene": "rats",
       "where": "카라크 여덟 봉우리"
@@ -702,8 +703,8 @@
     "skarsnik": {
       "epithet": "카라크 여덟 봉우리의 군주",
       "power": "greenskin",
-      "victory": "banner",
-      "caption": "카라크 여덟 봉우리에 드워프의 깃발이 오른다",
+      "victory": "tunnel",
+      "caption": "스카스닉이 쓰러졌다. 그러나 더 깊은 굴에서 쥐들의 발소리가 올라온다",
       "shout": "어둠 속에서 길을 잃어 봐라, 수염쟁이들!",
       "scene": "waagh",
       "where": "카라크 여덟 봉우리"
@@ -736,7 +737,8 @@
       "shout": "(용의 포효가 산을 울린다)",
       "scene": "wings",
       "where": "칼레도르"
-    }
+    },
+    "_victory2026-12-14": "user: the Eight Peaks banner (retaken) plays when Queek falls — the true end of the siege — not Skarsnik; Skarsnik's fall gets the tunnel scene"
   },
   "titles": {
     "names": [
