@@ -130,6 +130,19 @@ export function compact(b: any, f: Formation) {
   pairMounts(b, f);
 }
 
+/** The line as places: a mount drawn with its rider (width 0, right before them) shares the rider's place. */
+export function standGroups(f: Formation, side: Side): string[][] {
+  const out: string[][] = []; let cur: string[] = [];
+  for (const id of f[side]) { cur.push(id); if (f.width[id]) { out.push(cur); cur = []; } }
+  if (cur.length) out.push(cur);
+  return out;
+}
+/** The place of an actor (a mount drawn with its rider is found at the rider's place). */
+function groupOf(b: any, f: Formation, g: string[][], id: string): number {
+  const a = actor(b, id), who = a?.isMount && !f.width[id] && a.riderId ? a.riderId : id;
+  return g.findIndex(x => x.includes(who));
+}
+
 /** Living enemies of `a` standing in the given ranks. */
 function targetsIn(b: any, f: Formation, a: any, ranks: number[]) {
   const foes = f[a.team === "allies" ? "enemies" : "allies"];
@@ -228,7 +241,7 @@ export function usable(b: any, f: Formation, a: any, act: RankAction): boolean {
   if ((act.kind === "cast" || act.kind === "channel") && !canCastNow(a, act.spellId)) return false;
   if (act.kind === "cast" && !act.to.length) return true; // Push: no single target
   if (act.kind === "defend" || act.kind === "channel" || act.kind === "reload" || (act.kind === "skill" && !act.to.length)) return true;
-  if (act.kind === "swap" || act.kind === "guard") return f[a.team as Side].length > 1;
+  if (act.kind === "swap" || act.kind === "guard") return standGroups(f, a.team as Side).length > 1;
   if (act.kind === "retreat") return rankOf(f, a.id) < f[a.team as Side].length && !a.moveUsed;
   return legalTargets(b, f, a, act).length > 0;
 }
@@ -310,17 +323,21 @@ export function perform(b: any, f: Formation, a: any, act: RankAction, targetId?
   const side = f[a.team as Side];
 
   if (act.kind === "swap") {
-    // targetId names the ally to trade places with; it must stand next to `a`.
-    const i = side.indexOf(a.id), j = targetId ? side.indexOf(targetId) : i + 1 < side.length ? i + 1 : i - 1;
-    if (j < 0 || Math.abs(i - j) !== 1) return "바로 옆 열의 아군과만 자리를 바꿀 수 있습니다.";
-    [side[i], side[j]] = [side[j], side[i]];
+    // targetId names the ally to trade places with; it must stand next to `a`. A rider and the mount drawn with it move as
+    // one (2026-12-14: the line held them apart, so a rider "swapped" with their own mount and nothing moved)
+    const g = standGroups(f, a.team as Side), gi = groupOf(b, f, g, a.id);
+    const gj = targetId ? groupOf(b, f, g, targetId) : gi + 1 < g.length ? gi + 1 : gi - 1;
+    if (gi < 0 || gj < 0 || Math.abs(gi - gj) !== 1) return "바로 옆 열의 아군과만 자리를 바꿀 수 있습니다.";
+    [g[gi], g[gj]] = [g[gj], g[gi]];
+    f[a.team as Side] = g.flat();
     endTurn(b, a);
     return null;
   }
   if (act.kind === "guard") {
-    // Darkest Dungeon guard: protect an adjacent ally until this actor's next turn.
-    const i = side.indexOf(a.id), j = targetId ? side.indexOf(targetId) : -1;
-    if (j < 0 || Math.abs(i - j) !== 1) return "바로 옆 열의 아군만 보호할 수 있습니다.";
+    // Darkest Dungeon guard: protect an adjacent ally until this actor's next turn (a rider and mount count as one place).
+    const g = standGroups(f, a.team as Side), gi = groupOf(b, f, g, a.id), gj = targetId ? groupOf(b, f, g, targetId) : -1;
+    if (gi < 0 || gj < 0 || Math.abs(gi - gj) !== 1) return "바로 옆 열의 아군만 보호할 수 있습니다.";
+    const j = side.indexOf(g[gj].find(id => f.width[id]) ?? g[gj][g[gj].length - 1]);
     for (const k of Object.keys(f.guard)) if (f.guard[k] === a.id) delete f.guard[k];
     f.guard[side[j]] = a.id;
     b.log.push({ n: ++b.logCounter, round: b.round, kind: "visual", actor: a.id, name: a.name, team: a.team, action: "defend",
@@ -471,10 +488,12 @@ export function aiChoose(b: any, f: Formation, a: any, opts: { noSkills?: boolea
   const reload = acts.find(x => x.kind === "reload");
   if (reload) return { act: reload };
   // Nothing in reach: step toward a rank where one of our attacks works.
-  const side = f[a.team as Side], i = side.indexOf(a.id);
+  const g = standGroups(f, a.team as Side), gi = groupOf(b, f, g, a.id);
+  const lead = (k: number) => g[k]?.find(id => f.width[id]) ?? g[k]?.[g[k].length - 1];   // the one who stands for a place
+  const side = g.map((_, k) => lead(k)!), i = gi;
   const attacks = acts.filter(x => x.kind === "attack" || x.kind === "cast");
   const wantFront = i > 0 && attacks.some(x => x.from.includes(rankOf(f, side[i - 1])));
-  const wantBack = i + 1 < side.length && attacks.some(x => x.from.includes(rankOf(f, side[i + 1]) + (f.width[side[i + 1]] ?? 1) - 1));
+  const wantBack = i >= 0 && i + 1 < side.length && attacks.some(x => x.from.includes(rankOf(f, side[i + 1]) + (f.width[side[i + 1]] ?? 1) - 1));
   const swap = acts.find(x => x.kind === "swap")!;
   const stayBack = !!(a.boss?.holdBack || a.bossRetreat);
   if (usable(b, f, a, swap)) {

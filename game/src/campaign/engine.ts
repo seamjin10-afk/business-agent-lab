@@ -65,7 +65,7 @@ export interface Fx {
   taint?: { n: number; power?: string };   // Corruption points for every member outright (they gave in to it), then the limit test
   takeGear?: string;       // the catalogue item handed back (whoever carries it)
   cursedRelic?: boolean;   // take the cursed relic this event showed (view detail): it keeps corrupting its bearer
-  cleanse?: boolean;       // a temple lifts every curse in the company for gold (cost shown on the card)   // atonement: Corruption down by n (never below 0); mutations stay (GPT proposals 2026-12-11)   // WFRP 4e corruption exposure (minor/moderate/major), power = the god behind it
+  cleanse?: boolean | string;   // true: a temple lifts every curse; "memberId|key": that one thing only (user 2026-12-14). Before: in the company for gold (cost shown on the card)   // atonement: Corruption down by n (never below 0); mutations stay (GPT proposals 2026-12-11)   // WFRP 4e corruption exposure (minor/moderate/major), power = the god behind it
   careerChange?: string;   // a member of the right species takes up this career (hero first; see canBecome)
   dragonTame?: boolean | "elite";   // the Drakemaster tamed a dragon (mount; Dragon Rider promotion opens); "elite": the Elite one
   move?: string;           // region id or "random"
@@ -720,12 +720,14 @@ export function regionLock(run: Run, to: string): string {
   for (const [race, n] of Object.entries<number>(l.orRep || {})) if ((run.rep[race as Race] ?? 0) >= n) return "";   // or enough standing with that people (user 2026-12-12: Karaz at dwarf 10)
   return l.why;
 }
-/** Why the company cannot set off now ("" when it can): a story choice, a fight or a same-night chain is waiting. */
+/** Why the company cannot set off now ("" when it can): a fight, or a story step that follows straight on from the last
+ *  one (a same-night chain, the next step of a quest). An event card that merely came up this season does not hold the
+ *  company (user 2026-12-14: with a story card nearly always showing, the map's road was never open); leaving lets it go,
+ *  and it can come up again (travel). */
 export function travelBlock(run: Run): string {
   if (run.ended) return "모험이 끝났습니다.";
   if (run.pending?.kind === "fight") return "전투를 마친 뒤 떠날 수 있습니다.";
-  const ev = run.pending?.kind === "event" ? run.pending.ev : null;
-  if (ev && ["main", "major", "scenario", "payoff", "doom", "grudge"].includes(ev.kind)) return `「${ev.title}」을(를) 마친 뒤 떠날 수 있습니다.`;
+  if (run.pending?.kind === "event" && run.pending.free && !run.pending.ev.id.startsWith("@")) return `「${run.pending.ev.title}」을(를) 마친 뒤 떠날 수 있습니다.`;
   if (run.queue.length) return "이어지는 이야기를 마친 뒤 떠날 수 있습니다.";
   return "";
 }
@@ -857,6 +859,8 @@ function roadTurns(run: Run): string[] {
 export function travel(run: Run, to: string): string[] {
   if (!REGIONS[to] || to === run.region) throw Error("갈 수 없는 곳입니다.");
   const why = regionLock(run, to) || travelBlock(run); if (why) throw Error(why);
+  const left = run.pending?.kind === "event" ? run.pending.ev : null;
+  if (left && run.seen[left.id] === run.turn) delete run.seen[left.id];   // the card left unanswered can come up again
   run.pending = null;
   const notes: string[] = [`${regionName(run.region)}에서 ${regionName(to)}(으)로 떠난다 (길 위에서 ${(config as any).travel.turns * 2}개월)`, ...roadTurns(run)];
   run.region = to; run.lastMove = run.turn;
@@ -961,10 +965,10 @@ export function view(run: Run, ev: EventDef): EventView {
   return {
     id: ev.id, kind: ev.kind, title: ev.title, text: fill(run, ((base: string) => [base, ...(ev.addenda ?? []).filter(a => test(run, a.req)).map(a => a.text)].join(base.includes("\n") ? "\n\n" : " "))(ev.variants?.find(v => test(run, v.req))?.text ?? ev.text)), bg: ev.bg, figure: ev.figure,
     detail: ev.offer === "cursed" ? [cursedOffer(run).spec] : ev.offer === "cleanse" ? cursedItems(run).map(x => ({ title: `${x.item} — ${nameOf(x.member)}`, lines: [`${POWER_KO[x.power] ?? x.power}의 저주 · ${x.since}턴부터`, `정화 비용 ${x.cost.toLocaleString()} 골드`] })) : undefined,
-    choices: ev.choices.map((c, i) => {
+    choices: eventChoices(run, ev).map((c, i) => {
       const v: ChoiceView = { i, label: fill(run, c.label), hints: [] };
       if (c.req && !test(run, c.req)) v.locked = lockReason(run, c.req);
-      if (c.ok?.fx?.cleanse && run.gold < cleanseCost(run)) v.locked = `골드 ${cleanseCost(run).toLocaleString()} 필요 · 보유 ${run.gold.toLocaleString()}`;
+      if (c.ok?.fx?.cleanse) { const need = cleansePrice(run, c.ok.fx.cleanse); if (run.gold < need) v.locked = `골드 ${need.toLocaleString()} 필요 · 보유 ${run.gold.toLocaleString()}`; }
       const a = alignVec(c.align);
       if (a) v.align = a;
       if (c.check) { v.check = checkLabel(c.check); v.chance = checkChance(run, c.check); }
@@ -1103,7 +1107,7 @@ export function autoPick(run: Run, v: EventView): number {
 
 export function choose(run: Run, i: number): Outcome {
   if (run.pending?.kind !== "event") throw Error("고를 사건이 없습니다.");
-  const ev = run.pending.ev, c = ev.choices[i];
+  const ev = run.pending.ev, c = eventChoices(run, ev)[i];
   if (!c) throw Error("없는 선택지입니다.");
   if (c.req && !test(run, c.req)) throw Error("조건이 맞지 않는 선택지입니다.");
   const said = `${fill(run, ev.title)} — ${fill(run, c.label)}`;   // names filled before the choice changes who fits
@@ -1752,7 +1756,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
     }
   }
   if (fx.cursedRelic) { chips.push(...takeCursedRelic(run)); if (run.ended) return null; }
-  if (fx.cleanse) chips.push(...cleanseCurses(run));
+  if (fx.cleanse) chips.push(...cleanseCurses(run, fx.cleanse));
   if (fx.purify) {
     const who = fx.purify.who === "mutant" ? [mutant(run) ?? hero(run)] : run.members.filter(x => !x.support);
     for (const m of who) {
@@ -2099,8 +2103,20 @@ export function cursedItems(run: Run): { member: Member; key: string; item: stri
   return out;
 }
 const cleanseCost = (run: Run) => cursedItems(run).reduce((a, x) => a + x.cost, 0);
-function cleanseCurses(run: Run): string[] {
-  const all = cursedItems(run), cost = cleanseCost(run);
+const cleanseOne = (run: Run, which: string) => cursedItems(run).filter(x => `${x.member.id}|${x.key}` === which);
+const cleansePrice = (run: Run, which: boolean | string) => typeof which === "string" ? cleanseOne(run, which).reduce((a, x) => a + x.cost, 0) : cleanseCost(run);
+/** The choices a card offers now: the temple names each cursed thing on its own, then all of them, then leaving (user
+ *  2026-12-14: with several cursed things the only offer was to cleanse them all). Other cards: their own choices. */
+function eventChoices(run: Run, ev: EventDef): ChoiceDef[] {
+  if (ev.offer !== "cleanse") return ev.choices;
+  const items = cursedItems(run);
+  if (items.length < 2) return ev.choices;
+  const all = ev.choices.find(c => c.ok?.fx?.cleanse) ?? ev.choices[0], rest = ev.choices.filter(c => c !== all);
+  return [...items.map(x => ({ label: `금화 ${x.cost.toLocaleString()}을(를) 기부하고 ${x.item}(${nameOf(x.member)})만 정화한다.`, align: all.align,
+    ok: { text: all.ok?.text, fx: { cleanse: `${x.member.id}|${x.key}` } } }) as ChoiceDef), all, ...rest];
+}
+function cleanseCurses(run: Run, which: boolean | string = true): string[] {
+  const all = typeof which === "string" ? cleanseOne(run, which) : cursedItems(run), cost = cleansePrice(run, which);
   if (!all.length) return [];
   if (run.gold < cost) return [`골드가 모자라 정화하지 못했다 (${cost.toLocaleString()} 필요)`];
   run.gold -= cost;

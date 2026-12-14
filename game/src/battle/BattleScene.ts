@@ -30,6 +30,8 @@ interface Unit {
   facing: 1 | -1;
   n: number;
   rig?: { id: string; tex: Phaser.Textures.CanvasTexture; pose: RigPose; start: number; weapon: WeaponLook | null };
+  // a rider drawn on their mount: the picture on foot for when rider and mount part (one down, 2026-12-14)
+  mounted?: { scale: number; origin: number; foot: string; footScale: number; footOrigin: number; onFoot: boolean };
 }
 
 // Rig canvas per unit, in world px (drawn at 2x for the zoomed camera).
@@ -169,7 +171,9 @@ export class BattleScene extends Phaser.Scene {
 
   private makeUnit(a: any): Unit {
     let sprite = this.roster.sprites[a.id] || "generic";
-    if (a.team === "allies" && isPainted(allyArt(a))) sprite = allyArt(a);   // delivered pictures win over rigs
+    // a mount that stands on its own once its rider is down (2026-12-14: allyArt read the dragon as a human, "H3")
+    if (a.isMount) sprite = a.species === "Dragon" || a.mountKind === "Dragon" ? artFor("dragon") : "mount";
+    else if (a.team === "allies" && isPainted(allyArt(a))) sprite = allyArt(a);   // delivered pictures win over rigs
     else if (a.team !== "allies") sprite = artFor(sprite);
     const paintedFig = isPainted(sprite) ? PAINTED_HUMAN * relativeHeight(sprite, a) : 0;
     const n = C.footprint(a) > 1 && !C.trait(a, "Swarm") ? 1.5 : 1;
@@ -219,6 +223,13 @@ export class BattleScene extends Phaser.Scene {
     parts.push(nameTag, badges);
     box.add(parts);
     const u: Unit = { id: a.id, sprite, team: a.team, box, body, crowd, hpFill, hpBack, rankTag, stressFill, badges, nameTag, facing: a.team === "allies" ? 1 : -1, n, rig };
+    if (paintedFig && a.mountId && !a.isMount) {   // the same rider on foot, for when rider and mount part
+      const solo = { ...a, mountProfile: undefined, mountId: undefined }, foot = a.team === "allies" ? allyArt(solo) : "";
+      if (foot && foot !== sprite && isPainted(foot)) {
+        const fm = spriteMeta(foot), fig = PAINTED_HUMAN * relativeHeight(foot, solo), sm = spriteMeta(sprite);
+        u.mounted = { scale: body.scaleX, origin: sm ? sm.baseline / sm.height : 1, foot, footScale: fig / (fm?.body ?? body.height), footOrigin: fm ? fm.baseline / fm.height : 1, onFoot: false };
+      }
+    }
     this.setPose(u, "idle");
     this.setHp(u, a.wounds, a.maxWounds, false);
     return u;
@@ -243,7 +254,8 @@ export class BattleScene extends Phaser.Scene {
         if (this.b.actors.find((x: any) => x.id === id)?.isMount) u.box.setVisible(true);   // a riderless mount stands on its own
         const rs = K.ranksOf(this.f, id);
         u.rankTag.setText(rs.length > 1 ? `${rs[0]}·${rs[1]}열` : `${rs[0]}열`);
-        const x = (this.rankX(team, rs[0]) + this.rankX(team, rs[rs.length - 1])) / 2;
+        // a riderless mount takes two ranks: those beyond the fourth (the fallen at the back) stay at the edge, on screen
+        const x = (this.rankX(team, Math.min(rs[0], K.RANKS)) + this.rankX(team, Math.min(rs[rs.length - 1], K.RANKS))) / 2;
         u.facing = team === "allies" ? 1 : -1;
         this.setPose(u, "idle");
         if (animate && Math.abs(u.box.x - x) > 1 && this.ms(1)) {
@@ -277,8 +289,19 @@ export class BattleScene extends Phaser.Scene {
     }
     // A fallen unit rests on its death picture when it has one.
     const a = this.b?.actors.find((x: any) => x.id === u.id);
-    if (pose === "idle" && a && !C.conscious(a) && hasPose(u.sprite, "death")) pose = "death";
-    u.body.setTexture(spriteKey(u.sprite, pose));
+    // a rider whose mount stands on its own (rider down) or has fallen (rider up) is drawn on foot; both down, together
+    let spr = u.sprite;
+    if (u.mounted && a) {
+      const steed = this.b.actors.find((x: any) => x.id === a.mountId);
+      const onFoot = !!steed && (C.conscious(a) !== C.conscious(steed) || !!this.f?.width[steed.id]);
+      if (onFoot !== u.mounted.onFoot) {
+        u.mounted.onFoot = onFoot;
+        u.body.setOrigin(0.5, onFoot ? u.mounted.footOrigin : u.mounted.origin).setScale(onFoot ? u.mounted.footScale : u.mounted.scale);
+      }
+      if (onFoot) spr = u.mounted.foot;
+    }
+    if (pose === "idle" && a && !C.conscious(a) && hasPose(spr, "death")) pose = "death";
+    u.body.setTexture(spriteKey(spr, pose));
     u.body.setFlipX(u.facing < 0);
     u.crowd.forEach(c => { c.setTexture(spriteKey(u.sprite, pose)); c.setFlipX(u.facing < 0); });
   }
@@ -425,8 +448,8 @@ export class BattleScene extends Phaser.Scene {
     g.lineStyle(2, 0xd5b878, 0.9).strokeEllipse(this.units.get(a.id)!.box.x, GROUND - 2, 46, 14);
     if (!this.choice) return;
     if (this.choice.kind === "swap" || this.choice.kind === "guard") {
-      const side = this.f[a.team as K.Side], i = side.indexOf(a.id);
-      [side[i - 1], side[i + 1]].filter(Boolean).forEach(id => box(id, 0x5aa0ff));
+      const g = K.standGroups(this.f, a.team as K.Side), me = a.isMount && !this.f.width[a.id] ? a.riderId : a.id, i = g.findIndex(x => x.includes(me));
+      [g[i - 1], g[i + 1]].filter(Boolean).forEach(x => box(x.find(id => this.f.width[id]) ?? x[x.length - 1], 0x5aa0ff));
     } else for (const id of K.legalTargets(this.b, this.f, a, this.choice)) box(id, this.spreadPick.includes(id) ? 0xffd34a : 0xff4444);
   }
 
@@ -434,7 +457,7 @@ export class BattleScene extends Phaser.Scene {
     const a = C.current(this.b);
     if (this.busy || !a || !this.choice || this.b.status !== "running" || !playerControls(this.setup, this.b, a)) return;
     let hit: Unit | null = null;
-    for (const u of this.units.values()) if (Math.abs(p.worldX - u.box.x) < 26 * u.n && p.worldY > GROUND - 75 * u.n && p.worldY < GROUND + 12) hit = u;
+    for (const u of this.units.values()) if (u.box.visible && Math.abs(p.worldX - u.box.x) < 26 * u.n && p.worldY > GROUND - 75 * u.n && p.worldY < GROUND + 12) hit = u;
     if (!hit) return;
     // a spread shot: name up to its Spread number of targets, then it fires (user 2026-12-12)
     const w = this.choice.kind === "attack" && this.choice.weaponId ? a.weapons.find((x: any) => x.id === this.choice!.weaponId) : null;
@@ -549,7 +572,7 @@ export class BattleScene extends Phaser.Scene {
     const a = C.current(this.b);
     if (this.busy || !a || !this.choice || !playerControls(this.setup, this.b, a)) return;
     let hit: Unit | null = null;
-    for (const u of this.units.values()) if (Math.abs(p.worldX - u.box.x) < 26 * u.n && p.worldY > GROUND - 75 * u.n && p.worldY < GROUND + 12) hit = u;
+    for (const u of this.units.values()) if (u.box.visible && Math.abs(p.worldX - u.box.x) < 26 * u.n && p.worldY > GROUND - 75 * u.n && p.worldY < GROUND + 12) hit = u;
     const id = hit?.id ?? "";
     if (id === this.hoverId) return;
     this.hoverId = id;

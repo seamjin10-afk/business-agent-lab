@@ -109,12 +109,17 @@ export function slotsFor(row) {
 export function autoEquip(state) {
   const rows = ownedItems(state), lock = state.equipLock || {}, slots = {};
   const owned = k => rows.some(r => r.key === k);
-  for (const k of EQUIP_SLOTS) if (lock[k] === "none") slots[k] = null; else if (lock[k] && owned(lock[k]) && slotsFor(rows.find(r => r.key === lock[k])).includes(k)) slots[k] = lock[k];
+  // one thing in one place (2026-12-14: the same sword could be fixed in the main and the off hand); an armour piece may
+  // fill every location it covers
+  const held = new Set();
+  for (const k of EQUIP_SLOTS) if (lock[k] === "none") slots[k] = null;
+    else if (lock[k] && owned(lock[k]) && slotsFor(rows.find(r => r.key === lock[k])).includes(k) && (ARMOUR_SLOTS.includes(k) || !held.has(lock[k]))) { slots[k] = lock[k]; if (!ARMOUR_SLOTS.includes(k)) held.add(lock[k]); }
   const taken = new Set(Object.values(slots).filter(Boolean));
   const pick = (k, list, worth) => { if (k in slots) return; const best = list.filter(r => !taken.has(r.key) || ARMOUR_SLOTS.includes(k)).sort((a, b) => worth(b) - worth(a))[0]; slots[k] = best ? best.key : null; if (best) taken.add(best.key); };
   ARMOUR_SLOTS.forEach((k, i) => pick(k, rows.filter(r => slotsFor(r).includes(k)), r => apOf(r).ap + (r.runes?.length || 0) * 0.5));
   pick("jewel", rows.filter(r => isJewellery(r.item) && r.runes.length), r => r.runes.length);
-  pick("main", rows.filter(r => slotsFor(r).includes("main")), weaponWorth);
+  const offFixed = rows.some(r => r.key === slots.off);   // a chosen off-hand item: no two-handed weapon in the main hand
+  pick("main", rows.filter(r => slotsFor(r).includes("main") && !(offFixed && isTwoHanded(r))), weaponWorth);
   const main = rows.find(r => r.key === slots.main);
   if (main && isTwoHanded(main)) slots.off = null;
   pick("off", rows.filter(r => isShield(r)), shieldRank);
@@ -151,6 +156,9 @@ export function transferItem(from, to, key) {
 export function setEquipSlot(state, slot, value) {
   state.equipLock = state.equipLock || {};
   if (value === "auto") delete state.equipLock[slot]; else state.equipLock[slot] = value;
+  if (value !== "auto" && value !== "none" && !ARMOUR_SLOTS.includes(slot))   // a weapon put in one hand leaves the other
+    for (const k of [...WEAPON_SLOTS, "jewel"]) if (k !== slot && state.equipLock[k] === value) delete state.equipLock[k];
   if (slot === "main" && value !== "auto" && value !== "none") { const row = ownedItems(state).find(r => r.key === value); if (row && isTwoHanded(row)) state.equipLock.off = "none"; }
+  if (slot === "off" && value !== "auto" && value !== "none") { const m = ownedItems(state).find(r => r.key === state.equipLock.main); if (m && isTwoHanded(m)) delete state.equipLock.main; }   // the newer choice wins
   return autoEquip(state);
 }

@@ -573,11 +573,14 @@ function fightView(f: G.FightRequest) {
  *  worker (2026-12-13: on the page's thread a boss battle took up to 0.8 s each and a boss's entrance stuttered); where a
  *  worker cannot start, one battle per tick on the page, waiting while a boss scene plays. The real battle's seed and
  *  the run's dice are untouched. */
-const WR_N = 40;
+const WR_N = 20;   // user 2026-12-14: 20 mock battles (was 40)
 const WR = { key: "", wins: 0, n: 0, timer: 0 as any, worker: null as Worker | null, noWorker: false };
 function winRateText() {
   return WR.n < WR_N ? `자동 전투 승률 계산 중… (${WR.n}/${WR_N})` : `자동 전투 승률 약 ${Math.round(WR.wins / WR.n * 100)}% (모의 전투 ${WR.n}번)`;
 }
+/** The battle begins: the mock battles stop at once (2026-12-14: they went on during the fight, a daemon's taking up to
+ *  0.8 s each on the page where a worker cannot start). */
+function winRateStop() { clearTimeout(WR.timer); WR.worker?.terminate(); WR.worker = null; WR.key = ""; }
 function winRateKick(f: G.FightRequest) {
   const run = ui.run; if (!run) return;
   const key = `${run.turn}|${run.log.length}|${f.label}|${f.enemies.join(",")}|${run.members.map(m => m.id).join(",")}`;
@@ -1172,8 +1175,8 @@ function act(name: string, el: HTMLElement) {
     if (name === "fxsound") { FX.setSound(!FX.soundOn()); return render(); }
     if (name.startsWith("speed-")) { ui.clock.speed = Number(name.slice(6)); saveClock(); return render(); }
     if (name === "guide-close") { ui.guideClosed = true; try { localStorage.setItem("owc-guide", "1"); } catch { /* fine */ } return render(); }
-    if (name === "fight-manual") return startFight(true);
-    if (name === "fight-auto") return startFight(false);
+    if (name === "fight-manual") { winRateStop(); return startFight(true); }
+    if (name === "fight-auto") { winRateStop(); return startFight(false); }
     if (name === "tab-party" || name === "tab-log" || name === "tab-journal") { ui.tab = name.slice(4) as any; return render(); }
     if (name.startsWith("dismiss-")) {
       // two clicks instead of confirm() (dialogs may be blocked where the page is embedded)
