@@ -136,8 +136,7 @@
           }
         }
       ],
-      "advanceOnLoss": true,
-      "bundle": true
+      "advanceOnLoss": true
     },
     {
       "id": "k03",
@@ -209,8 +208,7 @@
                       "ep-foothold",
                       "k-outpost-held",
                       "k-gate-held"
-                    ],
-                    "next": "major-ep"
+                    ]
                   }
                 }
               }
@@ -225,8 +223,7 @@
               "flag": [
                 "ep-tunnel-reported",
                 "ep-siege-ready"
-              ],
-              "next": "major-ep"
+              ]
             }
           }
         }
@@ -339,8 +336,7 @@
                       "ep-foothold",
                       "k-outpost-held",
                       "k-gate-held"
-                    ],
-                    "next": "major-ep"
+                    ]
                   }
                 }
               }
@@ -362,8 +358,7 @@
                 "ep-foothold",
                 "k-outpost-held",
                 "k-gate-held"
-              ],
-              "next": "major-ep"
+              ]
             }
           }
         }
@@ -383,8 +378,7 @@
           "ok": {
             "text": "왕의 전령이 두 방패조가 자리를 잡았다는 소식을 가져왔다. 공격할 사람들이 출발했다.",
             "fx": {
-              "flag": "ep-siege-ready",
-              "next": "major-ep"
+              "flag": "ep-siege-ready"
             }
           }
         }
@@ -409,7 +403,8 @@
         "flag:angrund-enlisted",
         "flag:ep-siege-ready",
         "!flag:done-ep",
-        "!flag:ep-midhold"
+        "!flag:ep-midhold",
+        "since:k03>=2"
       ],
       "bg": "major-eight-peaks",
       "title": "대형 퀘스트 · 포위된 스카스닉",
@@ -434,7 +429,8 @@
           }
         }
       ],
-      "_note": "2026-12-13 사용자: 첫날 중층부 지하 통로의 요충지를 되찾는 것으로 이 사건은 끝난다. 전당의 마지막 문(major-ep-3)은 몇 턴(3턴) 뒤에 이어진다."
+      "_note": "2026-12-13 사용자: 첫날 중층부 지하 통로의 요충지를 되찾는 것으로 이 사건은 끝난다. 전당의 마지막 문(major-ep-3)은 몇 턴(3턴) 뒤에 이어진다.",
+      "_note2": "2026-12-14 사용자: 초소(k03)를 지난 뒤 두 턴 쉬고 포위전이 열린다. k02 뒤에도 두 턴 쉰다(k02의 bundle 제거, 본편 stepGap)."
     },
     {
       "id": "major-ep-2",
@@ -734,7 +730,8 @@
     "k20",
     "k21",
     "k22",
-    "k23"
+    "k23",
+    "gr-merchant"
   ],
   "disabledNarration": [
     "angrund-envoy",
