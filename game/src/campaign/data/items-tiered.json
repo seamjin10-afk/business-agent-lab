@@ -1,0 +1,2285 @@
+{
+ "_note": "The campaign's three-tier weapons and armour (user 2026-12-14): weapons deal Strength Bonus + 4 / 6 / 8, two melee\nweapons a tier in each region's own style (qualities kept), one ranged weapon a tier, shields 1 / 2 / 3; armour by\nlocation (head, body, arms, legs) at AP 0 / 1 / 2. Only gromril (the forge, after Eight Peaks) is AP 3 — the catalogue's\ngromril pieces stay as they are. The shop sells its region's set; the forge makes all three. Firearms stay at the\nworkshop. Writes src/campaign/data/items-tiered.json.",
+ "items": [
+  {
+   "id": "t-empire-m4a",
+   "name": "장검",
+   "english": "Longsword",
+   "category": "무기",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "장검",
+    "원문명": "Longsword",
+    "대분류": "무기",
+    "하위분류": "근접/BASIC",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Average, Damage +SB+4",
+    "품질/특성": "-",
+    "가격/가치": "5 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "melee",
+    "tier": 4,
+    "two": false,
+    "group": "BASIC"
+   }
+  },
+  {
+   "id": "t-empire-m4b",
+   "name": "보병 창",
+   "english": "Infantry Spear",
+   "category": "무기",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "보병 창",
+    "원문명": "Infantry Spear",
+    "대분류": "무기",
+    "하위분류": "근접/POLEARM",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Very Long, Damage +SB+4",
+    "품질/특성": "Impale",
+    "가격/가치": "5 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "사용 조건·제한": "양손"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "melee",
+    "tier": 4,
+    "two": true,
+    "group": "POLEARM"
+   }
+  },
+  {
+   "id": "t-empire-m6a",
+   "name": "지그마르 전투망치",
+   "english": "Sigmarite Warhammer",
+   "category": "무기",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "지그마르 전투망치",
+    "원문명": "Sigmarite Warhammer",
+    "대분류": "무기",
+    "하위분류": "근접/BASIC",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Average, Damage +SB+6",
+    "품질/특성": "Pummel",
+    "가격/가치": "40 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "melee",
+    "tier": 6,
+    "two": false,
+    "group": "BASIC"
+   }
+  },
+  {
+   "id": "t-empire-m6b",
+   "name": "할버드",
+   "english": "Halberd",
+   "category": "무기",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "할버드",
+    "원문명": "Halberd",
+    "대분류": "무기",
+    "하위분류": "근접/POLEARM",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Long, Damage +SB+6",
+    "품질/특성": "Hack, Impale",
+    "가격/가치": "40 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "사용 조건·제한": "양손"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "melee",
+    "tier": 6,
+    "two": true,
+    "group": "POLEARM"
+   }
+  },
+  {
+   "id": "t-empire-m8a",
+   "name": "츠바이핸더",
+   "english": "Zweihander",
+   "category": "무기",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "츠바이핸더",
+    "원문명": "Zweihander",
+    "대분류": "무기",
+    "하위분류": "근접/TWO-HANDED",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Long, Damage +SB+8",
+    "품질/특성": "Hack, Damaging",
+    "가격/가치": "200 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "사용 조건·제한": "양손"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "melee",
+    "tier": 8,
+    "two": true,
+    "group": "TWO-HANDED"
+   }
+  },
+  {
+   "id": "t-empire-m8b",
+   "name": "기사 철퇴",
+   "english": "Knight's Mace",
+   "category": "무기",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "기사 철퇴",
+    "원문명": "Knight's Mace",
+    "대분류": "무기",
+    "하위분류": "근접/BASIC",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Average, Damage +SB+8",
+    "품질/특성": "Impact",
+    "가격/가치": "200 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "melee",
+    "tier": 8,
+    "two": false,
+    "group": "BASIC"
+   }
+  },
+  {
+   "id": "t-empire-r4",
+   "name": "투석구",
+   "english": "Sling",
+   "category": "무기",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "투석구",
+    "원문명": "Sling",
+    "대분류": "무기",
+    "하위분류": "원거리/SLING",
+    "Enc/운반": "1",
+    "핵심 수치": "Range 60, Damage +SB+4",
+    "품질/특성": "-",
+    "가격/가치": "5 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "ranged",
+    "tier": 4,
+    "group": "SLING"
+   }
+  },
+  {
+   "id": "t-empire-r6",
+   "name": "활",
+   "english": "Bow",
+   "category": "무기",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "활",
+    "원문명": "Bow",
+    "대분류": "무기",
+    "하위분류": "원거리/BOW",
+    "Enc/운반": "1",
+    "핵심 수치": "Range 50, Damage +SB+6",
+    "품질/특성": "-",
+    "가격/가치": "40 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "ranged",
+    "tier": 6,
+    "group": "BOW"
+   }
+  },
+  {
+   "id": "t-empire-r8",
+   "name": "중석궁",
+   "english": "Heavy Crossbow",
+   "category": "무기",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "중석궁",
+    "원문명": "Heavy Crossbow",
+    "대분류": "무기",
+    "하위분류": "원거리/CROSSBOW",
+    "Enc/운반": "1",
+    "핵심 수치": "Range 60, Damage +SB+8",
+    "품질/특성": "Reload 1, Precise",
+    "가격/가치": "200 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "ranged",
+    "tier": 8,
+    "group": "CROSSBOW"
+   }
+  },
+  {
+   "id": "t-empire-s1",
+   "name": "버클러",
+   "english": "Shield",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "버클러",
+    "원문명": "Shield",
+    "대분류": "무기",
+    "하위분류": "방패",
+    "Enc/운반": "1",
+    "핵심 수치": "Shield, AP 1",
+    "품질/특성": "Shield 1",
+    "가격/가치": "3 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "shield",
+    "tier": 1
+   }
+  },
+  {
+   "id": "t-empire-s2",
+   "name": "방패",
+   "english": "Shield",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "방패",
+    "원문명": "Shield",
+    "대분류": "무기",
+    "하위분류": "방패",
+    "Enc/운반": "1",
+    "핵심 수치": "Shield, AP 2",
+    "품질/특성": "Shield 2",
+    "가격/가치": "20 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "shield",
+    "tier": 2
+   }
+  },
+  {
+   "id": "t-empire-s3",
+   "name": "기사 대형 방패",
+   "english": "Shield",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "기사 대형 방패",
+    "원문명": "Shield",
+    "대분류": "무기",
+    "하위분류": "방패",
+    "Enc/운반": "1",
+    "핵심 수치": "Shield, AP 3",
+    "품질/특성": "Shield 3",
+    "가격/가치": "100 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "shield",
+    "tier": 3
+   }
+  },
+  {
+   "id": "t-empire-a0-head",
+   "name": "천 두건",
+   "english": "Cloth Head",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "천 두건",
+    "원문명": "Cloth Head",
+    "대분류": "방어구",
+    "하위분류": "의복",
+    "Enc/운반": "1",
+    "핵심 수치": "Head, AP 0",
+    "품질/특성": "",
+    "가격/가치": "1 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "armour",
+    "tier": 0,
+    "part": "head"
+   }
+  },
+  {
+   "id": "t-empire-a0-body",
+   "name": "누비 상의",
+   "english": "Cloth Body",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "누비 상의",
+    "원문명": "Cloth Body",
+    "대분류": "방어구",
+    "하위분류": "의복",
+    "Enc/운반": "1",
+    "핵심 수치": "Body, AP 0",
+    "품질/특성": "",
+    "가격/가치": "1 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "armour",
+    "tier": 0,
+    "part": "body"
+   }
+  },
+  {
+   "id": "t-empire-a0-arms",
+   "name": "천 소매",
+   "english": "Cloth Arms",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "천 소매",
+    "원문명": "Cloth Arms",
+    "대분류": "방어구",
+    "하위분류": "의복",
+    "Enc/운반": "1",
+    "핵심 수치": "Arms, AP 0",
+    "품질/특성": "",
+    "가격/가치": "1 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "armour",
+    "tier": 0,
+    "part": "arms"
+   }
+  },
+  {
+   "id": "t-empire-a0-legs",
+   "name": "바지",
+   "english": "Cloth Legs",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "바지",
+    "원문명": "Cloth Legs",
+    "대분류": "방어구",
+    "하위분류": "의복",
+    "Enc/운반": "1",
+    "핵심 수치": "Legs, AP 0",
+    "품질/특성": "",
+    "가격/가치": "1 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "armour",
+    "tier": 0,
+    "part": "legs"
+   }
+  },
+  {
+   "id": "t-empire-a1-head",
+   "name": "가죽 모자",
+   "english": "Leather Head",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "가죽 모자",
+    "원문명": "Leather Head",
+    "대분류": "방어구",
+    "하위분류": "가죽",
+    "Enc/운반": "1",
+    "핵심 수치": "Head, AP 1",
+    "품질/특성": "",
+    "가격/가치": "8 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "armour",
+    "tier": 1,
+    "part": "head"
+   }
+  },
+  {
+   "id": "t-empire-a1-body",
+   "name": "가죽 흉갑",
+   "english": "Leather Body",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "가죽 흉갑",
+    "원문명": "Leather Body",
+    "대분류": "방어구",
+    "하위분류": "가죽",
+    "Enc/운반": "1",
+    "핵심 수치": "Body, AP 1",
+    "품질/특성": "",
+    "가격/가치": "8 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "armour",
+    "tier": 1,
+    "part": "body"
+   }
+  },
+  {
+   "id": "t-empire-a1-arms",
+   "name": "가죽 팔보호구",
+   "english": "Leather Arms",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "가죽 팔보호구",
+    "원문명": "Leather Arms",
+    "대분류": "방어구",
+    "하위분류": "가죽",
+    "Enc/운반": "1",
+    "핵심 수치": "Arms, AP 1",
+    "품질/특성": "",
+    "가격/가치": "8 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "armour",
+    "tier": 1,
+    "part": "arms"
+   }
+  },
+  {
+   "id": "t-empire-a1-legs",
+   "name": "가죽 각반",
+   "english": "Leather Legs",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "가죽 각반",
+    "원문명": "Leather Legs",
+    "대분류": "방어구",
+    "하위분류": "가죽",
+    "Enc/운반": "1",
+    "핵심 수치": "Legs, AP 1",
+    "품질/특성": "",
+    "가격/가치": "8 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "armour",
+    "tier": 1,
+    "part": "legs"
+   }
+  },
+  {
+   "id": "t-empire-a2-head",
+   "name": "투구",
+   "english": "Plate Head",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "투구",
+    "원문명": "Plate Head",
+    "대분류": "방어구",
+    "하위분류": "플레이트",
+    "Enc/운반": "1",
+    "핵심 수치": "Head, AP 2",
+    "품질/특성": "Impenetrable, Weakpoints",
+    "가격/가치": "50 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "armour",
+    "tier": 2,
+    "part": "head"
+   }
+  },
+  {
+   "id": "t-empire-a2-body",
+   "name": "흉갑",
+   "english": "Plate Body",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "흉갑",
+    "원문명": "Plate Body",
+    "대분류": "방어구",
+    "하위분류": "플레이트",
+    "Enc/운반": "1",
+    "핵심 수치": "Body, AP 2",
+    "품질/특성": "Impenetrable, Weakpoints",
+    "가격/가치": "50 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "armour",
+    "tier": 2,
+    "part": "body"
+   }
+  },
+  {
+   "id": "t-empire-a2-arms",
+   "name": "완갑",
+   "english": "Plate Arms",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "완갑",
+    "원문명": "Plate Arms",
+    "대분류": "방어구",
+    "하위분류": "플레이트",
+    "Enc/운반": "1",
+    "핵심 수치": "Arms, AP 2",
+    "품질/특성": "Impenetrable, Weakpoints",
+    "가격/가치": "50 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "armour",
+    "tier": 2,
+    "part": "arms"
+   }
+  },
+  {
+   "id": "t-empire-a2-legs",
+   "name": "판금 각반",
+   "english": "Plate Legs",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "판금 각반",
+    "원문명": "Plate Legs",
+    "대분류": "방어구",
+    "하위분류": "플레이트",
+    "Enc/운반": "1",
+    "핵심 수치": "Legs, AP 2",
+    "품질/특성": "Impenetrable, Weakpoints",
+    "가격/가치": "50 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "armour",
+    "tier": 2,
+    "part": "legs"
+   }
+  },
+  {
+   "id": "t-karaz-m4a",
+   "name": "드워프 도끼",
+   "english": "Dwarf Axe",
+   "category": "무기",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "드워프 도끼",
+    "원문명": "Dwarf Axe",
+    "대분류": "무기",
+    "하위분류": "근접/BASIC",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Average, Damage +SB+4",
+    "품질/특성": "Hack",
+    "가격/가치": "5 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "melee",
+    "tier": 4,
+    "two": false,
+    "group": "BASIC"
+   }
+  },
+  {
+   "id": "t-karaz-m4b",
+   "name": "드워프 곡괭이",
+   "english": "Dwarf Pick",
+   "category": "무기",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "드워프 곡괭이",
+    "원문명": "Dwarf Pick",
+    "대분류": "무기",
+    "하위분류": "근접/BASIC",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Average, Damage +SB+4",
+    "품질/특성": "Impale",
+    "가격/가치": "5 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "melee",
+    "tier": 4,
+    "two": false,
+    "group": "BASIC"
+   }
+  },
+  {
+   "id": "t-karaz-m6a",
+   "name": "드워프 워해머",
+   "english": "Dwarf Warhammer",
+   "category": "무기",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "드워프 워해머",
+    "원문명": "Dwarf Warhammer",
+    "대분류": "무기",
+    "하위분류": "근접/BASIC",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Average, Damage +SB+6",
+    "품질/특성": "Pummel",
+    "가격/가치": "40 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "melee",
+    "tier": 6,
+    "two": false,
+    "group": "BASIC"
+   }
+  },
+  {
+   "id": "t-karaz-m6b",
+   "name": "드워프 대형도끼",
+   "english": "Dwarf Greataxe",
+   "category": "무기",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "드워프 대형도끼",
+    "원문명": "Dwarf Greataxe",
+    "대분류": "무기",
+    "하위분류": "근접/TWO-HANDED",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Long, Damage +SB+6",
+    "품질/특성": "Hack, Impact",
+    "가격/가치": "40 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프",
+    "사용 조건·제한": "양손"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "melee",
+    "tier": 6,
+    "two": true,
+    "group": "TWO-HANDED"
+   }
+  },
+  {
+   "id": "t-karaz-m8a",
+   "name": "드워프 대형망치",
+   "english": "Dwarf Great Hammer",
+   "category": "무기",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "드워프 대형망치",
+    "원문명": "Dwarf Great Hammer",
+    "대분류": "무기",
+    "하위분류": "근접/TWO-HANDED",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Average, Damage +SB+8",
+    "품질/특성": "Pummel, Damaging",
+    "가격/가치": "200 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프",
+    "사용 조건·제한": "양손"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "melee",
+    "tier": 8,
+    "two": true,
+    "group": "TWO-HANDED"
+   }
+  },
+  {
+   "id": "t-karaz-m8b",
+   "name": "아이언브레이커 도끼",
+   "english": "Ironbreaker Axe",
+   "category": "무기",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "아이언브레이커 도끼",
+    "원문명": "Ironbreaker Axe",
+    "대분류": "무기",
+    "하위분류": "근접/BASIC",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Average, Damage +SB+8",
+    "품질/특성": "Hack, Damaging",
+    "가격/가치": "200 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "melee",
+    "tier": 8,
+    "two": false,
+    "group": "BASIC"
+   }
+  },
+  {
+   "id": "t-karaz-r4",
+   "name": "드워프 투척 도끼",
+   "english": "Dwarf Throwing Axe",
+   "category": "무기",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "드워프 투척 도끼",
+    "원문명": "Dwarf Throwing Axe",
+    "대분류": "무기",
+    "하위분류": "원거리/THROWING",
+    "Enc/운반": "1",
+    "핵심 수치": "Range 20, Damage +SB+4",
+    "품질/특성": "-",
+    "가격/가치": "5 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "ranged",
+    "tier": 4,
+    "group": "THROWING"
+   }
+  },
+  {
+   "id": "t-karaz-r6",
+   "name": "드워프 석궁",
+   "english": "Dwarf Crossbow",
+   "category": "무기",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "드워프 석궁",
+    "원문명": "Dwarf Crossbow",
+    "대분류": "무기",
+    "하위분류": "원거리/CROSSBOW",
+    "Enc/운반": "1",
+    "핵심 수치": "Range 60, Damage +SB+6",
+    "품질/특성": "Reload 1",
+    "가격/가치": "40 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "ranged",
+    "tier": 6,
+    "group": "CROSSBOW"
+   }
+  },
+  {
+   "id": "t-karaz-r8",
+   "name": "드워프 중석궁",
+   "english": "Dwarf Heavy Crossbow",
+   "category": "무기",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "드워프 중석궁",
+    "원문명": "Dwarf Heavy Crossbow",
+    "대분류": "무기",
+    "하위분류": "원거리/CROSSBOW",
+    "Enc/운반": "1",
+    "핵심 수치": "Range 80, Damage +SB+8",
+    "품질/특성": "Reload 1, Precise",
+    "가격/가치": "200 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "ranged",
+    "tier": 8,
+    "group": "CROSSBOW"
+   }
+  },
+  {
+   "id": "t-karaz-s1",
+   "name": "드워프 원형 방패",
+   "english": "Shield",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "드워프 원형 방패",
+    "원문명": "Shield",
+    "대분류": "무기",
+    "하위분류": "방패",
+    "Enc/운반": "1",
+    "핵심 수치": "Shield, AP 1",
+    "품질/특성": "Shield 1",
+    "가격/가치": "3 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "shield",
+    "tier": 1
+   }
+  },
+  {
+   "id": "t-karaz-s2",
+   "name": "드워프 방패",
+   "english": "Shield",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "드워프 방패",
+    "원문명": "Shield",
+    "대분류": "무기",
+    "하위분류": "방패",
+    "Enc/운반": "1",
+    "핵심 수치": "Shield, AP 2",
+    "품질/특성": "Shield 2",
+    "가격/가치": "20 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "shield",
+    "tier": 2
+   }
+  },
+  {
+   "id": "t-karaz-s3",
+   "name": "아이언브레이커 방패",
+   "english": "Shield",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "아이언브레이커 방패",
+    "원문명": "Shield",
+    "대분류": "무기",
+    "하위분류": "방패",
+    "Enc/운반": "1",
+    "핵심 수치": "Shield, AP 3",
+    "품질/특성": "Shield 3",
+    "가격/가치": "100 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "shield",
+    "tier": 3
+   }
+  },
+  {
+   "id": "t-karaz-a0-head",
+   "name": "털모자",
+   "english": "Cloth Head",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "털모자",
+    "원문명": "Cloth Head",
+    "대분류": "방어구",
+    "하위분류": "의복",
+    "Enc/운반": "1",
+    "핵심 수치": "Head, AP 0",
+    "품질/특성": "",
+    "가격/가치": "1 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "armour",
+    "tier": 0,
+    "part": "head"
+   }
+  },
+  {
+   "id": "t-karaz-a0-body",
+   "name": "작업복",
+   "english": "Cloth Body",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "작업복",
+    "원문명": "Cloth Body",
+    "대분류": "방어구",
+    "하위분류": "의복",
+    "Enc/운반": "1",
+    "핵심 수치": "Body, AP 0",
+    "품질/특성": "",
+    "가격/가치": "1 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "armour",
+    "tier": 0,
+    "part": "body"
+   }
+  },
+  {
+   "id": "t-karaz-a0-arms",
+   "name": "작업 소매",
+   "english": "Cloth Arms",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "작업 소매",
+    "원문명": "Cloth Arms",
+    "대분류": "방어구",
+    "하위분류": "의복",
+    "Enc/운반": "1",
+    "핵심 수치": "Arms, AP 0",
+    "품질/특성": "",
+    "가격/가치": "1 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "armour",
+    "tier": 0,
+    "part": "arms"
+   }
+  },
+  {
+   "id": "t-karaz-a0-legs",
+   "name": "작업 바지",
+   "english": "Cloth Legs",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "작업 바지",
+    "원문명": "Cloth Legs",
+    "대분류": "방어구",
+    "하위분류": "의복",
+    "Enc/운반": "1",
+    "핵심 수치": "Legs, AP 0",
+    "품질/특성": "",
+    "가격/가치": "1 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "armour",
+    "tier": 0,
+    "part": "legs"
+   }
+  },
+  {
+   "id": "t-karaz-a1-head",
+   "name": "가죽 투구",
+   "english": "Leather Head",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "가죽 투구",
+    "원문명": "Leather Head",
+    "대분류": "방어구",
+    "하위분류": "가죽",
+    "Enc/운반": "1",
+    "핵심 수치": "Head, AP 1",
+    "품질/특성": "",
+    "가격/가치": "8 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "armour",
+    "tier": 1,
+    "part": "head"
+   }
+  },
+  {
+   "id": "t-karaz-a1-body",
+   "name": "가죽 조끼",
+   "english": "Leather Body",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "가죽 조끼",
+    "원문명": "Leather Body",
+    "대분류": "방어구",
+    "하위분류": "가죽",
+    "Enc/운반": "1",
+    "핵심 수치": "Body, AP 1",
+    "품질/특성": "",
+    "가격/가치": "8 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "armour",
+    "tier": 1,
+    "part": "body"
+   }
+  },
+  {
+   "id": "t-karaz-a1-arms",
+   "name": "가죽 팔보호구",
+   "english": "Leather Arms",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "가죽 팔보호구",
+    "원문명": "Leather Arms",
+    "대분류": "방어구",
+    "하위분류": "가죽",
+    "Enc/운반": "1",
+    "핵심 수치": "Arms, AP 1",
+    "품질/특성": "",
+    "가격/가치": "8 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "armour",
+    "tier": 1,
+    "part": "arms"
+   }
+  },
+  {
+   "id": "t-karaz-a1-legs",
+   "name": "가죽 각반",
+   "english": "Leather Legs",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "가죽 각반",
+    "원문명": "Leather Legs",
+    "대분류": "방어구",
+    "하위분류": "가죽",
+    "Enc/운반": "1",
+    "핵심 수치": "Legs, AP 1",
+    "품질/특성": "",
+    "가격/가치": "8 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "armour",
+    "tier": 1,
+    "part": "legs"
+   }
+  },
+  {
+   "id": "t-karaz-a2-head",
+   "name": "드워프 사슬 두건",
+   "english": "Mail Head",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "드워프 사슬 두건",
+    "원문명": "Mail Head",
+    "대분류": "방어구",
+    "하위분류": "메일",
+    "Enc/운반": "1",
+    "핵심 수치": "Head, AP 2",
+    "품질/특성": "Flexible",
+    "가격/가치": "50 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "armour",
+    "tier": 2,
+    "part": "head"
+   }
+  },
+  {
+   "id": "t-karaz-a2-body",
+   "name": "사슬 갑옷",
+   "english": "Mail Body",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "사슬 갑옷",
+    "원문명": "Mail Body",
+    "대분류": "방어구",
+    "하위분류": "메일",
+    "Enc/운반": "1",
+    "핵심 수치": "Body, AP 2",
+    "품질/특성": "Flexible",
+    "가격/가치": "50 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "armour",
+    "tier": 2,
+    "part": "body"
+   }
+  },
+  {
+   "id": "t-karaz-a2-arms",
+   "name": "사슬 소매",
+   "english": "Mail Arms",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "사슬 소매",
+    "원문명": "Mail Arms",
+    "대분류": "방어구",
+    "하위분류": "메일",
+    "Enc/운반": "1",
+    "핵심 수치": "Arms, AP 2",
+    "품질/특성": "Flexible",
+    "가격/가치": "50 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "armour",
+    "tier": 2,
+    "part": "arms"
+   }
+  },
+  {
+   "id": "t-karaz-a2-legs",
+   "name": "사슬 각반",
+   "english": "Mail Legs",
+   "category": "방어구",
+   "zones": [
+    "드워프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "사슬 각반",
+    "원문명": "Mail Legs",
+    "대분류": "방어구",
+    "하위분류": "메일",
+    "Enc/운반": "1",
+    "핵심 수치": "Legs, AP 2",
+    "품질/특성": "Flexible",
+    "가격/가치": "50 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "드워프"
+   },
+   "tiered": {
+    "set": "karaz",
+    "kind": "armour",
+    "tier": 2,
+    "part": "legs"
+   }
+  },
+  {
+   "id": "t-ulthuan-m4a",
+   "name": "하이엘프 검",
+   "english": "High Elf Sword",
+   "category": "무기",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "하이엘프 검",
+    "원문명": "High Elf Sword",
+    "대분류": "무기",
+    "하위분류": "근접/BASIC",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Average, Damage +SB+4",
+    "품질/특성": "Fast",
+    "가격/가치": "5 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "melee",
+    "tier": 4,
+    "two": false,
+    "group": "BASIC"
+   }
+  },
+  {
+   "id": "t-ulthuan-m4b",
+   "name": "하이엘프 창",
+   "english": "High Elf Spear",
+   "category": "무기",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "하이엘프 창",
+    "원문명": "High Elf Spear",
+    "대분류": "무기",
+    "하위분류": "근접/POLEARM",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Very Long, Damage +SB+4",
+    "품질/특성": "Impale",
+    "가격/가치": "5 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "melee",
+    "tier": 4,
+    "two": false,
+    "group": "POLEARM"
+   }
+  },
+  {
+   "id": "t-ulthuan-m6a",
+   "name": "시 가드 창",
+   "english": "Sea Guard Spear",
+   "category": "무기",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "시 가드 창",
+    "원문명": "Sea Guard Spear",
+    "대분류": "무기",
+    "하위분류": "근접/POLEARM",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Very Long, Damage +SB+6",
+    "품질/특성": "Impale, Defensive",
+    "가격/가치": "40 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프",
+    "사용 조건·제한": "양손"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "melee",
+    "tier": 6,
+    "two": true,
+    "group": "POLEARM"
+   }
+  },
+  {
+   "id": "t-ulthuan-m6b",
+   "name": "하이엘프 할버드",
+   "english": "High Elf Halberd",
+   "category": "무기",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "하이엘프 할버드",
+    "원문명": "High Elf Halberd",
+    "대분류": "무기",
+    "하위분류": "근접/POLEARM",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Long, Damage +SB+6",
+    "품질/특성": "Hack, Impale",
+    "가격/가치": "40 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프",
+    "사용 조건·제한": "양손"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "melee",
+    "tier": 6,
+    "two": true,
+    "group": "POLEARM"
+   }
+  },
+  {
+   "id": "t-ulthuan-m8a",
+   "name": "소드마스터 대검",
+   "english": "Swordmaster Greatsword",
+   "category": "무기",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "소드마스터 대검",
+    "원문명": "Swordmaster Greatsword",
+    "대분류": "무기",
+    "하위분류": "근접/TWO-HANDED",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Long, Damage +SB+8",
+    "품질/특성": "Fast, Damaging",
+    "가격/가치": "200 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프",
+    "사용 조건·제한": "양손"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "melee",
+    "tier": 8,
+    "two": true,
+    "group": "TWO-HANDED"
+   }
+  },
+  {
+   "id": "t-ulthuan-m8b",
+   "name": "화이트 라이언 대형 도끼",
+   "english": "White Lion Greataxe",
+   "category": "무기",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "화이트 라이언 대형 도끼",
+    "원문명": "White Lion Greataxe",
+    "대분류": "무기",
+    "하위분류": "근접/TWO-HANDED",
+    "Enc/운반": "1",
+    "핵심 수치": "Reach Long, Damage +SB+8",
+    "품질/특성": "Hack, Damaging",
+    "가격/가치": "200 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프",
+    "사용 조건·제한": "양손"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "melee",
+    "tier": 8,
+    "two": true,
+    "group": "TWO-HANDED"
+   }
+  },
+  {
+   "id": "t-ulthuan-r4",
+   "name": "단궁",
+   "english": "Shortbow",
+   "category": "무기",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "단궁",
+    "원문명": "Shortbow",
+    "대분류": "무기",
+    "하위분류": "원거리/BOW",
+    "Enc/운반": "1",
+    "핵심 수치": "Range 40, Damage +SB+4",
+    "품질/특성": "-",
+    "가격/가치": "5 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "ranged",
+    "tier": 4,
+    "group": "BOW"
+   }
+  },
+  {
+   "id": "t-ulthuan-r6",
+   "name": "엘프 장궁",
+   "english": "Elf Longbow",
+   "category": "무기",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "엘프 장궁",
+    "원문명": "Elf Longbow",
+    "대분류": "무기",
+    "하위분류": "원거리/BOW",
+    "Enc/운반": "1",
+    "핵심 수치": "Range 60, Damage +SB+6",
+    "품질/특성": "-",
+    "가격/가치": "40 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "ranged",
+    "tier": 6,
+    "group": "BOW"
+   }
+  },
+  {
+   "id": "t-ulthuan-r8",
+   "name": "시 가드 장궁",
+   "english": "Sea Guard Longbow",
+   "category": "무기",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "시 가드 장궁",
+    "원문명": "Sea Guard Longbow",
+    "대분류": "무기",
+    "하위분류": "원거리/BOW",
+    "Enc/운반": "1",
+    "핵심 수치": "Range 70, Damage +SB+8",
+    "품질/특성": "Precise",
+    "가격/가치": "200 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "ranged",
+    "tier": 8,
+    "group": "BOW"
+   }
+  },
+  {
+   "id": "t-ulthuan-s1",
+   "name": "하이엘프 원형 방패",
+   "english": "Shield",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "하이엘프 원형 방패",
+    "원문명": "Shield",
+    "대분류": "무기",
+    "하위분류": "방패",
+    "Enc/운반": "1",
+    "핵심 수치": "Shield, AP 1",
+    "품질/특성": "Shield 1",
+    "가격/가치": "3 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "shield",
+    "tier": 1
+   }
+  },
+  {
+   "id": "t-ulthuan-s2",
+   "name": "하이엘프 방패",
+   "english": "Shield",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "하이엘프 방패",
+    "원문명": "Shield",
+    "대분류": "무기",
+    "하위분류": "방패",
+    "Enc/운반": "1",
+    "핵심 수치": "Shield, AP 2",
+    "품질/특성": "Shield 2",
+    "가격/가치": "20 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "shield",
+    "tier": 2
+   }
+  },
+  {
+   "id": "t-ulthuan-s3",
+   "name": "시 가드 대형 방패",
+   "english": "Shield",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "시 가드 대형 방패",
+    "원문명": "Shield",
+    "대분류": "무기",
+    "하위분류": "방패",
+    "Enc/운반": "1",
+    "핵심 수치": "Shield, AP 3",
+    "품질/특성": "Shield 3",
+    "가격/가치": "100 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "shield",
+    "tier": 3
+   }
+  },
+  {
+   "id": "t-ulthuan-a0-head",
+   "name": "비단 머리띠",
+   "english": "Silk Head",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "비단 머리띠",
+    "원문명": "Silk Head",
+    "대분류": "방어구",
+    "하위분류": "의복",
+    "Enc/운반": "1",
+    "핵심 수치": "Head, AP 0",
+    "품질/특성": "",
+    "가격/가치": "1 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "armour",
+    "tier": 0,
+    "part": "head"
+   }
+  },
+  {
+   "id": "t-ulthuan-a0-body",
+   "name": "비단 겉옷",
+   "english": "Silk Body",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "비단 겉옷",
+    "원문명": "Silk Body",
+    "대분류": "방어구",
+    "하위분류": "의복",
+    "Enc/운반": "1",
+    "핵심 수치": "Body, AP 0",
+    "품질/특성": "",
+    "가격/가치": "1 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "armour",
+    "tier": 0,
+    "part": "body"
+   }
+  },
+  {
+   "id": "t-ulthuan-a0-arms",
+   "name": "비단 소매",
+   "english": "Silk Arms",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "비단 소매",
+    "원문명": "Silk Arms",
+    "대분류": "방어구",
+    "하위분류": "의복",
+    "Enc/운반": "1",
+    "핵심 수치": "Arms, AP 0",
+    "품질/특성": "",
+    "가격/가치": "1 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "armour",
+    "tier": 0,
+    "part": "arms"
+   }
+  },
+  {
+   "id": "t-ulthuan-a0-legs",
+   "name": "비단 바지",
+   "english": "Silk Legs",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "비단 바지",
+    "원문명": "Silk Legs",
+    "대분류": "방어구",
+    "하위분류": "의복",
+    "Enc/운반": "1",
+    "핵심 수치": "Legs, AP 0",
+    "품질/특성": "",
+    "가격/가치": "1 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "armour",
+    "tier": 0,
+    "part": "legs"
+   }
+  },
+  {
+   "id": "t-ulthuan-a1-head",
+   "name": "엘프 가죽 두건",
+   "english": "Leather Head",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "엘프 가죽 두건",
+    "원문명": "Leather Head",
+    "대분류": "방어구",
+    "하위분류": "가죽",
+    "Enc/운반": "1",
+    "핵심 수치": "Head, AP 1",
+    "품질/특성": "",
+    "가격/가치": "8 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "armour",
+    "tier": 1,
+    "part": "head"
+   }
+  },
+  {
+   "id": "t-ulthuan-a1-body",
+   "name": "엘프 가죽 흉갑",
+   "english": "Leather Body",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "엘프 가죽 흉갑",
+    "원문명": "Leather Body",
+    "대분류": "방어구",
+    "하위분류": "가죽",
+    "Enc/운반": "1",
+    "핵심 수치": "Body, AP 1",
+    "품질/특성": "",
+    "가격/가치": "8 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "armour",
+    "tier": 1,
+    "part": "body"
+   }
+  },
+  {
+   "id": "t-ulthuan-a1-arms",
+   "name": "엘프 가죽 팔보호구",
+   "english": "Leather Arms",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "엘프 가죽 팔보호구",
+    "원문명": "Leather Arms",
+    "대분류": "방어구",
+    "하위분류": "가죽",
+    "Enc/운반": "1",
+    "핵심 수치": "Arms, AP 1",
+    "품질/특성": "",
+    "가격/가치": "8 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "armour",
+    "tier": 1,
+    "part": "arms"
+   }
+  },
+  {
+   "id": "t-ulthuan-a1-legs",
+   "name": "엘프 가죽 각반",
+   "english": "Leather Legs",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "엘프 가죽 각반",
+    "원문명": "Leather Legs",
+    "대분류": "방어구",
+    "하위분류": "가죽",
+    "Enc/운반": "1",
+    "핵심 수치": "Legs, AP 1",
+    "품질/특성": "",
+    "가격/가치": "8 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "armour",
+    "tier": 1,
+    "part": "legs"
+   }
+  },
+  {
+   "id": "t-ulthuan-a2-head",
+   "name": "이실마르 투구",
+   "english": "Ithilmar Plate Head",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "이실마르 투구",
+    "원문명": "Ithilmar Plate Head",
+    "대분류": "방어구",
+    "하위분류": "플레이트/이실마르",
+    "Enc/운반": "1",
+    "핵심 수치": "Head, AP 2",
+    "품질/특성": "Fine 1",
+    "가격/가치": "50 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "armour",
+    "tier": 2,
+    "part": "head"
+   }
+  },
+  {
+   "id": "t-ulthuan-a2-body",
+   "name": "이실마르 흉갑",
+   "english": "Ithilmar Plate Body",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "이실마르 흉갑",
+    "원문명": "Ithilmar Plate Body",
+    "대분류": "방어구",
+    "하위분류": "플레이트/이실마르",
+    "Enc/운반": "1",
+    "핵심 수치": "Body, AP 2",
+    "품질/특성": "Fine 1",
+    "가격/가치": "50 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "armour",
+    "tier": 2,
+    "part": "body"
+   }
+  },
+  {
+   "id": "t-ulthuan-a2-arms",
+   "name": "이실마르 완갑",
+   "english": "Ithilmar Plate Arms",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "이실마르 완갑",
+    "원문명": "Ithilmar Plate Arms",
+    "대분류": "방어구",
+    "하위분류": "플레이트/이실마르",
+    "Enc/운반": "1",
+    "핵심 수치": "Arms, AP 2",
+    "품질/특성": "Fine 1",
+    "가격/가치": "50 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "armour",
+    "tier": 2,
+    "part": "arms"
+   }
+  },
+  {
+   "id": "t-ulthuan-a2-legs",
+   "name": "이실마르 각반",
+   "english": "Ithilmar Plate Legs",
+   "category": "방어구",
+   "zones": [
+    "엘프"
+   ],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "이실마르 각반",
+    "원문명": "Ithilmar Plate Legs",
+    "대분류": "방어구",
+    "하위분류": "플레이트/이실마르",
+    "Enc/운반": "1",
+    "핵심 수치": "Legs, AP 2",
+    "품질/특성": "Fine 1",
+    "가격/가치": "50 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)",
+    "구역분류": "엘프"
+   },
+   "tiered": {
+    "set": "ulthuan",
+    "kind": "armour",
+    "tier": 2,
+    "part": "legs"
+   }
+  },
+  {
+   "id": "t-empire-a0-body-fine",
+   "name": "고급 누비 상의",
+   "english": "Fine Cloth Body",
+   "category": "방어구",
+   "zones": [],
+   "pricePennies": null,
+   "supplemental": false,
+   "fields": {
+    "한글명": "고급 누비 상의",
+    "원문명": "Fine Cloth Body",
+    "대분류": "방어구",
+    "하위분류": "의복",
+    "Enc/운반": "1",
+    "핵심 수치": "Body, AP 0",
+    "품질/특성": "Fine 1",
+    "가격/가치": "12 GC",
+    "등급": "Common",
+    "구매가능": "구매/의뢰 가능",
+    "상점판매": "가능",
+    "스펙 출처": "캠페인 3단계 무기·방어구 (사용자 2026-12-14)"
+   },
+   "tiered": {
+    "set": "empire",
+    "kind": "armour",
+    "tier": 0,
+    "part": "body",
+    "special": true
+   }
+  }
+ ]
+}

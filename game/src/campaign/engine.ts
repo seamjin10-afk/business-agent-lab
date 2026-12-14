@@ -20,6 +20,7 @@ import MUT from "./data/mutations.json";
 import { applyTextEdits, applyTextEditsById } from "./textEdits";
 import { GREATER_DAEMONS } from "./enemies";
 import { BANNER_ID } from "./items";
+import { retool, regionSet, tieredItems } from "./tiered";
 
 // ---------------------------------------------------------------- types
 
@@ -239,6 +240,7 @@ export interface Run {
   main?: Record<string, number>;   // region -> main story events completed
   companions?: Record<string, CompanionState>;
   nextMain?: number;               // turn from which the next main story event may come
+  tiered?: boolean;                // a game begun with the three-tier weapons and armour (user 2026-12-14): gear turns into the sets
   hospital?: number;               // the company's hospital in the Empire, 0 (none) to 3 (config.hospital) — a base building
   base?: Record<string, number>;   // the other base buildings' levels: forge, training, tavern, workshop (config.base)
   tavern?: { turn: number; list: { state: any; race: Race; price: number; align: Align; tier: number }[] };   // this year's recruits
@@ -411,6 +413,7 @@ function addMember(run: Run, state: any, hero: boolean, align: Align, race?: Rac
     trust: config.alignment.trustStart, endeavour: "auto", joinedTurn: run.turn,
   };
   state.trained = state.trained || {};
+  if (run.tiered) retool(state);   // their gear becomes their people's set (user 2026-12-14)
   run.members.push(m);
   return m;
 }
@@ -432,7 +435,7 @@ export function createRun(o: NewRunOptions): Run {
     v: 1, seed, rng: seed >>> 0, turn: 0, region: "", visited: [],
     gold: config.start.gold, rep: { ...config.start.rep }, doom: config.start.doom, fame: 0,
     align: { law: 0, good: 0 }, flags: {}, seen: {}, queue: [], members: [], fallen: [], log: [],
-    pending: null, offer: null, lastMove: 0, ended: null, warnings: [], nextId: 1,
+    pending: null, offer: null, lastMove: 0, ended: null, warnings: [], nextId: 1, tiered: true,
   };
   const starts = startRegions();
   run.region = o.region && starts.includes(o.region) ? o.region : pick(run, starts);
@@ -553,7 +556,10 @@ export function test(run: Run, req: Req | undefined): boolean {
 export type Step = { kind: "event"; view: EventView; turnNotes: string[] } | { kind: "fight"; fight: FightRequest } | { kind: "ended"; ending: Ending };
 
 /** Moves the run to its next decision: the pending event/fight, or a new turn's event. */
+/** A new game's gear stays in the sets: whatever came in (a relic, a reward, a hire) is turned at once. */
+function retoolRun(run: Run) { if (run.tiered) for (const m of run.members) retool(m.state); }
 export function advance(run: Run): Step {
+  retoolRun(run);
   if (run.ended) return { kind: "ended", ending: run.ended };
   if (run.doom >= config.doom.max && !run.pending) return finish(run, endingById("doom"));   // the crisis can also fill it on the road
   if (run.pending?.kind === "event") return { kind: "event", view: view(run, run.pending.ev), turnNotes: [] };
@@ -1329,8 +1335,10 @@ function giveSignature(s: any, d: any) {
   for (const id of d?.signature ?? []) {
     if ((s.extraGear || []).some((g: any) => g.specId === id)) continue;
     giveGear(s, id);
+    { const row = (ownedItems(s) as any[]).filter((r: any) => r.item?.id === id).pop(), slot = row && slotsFor(row)[0];   // their own thing in hand (2026-12-14)
+      if (row && slot) { s.equipLock = { ...(s.equipLock || {}), [slot]: row.key }; autoEquip(s); } }
     if (d.signatureRunes?.length) {
-      const row = ownedItems(s).find((r: any) => r.item?.id === id);
+      const row = (ownedItems(s) as any[]).filter((r: any) => r.item?.id === id).pop();   // the one just given
       if (row) (s.runeItems ||= {})[row.key] = [...(s.runeItems[row.key] || []), ...d.signatureRunes];
       autoEquip(s);
     }
@@ -1776,6 +1784,7 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   }
   if (fx.end) { finish(run, endingById(fx.end)); return null; }
   if (run.doom >= config.doom.max) { finish(run, endingById("doom")); return null; }
+  retoolRun(run);
   return fx.fight ? fightRequest(run, fx.fight, kind) : null;
 }
 
@@ -2273,15 +2282,21 @@ export function statsKo(line: string): string {
   return I18N.koAbbr(t);
 }
 
+/** Consumables taken off the shelves (user 2026-12-14): their rules lean on systems the game does not have
+ *  (drinking and the elves' Yenlui, disease, long rests). */
+const WORTHLESS = /나리노차 와인|선루트 추출액|소화 강장제|어스 루트|팩스토릴|나이트셰이드|솔트워트/;
 export function shopItems(run: Run): ShopItem[] {
   const zone = REGIONS[run.region].shopZone, race = REGIONS[run.region].race as Race;
   const lv = config.fame.levels[fameLevel(run.fame)];
   const titleOff = run.region === "empire" ? config.titles.discount[run.title ?? 0] ?? 0 : 0;   // a noble title opens Imperial purses
   const mul = (1 - Math.min(0.5, lv.discount + titleOff)) * (run.rep[race] < config.rep.grudgeBelow ? config.rep.grudgePriceMul : 1);
   const seen = new Set<string>(), out: ShopItem[] = [];
+  // weapons and armour: the region's own three-tier set only (user 2026-12-14); the catalogue's old pieces are not sold
+  for (const it of regionSet(run.region)) { seen.add(it.name); out.push({ id: it.id, name: it.name, category: it.category, stats: statsKo(it.fields?.["핵심 수치"] || ""), price: Math.max(1, Math.ceil(gcOf(it) * mul)) }); }
   for (const it of [...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[]) {
     const extra = it.category === "장신구" || it.id === BANNER_ID;   // jewellery and the battle standard: every shop
-    if (!extra && !/^(무기|방어구|소모품)$/.test(it.category)) continue;
+    if (!extra && it.category !== "소모품") continue;
+    if (!extra && WORTHLESS.test(it.name)) continue;   // consumables whose rules the game has no use for (user 2026-12-14)
     if (!extra && /비매품|불가/.test(String(it.fields?.["상점판매"] || "") + String(it.fields?.["구매가능"] || ""))) continue;
     if (!extra && it.zones?.length && !it.zones.includes(zone)) continue;
     if (isFirearm(it)) continue;   // user 2026-12-12: firearms are made only at the base's workshop
@@ -2318,9 +2333,10 @@ export const isEngineer = (m: Member) => (config as any).base.workshop.engineers
 /** What the forge (melee weapons) or the workshop (firearms) can make now, with the price and why not. */
 export function craftList(run: Run, where: "forge" | "workshop"): { id: string; name: string; stats: string; price: number; tier: number; locked: string }[] {
   const lv = baseLevel(run, where), eng = run.members.some(isEngineer), seen = new Set<string>(), out: any[] = [];
-  for (const it of ALL_ITEMS()) {
-    if (!(where === "forge" ? isMelee(it) || isGromrilArmour(it) : isFirearm(it)) || !gcOf(it) || seen.has(it.name)) continue;
-    seen.add(it.name);
+  // the forge makes all three regions' sets and, after Eight Peaks, gromril (user 2026-12-14); the workshop its firearms
+  for (const it of where === "forge" ? [...tieredItems().filter(x => !x.tiered.special), ...ALL_ITEMS().filter(isGromrilArmour)] : ALL_ITEMS()) {
+    if (!(where === "forge" ? !!it.tiered || isGromrilArmour(it) : isFirearm(it)) || !gcOf(it) || seen.has(it.id)) continue;
+    seen.add(it.id);
     const gromril = where === "forge" && isGromrilArmour(it), tier = where === "workshop" ? firearmTier(it) : 1;
     const locked = !lv ? `${where === "forge" ? "대장간" : "공방"}이 없다` : tier > lv ? `${tier}단계 ${where === "forge" ? "대장간" : "공방"}에서 만든다`
       : gromril && !run.flags[(config as any).base.forge.gromrilFlag] ? "카라크 여덟 봉우리 이야기를 끝내야 주조할 수 있다" : where === "workshop" && !eng ? "엔지니어가 있어야 만든다" : "";
@@ -2415,8 +2431,9 @@ function marketable(it: any): boolean {
 /** The cheap goods of this visit: weapons, armour and magic things, at least a few gold worth. */
 function stockMarket(run: Run) {
   const B = config.blackMarket, seen = new Set<string>();
-  const pool = ([...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[])
-    .filter(it => marketable(it) && /^(무기|방어구|마법물품)$/.test(it.category) && gcOf(it) >= B.minBase && it.id !== "49")
+  // weapons and armour from all three regions' sets (user 2026-12-14: the catalogue's old pieces are gone), magic things as before
+  const pool = ([...tieredItems().filter(it => !it.tiered.special), ...([...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[]).filter(it => it.category === "마법물품" || (!run.tiered && /^(무기|방어구)$/.test(it.category)))] as any[])
+    .filter(it => (it.tiered || marketable(it)) && gcOf(it) >= B.minBase && it.id !== "49")
     .filter(it => !seen.has(it.name) && seen.add(it.name));
   const offers: MarketOffer[] = [];
   for (let i = 0; i < B.offers && pool.length; i++) {
@@ -2444,6 +2461,8 @@ export function marketCatalog(): MarketItem[] {
   const seen = new Set<string>(), out: MarketItem[] = [];
   for (const it of [...CATALOG.ITEMS, ...CATALOG.SUPPLEMENTAL_ITEMS] as any[]) {
     if (!marketable(it) || seen.has(it.name)) continue;
+    if (/^(무기|방어구)$/.test(it.category) && !it.tiered) continue;   // weapons and armour: the three-tier sets only (2026-12-14); gromril at the forge
+    if (it.tiered?.special) continue;
     seen.add(it.name);
     const base = gcOf(it);
     out.push({ id: it.id, name: it.name, category: it.category, stats: statsKo(it.fields?.["핵심 수치"] || ""), base: Math.ceil(base), price: Math.ceil(base * config.blackMarket.orderMul) });

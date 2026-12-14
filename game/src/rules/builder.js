@@ -96,7 +96,7 @@ export function canShootRow(state, row) { try { return rangedCheck(state)(row); 
 /** Which slots an item can go into. */
 export function slotsFor(row) {
   if (!row.item) return [];
-  if (row.item.category === "방어구" && !isShield(row)) { const { ap, slots } = apOf(row); return ap > 0 ? ARMOUR_SLOTS.filter((_, i) => slots[i]) : []; }
+  if (row.item.category === "방어구" && !isShield(row)) { const { ap, slots } = apOf(row); return ap > 0 || row.item.tiered ? ARMOUR_SLOTS.filter((_, i) => slots[i]) : []; }   // the campaign's AP 0 pieces are worn too (2026-12-14)
   if (isJewellery(row.item)) return ["jewel"];
   if (isShield(row)) return ["off"];
   if (isRangedRow(row)) return ["ranged"];
@@ -116,7 +116,7 @@ export function autoEquip(state) {
     else if (lock[k] && owned(lock[k]) && slotsFor(rows.find(r => r.key === lock[k])).includes(k) && (ARMOUR_SLOTS.includes(k) || !held.has(lock[k]))) { slots[k] = lock[k]; if (!ARMOUR_SLOTS.includes(k)) held.add(lock[k]); }
   const taken = new Set(Object.values(slots).filter(Boolean));
   const pick = (k, list, worth) => { if (k in slots) return; const best = list.filter(r => !taken.has(r.key) || ARMOUR_SLOTS.includes(k)).sort((a, b) => worth(b) - worth(a))[0]; slots[k] = best ? best.key : null; if (best) taken.add(best.key); };
-  ARMOUR_SLOTS.forEach((k, i) => pick(k, rows.filter(r => slotsFor(r).includes(k)), r => apOf(r).ap + (r.runes?.length || 0) * 0.5));
+  ARMOUR_SLOTS.forEach((k, i) => pick(k, rows.filter(r => slotsFor(r).includes(k)), r => apOf(r).ap + (r.runes?.length || 0) * 0.5 + (/Fine|Durable/.test(field(r, "품질/특성")) ? 0.1 : 0)));
   pick("jewel", rows.filter(r => isJewellery(r.item) && r.runes.length), r => r.runes.length);
   const offFixed = rows.some(r => r.key === slots.off);   // a chosen off-hand item: no two-handed weapon in the main hand
   pick("main", rows.filter(r => slotsFor(r).includes("main") && !(offFixed && isTwoHanded(r))), weaponWorth);
