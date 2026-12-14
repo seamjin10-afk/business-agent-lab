@@ -87,7 +87,7 @@ export interface Fx {
   bond?: { id: string; n: number; key: string; why?: string; raw?: boolean } | { id: string; n: number; key: string; why?: string; raw?: boolean }[];   // raw: exactly n, not scaled (user 2026-12-13, Nio's act 3 +20)
 }
 
-export interface CompanionFx { id: string; do: "meet" | "join" | "leave" | "accept" | "part" | "die" | "realign"; align?: Align }   // realign: the companion's alignment changes for good (Nio's turn, 2026-12-13)
+export interface CompanionFx { id: string; do: "meet" | "join" | "leave" | "accept" | "part" | "die" | "realign"; align?: Align; force?: boolean }   // force: a story join that a low bond does not refuse (Garm and Dorin at Eight Peaks, user 2026-12-13)   // realign: the companion's alignment changes for good (Nio's turn, 2026-12-13)
 
 export interface FightDef {
   enemies?: string[];      // D.ENEMY_PROFILES ids
@@ -811,13 +811,13 @@ export function sendToHospital(run: Run, memberId: string): string {
   m.state.corruption = after;
   if (m.hero) {
     run.restTurn = run.turn + 1;
-    log(run, `${nameOf(m)}이(가) 병원에서 요양했다 · 오염 ${before} → ${after}. 모험단은 쉬어 간다.`, "event");
+    log(run, `${josa(nameOf(m), "이", "가")} 병원에서 요양했다 · 오염 ${before} → ${after}. 모험단은 쉬어 간다.`, "event");
     return `${nameOf(m)} 요양 · 오염 ${before} → ${after} · 다음 턴은 쉬어 간다`;
   }
   run.members = run.members.filter(x => x !== m);
   (run.ward ??= []).push({ member: m, back: run.turn + H.stayTurns });
   arrangeParty(run);
-  log(run, `${nameOf(m)}이(가) ${H.place}의 병원으로 요양을 떠났다 · 오염 ${before} → ${after}.`, "event");
+  log(run, `${josa(nameOf(m), "이", "가")} ${H.place}의 병원으로 요양을 떠났다 · 오염 ${before} → ${after}.`, "event");
   return `${nameOf(m)} 요양 · 오염 ${before} → ${after} · ${H.stayTurns * config.calendar.monthsPerTurn}개월 뒤 돌아온다`;
 }
 /** Each turn: the hospital eases Doom, and members whose stay is over come back. */
@@ -831,7 +831,7 @@ function hospitalTick(run: Run): string[] {
   const back = (run.ward ?? []).filter(w => run.turn >= w.back);
   if (back.length) {
     run.ward = (run.ward ?? []).filter(w => run.turn < w.back);
-    for (const w of back) { run.members.push(w.member); notes.push(`${nameOf(w.member)} · 요양을 마치고 돌아왔다`); log(run, `${nameOf(w.member)}이(가) 요양을 마치고 돌아왔다.`, "party"); }
+    for (const w of back) { run.members.push(w.member); notes.push(`${nameOf(w.member)} · 요양을 마치고 돌아왔다`); log(run, `${josa(nameOf(w.member), "이", "가")} 요양을 마치고 돌아왔다.`, "party"); }
     arrangeParty(run);
   }
   return notes;
@@ -898,7 +898,7 @@ function recruitEvent(run: Run): EventDef {
   const who = `${RACE_NAME[o.race]} ${career ? careerLevelName(s) : ""} ${s.profile.name}`;
   const choices: ChoiceDef[] = [];
   if (run.members.length < config.partyMax) choices.push({ label: `고용한다 (골드 ${o.price})`, req: `gold>=${o.price}`, act: { kind: "hire" } });
-  else for (const m of run.members.filter(x => !x.hero)) choices.push({ label: `${nameOf(m)}을(를) 내보내고 고용한다 (골드 ${o.price})`, req: `gold>=${o.price}`, act: { kind: "hire", replace: m.id } });
+  else for (const m of run.members.filter(x => !x.hero)) choices.push({ label: `${josa(nameOf(m), "을", "를")} 내보내고 고용한다 (골드 ${o.price})`, req: `gold>=${o.price}`, act: { kind: "hire", replace: m.id } });
   choices.push({ label: "거절한다", act: { kind: "decline" } });
   return {
     id: "@recruit", kind: "system", title: "합류 제안",
@@ -925,10 +925,10 @@ function swapEvent(run: Run, id: string): EventDef {
   const out = run.members.filter(m => !m.hero && !m.temp && m.companion !== id);
   return {
     id: "@swap:" + id, kind: "system", title: `${d.name}의 합류`,
-    text: `${d.name}이(가) 모험단에 정식으로 들어오고 싶어 한다. 하지만 모험단은 이미 ${config.partyMax}명이다. 누군가와 교체하거나, ${d.name}을(를) 떠나보내야 한다.`,
+    text: `${josa(d.name, "이", "가")} 모험단에 정식으로 들어오고 싶어 한다. 하지만 모험단은 이미 ${config.partyMax}명이다. 누군가와 교체하거나, ${josa(d.name, "을", "를")} 떠나보내야 한다.`,
     choices: [
-      ...out.map(m => ({ label: `${nameOf(m)}을(를) 내보내고 ${d.name}을(를) 맞는다`, act: { kind: "swap" as const, companion: id, replace: m.id } })),
-      { label: `${d.name}을(를) 떠나보낸다`, act: { kind: "swap" as const, companion: id } },
+      ...out.map(m => ({ label: `${josa(nameOf(m), "을", "를")} 내보내고 ${josa(d.name, "을", "를")} 맞는다`, act: { kind: "swap" as const, companion: id, replace: m.id } })),
+      { label: `${josa(d.name, "을", "를")} 떠나보낸다`, act: { kind: "swap" as const, companion: id } },
     ],
   };
 }
@@ -1208,12 +1208,12 @@ function act(run: Run, c: ChoiceDef, chips: string[]): Outcome {
     const o = run.offer;
     if (a.replace) {
       const out = run.members.find(m => m.id === a.replace);
-      if (out) { run.members = run.members.filter(m => m !== out); chips.push(`${nameOf(out)} 떠남`); log(run, `${nameOf(out)}이(가) 모험단을 떠났다.`, "party"); }
+      if (out) { run.members = run.members.filter(m => m !== out); chips.push(`${nameOf(out)} 떠남`); log(run, `${josa(nameOf(out), "이", "가")} 모험단을 떠났다.`, "party"); }
     }
     run.gold -= o.price;
     const m = addMember(run, o.state, false, o.align, o.race);
     chips.push(`골드 -${o.price}`, `${nameOf(m)} 합류`);
-    log(run, `${nameOf(m)}이(가) 모험단에 합류했다.`, "party");
+    log(run, `${josa(nameOf(m), "이", "가")} 모험단에 합류했다.`, "party");
     run.offer = null;
     return { text: "", chips };
   }
@@ -1249,10 +1249,10 @@ function shiftAlign(run: Run, a: Align, stance?: ChoiceDef["stance"], eventId = 
     if (m.companion && dot) chips.push(...bondChange(run, m.companion, (dot > 0 ? dot * (A.bondGain ?? 1) : dot * (A.bondLoss ?? 1)) * (CDEF[m.companion]?.alignScale ?? 1) * (grudgePair(run, m.companion) ? (COMP as any).bond.grudgeAlignScale ?? 1 : 1), "align-" + eventId + "-" + run.turn, dot > 0 ? "성향이 맞는 선택" : "성향에 어긋난 선택", true));
     m.trust = clamp(m.trust + delta, 0, A.trustMax);
     if (!m.companion) chips.push(`${nameOf(m)} 신뢰 ${delta > 0 ? "▲" : "▼"}`);   // a quest companion shows their bond instead
-    if (m.trust <= A.leaveAt) {
+    if (m.trust <= A.leaveAt && !m.companion) {   // a quest companion leaves only through their bond scenes (2026-12-13: Nio vanished, her stage still "joined")
       run.members = run.members.filter(x => x !== m);
-      chips.push(`${nameOf(m)}이(가) 실망해 떠났다`);
-      log(run, `${nameOf(m)}이(가) 당신의 선택에 실망해 모험단을 떠났다.`, "party");
+      chips.push(`${josa(nameOf(m), "이", "가")} 실망해 떠났다`);
+      log(run, `${josa(nameOf(m), "이", "가")} 당신의 선택에 실망해 모험단을 떠났다.`, "party");
     }
   }
   return chips;
@@ -1358,7 +1358,7 @@ function tameDragon(run: Run, elite = false): string[] {
   if (song) s.boughtTalents = { ...(s.boughtTalents || {}), "Dragon Song": 1 };
   // an Elite dragon keeps its Elite profile (WS, BS, WP +20) as a mount (engine MOUNTS.profile reads mount.elite)
   s.mount = { id: "dragon", name: (elite ? D_?.eliteName : D_?.name) ?? "용", mounted: true, wounds: D_?.wounds ?? 104, breathType: D_?.breath ?? "Fire", ...(elite ? { elite: true } : {}) };
-  log(run, `${nameOf(m)}이(가) 용을 길들였다.`, "party");
+  log(run, `${josa(nameOf(m), "이", "가")} 용을 길들였다.`, "party");
   return [`${nameOf(m)} · 용을 길들였다 (탈것: ${s.mount.name}) — 이제 용기수로 승급할 수 있다`, ...(song ? [`${nameOf(m)} · 재능 「용의 노래」를 깨쳤다`] : [])];
 }
 
@@ -1454,7 +1454,7 @@ function corruptionTest(run: Run, c: Check): string[] {
     const target = (c.stat ? totalStat(m.state, c.stat) : skillValue(m.state, c.skill!)) + mod, roll = d100(run);
     const ok = roll <= 5 || (roll <= target && roll < 96);
     chips.push(`${nameOf(m)} ${roll}/${target} ${ok ? "버텼다" : "오염 +1"}`);
-    if (!ok) { m.state.corruption = (m.state.corruption || 0) + 1; log(run, `${nameOf(m)}이(가) 오염되었다 (오염 ${m.state.corruption}).`, "party"); chips.push(...corruptionLimit(run, m, "any")); }
+    if (!ok) { m.state.corruption = (m.state.corruption || 0) + 1; log(run, `${josa(nameOf(m), "이", "가")} 오염되었다 (오염 ${m.state.corruption}).`, "party"); chips.push(...corruptionLimit(run, m, "any")); }
   }
   return chips;
 }
@@ -1500,7 +1500,7 @@ function exposureTest(run: Run, ex: { level: string; test: Check; power?: string
     chips.push(`${nameOf(m)} 오염 저항 ${roll}/${target} ${ok ? `성공(${sl >= 0 ? "+" : ""}${sl})` : "실패"}${pts ? ` · 오염 +${pts}` : ""}`);
     if (pts > 0) {
       m.state.corruption = (m.state.corruption || 0) + pts;
-      log(run, `${nameOf(m)}이(가) 오염되었다 (+${pts}, 오염 ${m.state.corruption} / 한계 ${corruptionCap(m.state)}).`, "party");
+      log(run, `${josa(nameOf(m), "이", "가")} 오염되었다 (+${pts}, 오염 ${m.state.corruption} / 한계 ${corruptionCap(m.state)}).`, "party");
       chips.push(...corruptionLimit(run, m, ex.power || K.unknownPower));
       if (run.ended) break;
     }
@@ -1572,7 +1572,7 @@ function damnation(run: Run, m: Member): string[] {
   run.members = run.members.filter(x => x !== m);
   run.fallen.push({ name: nameOf(m), turn: run.turn, cause: "혼돈에 넘어감", ...(m.hero ? { hero: true } : {}) });
   if (m.companion) { companionState(run, m.companion).stage = "parted"; run.flags[`damned-${m.companion}`] = run.turn; }
-  log(run, `${nameOf(m)}은(는) 더는 자신이 아니었다. 혼돈이 그 사람을 데려갔다.`, "death");
+  log(run, `${josa(nameOf(m), "은", "는")} 더는 자신이 아니었다. 혼돈이 그 사람을 데려갔다.`, "death");
   if (m.hero) { run.heroState = m.state; finish(run, endingById("damned")); }
   return [`${nameOf(m)} · 혼돈에 넘어갔다`];
 }
@@ -1712,7 +1712,8 @@ function applyFx(run: Run, fx: Fx | undefined, kind: string, chips: string[]): F
   }
   if (fx.learnRune) chips.push(learnLostRune(run, fx.learnRune === "engineering" ? "engineering" : "lore"));
   if (fx.bless) { const s = hero(run).state; s.blessed = [...(s.blessed || []).filter((b: any) => b.key !== fx.bless!.key), fx.bless]; chips.push(`지그마의 축복 · ${fx.bless.name} (마법 무기)`); }
-  for (const x of [fx.companion ?? []].flat()) chips.push(...(x.do === "realign" ? realign(run, x.id, x.align) : companionStep(run, x.id, x.do)));
+  // a story step's "leave" is ignored (user 2026-12-13): a temporary companion stays until the company changes region
+  for (const x of [fx.companion ?? []].flat()) if (x.do !== "leave") chips.push(...(x.do === "realign" ? realign(run, x.id, x.align) : companionStep(run, x.id, x.do, !!x.force)));
   for (const b of [fx.bond ?? []].flat()) chips.push(...bondChange(run, b.id, b.n, b.key.replace("#mut", String(run.flags["mutation-serial"] || 0)), b.why, !!b.raw));   // "#mut": once per mutation seen
   if (fx.bond) joinOffers(run);
   if (fx.barding) {
@@ -1868,7 +1869,7 @@ export function finishFight(run: Run, r: FightResult): Outcome {
       if (m.hero) run.heroState = m.state;
       if (m.companion) { companionState(run, m.companion).stage = "dead"; widow(run, m.companion); }   // their remaining story closes
       chips.push(`${nameOf(m)} 사망`);
-      log(run, `${nameOf(m)}이(가) ${f.label}에서 쓰러졌다.`, "death");
+      log(run, `${josa(nameOf(m), "이", "가")} ${f.label}에서 쓰러졌다.`, "death");
       if (m.hero) { finish(run, endingById("death")); return { text: "", chips }; }
     }
   }
@@ -2084,7 +2085,7 @@ function takeCursedRelic(run: Run): string[] {
   const key = mainOf((ownedItems(m.state) as any[]).filter(r => !before.has(r.key)))?.key;
   if (key) (m.state.cursed ||= {})[key] = { power: o.power, since: run.turn };
   delete run.curseOffer;
-  log(run, `${nameOf(m)}이(가) ${POWER_KO[o.power]}의 저주가 깃든 유물을 얻었다.`, "event");
+  log(run, `${josa(nameOf(m), "이", "가")} ${POWER_KO[o.power]}의 저주가 깃든 유물을 얻었다.`, "event");
   return [chip, `저주 · ${POWER_KO[o.power]}`, ...exposureTest(run, { level: K.exposure, test: K.test, power: o.power }, [m])];
 }
 /** Cursed things the company carries now (sold or lost ones drop out). */
@@ -2226,7 +2227,7 @@ export function dismiss(run: Run, memberId: string) {
   }
   arrangeParty(run);
   cancelRuneJob(run, m.id);
-  log(run, `${nameOf(m)}이(가) 모험단을 떠났다.`, "party");
+  log(run, `${josa(nameOf(m), "이", "가")} 모험단을 떠났다.`, "party");
 }
 
 export interface ShopItem { id: string; name: string; category: string; stats: string; price: number }
@@ -2367,7 +2368,7 @@ export function tavernHire(run: Run, index: number): string {
   run.gold -= c.price;
   const m = addMember(run, c.state, false, c.align, c.race);
   run.tavern!.list.splice(index, 1);
-  log(run, `선술집에서 ${nameOf(m)}을(를) 고용했다 (골드 ${c.price}).`, "party");
+  log(run, `선술집에서 ${josa(nameOf(m), "을", "를")} 고용했다 (골드 ${c.price}).`, "party");
   return `${nameOf(m)} 고용 · 골드 -${c.price}`;
 }
 
@@ -2610,10 +2611,10 @@ function learnLostRune(run: Run, from: "lore" | "engineering" = "lore"): string 
   const wantMaster = next(run) < L.masterChance;
   let pool = lacks(m, wantMaster ? L.master : L.normal);
   if (!pool.length) pool = lacks(m, wantMaster ? L.normal : L.master);
-  if (!pool.length) return from === "engineering" ? `${nameOf(m)}은(는) 길드가 가르치는 공학 룬을 이미 다 안다` : `${nameOf(m)}은(는) 이미 모든 룬을 안다`;
+  if (!pool.length) return from === "engineering" ? `${josa(nameOf(m), "은", "는")} 길드가 가르치는 공학 룬을 이미 다 안다` : `${josa(nameOf(m), "은", "는")} 이미 모든 룬을 안다`;
   const no = pool[Math.floor(next(run) * pool.length)], master = L.master.includes(no), firstMaster = master && !E.learnedRunes(m.state).some((x: number) => L.master.includes(x));
   m.state.runeRecipes = [...new Set([...(m.state.runeRecipes || []), no])];
-  log(run, from === "engineering" ? `${nameOf(m)}이(가) 기술자 길드에서 ${runeName(no)}을(를) 배웠다.` : `${nameOf(m)}이(가) 잊혀진 ${runeName(no)}을(를) 되찾았다.`, "party");
+  log(run, from === "engineering" ? `${josa(nameOf(m), "이", "가")} 기술자 길드에서 ${runeName(no)}을(를) 배웠다.` : `${josa(nameOf(m), "이", "가")} 잊혀진 ${runeName(no)}을(를) 되찾았다.`, "party");
   return `${nameOf(m)} · ${master ? "마스터 룬 " : ""}${runeName(no)} 습득${firstMaster ? " (이제 파멸 룬도 다룰 수 있다)" : ""}`;
 }
 
@@ -2636,7 +2637,7 @@ export function anvilEngrave(run: Run, smithId: string, targetId: string, itemKe
   (target.state.runeItems ||= {})[itemKey] = [...now, no];
   run.anvilRunes! -= 1; autoEquip(target.state);
   const name = rune["한글명"];
-  log(run, `${nameOf(smith)}이(가) 파멸의 모루에서 ${nameOf(target)}의 장비에 ${name}을(를) 새겼다.`, "rune");
+  log(run, `${josa(nameOf(smith), "이", "가")} 파멸의 모루에서 ${nameOf(target)}의 장비에 ${name}을(를) 새겼다.`, "rune");
   return `${nameOf(smith)} · 파멸의 모루로 ${nameOf(target)}의 장비에 ${name} (남은 기회 ${run.anvilRunes})`;
 }
 /** Stops one engraving (its id), or every engraving of that smith (their member id). */
@@ -2657,7 +2658,7 @@ function runeWork(run: Run, m: Member, job: RuneJob): string {
   if (job.sl < job.need) return `${nameOf(m)} · ${name} 각인 ${weeks}주 작업${mod ? " (파멸의 모루 +" + mod + ")" : ""} → 진행 ${job.sl}/${job.need}`;
   dropJob(run, job);
   try { withRuneCap(run, target, job.itemKey, () => E.attachRune(target.state, job.itemKey, job.rune, true)); } catch (e) { return `${nameOf(m)} · 각인 실패: ${(e as Error).message}`; }
-  log(run, `${nameOf(m)}이(가) ${nameOf(target)}의 장비에 ${name}을(를) 새겼다.`, "rune");
+  log(run, `${josa(nameOf(m), "이", "가")} ${nameOf(target)}의 장비에 ${name}을(를) 새겼다.`, "rune");
   return `${nameOf(m)} · ${nameOf(target)}의 장비에 ${name} 완성`;
 }
 
@@ -2729,32 +2730,32 @@ function realign(run: Run, id: string, a?: Align): string[] {
   log(run, `${d.name}의 성향이 ${word}(으)로 바뀌었다.`, "party");
   return [`${d.name} · 성향이 ${word}(으)로 바뀌었다`];
 }
-function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "accept" | "part" | "die" | "realign"): string[] {
+function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "accept" | "part" | "die" | "realign", force = false): string[] {
   const d = CDEF[id];
   if (!d) { run.warnings.push(`없는 동료: ${id}`); return []; }
   if ((step === "part" || step === "leave") && !run.companions?.[id]) return [];   // never met: nothing to part from
   if (run.companions?.[id]?.stage === "dead") return [];                          // the dead stay dead
   const c = companionState(run, id);
   const inParty = run.members.find(m => m.companion === id);
-  if (step === "meet") return [`${d.name}을(를) 만났다`];
+  if (step === "meet") return [`${josa(d.name, "을", "를")} 만났다`];
   if (step === "die") {   // a companion gives their life in the story (Eight Peaks: Garm stays behind, GPT 2026-12-12)
     if (inParty) { c.state = inParty.state; run.members = run.members.filter(m => m !== inParty); arrangeParty(run); }
     c.stage = "dead"; widow(run, id);
     run.fallen.push({ name: d.name, turn: run.turn, cause: "스스로 남아 길을 열었다" });
-    log(run, `${d.name}이(가) 돌아오지 못했다.`, "death");
+    log(run, `${josa(d.name, "이", "가")} 돌아오지 못했다.`, "death");
     return [`${d.name} · 돌아오지 못했다`];
   }
   if (step === "join") {
     if (inParty || c.stage === "parted") return [];
     // a companion we have hurt (bond under bond.refuseBelow, 5) keeps their distance. Fixed 2026-12-12: the bar was the second
     // bond word (20) while bonds now start at 10, so no story companion ever travelled with the company
-    if (c.stage !== "joined" && c.bond < ((COMP as any).bond.refuseBelow ?? 5)) return [`${d.name}은(는) 함께하지 않는다 (관계: ${bondWord(c.bond)})`];
+    if (!force && c.stage !== "joined" && c.bond < ((COMP as any).bond.refuseBelow ?? 5)) return [`${josa(d.name, "은", "는")} 함께하지 않는다 (관계: ${bondWord(c.bond)})`];
     const state = c.state ?? companionCharacter(id);
     const m = addMember(run, state, false, { ...companionAlign(run, id) }, undefined);
     m.companion = id; m.temp = c.stage !== "joined";
     c.stage = c.stage === "joined" ? "joined" : "temp";
     arrangeParty(run);
-    log(run, `${d.name}이(가) ${m.temp ? "이번 일에 함께한다" : "모험단에 돌아왔다"}.`, "party");
+    log(run, `${josa(d.name, "이", "가")} ${m.temp ? "이번 일에 함께한다" : "모험단에 돌아왔다"}.`, "party");
     return [`${d.name} ${m.temp ? "임시 동행" : "합류"}${m.support ? " (정원이 차서 뒤에서 지원)" : ""}`];
   }
   if (step === "leave") {
@@ -2762,26 +2763,26 @@ function companionStep(run: Run, id: string, step: "meet" | "join" | "leave" | "
     c.state = inParty.state; c.stage = "away";
     run.members = run.members.filter(m => m !== inParty);
     arrangeParty(run);
-    log(run, `${d.name}이(가) 자기 일로 돌아갔다.`, "party");
-    return [`${d.name}이(가) 본업으로 돌아갔다`];
+    log(run, `${josa(d.name, "이", "가")} 자기 일로 돌아갔다.`, "party");
+    return [`${josa(d.name, "이", "가")} 본업으로 돌아갔다`];
   }
   if (step === "accept") {
     if (formalCount(run) >= config.partyMax && !(inParty && !inParty.temp)) {
       if (!run.queue.includes("@swap:" + id)) run.queue.unshift("@swap:" + id);   // next: choose who makes room
-      return [`정원이 찼다 — ${d.name}과(와) 교체할 동료를 고른다`];
+      return [`정원이 찼다 — ${josa(d.name, "과", "와")} 교체할 동료를 고른다`];
     }
     c.stage = "joined"; delete run.flags[`benched-${id}`];
     if (inParty) inParty.temp = false;
     else { const m = addMember(run, c.state ?? companionCharacter(id), false, { ...companionAlign(run, id) }); m.companion = id; m.temp = false; }
     arrangeParty(run);
-    log(run, `${d.name}이(가) 정식으로 모험단에 합류했다.`, "party");
+    log(run, `${josa(d.name, "이", "가")} 정식으로 모험단에 합류했다.`, "party");
     return [`${d.name} 정식 합류`];
   }
   // part: goes their own way for good
   if (inParty) { c.state = inParty.state; run.members = run.members.filter(m => m !== inParty); arrangeParty(run); }
   c.stage = "parted";
-  log(run, `${d.name}과(와) 헤어졌다.`, "party");
-  return [`${d.name}과(와) 각자의 길로`];
+  log(run, `${josa(d.name, "과", "와")} 헤어졌다.`, "party");
+  return [`${josa(d.name, "과", "와")} 각자의 길로`];
 }
 
 /** Temporary companions stay in their own region's story: moving away sends them back (they can meet us again there). */
@@ -2802,6 +2803,7 @@ function offerSettled(run: Run, id: string): boolean {
 function joinOffers(run: Run) {
   for (const [id, c] of Object.entries(run.companions || {}) as [string, CompanionState][]) {
     if (!["temp", "away", "met"].includes(c.stage) || run.flags[`offered-${id}`] || offerSettled(run, `offer-${id}`)) continue;
+    if (CDEF[id]?.offerAfter && !run.flags[CDEF[id].offerAfter]) continue;   // Garm and Dorin ask only once Eight Peaks is retaken (user 2026-12-13)
     if (!EVENTS.some(e => e.id === `offer-${id}`) || !recruitInfo(run, id).ok) continue;
     run.flags[`offered-${id}`] = 1; run.queue.push(`offer-${id}`);
   }
@@ -2826,7 +2828,7 @@ const BOND_SCALE: Record<string, number> = (() => {
 })();
 function bondChange(run: Run, id: string, n: number, key: string, why?: string, raw = false): string[] {
   const d = CDEF[id];
-  if (!d || !n || !run.companions?.[id]) return [];   // only someone we have met can hear of what we did
+  if (!d || !n || !run.companions?.[id] || run.companions[id].stage === "dead") return [];   // only someone we have met (and who lives) hears of what we did
   const c = companionState(run, id);
   if (c.keys.includes(key)) return [];
   c.keys.push(key);

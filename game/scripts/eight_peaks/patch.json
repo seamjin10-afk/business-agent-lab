@@ -59,11 +59,13 @@
               "companion": [
                 {
                   "id": "dorin",
-                  "do": "join"
+                  "do": "join",
+                  "force": true
                 },
                 {
                   "id": "garm",
-                  "do": "join"
+                  "do": "join",
+                  "force": true
                 }
               ]
             }
@@ -471,7 +473,23 @@
                     },
                     "doom": -20,
                     "fame": 5,
-                    "xp": 200
+                    "xp": 200,
+                    "bond": [
+                      {
+                        "id": "dorin",
+                        "n": 50,
+                        "raw": true,
+                        "key": "ep-retaken-dorin",
+                        "why": "여덟 봉우리를 함께 되찾았다"
+                      },
+                      {
+                        "id": "garm",
+                        "n": 50,
+                        "raw": true,
+                        "key": "ep-retaken-garm",
+                        "why": "여덟 봉우리를 함께 되찾았다"
+                      }
+                    ]
                   }
                 },
                 "lose": {
@@ -597,16 +615,14 @@
                 {
                   "req": [
                     "with:dorin",
-                    "!joined:dorin",
-                    "recruit:dorin"
+                    "!joined:dorin"
                   ],
                   "id": "offer-dorin"
                 },
                 {
                   "req": [
                     "with:garm",
-                    "!joined:garm",
-                    "recruit:garm"
+                    "!joined:garm"
                   ],
                   "id": "offer-garm"
                 },

@@ -80,7 +80,7 @@ function fxText(fx: any): string[] {
   if (fx.doom) out.push(`파멸 ${sg(fx.doom)}`);
   if (fx.fame) out.push(`명성 ${sg(fx.fame)}`);
   for (const b of [fx.bond ?? []].flat()) out.push(`${CNAME[b.id] ?? b.id} 호감 ${sg(b.n)}${b.raw ? " (배율 없이 그대로)" : ""}`);
-  for (const c of [fx.companion ?? []].flat()) out.push(`${CNAME[c.id] ?? c.id} ${({ meet: "만남", join: "동행", leave: "떠남", accept: "정식 합류", part: "결별", realign: "성향 바뀜", die: "죽음" } as any)[c.do] ?? c.do}`);
+  for (const c of [fx.companion ?? []].flat().filter((c: any) => c.do !== "leave")) out.push(`${CNAME[c.id] ?? c.id} ${({ meet: "만남", join: "동행", leave: "떠남", accept: "정식 합류", part: "결별", realign: "성향 바뀜", die: "죽음" } as any)[c.do] ?? c.do}`);
   if (fx.fight) out.push(`전투${fx.fight.label ? ` 「${fx.fight.label}」` : ""}${fx.fight.enemies?.length ? `: ${fx.fight.enemies.join(", ")}` : fx.fight.table ? ": 지역 적" : ""}`);
   if (fx.exposure) out.push(`오염 노출 (${({ minor: "가벼움", moderate: "보통", major: "중대" } as any)[fx.exposure.level] ?? fx.exposure.level}, ${POWER[fx.exposure.power] ?? "혼돈"})`);
   if (fx.corruption) out.push("오염 판정");

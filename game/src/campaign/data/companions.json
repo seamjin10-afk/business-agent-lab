@@ -140,7 +140,8 @@
       "art": "c-dorin",
       "signature": [
         "10"
-      ]
+      ],
+      "offerAfter": "done-ep"
     },
     "garm": {
       "alignScale": 1.5,
@@ -158,7 +159,8 @@
       "art": "c-garm",
       "signature": [
         "8"
-      ]
+      ],
+      "offerAfter": "done-ep"
     },
     "elze": {
       "alignScale": 0.64,
@@ -272,5 +274,6 @@
   },
   "_gender_note": "퀘스트 동료의 성별(사용자 지정 2026-12-10): 여성 엘제 · 이실렌 · 카엘라 · 도린, 남성 레온 · 마르텐 · 가름. 전투 스탠드가 성별을 따른다.",
   "_art": "art: 동료 전용 그림 세트(game/src/assets/sprites/c-<id>, 초상화 assets/portraits/portrait-<id>.webp, GPT 2026-12-13). 카엘라는 용을 타면 c-kaela-dragon.",
-  "_signature": "signature: 직업 컨셉에 맞춰 동료가 처음부터 들고 오는 물건(사용자 2026-12-13). 카엘라는 이미 드래곤 아머(gear). 니오의 드워프 워해머에는 힘의 룬(signatureRunes). 예전 저장 파일은 불러올 때 없으면 받는다."
+  "_signature": "signature: 직업 컨셉에 맞춰 동료가 처음부터 들고 오는 물건(사용자 2026-12-13). 카엘라는 이미 드래곤 아머(gear). 니오의 드워프 워해머에는 힘의 룬(signatureRunes). 예전 저장 파일은 불러올 때 없으면 받는다.",
+  "_offerAfter": "user 2026-12-13: Dorin and Garm's formal join offer waits until Eight Peaks is retaken (done-ep); k24 then asks them"
 }

@@ -323,7 +323,8 @@ const waagh: Scene = {
   T: 5.8, card: 3.5, html: entranceHtml,
   init(v) {
     const r = rng(11), { W, H } = v, B = Math.min(W / 1200, H / 750);
-    v.S.horde = [...Array(1800)].map(() => ({ x: (r() * 2 - 1) * (0.05 + Math.pow(r(), 0.7) * 4.8), ts: 1.05 + Math.pow(r(), 0.7) * 1.2, v: 4.5 + r() * 3.5, ph: r() * 9 }));
+    // 600 figures (was 1800): the near ranks are drawn as shapes, and 1800 took ~0.17 s a frame (2026-12-13); the horde still fills the plain
+    v.S.horde = [...Array(600)].map(() => ({ x: (r() * 2 - 1) * (0.05 + Math.pow(r(), 0.7) * 4.8), ts: 1.05 + Math.pow(r(), 0.7) * 1.2, v: 4.5 + r() * 3.5, ph: r() * 9 }));
     v.S.banners = [0.06, 0.17, 0.28, 0.4, 0.52, 0.63, 0.75, 0.86, 0.95].map((x, i) => ({ x: x + (r() - 0.5) * 0.03, at: [0.15, 0.5, 0.78, 0.98, 1.12, 1.24, 1.34, 1.4, 1.46][i], h: (120 + r() * 80) * B }));
     v.S.smoke = [...Array(14)].map(() => ({ x: r(), y: 0.05 + r() * 0.3, r: (160 + r() * 220) * B, ph: r() * 9 }));
     v.S.dust = [] as P[]; v.S.arcs = { at: -1, lines: [] as number[][][] }; v.S.r = r; v.S.B = B;
