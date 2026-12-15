@@ -54,7 +54,7 @@ export function createDemoBattle(setup: BattleSetup): Roster {
     allies, enemies, seed: setup.seed,
     mode: setup.mode === "auto" ? "auto" : "manual",
     controlled: "ally-" + setup.controlled,
-    config: { background: setup.background },
+    config: { background: setup.background, deathsDoor: true, deathsDoorBonus: 20 }, // Darkest Dungeon death's door (campaign config.json has the same rule)
   });
   const sprites: Record<string, string> = {};
   (demoParty as any[]).forEach((p, i) => { sprites["ally-" + i] = p.sprite; });

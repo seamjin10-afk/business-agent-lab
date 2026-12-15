@@ -1,0 +1,1700 @@
+{
+ "_note": "Mutation reactions (2026-12-11). Frame by Claude, texts by GPT (OWC_E5_Dragons 1_mutation_react). Applied by scripts/mutation_exposure.py.",
+ "events": [
+  {
+   "id": "mut-priest",
+   "kind": "common",
+   "tier": "mid",
+   "region": "empire",
+   "bg": "event-empire-town",
+   "repeat": 8,
+   "req": [
+    "mutant"
+   ],
+   "title": "성문 안쪽의 걸상",
+   "text": "사제가 걸상을 돌려 성문 밖을 보게 했다. “{mutant}, 여기 앉게. {mutation}부터 보세. 뒤에 선 사람들은 길을 비키고.”",
+   "choices": [
+    {
+     "label": "순례객들 틈에서 옷깃을 당긴다.",
+     "req": "!mutant:none",
+     "check": {
+      "skill": "Stealth",
+      "diff": "challenging",
+      "who": "mutant",
+      "alt": {
+       "req": "mutant:hard",
+       "diff": "hard"
+      }
+     },
+     "ok": {
+      "text": "사제는 아이를 안은 여인에게 걸상을 내줬다.",
+      "fx": {
+       "xp": 10
+      }
+     },
+     "fail": {
+      "text": "옷깃이 빗장에 걸렸다. 뒤에서 기다리던 석공이 성호를 그었다.",
+      "fx": {
+       "rep": {
+        "human": -3
+       },
+       "flag": "mutant-known-human",
+       "xp": 5
+      }
+     }
+    },
+    {
+     "label": "걸상에 앉아 처음 변한 날을 말한다.",
+     "align": "L",
+     "check": {
+      "skill": "Cool",
+      "diff": "average",
+      "who": "mutant"
+     },
+     "ok": {
+      "text": "사제는 다음 예배 때 다시 보자며 손등에 작은 망치를 그렸다.",
+      "fx": {
+       "xp": 15,
+       "rep": {
+        "human": -1
+       },
+       "flag": "mutant-confessed-human"
+      }
+     },
+     "fail": {
+      "text": "사제가 물을 갈아 오는 동안 성문 양쪽에 구경꾼이 찼다.",
+      "fx": {
+       "rep": {
+        "human": -3
+       },
+       "flag": "mutant-known-human"
+      }
+     }
+    },
+    {
+     "label": "성벽을 끼고 밭길로 돌아간다.",
+     "ok": {
+      "text": "쟁기 자국을 따라가자 저녁 종이 등 뒤에서 울렸다.",
+      "fx": {
+       "xp": 5
+      }
+     }
+    }
+   ],
+   "weight": 2
+  },
+  {
+   "id": "mut-witchhunter",
+   "kind": "common",
+   "tier": "mid",
+   "region": "empire",
+   "bg": "event-empire-inn",
+   "repeat": 8,
+   "req": [
+    "mutant"
+   ],
+   "title": "명부의 빈 줄",
+   "text": "마녀사냥꾼이 여관 주인에게 뒷문 열쇠를 받았다. “{mutant}. {mutation} 이야기는 저 빈방에서 듣지.”",
+   "choices": [
+    {
+     "label": "쟁반을 든 급사 뒤로 옮겨 앉는다.",
+     "req": "!mutant:none",
+     "check": {
+      "skill": "Stealth",
+      "diff": "difficult",
+      "who": "mutant",
+      "alt": {
+       "req": "mutant:hard",
+       "diff": "hard"
+      }
+     },
+     "ok": {
+      "text": "열쇠가 주인의 손으로 돌아갔다.",
+      "fx": {
+       "xp": 15
+      }
+     },
+     "fail": {
+      "text": "급사가 비켜서자 수행원이 뒷문을 걸었다.",
+      "fx": {
+       "fight": {
+        "enemies": [
+         "witch-hunter",
+         "witch-hunter-retainer",
+         "witch-hunter-retainer"
+        ],
+        "label": "마녀사냥꾼 일행",
+        "win": {
+         "text": "수행원이 열쇠를 놓쳤다. 모험단이 뒷문을 빠져나가는 동안 주인은 명부를 주워 들었다.",
+         "fx": {
+          "rep": {
+           "human": -3
+          },
+          "flag": "mutant-known-human"
+         }
+        },
+        "lose": {
+         "text": "모자에 묻은 재를 털 틈도 없이 여관 담장을 넘었다. 성문에는 벌써 인상착의가 돌았다.",
+         "fx": {
+          "rep": {
+           "human": -5
+          },
+          "flag": "mutant-known-human"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "label": "빈방에 들어가 두 손을 탁자 위에 놓는다.",
+     "align": "L",
+     "check": {
+      "skill": "Cool",
+      "diff": "difficult",
+      "who": "mutant"
+     },
+     "ok": {
+      "text": "사냥꾼은 진술 끝에 날짜를 적고 사본을 찢어 건넸다.",
+      "fx": {
+       "xp": 20,
+       "rep": {
+        "human": -1
+       },
+       "flag": "mutant-confessed-human"
+      }
+     },
+     "fail": {
+      "text": "문밖에서 사슬이 끌렸다. 사냥꾼은 빈방 열쇠를 주머니에 넣었다.",
+      "fx": {
+       "fight": {
+        "enemies": [
+         "witch-hunter",
+         "witch-hunter-retainer",
+         "witch-hunter-retainer"
+        ],
+        "label": "마녀사냥꾼 일행",
+        "win": {
+         "text": "수행원이 열쇠를 놓쳤다. 모험단이 뒷문을 빠져나가는 동안 주인은 명부를 주워 들었다.",
+         "fx": {
+          "rep": {
+           "human": -4
+          },
+          "flag": "mutant-known-human"
+         }
+        },
+        "lose": {
+         "text": "모자에 묻은 재를 털 틈도 없이 여관 담장을 넘었다. 성문에는 벌써 인상착의가 돌았다.",
+         "fx": {
+          "rep": {
+           "human": -5
+          },
+          "flag": "mutant-known-human"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "label": "수행원이 문을 잠그기 전에 검을 뽑는다.",
+     "align": "C",
+     "ok": {
+      "text": "첫 칼이 나오자 여관 주인이 급사를 술통 뒤로 밀었다.",
+      "fx": {
+       "fight": {
+        "enemies": [
+         "witch-hunter",
+         "witch-hunter-retainer",
+         "witch-hunter-retainer"
+        ],
+        "label": "마녀사냥꾼 일행",
+        "win": {
+         "text": "수행원이 열쇠를 놓쳤다. 모험단이 뒷문을 빠져나가는 동안 주인은 명부를 주워 들었다.",
+         "fx": {
+          "rep": {
+           "human": -4
+          },
+          "flag": "mutant-known-human",
+          "xp": 20
+         }
+        },
+        "lose": {
+         "text": "모자에 묻은 재를 털 틈도 없이 여관 담장을 넘었다. 성문에는 벌써 인상착의가 돌았다.",
+         "fx": {
+          "rep": {
+           "human": -5
+          },
+          "flag": "mutant-known-human"
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "variants": [
+    {
+     "req": "flag:mutant-known-human",
+     "text": "마녀사냥꾼이 지난 성문의 명부를 펼쳤다. “{mutant}. 저번에 본 {mutation}, 오늘은 내가 직접 보겠소.”"
+    }
+   ],
+   "weight": 2
+  },
+  {
+   "id": "mut-ranger",
+   "kind": "common",
+   "tier": "mid",
+   "region": "karaz",
+   "bg": "event-karaz-gate",
+   "repeat": 8,
+   "req": [
+    "mutant"
+   ],
+   "title": "보증인의 끌 자국",
+   "text": "레인저가 길목의 원한서를 덮었다. “{mutant}, {mutation} 이야기가 홀에 먼저 닿으면 누가 자네 대신 나서겠나?”",
+   "choices": [
+    {
+     "label": "짐꾼 뒤에서 두건 끈을 조인다.",
+     "req": "!mutant:none",
+     "check": {
+      "skill": "Stealth",
+      "diff": "challenging",
+      "who": "mutant",
+      "alt": {
+       "req": "mutant:hard",
+       "diff": "hard"
+      }
+     },
+     "ok": {
+      "text": "레인저의 등불이 다음 수레로 넘어갔다.",
+      "fx": {
+       "xp": 10
+      }
+     },
+     "fail": {
+      "text": "레인저가 짐대를 내려 통로를 막았다. 서기가 일행의 가문을 물었다.",
+      "fx": {
+       "rep": {
+        "dwarf": -4
+       },
+       "flag": "mutant-known-dwarf",
+       "xp": 5
+      }
+     }
+    },
+    {
+     "label": "홀의 보증인을 불러 그 집 표식을 보인다.",
+     "req": "rep:dwarf>=20",
+     "check": {
+      "skill": "Charm",
+      "diff": "average"
+     },
+     "ok": {
+      "text": "레인저는 인수판에 보증인의 끌 자국을 남기고 일행을 들였다.",
+      "fx": {
+       "xp": 15,
+       "rep": {
+        "dwarf": -1
+       },
+       "flag": "mutant-confessed-dwarf"
+      }
+     },
+     "fail": {
+      "text": "서기는 보증인의 이름 옆에 오늘 본 것을 새겼다.",
+      "fx": {
+       "rep": {
+        "dwarf": -3
+       },
+       "flag": "mutant-known-dwarf"
+      }
+     }
+    },
+    {
+     "label": "순찰로 위의 너덜길을 택한다.",
+     "ok": {
+      "text": "마지막 노새가 능선을 넘을 때 홀의 불빛은 발밑에 있었다.",
+      "fx": {
+       "xp": 5
+      }
+     }
+    }
+   ],
+   "weight": 2
+  },
+  {
+   "id": "mut-hoeth",
+   "kind": "common",
+   "tier": "mid",
+   "region": "ulthuan",
+   "bg": "event-ulthuan-court",
+   "repeat": 8,
+   "req": [
+    "mutant"
+   ],
+   "title": "검사선의 흰 끈",
+   "text": "백탑의 검사관이 부두 말뚝 사이에 흰 끈을 쳤다. {mutant}의 {mutation} 쪽에서 수정추가 한 번 흔들렸다.",
+   "choices": [
+    {
+     "label": "화물이 지나갈 때 끈 밖으로 걸어간다.",
+     "req": "!mutant:none",
+     "check": {
+      "skill": "Stealth",
+      "diff": "difficult",
+      "who": "mutant",
+      "alt": {
+       "req": "mutant:hard",
+       "diff": "hard"
+      }
+     },
+     "ok": {
+      "text": "검사관은 수정추를 다음 화물 위로 옮겼다.",
+      "fx": {
+       "xp": 10
+      }
+     },
+     "fail": {
+      "text": "추가 배의 난간을 쳤다. 하역이 멎었다.",
+      "fx": {
+       "rep": {
+        "elf": -5
+       },
+       "flag": "mutant-known-elf",
+       "xp": 5
+      }
+     }
+    },
+    {
+     "label": "끈 안으로 들어가 수정추 아래 선다.",
+     "align": "L",
+     "check": {
+      "skill": "Cool",
+      "diff": "challenging",
+      "who": "mutant"
+     },
+     "ok": {
+      "text": "검사관이 목격 시각을 적고 끈 한쪽을 풀었다.",
+      "fx": {
+       "xp": 15,
+       "rep": {
+        "elf": -2
+       },
+       "flag": "mutant-confessed-elf"
+      }
+     },
+     "fail": {
+      "text": "추가 멎기 전에 항만 서기가 봉쇄장을 가져왔다.",
+      "fx": {
+       "rep": {
+        "elf": -5
+       },
+       "flag": "mutant-known-elf"
+      }
+     }
+    },
+    {
+     "label": "먼저 떠나는 배에 자리를 산다.",
+     "ok": {
+      "text": "도선사가 받은 삯을 세고 밧줄을 풀었다.",
+      "fx": {
+       "gold": -20
+      }
+     }
+    }
+   ],
+   "weight": 2
+  },
+  {
+   "id": "mut-swordmaster",
+   "kind": "common",
+   "tier": "mid",
+   "region": "ulthuan",
+   "bg": "event-road",
+   "repeat": 8,
+   "req": [
+    "mutant"
+   ],
+   "title": "칼집을 놓은 자리",
+   "text": "소드마스터가 빈 칼집을 돌 위에 내려놓았다. “{mutant}, 거기 서시오. {mutation}을(를) 내 눈으로 보겠소.”",
+   "choices": [
+    {
+     "label": "순례자 뒤에서 망토를 여민다.",
+     "req": "!mutant:none",
+     "check": {
+      "skill": "Stealth",
+      "diff": "difficult",
+      "who": "mutant",
+      "alt": {
+       "req": "mutant:hard",
+       "diff": "hard"
+      }
+     },
+     "ok": {
+      "text": "검끝이 움직이지 않았다. 마지막 순례자가 층계를 올랐다.",
+      "fx": {
+       "xp": 10
+      }
+     },
+     "fail": {
+      "text": "칼집 너머로 한 발이 나오자 대검이 길을 가로질렀다.",
+      "fx": {
+       "rep": {
+        "elf": -5
+       },
+       "flag": "mutant-known-elf",
+       "xp": 5
+      }
+     }
+    },
+    {
+     "label": "칼을 돌 위에 놓고 검사에 응한다.",
+     "align": "L",
+     "check": {
+      "skill": "Cool",
+      "diff": "challenging",
+      "who": "mutant"
+     },
+     "ok": {
+      "text": "그가 칼집을 집어 들었다. 뒤에 선 서기가 일행의 이름을 받아 적었다.",
+      "fx": {
+       "xp": 15,
+       "rep": {
+        "elf": -2
+       },
+       "flag": "mutant-confessed-elf"
+      }
+     },
+     "fail": {
+      "text": "검사의 손이 칼자루를 고쳐 잡았다. 뒤쪽 문이 닫혔다.",
+      "fx": {
+       "rep": {
+        "elf": -5
+       },
+       "flag": "mutant-known-elf"
+      }
+     }
+    },
+    {
+     "label": "대검이 길을 막자 무기를 든다.",
+     "align": "C",
+     "ok": {
+      "text": "칼날이 맞닿는 소리에 계단의 순례자들이 몸을 낮췄다.",
+      "fx": {
+       "fight": {
+        "enemies": [
+         "swordmaster",
+         "swordmaster"
+        ],
+        "label": "소드마스터",
+        "win": {
+         "text": "대검이 돌바닥을 긁었다. 모험단은 길을 얻었고 순례자들은 피 묻은 돌 곁에 남았다.",
+         "fx": {
+          "rep": {
+           "elf": -8
+          },
+          "flag": "mutant-known-elf",
+          "xp": 20
+         }
+        },
+        "lose": {
+         "text": "대검이 무기를 쳐냈다. 모험단은 무너진 담 너머로 몸을 피했다.",
+         "fx": {
+          "rep": {
+           "elf": -5
+          },
+          "flag": "mutant-known-elf"
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "weight": 2
+  },
+  {
+   "id": "mr-leon",
+   "kind": "scenario",
+   "urgent": true,
+   "repeat": 1,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "flag:mutreact-leon",
+    "with:leon",
+    "mutant"
+   ],
+   "title": "레온의 외상 장부",
+   "text": "레온이 내일 들를 선주의 이름에 손가락을 댔다. “그 양반, 우리 이름만 믿고 선실을 비웠소. 얘기했소?” {mutant}에게 드러난 {mutation}을(를) 본 뒤였다.",
+   "choices": [
+    {
+     "label": "선주가 알아야 할 위험을 말한다.",
+     "align": "L",
+     "ok": {
+      "text": "“그럼 내가 먼저 올라가겠소. 저 사람 귀에 남의 입으로 들어가면 끝이오.”",
+      "fx": {
+       "unflag": "mutreact-leon",
+       "bond": {
+        "id": "leon",
+        "n": 2,
+        "key": "mut-honest-#mut",
+        "why": "선주가 알아야 할 위험을 말한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "뱃삯만 치르면 된다고 한다.",
+     "ok": {
+      "text": "“내 도장은 오늘부터 빌려 가지 마시오.”",
+      "fx": {
+       "unflag": "mutreact-leon",
+       "bond": {
+        "id": "leon",
+        "n": -2,
+        "key": "mut-dismiss-#mut",
+        "why": "뱃삯만 치르면 된다고 한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "접안 전에 낯빛을 살펴 달라고 한다.",
+     "align": "G",
+     "ok": {
+      "text": "“밧줄 받는 사람들 얼굴은 내게 맡기시오.”",
+      "fx": {
+       "unflag": "mutreact-leon",
+       "bond": {
+        "id": "leon",
+        "n": 1,
+        "key": "mut-watch-#mut",
+        "why": "접안 전에 낯빛을 살펴 달라고 한다"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ms-leon",
+   "kind": "scenario",
+   "urgent": true,
+   "repeat": 1,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "flag:mutself-leon",
+    "with:leon"
+   ],
+   "title": "계약서의 보증란",
+   "text": "레온이 자기 이름을 지우려다 펜을 멈췄다. “내가 이 꼴로 보증을 서면 당신 서명도 묶이오.” 몸에 드러난 것은 {mutation}이었다.",
+   "choices": [
+    {
+     "label": "보증란 옆에 내 이름을 쓴다.",
+     "align": "G",
+     "ok": {
+      "text": "“좋소. 그럼 배도 같이 타야지.”",
+      "fx": {
+       "unflag": "mutself-leon",
+       "bond": {
+        "id": "leon",
+        "n": 2,
+        "key": "mut-stay-#mut",
+        "why": "보증란 옆에 내 이름을 쓴다"
+       }
+      }
+     }
+    },
+    {
+     "label": "항구의 사제에게 함께 가자고 한다.",
+     "align": "L",
+     "ok": {
+      "text": "“진찰료는 내 몫이오. 대기실에만 있어 주시오.”",
+      "fx": {
+       "unflag": "mutself-leon",
+       "bond": {
+        "id": "leon",
+        "n": 1,
+        "key": "mut-cure-#mut",
+        "why": "항구의 사제에게 함께 가자고 한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "보증을 거두고 따로 묵는다.",
+     "ok": {
+      "text": "“선실 하나 남았소. 당신 쓰시오.”",
+      "fx": {
+       "unflag": "mutself-leon",
+       "bond": {
+        "id": "leon",
+        "n": -3,
+        "key": "mut-shun-#mut",
+        "why": "보증을 거두고 따로 묵는다"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mr-isilen",
+   "kind": "scenario",
+   "urgent": true,
+   "repeat": 1,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "flag:mutreact-isilen",
+    "with:isilen",
+    "mutant"
+   ],
+   "title": "따로 듣는 증언",
+   "text": "이실렌은 목격자 둘을 다른 탁자에 앉혔다. “한 사람이 본 것이 벌써 두 사람의 기억이 되었군요.” {mutant}에게 드러난 {mutation}을(를) 본 뒤였다.",
+   "choices": [
+    {
+     "label": "본 순서대로 따로 말한다.",
+     "align": "L",
+     "ok": {
+      "text": "“좋습니다. 그다음은 저분 입으로 듣지요.”",
+      "fx": {
+       "unflag": "mutreact-isilen",
+       "bond": {
+        "id": "isilen",
+        "n": 2,
+        "key": "mut-honest-#mut",
+        "why": "본 순서대로 따로 말한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "아무도 다치지 않았다며 말을 끊는다.",
+     "ok": {
+      "text": "“그건 내가 아직 묻지도 않은 일입니다.”",
+      "fx": {
+       "unflag": "mutreact-isilen",
+       "bond": {
+        "id": "isilen",
+        "n": -2,
+        "key": "mut-dismiss-#mut",
+        "why": "아무도 다치지 않았다며 말을 끊는다"
+       }
+      }
+     }
+    },
+    {
+     "label": "다음 증언도 직접 받아 달라고 한다.",
+     "align": "G",
+     "ok": {
+      "text": "“이름을 적기 전에 본 자리를 먼저 묻겠습니다.”",
+      "fx": {
+       "unflag": "mutreact-isilen",
+       "bond": {
+        "id": "isilen",
+        "n": 1,
+        "key": "mut-watch-#mut",
+        "why": "다음 증언도 직접 받아 달라고 한다"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ms-isilen",
+   "kind": "scenario",
+   "urgent": true,
+   "repeat": 1,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "flag:mutself-isilen",
+    "with:isilen"
+   ],
+   "title": "증인의 자리",
+   "text": "이실렌이 제 검을 풀고 검사받는 자의 의자에 앉았다. “내 진술을 누가 적어 주겠습니까?” 몸에 드러난 것은 {mutation}이었다.",
+   "choices": [
+    {
+     "label": "그 곁에 일행 자리를 남겨 둔다.",
+     "align": "G",
+     "ok": {
+      "text": "“그 의자 그대로 두세요. 끝나면 돌아가겠습니다.”",
+      "fx": {
+       "unflag": "mutself-isilen",
+       "bond": {
+        "id": "isilen",
+        "n": 2,
+        "key": "mut-stay-#mut",
+        "why": "그 곁에 일행 자리를 남겨 둔다"
+       }
+      }
+     }
+    },
+    {
+     "label": "백탑의 학자에게 진찰을 청한다.",
+     "align": "L",
+     "ok": {
+      "text": "“좋습니다. 기록은 저도 한 부 받겠습니다.”",
+      "fx": {
+       "unflag": "mutself-isilen",
+       "bond": {
+        "id": "isilen",
+        "n": 1,
+        "key": "mut-cure-#mut",
+        "why": "백탑의 학자에게 진찰을 청한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "한 걸음 물러나 다른 탁자를 쓴다.",
+     "ok": {
+      "text": "“그 거리도 진술에 적어 두지요.”",
+      "fx": {
+       "unflag": "mutself-isilen",
+       "bond": {
+        "id": "isilen",
+        "n": -3,
+        "key": "mut-shun-#mut",
+        "why": "한 걸음 물러나 다른 탁자를 쓴다"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mr-kaela",
+   "kind": "scenario",
+   "urgent": true,
+   "repeat": 1,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "flag:mutreact-kaela",
+    "with:kaela",
+    "mutant"
+   ],
+   "title": "갈대 밖의 그림자",
+   "text": "카엘라가 물가에서 뒤를 돌아봤다. “저 갈대 사이로 우리 일행을 몇이나 셀 수 있는지 알아요?” {mutant}에게 드러난 {mutation}을(를) 본 뒤였다.",
+   "choices": [
+    {
+     "label": "언제부터 흔적이 보였는지 말한다.",
+     "align": "L",
+     "ok": {
+      "text": "“그 굽이부터 다시 봐야겠군요.”",
+      "fx": {
+       "unflag": "mutreact-kaela",
+       "bond": {
+        "id": "kaela",
+        "n": 2,
+        "key": "mut-honest-#mut",
+        "why": "언제부터 흔적이 보였는지 말한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "어차피 발자국은 남는다고 한다.",
+     "ok": {
+      "text": "“발자국은 땅을 봐야 보이죠.”",
+      "fx": {
+       "unflag": "mutreact-kaela",
+       "bond": {
+        "id": "kaela",
+        "n": -2,
+        "key": "mut-dismiss-#mut",
+        "why": "어차피 발자국은 남는다고 한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "뒤에서 흔적을 봐 달라고 청한다.",
+     "align": "G",
+     "ok": {
+      "text": "“먼저 가요. 내가 따라잡으면 길을 바꿔요.”",
+      "fx": {
+       "unflag": "mutreact-kaela",
+       "bond": {
+        "id": "kaela",
+        "n": 1,
+        "key": "mut-watch-#mut",
+        "why": "뒤에서 흔적을 봐 달라고 청한다"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ms-kaela",
+   "kind": "scenario",
+   "urgent": true,
+   "repeat": 1,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "flag:mutself-kaela",
+    "with:kaela"
+   ],
+   "title": "두 번째 발자국",
+   "text": "카엘라가 제 발자국 옆에 무릎을 꿇었다. “어제 같으면 내가 먼저 찾아냈을 흔적이에요.” 몸에 드러난 것은 {mutation}이었다.",
+   "choices": [
+    {
+     "label": "오늘도 같은 줄에 선다.",
+     "align": "G",
+     "ok": {
+      "text": "“그럼 간격만 조금 넓혀요.”",
+      "fx": {
+       "unflag": "mutself-kaela",
+       "bond": {
+        "id": "kaela",
+        "n": 2,
+        "key": "mut-stay-#mut",
+        "why": "오늘도 같은 줄에 선다"
+       }
+      }
+     }
+    },
+    {
+     "label": "정찰을 마치고 학자를 찾아가자고 한다.",
+     "align": "L",
+     "ok": {
+      "text": "“해 지기 전에 돌아올 수 있는 곳으로요.”",
+      "fx": {
+       "unflag": "mutself-kaela",
+       "bond": {
+        "id": "kaela",
+        "n": 1,
+        "key": "mut-cure-#mut",
+        "why": "정찰을 마치고 학자를 찾아가자고 한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "다른 길로 먼저 보낸다.",
+     "ok": {
+      "text": "“알았어요. 내 자국 따라올 생각은 마요.”",
+      "fx": {
+       "unflag": "mutself-kaela",
+       "bond": {
+        "id": "kaela",
+        "n": -3,
+        "key": "mut-shun-#mut",
+        "why": "다른 길로 먼저 보낸다"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mr-dorin",
+   "kind": "scenario",
+   "urgent": true,
+   "repeat": 1,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "flag:mutreact-dorin",
+    "with:dorin",
+    "mutant"
+   ],
+   "title": "공방의 문고리",
+   "text": "도린은 공방 문을 팔꿈치로 열었다. “누가 마지막으로 이걸 잡았지? 안에는 견습이 셋이야.” {mutant}에게 드러난 {mutation}을(를) 본 뒤였다.",
+   "choices": [
+    {
+     "label": "닿은 도구를 하나씩 짚는다.",
+     "align": "L",
+     "ok": {
+      "text": "“됐어. 집게부터 따로 놓자.”",
+      "fx": {
+       "unflag": "mutreact-dorin",
+       "bond": {
+        "id": "dorin",
+        "n": 2,
+        "key": "mut-honest-#mut",
+        "why": "닿은 도구를 하나씩 짚는다"
+       }
+      }
+     }
+    },
+    {
+     "label": "대장간 불이면 충분하다고 한다.",
+     "ok": {
+      "text": "“자네는 찬 줄칼도 불에 달궈 쓰나?”",
+      "fx": {
+       "unflag": "mutreact-dorin",
+       "bond": {
+        "id": "dorin",
+        "n": -2,
+        "key": "mut-dismiss-#mut",
+        "why": "대장간 불이면 충분하다고 한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "다음 교대까지 도구를 맡긴다.",
+     "align": "G",
+     "ok": {
+      "text": "“교대 때 내 손으로 넘겨주지.”",
+      "fx": {
+       "unflag": "mutreact-dorin",
+       "bond": {
+        "id": "dorin",
+        "n": 1,
+        "key": "mut-watch-#mut",
+        "why": "다음 교대까지 도구를 맡긴다"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ms-dorin",
+   "kind": "scenario",
+   "urgent": true,
+   "repeat": 1,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "flag:mutself-dorin",
+    "with:dorin"
+   ],
+   "title": "장인의 장갑",
+   "text": "도린이 두꺼운 장갑을 벗어 작업대에 놓았다. “이 손으로 자네 갑옷을 손봐도 되겠어?” 몸에 드러난 것은 {mutation}이었다.",
+   "choices": [
+    {
+     "label": "작업대 곁에 내 갑옷을 둔다.",
+     "align": "G",
+     "ok": {
+      "text": "“좋아. 첫 못은 자네 보는 데서 박지.”",
+      "fx": {
+       "unflag": "mutself-dorin",
+       "bond": {
+        "id": "dorin",
+        "n": 2,
+        "key": "mut-stay-#mut",
+        "why": "작업대 곁에 내 갑옷을 둔다"
+       }
+      }
+     }
+    },
+    {
+     "label": "공방 의관에게 함께 가자고 한다.",
+     "align": "L",
+     "ok": {
+      "text": "“장갑도 가져가세. 손만 봐선 모르지.”",
+      "fx": {
+       "unflag": "mutself-dorin",
+       "bond": {
+        "id": "dorin",
+        "n": 1,
+        "key": "mut-cure-#mut",
+        "why": "공방 의관에게 함께 가자고 한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "갑옷을 챙겨 맞은편으로 간다.",
+     "ok": {
+      "text": "“내 연장엔 손대지 말게.”",
+      "fx": {
+       "unflag": "mutself-dorin",
+       "bond": {
+        "id": "dorin",
+        "n": -3,
+        "key": "mut-shun-#mut",
+        "why": "갑옷을 챙겨 맞은편으로 간다"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mr-garm",
+   "kind": "scenario",
+   "urgent": true,
+   "repeat": 1,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "flag:mutreact-garm",
+    "with:garm",
+    "mutant"
+   ],
+   "title": "방패의 빈쪽",
+   "text": "가름이 도끼를 어깨에 걸었다. “내 옆에 뭘 세우든 좋다. 서기 전에 내 귀에나 넣어 줘.” {mutant}에게 드러난 {mutation}을(를) 본 뒤였다.",
+   "choices": [
+    {
+     "label": "위험을 처음 본 순간부터 말한다.",
+     "align": "L",
+     "ok": {
+      "text": "“알고 섰으니 내 몫이지.”",
+      "fx": {
+       "unflag": "mutreact-garm",
+       "bond": {
+        "id": "garm",
+        "n": 2,
+        "key": "mut-honest-#mut",
+        "why": "위험을 처음 본 순간부터 말한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "싸움만 잘하면 된다고 넘긴다.",
+     "ok": {
+      "text": "“내 몫을 자네가 정했군.”",
+      "fx": {
+       "unflag": "mutreact-garm",
+       "bond": {
+        "id": "garm",
+        "n": -2,
+        "key": "mut-dismiss-#mut",
+        "why": "싸움만 잘하면 된다고 넘긴다"
+       }
+      }
+     }
+    },
+    {
+     "label": "등 뒤의 변화를 봐 달라고 청한다.",
+     "align": "G",
+     "ok": {
+      "text": "“자네가 앞을 봐. 뒤는 내가 보지.”",
+      "fx": {
+       "unflag": "mutreact-garm",
+       "bond": {
+        "id": "garm",
+        "n": 1,
+        "key": "mut-watch-#mut",
+        "why": "등 뒤의 변화를 봐 달라고 청한다"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ms-garm",
+   "kind": "scenario",
+   "urgent": true,
+   "repeat": 1,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "flag:mutself-garm",
+    "with:garm"
+   ],
+   "title": "다시 잡은 도끼",
+   "text": "가름이 도끼를 내려놓고 손바닥을 폈다. “내 맹세는 기억한다. 자넨 아직 내 옆에 설 텐가?” 몸에 드러난 것은 {mutation}이었다.",
+   "choices": [
+    {
+     "label": "가름 옆에 방패를 세운다.",
+     "align": "G",
+     "ok": {
+      "text": "“좋아. 나팔 울리면 같이 가는 거야.”",
+      "fx": {
+       "unflag": "mutself-garm",
+       "bond": {
+        "id": "garm",
+        "n": 2,
+        "key": "mut-stay-#mut",
+        "why": "가름 옆에 방패를 세운다"
+       }
+      }
+     }
+    },
+    {
+     "label": "맹세를 아는 사제에게 가자고 한다.",
+     "align": "L",
+     "ok": {
+      "text": "“내 발로 걸어가지. 도끼는 내가 들고.”",
+      "fx": {
+       "unflag": "mutself-garm",
+       "bond": {
+        "id": "garm",
+        "n": 1,
+        "key": "mut-cure-#mut",
+        "why": "맹세를 아는 사제에게 가자고 한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "잠자리를 불 반대편으로 옮긴다.",
+     "ok": {
+      "text": "“장작은 반씩 가져가세.”",
+      "fx": {
+       "unflag": "mutself-garm",
+       "bond": {
+        "id": "garm",
+        "n": -3,
+        "key": "mut-shun-#mut",
+        "why": "잠자리를 불 반대편으로 옮긴다"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mr-elze",
+   "kind": "scenario",
+   "urgent": true,
+   "repeat": 1,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "flag:mutreact-elze",
+    "with:elze",
+    "mutant"
+   ],
+   "title": "두 줄의 조서",
+   "text": "엘제가 종이 가운데 선을 그었다. 왼쪽엔 목격자, 오른쪽엔 다친 이의 이름을 적을 참이었다. {mutant}에게 드러난 {mutation}을(를) 본 뒤였다.",
+   "choices": [
+    {
+     "label": "목격한 것만 왼쪽에 적는다.",
+     "align": "L",
+     "ok": {
+      "text": "“오른쪽은 비워 두죠. 없는 사람 이름을 지을 순 없으니.”",
+      "fx": {
+       "unflag": "mutreact-elze",
+       "bond": {
+        "id": "elze",
+        "n": 2,
+        "key": "mut-honest-#mut",
+        "why": "목격한 것만 왼쪽에 적는다"
+       }
+      }
+     }
+    },
+    {
+     "label": "종이를 접으며 사소한 일이라고 한다.",
+     "ok": {
+      "text": "“나중에 누가 저 자리를 채우면요?”",
+      "fx": {
+       "unflag": "mutreact-elze",
+       "bond": {
+        "id": "elze",
+        "n": -2,
+        "key": "mut-dismiss-#mut",
+        "why": "종이를 접으며 사소한 일이라고 한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "새 증언이 생기면 기록해 달라고 한다.",
+     "align": "G",
+     "ok": {
+      "text": "“날짜마다 종이를 바꿀게요.”",
+      "fx": {
+       "unflag": "mutreact-elze",
+       "bond": {
+        "id": "elze",
+        "n": 1,
+        "key": "mut-watch-#mut",
+        "why": "새 증언이 생기면 기록해 달라고 한다"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ms-elze",
+   "kind": "scenario",
+   "urgent": true,
+   "repeat": 1,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "flag:mutself-elze",
+    "with:elze"
+   ],
+   "title": "서명할 사람",
+   "text": "엘제가 펜을 건넸다. “당사자가 나라서요. 내가 내 증인까지 될 수는 없잖아요.” 몸에 드러난 것은 {mutation}이었다.",
+   "choices": [
+    {
+     "label": "동행인으로 서명한다.",
+     "align": "G",
+     "ok": {
+      "text": "“이제 혼자 쓴 조서라는 말은 못 하겠네요.”",
+      "fx": {
+       "unflag": "mutself-elze",
+       "bond": {
+        "id": "elze",
+        "n": 2,
+        "key": "mut-stay-#mut",
+        "why": "동행인으로 서명한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "검사를 받아 소견을 첨부하자고 한다.",
+     "align": "L",
+     "ok": {
+      "text": "“그분한테도 서명을 받아야겠어요.”",
+      "fx": {
+       "unflag": "mutself-elze",
+       "bond": {
+        "id": "elze",
+        "n": 1,
+        "key": "mut-cure-#mut",
+        "why": "검사를 받아 소견을 첨부하자고 한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "펜을 내려놓고 물러선다.",
+     "ok": {
+      "text": "“빈칸으로 남기죠. 그게 사실이니까.”",
+      "fx": {
+       "unflag": "mutself-elze",
+       "bond": {
+        "id": "elze",
+        "n": -3,
+        "key": "mut-shun-#mut",
+        "why": "펜을 내려놓고 물러선다"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mr-marten",
+   "kind": "scenario",
+   "urgent": true,
+   "repeat": 1,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "flag:mutreact-marten",
+    "with:marten",
+    "mutant"
+   ],
+   "title": "초소의 암구호",
+   "text": "마르텐이 당직병의 쇠뇌를 아래로 눌렀다. “밤에 저 얼굴이 나타나면 쏘기 전에 뭘 물을 건가?” {mutant}에게 드러난 {mutation}을(를) 본 뒤였다.",
+   "choices": [
+    {
+     "label": "당직병에게 변화와 암구호를 알린다.",
+     "align": "L",
+     "ok": {
+      "text": "“됐다. 이제 먼저 부르고 나서 겨눠.”",
+      "fx": {
+       "unflag": "mutreact-marten",
+       "bond": {
+        "id": "marten",
+        "n": 2,
+        "key": "mut-honest-#mut",
+        "why": "당직병에게 변화와 암구호를 알린다"
+       }
+      }
+     }
+    },
+    {
+     "label": "우리 얼굴도 모르냐고 웃어넘긴다.",
+     "ok": {
+      "text": "“밤에는 나도 네 얼굴 몰라.”",
+      "fx": {
+       "unflag": "mutreact-marten",
+       "bond": {
+        "id": "marten",
+        "n": -2,
+        "key": "mut-dismiss-#mut",
+        "why": "우리 얼굴도 모르냐고 웃어넘긴다"
+       }
+      }
+     }
+    },
+    {
+     "label": "첫 교대에 함께 서 달라고 한다.",
+     "align": "G",
+     "ok": {
+      "text": "“볼트부터 빼 두지. 내가 옆에 설 테니.”",
+      "fx": {
+       "unflag": "mutreact-marten",
+       "bond": {
+        "id": "marten",
+        "n": 1,
+        "key": "mut-watch-#mut",
+        "why": "첫 교대에 함께 서 달라고 한다"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ms-marten",
+   "kind": "scenario",
+   "urgent": true,
+   "repeat": 1,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "flag:mutself-marten",
+    "with:marten"
+   ],
+   "title": "교대표의 이름",
+   "text": "마르텐이 자기 이름 위에 엄지를 얹었다. “저 새내기가 날 알아보겠나? 어젯밤에도 손이 떨리던데.” 몸에 드러난 것은 {mutation}이었다.",
+   "choices": [
+    {
+     "label": "같은 조에 내 이름을 보탠다.",
+     "align": "G",
+     "ok": {
+      "text": "“그럼 초소 앞에선 네가 먼저 말해 줘.”",
+      "fx": {
+       "unflag": "mutself-marten",
+       "bond": {
+        "id": "marten",
+        "n": 2,
+        "key": "mut-stay-#mut",
+        "why": "같은 조에 내 이름을 보탠다"
+       }
+      }
+     }
+    },
+    {
+     "label": "야전 사제에게 검사를 받자고 한다.",
+     "align": "L",
+     "ok": {
+      "text": "“교대 전에 끝내자. 저 애가 기다린다.”",
+      "fx": {
+       "unflag": "mutself-marten",
+       "bond": {
+        "id": "marten",
+        "n": 1,
+        "key": "mut-cure-#mut",
+        "why": "야전 사제에게 검사를 받자고 한다"
+       }
+      }
+     }
+    },
+    {
+     "label": "초소와 떨어진 곳에 자리를 내준다.",
+     "ok": {
+      "text": "“알았다. 오늘 암구호는 묻지 않으마.”",
+      "fx": {
+       "unflag": "mutself-marten",
+       "bond": {
+        "id": "marten",
+        "n": -3,
+        "key": "mut-shun-#mut",
+        "why": "초소와 떨어진 곳에 자리를 내준다"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mutx-witness",
+   "kind": "common",
+   "tier": "mid",
+   "weight": 2,
+   "region": "empire",
+   "bg": "event-empire-inn",
+   "req": [
+    "flag:mutant-known-human",
+    "mutant"
+   ],
+   "title": "명부의 두 번째 증인",
+   "text": "지난번 여관의 주인이 마녀사냥꾼에게 끌려갔다. 모험단을 숨겨 주었다는 혐의다. 광장에 공개 심문 날짜가 붙었다.",
+   "choices": [
+    {
+     "label": "광장에 나가 주인은 아무것도 몰랐다고 증언한다.",
+     "align": "G",
+     "check": {
+      "skill": "Charm",
+      "diff": "challenging"
+     },
+     "ok": {
+      "text": "주인은 풀려났다. 대신 사냥꾼의 서기가 모험단의 다음 행선지를 받아 적었다.",
+      "fx": {
+       "xp": 20,
+       "rep": {
+        "human": 2
+       },
+       "flag": "mutx-testified",
+       "next": "mut-witchhunter",
+       "publicDeed": true
+      }
+     },
+     "fail": {
+      "text": "증언은 받아들여졌지만 군중은 모험단의 얼굴을 기억했다.",
+      "fx": {
+       "xp": 10,
+       "rep": {
+        "human": 1
+       },
+       "flag": "mutx-testified",
+       "next": "mut-witchhunter",
+       "publicDeed": true
+      }
+     }
+    },
+    {
+     "label": "심문 날 전에 도시를 떠난다.",
+     "align": "E",
+     "ok": {
+      "text": "다음에 들렀을 때 여관 문은 판자로 막혀 있었다.",
+      "fx": {
+       "rep": {
+        "human": -1
+       },
+       "flag": "mutx-inn-closed"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mutx-hall-pass",
+   "kind": "common",
+   "tier": "mid",
+   "weight": 2,
+   "region": "karaz",
+   "bg": "event-karaz-gate",
+   "req": [
+    "flag:mutant-known-dwarf"
+   ],
+   "title": "홀의 통행패",
+   "text": "길목의 레인저가 모험단을 보증한 드워프를 찾아왔다. 보증을 계속하려면 보증인이 길목 경계를 서야 한다고 했다. 보증인의 가게는 그동안 문을 닫아야 한다.",
+   "choices": [
+    {
+     "label": "모험단이 직접 길목 교대를 맡는다.",
+     "align": "L",
+     "check": {
+      "skill": "Perception",
+      "diff": "challenging"
+     },
+     "ok": {
+      "text": "교대 기록이 원한의 책 옆에 붙었다. 홀의 문이 다시 열렸다.",
+      "fx": {
+       "xp": 25,
+       "rep": {
+        "dwarf": 3
+       },
+       "flag": "mutx-hall-pass",
+       "publicDeed": true
+      }
+     },
+     "fail": {
+      "text": "한 번 졸았던 밤이 기록에 남았다. 그래도 보증은 유지되었다.",
+      "fx": {
+       "xp": 10,
+       "rep": {
+        "dwarf": 1
+       },
+       "flag": "mutx-hall-pass",
+       "publicDeed": true
+      }
+     }
+    },
+    {
+     "label": "보증을 거두어 달라고 한다.",
+     "ok": {
+      "text": "보증인의 가게는 다시 문을 열었다. 모험단은 홀을 돌아가는 길을 익혔다.",
+      "fx": {
+       "xp": 5,
+       "flag": "mutx-hall-barred"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mutx-white-cords",
+   "kind": "common",
+   "tier": "mid",
+   "weight": 2,
+   "region": "ulthuan",
+   "bg": "event-ulthuan-coast",
+   "req": [
+    "flag:mutant-known-elf",
+    "mutant"
+   ],
+   "title": "흰 끈을 거두는 날",
+   "text": "호에스의 검사관들이 부두를 봉쇄했다. 출항을 기다리던 가족들이 흰 끈이 묶인 배 앞에 서 있다. 검사가 끝나야 배가 뜬다.",
+   "choices": [
+    {
+     "label": "{mutant}이(가) 검사관을 따라가 먼저 검사를 받는다.",
+     "align": "L",
+     "check": {
+      "skill": "Cool",
+      "diff": "challenging",
+      "who": "mutant"
+     },
+     "ok": {
+      "text": "배 한 척의 흰 끈이 풀렸다. {mutant}의 이름은 백탑의 기록에 남았다.",
+      "fx": {
+       "xp": 25,
+       "rep": {
+        "elf": 3
+       },
+       "flag": [
+        "mutx-hoeth-record",
+        "mutant-confessed-elf"
+       ],
+       "publicDeed": true
+      }
+     },
+     "fail": {
+      "text": "검사는 길어졌고 배는 다음 날에야 떴다. 이름은 기록에 남았다.",
+      "fx": {
+       "xp": 10,
+       "rep": {
+        "elf": 1
+       },
+       "flag": [
+        "mutx-hoeth-record",
+        "mutant-confessed-elf"
+       ],
+       "publicDeed": true
+      }
+     }
+    },
+    {
+     "label": "봉쇄가 풀릴 때까지 숙소에 머문다.",
+     "ok": {
+      "text": "부두의 가족들은 모험단이 묵은 창문을 올려다보았다.",
+      "fx": {
+       "rep": {
+        "elf": -1
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mutx-reliquary",
+   "kind": "common",
+   "tier": "mid",
+   "weight": 2,
+   "region": "empire",
+   "bg": "event-empire-town",
+   "req": [
+    "flag:mutant-confessed-human",
+    "corruption>=1"
+   ],
+   "title": "검게 탄 성물함",
+   "text": "진찰했던 사제가 모험단을 찾아왔다. 마을 예배당의 성물함이 안에서부터 검게 탔다. 오염을 겪어 본 사람이 직접 꺼내 봉인하면 그 사람의 죄도 덜어 주겠다고 했다.",
+   "choices": [
+    {
+     "label": "{mutant}이(가) 성물을 직접 꺼내 봉인한다.",
+     "align": "L",
+     "check": {
+      "skill": "Cool",
+      "diff": "challenging",
+      "who": "mutant"
+     },
+     "ok": {
+      "text": "납 상자가 닫혔다. 사제는 이마에 재로 혜성을 그려 주었다.",
+      "fx": {
+       "xp": 20,
+       "purify": {
+        "n": 1,
+        "who": "mutant"
+       }
+      }
+     },
+     "fail": {
+      "text": "성물을 쥔 손끝이 검게 물들었다. 봉인은 사제가 마쳤다.",
+      "fx": {
+       "xp": 10,
+       "exposure": {
+        "level": "minor",
+        "test": {
+         "skill": "Endurance",
+         "diff": "challenging"
+        },
+        "power": "any"
+       }
+      }
+     }
+    },
+    {
+     "label": "사제에게 맡긴다.",
+     "ok": {
+      "text": "사제는 혼자 예배당으로 돌아갔다.",
+      "fx": {
+       "xp": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mutx-pilgrimage",
+   "kind": "common",
+   "tier": "mid",
+   "weight": 2,
+   "repeat": 12,
+   "region": "any",
+   "bg": "event-road",
+   "req": [
+    "corruption>=2"
+   ],
+   "title": "샘을 씻는 순례",
+   "text": "순례자들이 봉쇄된 취수로 앞에 모여 있다. 안쪽 물길에 악마가 남긴 것이 아직 웅크리고 있다. 그것을 걷어 내고 살아 나온 사람은 몸을 씻을 수 있다고 사제가 말한다.",
+   "choices": [
+    {
+     "label": "취수로로 내려간다.",
+     "align": "G",
+     "ok": {
+      "text": "물길 안쪽에서 무언가 몸을 일으켰다.",
+      "fx": {
+       "fight": {
+        "enemies": [
+         "plaguebearer",
+         "plaguebearer"
+        ],
+        "label": "취수로의 악마 잔재",
+        "win": {
+         "text": "물이 다시 흘렀다. 순례자들이 내려온 사람들의 손을 씻겼다.",
+         "fx": {
+          "xp": 30,
+          "purify": {
+           "n": 2,
+           "who": "all"
+          }
+         }
+        },
+        "lose": {
+         "text": "물러나 입구의 봉인을 다시 쳤다. 씻을 물은 없었다.",
+         "fx": {
+          "xp": 10
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "label": "순례자들에게 길을 비켜 주고 지나간다.",
+     "ok": {
+      "text": "취수로는 그대로 봉쇄되어 있었다.",
+      "fx": {
+       "xp": 5
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,760 @@
+{
+  "format": "owc.eight-peaks.events.v1",
+  "events": [
+    {
+      "id": "angrund-envoy",
+      "kind": "scenario",
+      "region": "empire",
+      "bg": "event-empire-town",
+      "title": "제국 맥주를 한 잔 더",
+      "urgent": true,
+      "repeat": 8,
+      "req": [
+        "!flag:angrund-enlisted",
+        "!flag:done-ep",
+        "year>=6"
+      ],
+      "text": "안그룬드 사절이 술집에 들어와 모르는 사람들 잔까지 채웠다. 팔봉산 아래에 왕의 진지가 서 있고, 먼저 가는 사람에게는 지붕 아래 잘 자리와 일당을 준다고 했다. 다위 석공들이 구체적으로 무슨 일이냐고 묻자, 사절은 도착하면 알게 될 거라며 빈 잔을 또 채웠다.",
+      "choices": [
+        {
+          "label": "사절단에 이름을 올리고 팔봉산으로 간다.",
+          "ok": {
+            "text": "사절은 밤이 깊기 전에 길에 올랐다. 일행이 날씨를 묻자 산에 닿으면 지붕이 있다고 다시 말했다.",
+            "fx": {
+              "flag": "angrund-enlisted",
+              "move": "karaz",
+              "next": "k01"
+            }
+          }
+        },
+        {
+          "label": "이번에는 제국에 남는다.",
+          "ok": {
+            "text": "사절은 다음 모집 때도 이 술집에 들르겠다고 했다. 술값은 이미 냈으니 마시고 가라며 자리를 떴다.",
+            "fx": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "k01",
+      "kind": "main",
+      "region": "karaz",
+      "order": 1,
+      "scenario": "eight-peaks",
+      "bg": "event-karaz-gate",
+      "title": "지붕이 있다는 말",
+      "text": "진지라고는 바깥문 하나와 바람에 흔들리는 천막 몇 동이 전부였다. 모험단이 약속한 숙소를 내놓으라고 하자 사절은 지붕이 있다고 했지 방이 있다고는 하지 않았다고 우겼다.\n\n벨레가르가 말다툼을 듣고 나와 사절에게 약속한 삯부터 치르게 했다. 그 뒤에야 지도를 폈다. “전당엔 스카스닉이 있네. 날 밝으면 어디까지 갈 수 있는지 보고 오겠나? 정찰 삯은 따로 치르지.”",
+      "choices": [
+        {
+          "label": "정찰을 맡는다. 새벽에 출발하기로 한다.",
+          "ok": {
+            "text": "도린 구리못이 아침에 볼 바위 능선을 짚었다. 주황색 머리를 세운 가름 잿수염은 벌써 출발할 생각으로 도끼를 들고 왔다가, 새벽까지 기다린다는 말을 듣고 불가에 앉았다.",
+            "fx": {
+              "gold": 18,
+              "flag": [
+                "ep-revision-started",
+                "angrund-enlisted"
+              ],
+              "companion": [
+                {
+                  "id": "dorin",
+                  "do": "join",
+                  "force": true
+                },
+                {
+                  "id": "garm",
+                  "do": "join",
+                  "force": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "advanceOnLoss": true,
+      "bundle": true,
+      "req": "flag:angrund-enlisted"
+    },
+    {
+      "id": "k02",
+      "kind": "main",
+      "region": "karaz",
+      "order": 2,
+      "scenario": "eight-peaks",
+      "bg": "event-karaz-gate",
+      "title": "문지기는 밖을 보고 있었다",
+      "text": "잠이 오지 않아 누워 있는데 천막 뒤에서 발이 돌을 긁는 소리가 났다. 문지기는 바깥을 보고 있었다. 문 안쪽에 웅크린 고블린 셋이 그사이 빗장을 들어 올리고 있었다. 한 놈이 담 너머로 휘파람을 불었다. 바깥에서도 같은 소리가 돌아왔다.",
+      "choices": [
+        {
+          "label": "문지기를 깨우고 빗장으로 달려든다.",
+          "ok": {
+            "text": "",
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "goblin",
+                  "goblin-swarm"
+                ],
+                "label": "한밤중의 문",
+                "background": "battle-hall",
+                "win": {
+                  "text": "고블린들이 빗장을 놓쳤다. 살아남은 놈이 천막 뒤를 돌아 벽 아래로 몸을 들이밀더니 그대로 사라졌다. 횃불을 들고 가까이 가 보니, 돌판 뒤에 사람 하나가 몸을 숙여 들어갈 입구가 있었다. 놈들은 저리로 들어왔다.",
+                  "fx": {
+                    "xp": 16,
+                    "flag": [
+                      "ep-tunnel-found",
+                      "ep-night-win"
+                    ],
+                    "bond": [
+                      {
+                        "id": "garm",
+                        "n": 5,
+                        "key": "ep-night-garm",
+                        "why": "야습 때 함께 바깥문을 지켰다"
+                      },
+                      {
+                        "id": "dorin",
+                        "n": 5,
+                        "key": "ep-night-dorin",
+                        "why": "야습 때 함께 바깥문을 지켰다"
+                      }
+                    ]
+                  }
+                },
+                "lose": {
+                  "text": "빗장 앞에서 밀려났지만 고함을 듣고 온 경비가 문을 다시 눌러 닫았다. 고블린은 왔던 곳으로 도망쳤다. 불이 켜진 뒤 경비가 천막 뒤 돌판 밑에 사라진 놈을 봤다고 했다. 틈새 안쪽에 발자국이 있었다.",
+                  "fx": {
+                    "flag": [
+                      "ep-tunnel-found",
+                      "ep-night-setback"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "advanceOnLoss": true
+    },
+    {
+      "id": "k03",
+      "kind": "main",
+      "region": "karaz",
+      "order": 3,
+      "scenario": "eight-peaks",
+      "bg": "event-karaz-gate",
+      "title": "스카스닉이 모르고 있을 때",
+      "text": "돌판 뒤로 난 길에서 전당의 불빛이 보였다. 입구를 벗어나면 옛 초소까지 뛸 수 있었다. 그 너머에서는 그린스킨이 움직였다. 초소에 자리를 잡으면 뒤따라올 왕의 병력을 안으로 들일 수 있다. 돌아가 벨레가르에게 맡길 수도 있다. 다만 고블린이 문을 열기로 한 시각은 벌써 지났다.",
+      "choices": [
+        {
+          "label": "통로를 먼저 건너 임시 진지를 세운다.",
+          "ok": {
+            "text": "",
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "orc",
+                  "orc",
+                  "goblin-swarm",
+                  "orc-swarm"
+                ],
+                "fullFormation": true,
+                "label": "전당 끝의 초소",
+                "background": "battle-hall",
+                "win": {
+                  "text": "초소를 치울 틈도 없이 안쪽 문을 걸었다. 살아남은 그린스킨은 큰 전당으로 달아났다. 왕의 방패병이 들어올 자리에 이제 모험단이 서 있었다. 전황이 유리해졌다.",
+                  "fx": {
+                    "xp": 30,
+                    "rep": {
+                      "dwarf": 6
+                    },
+                    "flag": [
+                      "ep-first-strike-won",
+                      "ep-front-favourable",
+                      "ep-foothold"
+                    ],
+                    "bond": [
+                      {
+                        "id": "garm",
+                        "n": 5,
+                        "key": "ep-outpost-garm",
+                        "why": "비밀 통로 너머의 초소를 함께 확보했다"
+                      },
+                      {
+                        "id": "dorin",
+                        "n": 5,
+                        "key": "ep-outpost-dorin",
+                        "why": "비밀 통로 너머의 초소를 함께 확보했다"
+                      }
+                    ],
+                    "unflag": "ep-front-unfavourable",
+                    "next": "k04",
+                    "publicDeed": true
+                  }
+                },
+                "lose": {
+                  "text": "놈들이 망루에서 먼저 내려왔다. 초소 문까지 닿지 못한 채 좁은 통로로 물러났다. 머지않아 스카스닉도 누가 이 길을 찾았는지 알게 될 것이다. 전황이 불리해졌다.",
+                  "fx": {
+                    "flag": [
+                      "ep-front-unfavourable",
+                      "k-outpost-lost",
+                      "ep-first-strike-lost",
+                      "ep-siege-ready"
+                    ],
+                    "unflag": [
+                      "ep-front-favourable",
+                      "ep-foothold",
+                      "k-outpost-held",
+                      "k-gate-held"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "통로를 발견했다고 알리고 벨레가르에게 맡긴다.",
+          "ok": {
+            "text": "벨레가르는 보고를 듣고 방패조를 불렀다. 그사이 스카스닉도 진지 문이 열리지 않은 걸 알아차렸다. 첫 다위 정찰병이 다시 나왔을 때 초소에는 벌써 새 보초가 서 있었다. 전황은 그대로다.",
+            "fx": {
+              "flag": [
+                "ep-tunnel-reported",
+                "ep-siege-ready"
+              ]
+            }
+          }
+        }
+      ],
+      "advanceOnLoss": true
+    },
+    {
+      "id": "k04",
+      "kind": "scenario",
+      "region": "karaz",
+      "chain": true,
+      "bg": "battle-hall",
+      "title": "돌아오는 그린스킨",
+      "text": "큰 전당에서 북소리가 들렸다. 달아났던 고블린들이 이번에는 검은 오크들 사이에 끼어 돌아왔다. 뒤에서는 벨레가르가 출발했다는 기별이 왔다. 그가 도착하려면 아직 시간이 걸린다.\n\n가름 잿수염이 임시 진지 계단 끝에 도끼를 세웠다. “자네들이 저 안쪽 문까지 가면, 다시 내려오는 길은 내가 맡지. 난 돌아올 거라곤 말 안 했네.”",
+      "choices": [
+        {
+          "label": "가름이 최후미에 남는 것을 받아들인다. 가름은 돌아오지 못한다.",
+          "req": [
+            "with:garm",
+            "!flag:ep-garm-sacrificed"
+          ],
+          "ok": {
+            "text": "가름은 마지막 사람이 계단을 오를 때까지 기다렸다. 그린스킨이 쓰러진 제 동료들을 넘어오는 동안 일행은 안쪽 문을 막았다. 벨레가르가 도착했을 때 진지는 남아 있었고, 가름은 계단 아래에 쓰러져 있었다. 전황이 유리해졌다.",
+            "fx": {
+              "flag": [
+                "ep-front-favourable",
+                "ep-foothold",
+                "ep-counterattack-held",
+                "k-outpost-held",
+                "k-gate-held",
+                "ep-garm-sacrificed",
+                "estranged-garm"
+              ],
+              "unflag": [
+                "ep-front-unfavourable",
+                "k-outpost-lost",
+                "benched-garm",
+                "garm-independent-hunt"
+              ],
+              "next": "ep-rally",
+              "companion": {
+                "id": "garm",
+                "do": "die"
+              }
+            }
+          }
+        },
+        {
+          "label": "전원이 남아 벨레가르가 올 때까지 버틴다.",
+          "ok": {
+            "text": "",
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "black-orc",
+                  "black-orc",
+                  "orc-swarm",
+                  "goblin-swarm"
+                ],
+                "fullFormation": true,
+                "hold": 8,
+                "label": "왕이 올 때까지",
+                "background": "battle-hall",
+                "win": {
+                  "text": "방패벽이 좁아질 때마다 살아남은 사람이 빈자리를 채웠다. 마침내 등 뒤에서 벨레가르의 나팔이 울렸다. 왕의 첫 방패조가 올라올 때까지 초소의 문은 열리지 않았다. 전황이 유리해졌다.",
+                  "fx": {
+                    "flag": [
+                      "ep-front-favourable",
+                      "ep-foothold",
+                      "ep-counterattack-held",
+                      "k-outpost-held",
+                      "k-gate-held"
+                    ],
+                    "unflag": [
+                      "ep-front-unfavourable",
+                      "k-outpost-lost"
+                    ],
+                    "next": "ep-rally",
+                    "xp": 40,
+                    "rep": {
+                      "dwarf": 4
+                    },
+                    "bond": [
+                      {
+                        "id": "garm",
+                        "n": 8,
+                        "key": "ep-hold-garm",
+                        "why": "함께 남아 임시 진지를 지켰다"
+                      },
+                      {
+                        "id": "dorin",
+                        "n": 8,
+                        "key": "ep-hold-dorin",
+                        "why": "함께 남아 임시 진지를 지켰다"
+                      }
+                    ],
+                    "publicDeed": true
+                  }
+                },
+                "lose": {
+                  "text": "검은 오크들이 계단 위까지 올라오자 진지가 무너졌다. 남은 사람을 데리고 통로 쪽으로 물러났다. 벨레가르의 선두가 도착했을 때 놈들은 이미 초소를 되찾은 뒤였다. 전황이 불리해졌다.",
+                  "fx": {
+                    "flag": [
+                      "ep-front-unfavourable",
+                      "k-outpost-lost",
+                      "ep-siege-ready"
+                    ],
+                    "unflag": [
+                      "ep-front-favourable",
+                      "ep-foothold",
+                      "k-outpost-held",
+                      "k-gate-held"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "전원 함께 후퇴한다.",
+          "ok": {
+            "text": "맨 뒤 사람까지 돌판을 빠져나온 뒤에야 불을 껐다. 뒤따라온 고블린들이 통로 어귀를 차지했다. 왕의 방패조는 좁은 길 밖에서 다시 대열을 세웠다. 전황이 불리해졌다.",
+            "fx": {
+              "flag": [
+                "ep-front-unfavourable",
+                "k-outpost-lost",
+                "ep-siege-ready"
+              ],
+              "unflag": [
+                "ep-front-favourable",
+                "ep-foothold",
+                "k-outpost-held",
+                "k-gate-held"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ep-rally",
+      "kind": "scenario",
+      "region": "karaz",
+      "chain": true,
+      "bg": "battle-hall",
+      "title": "벨레가르가 왔다",
+      "text": "벨레가르가 바깥 진지에 닿았을 때 초소는 그린스킨 손에 있었다. 왕은 한 조로 큰 문을 치고 다른 조로 비밀 통로 어귀를 막아, 그린스킨이 뒤로 돌지 못하게 했다. 스카스닉이 두 곳에 병력을 보내자 전당 안의 대열이 벌어졌다. 놈들이 빈자리를 메우기 전에 들어가야 했다.",
+      "choices": [
+        {
+          "label": "왕에게 합류해 포위망을 좁힌다.",
+          "ok": {
+            "text": "왕의 전령이 두 방패조가 자리를 잡았다는 소식을 가져왔다. 공격할 사람들이 출발했다.",
+            "fx": {
+              "flag": "ep-siege-ready"
+            }
+          }
+        }
+      ],
+      "req": [
+        "flag:ep-foothold"
+      ],
+      "addenda": [
+        {
+          "req": "flag:ep-garm-sacrificed",
+          "text": "다음 날 가름이 쓰던 도끼를 발견했다.\n도낏자루는 아직까지도 그린스킨의 피로 젖어있었다.\n벨레가르는 가름의 이름을 내뱉은 뒤, 그의 영광스러운 죽음은 영원히 기억되리라 약속했다."
+        }
+      ]
+    },
+    {
+      "id": "major-ep",
+      "kind": "major",
+      "region": "karaz",
+      "hidden": true,
+      "repeat": 2,
+      "req": [
+        "flag:angrund-enlisted",
+        "flag:ep-siege-ready",
+        "!flag:done-ep",
+        "!flag:ep-midhold",
+        "since:k03>=2"
+      ],
+      "bg": "major-eight-peaks",
+      "title": "대형 퀘스트 · 포위된 스카스닉",
+      "text": "왕의 방패조가 스카스닉이 점거한 전당 양쪽에 섰다. 스카스닉은 아직 고블라와 함께 안에 있었고 놈을 지키는 검은 오크들도 남아 있었다. 벨레가르가 입구까지 와서 말했다. “여기까지 왔군. 난 반대편을 맡지. 자네들이 문을 열면 안에서 만나세.”",
+      "choices": [
+        {
+          "label": "벨레가르와 함께 스카스닉의 전당을 공격한다.",
+          "ok": {
+            "text": "왕의 나팔이 울렸다. 멀리서 같은 신호가 돌아왔다.",
+            "fx": {
+              "flag": [
+                "ep-midhold"
+              ]
+            }
+          }
+        },
+        {
+          "label": "오늘 공격을 미루고 왕의 포위망을 유지한다.",
+          "ok": {
+            "text": "벨레가르가 공격조를 거두고 보초를 더 세웠다. 스카스닉은 아직 전당 안에 있다.",
+            "fx": {}
+          }
+        }
+      ],
+      "_note": "2026-12-13 사용자: 첫날 중층부 지하 통로의 요충지를 되찾는 것으로 이 사건은 끝난다. 전당의 마지막 문(major-ep-3)은 몇 턴(3턴) 뒤에 이어진다.",
+      "_note2": "2026-12-14 사용자: 초소(k03)를 지난 뒤 두 턴 쉬고 포위전이 열린다. k02 뒤에도 두 턴 쉰다(k02의 bundle 제거, 본편 stepGap)."
+    },
+    {
+      "id": "major-ep-2",
+      "kind": "major",
+      "region": "karaz",
+      "chain": true,
+      "bg": "battle-hall",
+      "title": "왕의 방패벽",
+      "text": "벨레가르의 전령이 포위 진지로 오라고 했다.",
+      "choices": [
+        {
+          "label": "지친 몸을 일으켜 퀵 헤드테이커를 막아선다.",
+          "ok": {
+            "text": "퀵은 눈으로 좇기도 어려운 속도로 드워프 왕에게 달려들었다.",
+            "fx": {
+              "fight": {
+                "label": "퀵 헤드테이커",
+                "enemies": [
+                  "queek",
+                  "stormvermin",
+                  "stormvermin"
+                ],
+                "win": {
+                  "text": "이 쓰러지고 전리품 장대가 바닥에 굴렀다. 그제야 안그룬드의 깃발이 카라크 여덟 봉우리에 올라갔다.",
+                  "fx": {
+                    "flag": [
+                      "done-ep",
+                      "kg-complete",
+                      "kz-eight-peaks-won",
+                      "ep-queek-down"
+                    ],
+                    "next": "k24",
+                    "gold": 40,
+                    "rep": {
+                      "dwarf": 15
+                    },
+                    "doom": -20,
+                    "fame": 5,
+                    "xp": 200,
+                    "bond": [
+                      {
+                        "id": "dorin",
+                        "n": 50,
+                        "raw": true,
+                        "key": "ep-retaken-dorin",
+                        "why": "여덟 봉우리를 함께 되찾았다"
+                      },
+                      {
+                        "id": "garm",
+                        "n": 50,
+                        "raw": true,
+                        "key": "ep-retaken-garm",
+                        "why": "여덟 봉우리를 함께 되찾았다"
+                      }
+                    ]
+                  }
+                },
+                "lose": {
+                  "text": "의 스톰버민이 전당 입구를 다시 틀어막았다. 벨레가르는 남은 병력을 모아 다시 칠 때를 기다린다.",
+                  "fx": {
+                    "flag": "ep-queek-regroup"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "urgent": true,
+      "repeat": 2,
+      "req": [
+        "flag:ep-skarsnik-down",
+        "!flag:done-ep"
+      ],
+      "_note": "2026-12-13 사용자: 스카스닉 전투 직후 지친 일행을 퀵이 습격한다. 곧바로 퀵과의 최종전으로 이어진다. 이기면 팔봉산 탈환(done-ep) → 약속했던 보수(k24). 지면 2턴 뒤 다시."
+    },
+    {
+      "id": "major-ep-3",
+      "kind": "major",
+      "region": "karaz",
+      "chain": false,
+      "bg": "battle-hall",
+      "title": "카라크 여덟 봉우리 탈환 · 전당의 마지막 문",
+      "text": "전당 안에서 막다른 곳에 몰린 고블린들이 버섯 기름 등잔을 걷어찼다. 뒤에서 스카스닉의 가시창이 켜진 불을 지나갔다. 고블라가 바닥을 긁다가 모험단 쪽으로 뛰었다. 반대편에서는 벨레가르의 방패병들이 문짝을 밀고 있었다.",
+      "variants": [
+        {
+          "req": "flag:ep-front-favourable",
+          "text": "일행이 지킨 통로로 들어온 다위 방패조가 검은 오크들을 뒤에서 붙들었다. 스카스닉은 비어 버린 제 앞줄을 보고 고블라를 풀었다. 그사이 벨레가르의 기수가 전당 맞은편 문턱에 모습을 드러냈다."
+        },
+        {
+          "req": "flag:ep-front-unfavourable",
+          "text": "비밀 통로에서 올라온 그린스킨이 스카스닉의 대열에 합쳐졌다. 전당 맞은편에서 벨레가르가 문을 치는 동안 검은 오크들이 돌기둥 사이를 꽉 채웠다. 놈들 뒤로 스카스닉이 고블라의 사슬을 풀고 있었다."
+        }
+      ],
+      "choices": [
+        {
+          "label": "스카스닉의 대열을 뚫고 왕의 방패벽과 합류한다.",
+          "ok": {
+            "text": "",
+            "fx": {
+              "fight": {
+                "enemies": [
+                  "skarsnik",
+                  "black-orc",
+                  "goblin-swarm"
+                ],
+                "fullFormation": true,
+                "label": "포위된 스카스닉",
+                "background": "battle-hall",
+                "ally": "dwarf",
+                "vary": [
+                  {
+                    "req": "flag:ep-front-favourable",
+                    "drop": [
+                      "black-orc"
+                    ]
+                  },
+                  {
+                    "req": "flag:ep-front-unfavourable",
+                    "add": [
+                      "orc-swarm"
+                    ]
+                  }
+                ],
+                "win": {
+                  "text": "스카스닉의 대열이 무너지자 벨레가르의 방패벽이 전당 안으로 들어왔다. 왕은 추격하자는 기수에게 깃대를 일단 내려놓으라고 했다. 새 보초와 보급대가 모두 문을 넘은 뒤에야 안그룬드의 깃발이 올라갔다.",
+                  "fx": {
+                    "xp": 200,
+                    "flag": [
+                      "ep-skarsnik-down"
+                    ],
+                    "next": "major-ep-2"
+                  }
+                },
+                "lose": {
+                  "text": "그린스킨이 전당 안에서 밀어냈다. 벨레가르는 부상병부터 바깥으로 보냈다. 풀린 포위망으로 몇 놈이 빠져나가자 나머지 병력은 다시 문 앞에 진을 쳤다. 국면을 정리한 뒤 다시 공격할 수 있다.",
+                  "fx": {
+                    "flag": [
+                      "kg-regroup",
+                      "ep-front-unfavourable"
+                    ],
+                    "unflag": "ep-front-favourable"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "urgent": true,
+      "repeat": 2,
+      "req": [
+        "flag:ep-midhold",
+        "since:major-ep>=3",
+        "!flag:ep-skarsnik-down",
+        "!flag:done-ep"
+      ],
+      "_note": "2026-12-13 사용자: 요충지 탈환 3턴 뒤 저절로 나온다(지면 2턴 뒤 다시). 스카스닉을 꺾으면 곧바로 퀵의 습격(major-ep-2)."
+    },
+    {
+      "id": "k24",
+      "kind": "main",
+      "region": "karaz",
+      "order": 4,
+      "scenario": "eight-peaks",
+      "bg": "event-karaz-hall",
+      "title": "사절이 약속했던 방",
+      "text": "다음 날, 사절이 앞장서지 않아도 숙소를 알아볼 수 있었다. 어젯밤까지 고블린들이 쓰던 방에 모포가 깔렸다. 벨레가르는 그제야 모집 때 썼던 명부를 가져오라고 했다. 숙소를 약속받고 왔다가 그 숙소를 빼앗아 준 사람들의 이름을 직접 읽었다.",
+      "choices": [
+        {
+          "label": "전사자들의 이름을 듣고 원정의 보수를 받는다.",
+          "ok": {
+            "text": "벨레가르는 먼저 죽은 사람들의 몫을 떼어 놓았다. 다 받은 사람이 제 자리로 돌아갈 때까지 왕도 명부를 덮지 않았다.",
+            "fx": {
+              "gold": 1000,
+              "flag": "k-main-complete",
+              "nextAll": [
+                {
+                  "req": [
+                    "with:dorin",
+                    "!joined:dorin"
+                  ],
+                  "id": "offer-dorin"
+                },
+                {
+                  "req": [
+                    "with:garm",
+                    "!joined:garm"
+                  ],
+                  "id": "offer-garm"
+                },
+                {
+                  "id": "ep-sendoff"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "advanceOnLoss": true,
+      "req": [
+        "flag:done-ep",
+        "!flag:k-main-complete"
+      ],
+      "addenda": [
+        {
+          "req": {
+            "any": [
+              "hero:High Elf",
+              "hero:Wood Elf"
+            ]
+          },
+          "text": "\"비록 자네가 엘기라는 점은 아쉽지만 뭐.....\n그대만큼은 특별히 명예 맨링으로 기록하면 될 일이지.\n귀가 뾰족한 걸 제외하면 둘이 그렇게 다를 것도 없지 아마?\""
+        }
+      ]
+    },
+    {
+      "id": "ep-sendoff",
+      "kind": "scenario",
+      "region": "karaz",
+      "chain": true,
+      "bg": "event-karaz-hall",
+      "title": "왕의 교대조",
+      "text": "교대조가 올라오자 벨레가르는 쉴 사람과 남을 사람의 이름을 따로 불렀다. 원정 때문에 빌려 준 일손은 이 자리에서 돌려받기로 했다.",
+      "choices": [
+        {
+          "label": "교대조에 자리를 내준다.",
+          "ok": {
+            "text": "새 보초가 들어오는 것을 보고 지키던 자리에서 내려왔다.",
+            "fx": {
+              "companion": [
+                {
+                  "id": "dorin",
+                  "do": "leave"
+                },
+                {
+                  "id": "garm",
+                  "do": "leave"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ep-local-envoy",
+      "kind": "scenario",
+      "region": "karaz",
+      "bg": "event-road",
+      "title": "안그룬드 사절이 돌리는 잔",
+      "urgent": true,
+      "repeat": 8,
+      "req": [
+        "!flag:angrund-enlisted",
+        "!flag:done-ep",
+        "year>=6"
+      ],
+      "text": "산길에 세운 여관에서 안그룬드 사절이 잔을 돌렸다. 왕의 진지까지만 따라가면 지붕 아래 잘 자리와 일당을 준다며, 이름을 올릴 사람을 찾았다.",
+      "choices": [
+        {
+          "label": "사절단에 이름을 올리고 팔봉산으로 간다.",
+          "ok": {
+            "text": "사절은 밤이 깊기 전에 길에 올랐다. 일행이 날씨를 묻자 산에 닿으면 지붕이 있다고 다시 말했다.",
+            "fx": {
+              "flag": "angrund-enlisted",
+              "next": "k01"
+            }
+          }
+        },
+        {
+          "label": "아직 원정에 합류하지 않는다.",
+          "ok": {
+            "text": "사절은 다음 모집 때도 이 술집에 들르겠다고 했다. 술값은 이미 냈으니 마시고 가라며 자리를 떴다.",
+            "fx": {}
+          }
+        }
+      ]
+    }
+  ],
+  "retiredEvents": [
+    "k05",
+    "k06",
+    "k07",
+    "k08",
+    "k09",
+    "k10",
+    "k11",
+    "k12",
+    "k13",
+    "k14",
+    "k15",
+    "k16",
+    "k17",
+    "k18",
+    "k19",
+    "k20",
+    "k21",
+    "k22",
+    "k23",
+    "gr-merchant"
+  ],
+  "disabledNarration": [
+    "angrund-envoy",
+    "k01",
+    "k04",
+    "ep-rally",
+    "major-ep",
+    "major-ep-2",
+    "major-ep-3",
+    "k24",
+    "ep-sendoff",
+    "ep-local-envoy"
+  ],
+  "requirements": {
+    "career-hammerer": "flag:done-ep",
+    "career-thane": "flag:k-main-complete"
+  },
+  "textOverrides": {
+    "offer-garm": "교대조가 전당에 서는 걸 보던 가름이 일행 곁으로 왔다. “오늘은 여기서 죽을 줄 알았네. 왕의 나팔이 먼저 왔지.” 그는 도끼의 흠을 손가락으로 짚어 보다가 다음엔 어느 길로 갈 거냐고 물었다.",
+    "p-do3": "도린이 새 장치의 첫 시험을 멈추고 일행을 불렀다. 도면을 뒤집어 보니 제 손으로 그은 버팀쇠가 힘을 엉뚱한 쪽으로 받고 있었다. “저걸 시험 없이 내줬다면 다친 놈은 누가 그렸는지 몰랐을 게야.” 도린이 도면 아래 자기가 찍은 표식을 짚었다. “나야 지금도 똑똑히 보이지.”"
+  },
+  "runtime": {
+    "companionDeath": "companion.do=die",
+    "fullFormation": "fight.fullFormation=true"
+  }
+}

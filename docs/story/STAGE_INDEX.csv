@@ -1,0 +1,73 @@
+﻿문서단계,지역,시나리오,제목,성공기록,이익선택기록
+U01,울쑤안,문을 열어 주는 이름,다시 출항하는 날,u-leon-terms,u-01-taken
+U02,울쑤안,문을 열어 주는 이름,비어 있는 의자,u-independent-witness,u-02-taken
+U03,울쑤안,문을 열어 주는 이름,시종이 부탁한 자리,u-tavern-friends,u-03-taken
+U04,울쑤안,문을 열어 주는 이름,값비싼 선물,u-outside-seller,u-04-taken
+U05,울쑤안,회색 참나무의 밤,향이 다른 잔,u-wine-witnesses,u-05-taken
+U06,울쑤안,회색 참나무의 밤,칼을 거두라는 명령,u-physical-evidence,u-06-taken
+U07,울쑤안,회색 참나무의 밤,살아 있는 사람의 말,u-witness-protected,u-07-taken
+U08,울쑤안,회색 참나무의 밤,누가 문제를 끝내는가,u-hearing-resolved,u-08-taken
+U09,울쑤안,남의 이름으로 사는 사람들,두 개의 부탁,u-investigation-warrant,u-09-taken
+U10,울쑤안,남의 이름으로 사는 사람들,레온이 남겨 둔 화물,u-leon-case-settled,u-10-taken
+U11,울쑤안,남의 이름으로 사는 사람들,시선을 모으는 손님,u-separate-spies,u-11-taken
+U12,울쑤안,남의 이름으로 사는 사람들,남길 이름과 가져갈 이름,u-faction-terms,u-12-taken
+U13,울쑤안,빈 선창 아래,많이 실어야 할 배,u-cargo-route,u-13-taken
+U14,울쑤안,빈 선창 아래,죽이면 알 수 없는 일,u-captive-account,u-14-taken
+U15,울쑤안,빈 선창 아래,우리 안의 손님,u-spy-network-evidence,u-15-taken
+U16,울쑤안,빈 선창 아래,무너진 거래,u-two-networks-broken,u-16-taken
+U17,울쑤안,다른 손의 독,밀수꾼도 모르는 배,u-independent-ship,u-17-taken
+U18,울쑤안,다른 손의 독,판사가 받는 성분,u-courier-protected,u-18-taken
+U19,울쑤안,다른 손의 독,감시자를 다른 곳으로,u-watch-maintained,u-19-taken
+U20,울쑤안,다른 손의 독,숲이 본 발자국,u-sprite-route,u-20-taken
+U21,울쑤안,바다가 받기 전에,하나의 병,u-water-warning,u-21-taken
+U22,울쑤안,바다가 받기 전에,적보다 먼저 건너는 길,u-water-barrier,u-22-taken
+U23,울쑤안,바다가 받기 전에,살아 있는 강,u-poison-stopped,u-23-taken
+U24,울쑤안,바다가 받기 전에,떠나는 사람이 남기는 것,u-main-complete,u-24-taken
+K01,카라즈 앙코르,닫힌 문 바깥의 사람들,닫아야 하는 문,k-convoy-in,k-01-taken
+K02,카라즈 앙코르,닫힌 문 바깥의 사람들,한 번 더 내려오는 쇠사슬,k-dorin-device-seen,k-02-taken
+K03,카라즈 앙코르,닫힌 문 바깥의 사람들,문 아래의 작은 손,k-sabotage-route,k-03-taken
+K04,카라즈 앙코르,닫힌 문 바깥의 사람들,돌아갈 물건과 나아갈 길,k-heirloom-returned,k-04-taken
+K05,카라즈 앙코르,적이 떠난 자리,남겨 둔 식량,k-enemy-retreat-map,k-05-taken
+K06,카라즈 앙코르,적이 떠난 자리,고장이 아니라 시험,k-dorin-cleared,k-06-taken
+K07,카라즈 앙코르,적이 떠난 자리,뒤를 막는 불,k-scouts-saved,k-07-taken
+K08,카라즈 앙코르,적이 떠난 자리,아래에서 미는 힘,k-gate-braced,k-08-taken
+K09,카라즈 앙코르,돌 아래의 이름,갈라진 옛 지도,k-underway-charted,k-09-taken
+K10,카라즈 앙코르,돌 아래의 이름,무너뜨리지 않은 벽,k-breach-blocked,k-10-taken
+K11,카라즈 앙코르,돌 아래의 이름,들어가지 못한 슬레이어,k-garm-search-oath,k-11-taken
+K12,카라즈 앙코르,돌 아래의 이름,다시 들리는 망치,k-survivor-account,k-12-taken
+K13,카라즈 앙코르,물을 돌리는 자들,먼저 움직이는 물,k-drain-safe,k-13-taken
+K14,카라즈 앙코르,물을 돌리는 자들,돌에 적힌 사람들,k-fallen-returned,k-14-taken
+K15,카라즈 앙코르,물을 돌리는 자들,등 뒤의 전초,k-outpost-held,k-15-taken
+K16,카라즈 앙코르,물을 돌리는 자들,왕에게 돌려줄 길,k-road-to-peaks,k-16-taken
+K17,카라즈 앙코르,두 적 사이의 문,적의 빈자리,k-evacuation-route,k-17-taken
+K18,카라즈 앙코르,두 적 사이의 문,돌아오는 수비조,k-garrison-returned,k-18-taken
+K19,카라즈 앙코르,두 적 사이의 문,가름이 지킬 자리,k-garm-shared-role,k-19-taken
+K20,카라즈 앙코르,두 적 사이의 문,새 장치를 만드는 손,k-dorin-duty-settled,k-20-taken
+K21,카라즈 앙코르,앞으로 돌아갈 집,문을 닫는 시각,k-gate-evacuated,k-21-taken
+K22,카라즈 앙코르,앞으로 돌아갈 집,검은 갑옷이 오는 길,k-gate-held,k-22-taken
+K23,카라즈 앙코르,앞으로 돌아갈 집,사절이 가져온 답,k-belegar-briefed,k-23-taken
+K24,카라즈 앙코르,앞으로 돌아갈 집,끝나지 않은 맹세,k-main-complete,k-24-taken
+E01,제국,세금이 데려간 사람들,입성하는 값,e-tax-exodus,e-01-taken
+E02,제국,세금이 데려간 사람들,법대로 나쁜 일,e-elsa-tax-case,e-02-taken
+E03,제국,세금이 데려간 사람들,친절한 법관,e-independent-accounts,e-03-taken
+E04,제국,세금이 데려간 사람들,익숙하지 않은 손짓,e-hand-contact,e-04-taken
+E05,제국,웃는 도시의 침묵,하나의 도시 두 신앙,e-temple-contacts,e-05-taken
+E06,제국,웃는 도시의 침묵,명예로운 투사의 이상한 말,e-hypnosis-exam,e-06-taken
+E07,제국,웃는 도시의 침묵,말하지 않는 법관,e-erlich-pressure,e-07-taken
+E08,제국,웃는 도시의 침묵,편지가 없는 서랍,e-blackmail-route,e-08-taken
+E09,제국,새장 속의 조카,같은 얼굴의 다른 이름,e-hideout-unwarned,e-09-taken
+E10,제국,새장 속의 조카,아직 오지 않은 아이,e-reya-transfer,e-10-taken
+E11,제국,새장 속의 조카,레야의 이름,e-reya-safe,e-11-taken
+E12,제국,새장 속의 조카,침묵이 끝나는 순간,e-palace-warning,e-12-taken
+E13,제국,왕좌에 앉은 다른 얼굴,두 명의 백작,e-count-saved,e-13-taken
+E14,제국,왕좌에 앉은 다른 얼굴,죽은 법관의 지시서,e-wasmeyer-exposed,e-14-taken
+E15,제국,왕좌에 앉은 다른 얼굴,집을 비우는 자,e-gate-charge-found,e-15-taken
+E16,제국,왕좌에 앉은 다른 얼굴,고가교의 끝,e-throne-plot-ended,e-16-taken
+E17,제국,북쪽에서 빈 배가 온다,돌아오지 않는 어선,e-coast-scouts,e-17-taken
+E18,제국,북쪽에서 빈 배가 온다,배보다 먼저 온 약탈자,e-norse-route,e-18-taken
+E19,제국,북쪽에서 빈 배가 온다,군대가 될 사람들,e-civilian-muster,e-19-taken
+E20,제국,북쪽에서 빈 배가 온다,돌아가는 임무,e-invasion-warning,e-20-taken
+E21,제국,성벽 밖의 제국,다시 세우는 봉화,e-beacons-lit,e-21-taken
+E22,제국,성벽 밖의 제국,누구를 성 안에 들일까,e-refugees-in,e-22-taken
+E23,제국,성벽 밖의 제국,깃발이 꺾이기 전에,e-defence-held,e-23-taken
+E24,제국,성벽 밖의 제국,더 큰 싸움의 이름,e-main-complete,e-24-taken

@@ -1,0 +1,280 @@
+{
+  "_note": "퀘스트 동료. 자유 영입 없음: 사건의 fx.companion으로 만나고(meet) 임시 합류(join)·이탈(leave)하며, 정식 합류는 offer 사건에서만. bond(호감)는 0~100, 화면에는 말로만 표시. 수치는 임시값.",
+  "bond": {
+    "start": 10,
+    "refuseBelow": 5,
+    "sceneScale": "scaled",
+    "offer": 60,
+    "words": [
+      [
+        0,
+        "경계"
+      ],
+      [
+        20,
+        "협력"
+      ],
+      [
+        45,
+        "신뢰"
+      ],
+      [
+        70,
+        "깊은 신뢰"
+      ]
+    ],
+    "perfect": 70,
+    "_perfect": "user 2026-12-10: start 10 (romance will need 70); each companion's bond gains are scaled so that every bond scene chosen their way ends at about 103 (cap 100)",
+    "startGrudge": 0,
+    "grudgeAlignScale": 1.25,
+    "_design": "user 2026-12-12: personal scenes chosen their way take a companion from 10 to 70 (romance can start); the alignment of nearly every choice fills the rest — 85% of choices on their side reach 100 (their hidden ending). An elf hero with a dwarf companion, or the reverse, starts at 0 (startGrudge) with alignment gains x grudgeAlignScale.",
+    "sceneExclude": [
+      "^cl-",
+      "^cr-",
+      "^mr-",
+      "^ms-",
+      "^meet-"
+    ],
+    "_sceneExclude": "2026-12-12: the 70 that personal scenes give is counted over the scenes every run passes (main-line scenes and personal acts 1-2). Situational scenes (amends at low bond, benched return, mutation reactions) and scenes that open only at bond >= perfect (act 3) are left out of the count; they still give their scaled bond.",
+    "_alignScale": "per companion alignScale: alignment choices alone add about +40 net when 85% of split choices go their way (measured 2026-12-12, scratchpad bondsim ALIGN_NET); with personal scenes at the same 85% (about +51) that reaches 100. At 70% it stays near 80."
+  },
+  "supportBonus": {
+    "per": 5,
+    "max": 10,
+    "_note": "임시 동료가 정원(4명)을 넘으면 직접 싸우지 않고, 남은 한 명당 아군 근접술·사격술 +per (최대 max)"
+  },
+  "companions": {
+    "leon": {
+      "alignScale": 1.57,
+      "name": "레온",
+      "species": "Human",
+      "careerId": "72",
+      "xp": 300,
+      "align": {
+        "law": -1,
+        "good": 1
+      },
+      "about": "단정한 인간 상인의 외투, 닳은 장부집과 염분 묻은 장화. 돈과 약속을 구분한다. “좋은 일도 계산은 하고 하자고.”",
+      "region": "ulthuan",
+      "level": 2,
+      "gender": "male",
+      "art": "c-leon",
+      "signature": [
+        "t-empire-m4a"
+      ]
+    },
+    "isilen": {
+      "alignScale": 0.69,
+      "name": "이실렌",
+      "species": "High Elf",
+      "careerId": "64",
+      "xp": 500,
+      "align": {
+        "law": 1,
+        "good": 1
+      },
+      "about": "시 가드 표식이 있는 가벼운 갑옷. 근거 없이 복종하지 않지만 혼자 정의를 독점하지도 않는다. “어디까지 확인했는지부터 말해 주시오.”",
+      "region": "ulthuan",
+      "level": 2,
+      "gender": "female",
+      "art": "c-isilen",
+      "signature": [
+        "t-ulthuan-m4b"
+      ]
+    },
+    "kaela": {
+      "alignScale": 1.31,
+      "name": "카엘라",
+      "species": "High Elf",
+      "careerId": "elf-dragon-prince",
+      "xp": 900,
+      "align": {
+        "law": 1,
+        "good": 0
+      },
+      "mount": {
+        "id": "warhorse",
+        "name": "은빛 군마",
+        "mounted": true,
+        "wounds": 32
+      },
+      "about": "푸른 기병 갑옷과 길게 솟은 엘프식 투구. 전과를 원하지만 무능한 사람 취급은 더 싫어한다. “위험을 숨기지 마. 택할지는 내가 정한다.”",
+      "region": "ulthuan",
+      "recruit": {
+        "_note": "드래곤 프린스: 주인공이 하이 엘프가 아니면 모든 관계 장면을 완벽히 거쳐야 겨우 합류 (통합본 최대 70) (2026-12-10: 70/70/40 → 45/45/20, 시작 관계도 30 → 10)",
+        "normal": {
+          "bond": 45,
+          "slips": 0
+        },
+        "elfParty": {
+          "bond": 45,
+          "slips": 0
+        },
+        "elfHero": {
+          "bond": 20,
+          "slips": 3
+        }
+      },
+      "gear": [
+        "supp-dragon-armour-breastplate",
+        "supp-dragon-armour-bracers",
+        "supp-dragon-armour-plate-leggings",
+        "supp-dragon-armour-helm"
+      ],
+      "gender": "female",
+      "art": "c-kaela"
+    },
+    "dorin": {
+      "alignScale": 0.63,
+      "name": "도린 구리못",
+      "species": "Dwarf",
+      "careerId": "58",
+      "xp": 300,
+      "align": {
+        "law": 1,
+        "good": 1
+      },
+      "about": "구릿빛 수염 고정쇠, 기름 묻은 앞치마와 작은 공구통. 만들어 보고 싶어 하지만 자기 계산이 틀릴 수 있음을 배운다. “한 번만 더 버티게 할 수는 있소.”",
+      "region": "karaz",
+      "gender": "female",
+      "art": "c-dorin",
+      "signature": [
+        "10"
+      ],
+      "offerAfter": "done-ep"
+    },
+    "garm": {
+      "alignScale": 1.5,
+      "name": "가름 잿수염",
+      "species": "Dwarf",
+      "careerId": "94",
+      "xp": 600,
+      "align": {
+        "law": 0,
+        "good": 1
+      },
+      "about": "주황빛으로 세운 머리와 잿빛 뿌리, 오래된 문신과 닳은 도끼. 자기 목숨의 값은 낮게 매기지만 남의 목숨은 대신 걸지 않으려 한다. “나를 따라 죽을 필요는 없어.”",
+      "region": "karaz",
+      "gender": "male",
+      "art": "c-garm",
+      "signature": [
+        "t-karaz-m6b"
+      ],
+      "offerAfter": "done-ep"
+    },
+    "elze": {
+      "alignScale": 0.64,
+      "name": "엘제 브란트",
+      "species": "Human",
+      "careerId": "71",
+      "level": 1,
+      "xp": 300,
+      "align": {
+        "law": 1,
+        "good": 1
+      },
+      "region": "empire",
+      "about": "잉크 묻은 손끝, 검소한 시민 복장과 접어 넣은 진정서. 옳은 판결이 좋은 결과를 보장하지 않는다는 것을 배운다. “당신이 말할 수 있게 만드는 것이 먼저예요.”",
+      "gender": "female",
+      "art": "c-elze",
+      "signature": [
+        "t-empire-a0-body-fine"
+      ]
+    },
+    "marten": {
+      "alignScale": 1.38,
+      "name": "마르텐 볼프",
+      "species": "Human",
+      "careerId": "96",
+      "level": 2,
+      "xp": 600,
+      "align": {
+        "law": 0,
+        "good": 1
+      },
+      "region": "empire",
+      "about": "해안 수비대의 낡은 군복, 수선 자국이 많은 방패와 짧은 수염. 명령의 목적을 지키려다 명령의 문장과 충돌한다. “사람을 지키는 선을 그어야지, 지도에만 긋지 마.”",
+      "gender": "male",
+      "art": "c-marten",
+      "signature": [
+        "t-empire-s2"
+      ]
+    },
+    "nio": {
+      "alignScale": 0.96,
+      "name": "니오",
+      "species": "Dwarf",
+      "careerId": "dwarf-runesmith",
+      "xp": 600,
+      "align": {
+        "law": 1,
+        "good": -1
+      },
+      "region": "empire",
+      "gender": "female",
+      "about": "제국 도시에 머무는 드워프 룬스미스. 맹세와 계약은 끝까지 지키지만, 계약서 밖의 사람에게는 자비가 없다. “적힌 대로 받는다. 그 이상도, 그 이하도 아니야.”",
+      "_note": "user 2026-12-12: 드워프 여성 룬스미스, 질서 악, 제국에서 합류. 합류 이야기는 미정 — meet-nio는 임시 사건(편집 사이트에서 고침).",
+      "_alignScale": "개인 사건(p-ni1~3)이 생겨 다른 동료처럼 '개인 사건으로 70, 성향 선택 85%로 +40' 기준으로 낮춤 (2026-12-13, 측정 전 추정치)",
+      "runes": [
+        1,
+        8,
+        20,
+        12,
+        51
+      ],
+      "_runes": "처음부터 아는 룬(룬 번호): 쪼개기의 룬 · 힘의 룬 · 철의 룬 · 파괴의 마스터 룬(12) · 그림니르의 마스터 룬(51, 사용자 2026-12-13). 예전 저장 파일은 불러올 때 채운다.",
+      "art": "c-nio",
+      "signature": [
+        "t-karaz-m6a"
+      ],
+      "signatureRunes": [
+        8
+      ],
+      "alignLater": {
+        "law": 1,
+        "good": 0
+      },
+      "_story": "개인 사건 p-ni1~3 (틀, 사용자가 채움): 1·2막에서 자비 쪽을 고르면 nio-turn-1/2, 둘 다면 3막에서 질서 중립으로 개심(realign). scripts/new_companions.py"
+    },
+    "berin": {
+      "alignScale": 6.5,
+      "name": "베린",
+      "species": "Human",
+      "careerId": "58",
+      "xp": 300,
+      "align": {
+        "law": 0,
+        "good": -1
+      },
+      "region": "empire",
+      "gender": "female",
+      "about": "제국의 떠돌이 기술자. 결과와 대금만 따지고, 시험대에 누가 서든 개의치 않는다. “터지면 설계가 틀린 거고, 안 터지면 값을 올리는 거지.”",
+      "_note": "user 2026-12-12: 인간 여성 엔지니어, 중립 악, 제국에서 합류. 전용 그림 c-berin (2026-12-13). 합류 이야기는 미정 — meet-berin은 임시 사건.",
+      "_alignScale": "임시: 개인 사건이 아직 없어 성향 선택만으로 85%면 약 +90이 되도록 맞춤. 개인 사건을 넣으면 다른 동료처럼 +40 기준으로 다시 맞춘다.",
+      "art": "c-berin",
+      "signature": [
+        "supp-pistol"
+      ]
+    }
+  },
+  "recruit": {
+    "_note": "정식 합류: 관계도 bond 이상, 메인에서 그 지역 종족 평판(울수안 엘프·제국 인간·카라즈 드워프)을 깎은 선택 횟수 slips 이하. 주인공이 하이 엘프면 elfHero, 파티에 하이 엘프가 있으면 elfParty. (2026-12-10 사용자: 호감도가 보수적으로 오르는 대신 기준을 낮춤 60/55/45 → 35/30/25 (시작 관계도 30 → 10), 평판 실수 0/1/3 → 1/2/3)",
+    "normal": {
+      "bond": 35,
+      "slips": 1
+    },
+    "elfParty": {
+      "bond": 30,
+      "slips": 2
+    },
+    "elfHero": {
+      "bond": 25,
+      "slips": 3
+    }
+  },
+  "_gender_note": "퀘스트 동료의 성별(사용자 지정 2026-12-10): 여성 엘제 · 이실렌 · 카엘라 · 도린, 남성 레온 · 마르텐 · 가름. 전투 스탠드가 성별을 따른다.",
+  "_art": "art: 동료 전용 그림 세트(game/src/assets/sprites/c-<id>, 초상화 assets/portraits/portrait-<id>.webp, GPT 2026-12-13). 카엘라는 용을 타면 c-kaela-dragon.",
+  "_signature": "signature: 직업 컨셉에 맞춰 동료가 처음부터 들고 오는 물건(사용자 2026-12-13). 카엘라는 이미 드래곤 아머(gear). 니오의 드워프 워해머에는 힘의 룬(signatureRunes). 예전 저장 파일은 불러올 때 없으면 받는다.",
+  "_offerAfter": "user 2026-12-13: Dorin and Garm's formal join offer waits until Eight Peaks is retaken (done-ep); k24 then asks them",
+  "_signatureTiers": "user 2026-12-14: signature items are pieces of the three-tier sets (Leon 장검, Isilen 하이엘프 창, Garm 드워프 대형도끼, Nio 드워프 워해머 + Rune of Might, Marten 방패, Elze 고급 누비 상의); Dorin and Berin keep their pistols (workshop firearms)"
+}

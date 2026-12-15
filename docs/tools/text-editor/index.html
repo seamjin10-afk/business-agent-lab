@@ -1,0 +1,301 @@
+<title>대사 편집실</title>
+<meta name="claude:search" content="Old World Company 게임의 사건을 장면 단위로 읽고 고치는 편집 도구입니다. 사건마다 언제 나오는지, 선택지가 무엇을 판정하고 바꾸는지, 결과 문장과 사건 뒤 인물들의 대사가 한 카드에 이어져 나오며 각 문장을 바로 고쳐 저장합니다. 대본 편집기, 게임 스크립트 리더와 비슷한 화면입니다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for a writer
+   IDEA a scribe's script book: each event is one scene page — when it happens, the scene, the forks, what people say after
+   PICTURE the scene card itself: situation band, choice branches with their tests and consequences, then the after-talk
+   COLOUR warm paper by day / ink-brown at night, brass headings, oxblood for edits, a muted green for consequences
+   TYPE Gowun Batang (script text, titles) + IBM Plex Sans KR (labels, controls)
+   LAYOUT laptop: filters left, scene pages right; phone: filters above, one column */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#16120f);--panel:light-dark(#fffdf8,#211b16);--ink:light-dark(#231a12,#efe6d6);--soft:light-dark(#6d6052,#b3a693);--line:light-dark(#dcd2c0,#3a3027);--brass:light-dark(#8a5a12,#d9a54a);--edit:light-dark(#9b1c2c,#ff7b86);--editbg:light-dark(#fbe9eb,#3a1a1f);--field:light-dark(#fffaf0,#1b1612);--fx:light-dark(#2f6b45,#8fd1a5);--fxbg:light-dark(#eaf4ec,#1b2a20);--band:light-dark(#efe6d3,#2a221b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 60px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:14px}
+h1{font:700 clamp(28px,4vw,40px)/1.1 "Gowun Batang",serif;margin:0;letter-spacing:-.02em}
+.lead{color:var(--soft);margin:6px 0 0;max-width:62ch}
+.tally{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.tally b{font:700 26px/1 "Gowun Batang",serif;color:var(--edit)}
+.tally span{font-size:13px;color:var(--soft);max-width:28ch}
+.status{font-size:13px;color:var(--soft);min-height:20px;margin-bottom:8px}
+.status.warn{color:var(--edit)}
+.grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:start}
+aside{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px}
+.search{width:100%;font:16px "IBM Plex Sans KR",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+.search:focus,textarea:focus{outline:2px solid var(--brass);outline-offset:1px}
+.tabs{display:flex;flex-direction:column;gap:3px}
+.tabs h3{font-size:12px;color:var(--soft);margin:8px 0 2px;font-weight:600}
+.tab{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;font:500 14px "IBM Plex Sans KR",sans-serif;padding:7px 12px;border:1px solid transparent;border-radius:8px;background:none;color:var(--ink);cursor:pointer;min-height:38px}
+.tab:hover{background:var(--panel)}
+.tab[aria-pressed=true]{background:var(--panel);border-color:var(--line);color:var(--brass)}
+.tab small{color:var(--soft);font-weight:400;margin-left:8px}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--edit)}
+.help{font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:12px;line-height:1.6}
+.help code{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12px}
+.cards{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card.dirty{border-color:color-mix(in srgb,var(--edit) 55%,var(--line))}
+.ch{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:14px 16px 8px}
+.ch h2{font:700 21px/1.3 "Gowun Batang",serif;margin:0;color:var(--brass)}
+.ch .id{font-size:12px;color:var(--soft)}
+.ch .sub{font-size:12px;color:var(--soft);margin-left:auto}
+.when{margin:0 16px 10px;padding:8px 12px;background:var(--band);border-radius:8px;font-size:13px}
+.when b{display:block;font-size:12px;color:var(--soft);font-weight:600}
+.when ul{margin:2px 0 0;padding-left:18px}
+.sec{padding:4px 16px 8px}
+.sec>h4{font-size:12px;font-weight:600;color:var(--soft);margin:10px 0 2px}
+.branch{border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:4px 12px 4px;background:color-mix(in srgb,var(--panel) 70%,var(--bg))}
+.branch>.bh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0 2px;font-size:12px}
+.bh .no{font:700 13px "Gowun Batang",serif;color:var(--brass)}
+.chip{border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px;background:var(--panel);white-space:nowrap}
+.chip.lock{color:var(--edit)}
+.fxl{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 6px}
+.fxl span{background:var(--fxbg);color:var(--fx);border-radius:5px;padding:1px 7px;font-size:12px}
+.fxl em{font-style:normal;font-size:12px;color:var(--soft);margin-right:2px}
+.after{background:var(--band);border-top:1px solid var(--line);padding:6px 16px 10px}
+.after>h4{font:700 15px "Gowun Batang",serif;color:var(--brass);margin:8px 0 2px}
+.f{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.f:first-of-type{border-top:0}
+.f label{font-size:13px;color:var(--soft);padding-top:8px}
+.f.mod label{color:var(--edit);font-weight:600}
+textarea{width:100%;resize:vertical;min-height:40px;font:16px/1.6 "Gowun Batang",serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:7px 10px;overflow:hidden}
+.f.mod textarea{background:var(--editbg);border-color:color-mix(in srgb,var(--edit) 50%,var(--line))}
+.meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--soft)}
+.meta .was{flex:1 1 100%}
+.meta .was::before{content:"원문: ";font-weight:600}
+.meta .diff{flex:1 1 100%;background:color-mix(in srgb,var(--panel) 60%,var(--bg));border-radius:6px;padding:4px 8px;font-size:13px;line-height:1.6}
+.meta .diff::before{content:"달라진 곳: ";font-weight:600;color:var(--soft)}
+.meta del{color:light-dark(#b3263a,#ff8a96);background:light-dark(#fbe3e6,#3d1b20)}
+.meta ins{color:light-dark(#22703f,#8fdba7);background:light-dark(#e2f4e8,#173022);text-decoration:none}
+.meta .warn{color:var(--edit)}
+.who{font-size:11px;border-radius:4px;padding:0 6px;font-weight:600}
+.who.gpt{background:light-dark(#e3ecfa,#1d2a40);color:light-dark(#2b4f8a,#9cc0ff)}
+.who.me{background:var(--editbg);color:var(--edit)}
+.f.g:not(.mod) label{color:light-dark(#2b4f8a,#9cc0ff)}
+.cand{font-size:11px;border:1px solid var(--edit);color:var(--edit);border-radius:4px;padding:0 6px}
+.gptbox{color:light-dark(#2b4f8a,#9cc0ff);font-weight:600}
+.note{grid-column:2;font-size:12px;color:var(--soft);margin-top:-2px}
+.undo{font:500 12px "IBM Plex Sans KR",sans-serif;border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;min-height:30px}
+.undo:hover{border-color:var(--edit);color:var(--edit)}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;font-size:14px}
+.pager button{font:500 14px "IBM Plex Sans KR",sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+.pager button:disabled{opacity:.4;cursor:default}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--soft)}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static}.tabs{flex-direction:row;flex-wrap:wrap}.tabs h3{flex-basis:100%}.tab{width:auto}.f{grid-template-columns:minmax(0,1fr)}.f label{padding-top:0}.meta,.note{grid-column:1}.ch .sub{margin-left:0}}
+.ct,.ag{border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 14px}.ct th,.ct td,.ag th,.ag td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.ct th,.ag th{background:var(--band);font-weight:600}.ag td{text-align:center;width:30%}.ag td.empty-cell{color:var(--soft);font-style:italic}.sec ul{margin:4px 0 0;padding-left:20px}
+@media (max-width:600px){.ct{font-size:12px}.ct th,.ct td{padding:4px}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>대사 편집실</h1>
+      <p class="lead">사건 하나가 한 장면입니다. 언제 나오는지, 선택지마다 무엇을 판정하고 무엇이 바뀌는지, 결과 문장, 사건 뒤에 인물들이 하는 말을 순서대로 읽고 그 자리에서 고치세요.</p>
+    </div>
+    <div class="tally"><b id="nEdits">0</b><span>고친 문장. Claude에게 「대사 반영해」라고 하면 게임에 들어갑니다.</span></div>
+  </header>
+  <div class="status" id="status">문장을 불러오는 중…</div>
+  <div class="grid">
+    <aside>
+      <input class="search" id="q" type="search" placeholder="검색: 제목, 문장, 사건 id" aria-label="검색">
+      <div class="tabs" id="tabs"></div>
+      <label class="check"><input type="checkbox" id="onlyAfter"> 사건 뒤 대사가 있는 사건만</label>
+      <label class="check"><input type="checkbox" id="onlyMine"> 고친 것만 보기</label>
+      <h3 style="font-size:12px;color:var(--soft);margin:6px 0 0">누가 쓴 문장인가</h3>
+      <div class="tabs" id="who"></div>
+      <div class="help">
+        <code>{mutant}</code> <code>{relicBearer}</code> 처럼 중괄호로 된 자리는 게임이 이름을 넣는 곳입니다. 지우지 마세요.<br>
+        초록 꼬리표는 그 선택이 게임에서 바꾸는 것입니다. 문장만 고칠 수 있고 효과는 그대로입니다.
+      </div>
+    </aside>
+    <main>
+      <div class="cards" id="cards"></div>
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+{
+const PER = 10;
+const FILTERS = [
+  ["모두", c => true], ["본편 · 제국", c => c.sub.startsWith("본편 · 제국")], ["본편 · 카라즈 앙코르", c => c.sub.startsWith("본편 · 카라즈")], ["본편 · 울쑤안", c => c.sub.startsWith("본편 · 울쑤안")],
+  ["대형 퀘스트", c => c.sub.startsWith("대형")], ["이야기 · 동료", c => c.sub.startsWith("이야기")], ["일반 사건", c => /^(일반|보상|파멸|원한)/.test(c.sub)],
+  ["동료 대화", c => c.g === "동료 대화"], ["결말", c => c.g === "결말"], ["파멸 예고", c => c.g === "파멸 예고"],
+  ["로맨스", c => c.c.startsWith("rom-")], ["동료 정보", c => false],
+];
+const WHO = [["전체", "all"], ["내가 쓴 문장이 있는 사건", "mine"], ["GPT가 쓴 문장이 있는 사건 (그 줄만)", "gpt"], ["둘 다 손대지 않은 사건", "none"]];
+const st = { who: "all", companions: [], bondRules: [], cards: [], rows: [], byCard: new Map(), edits: {}, applied: {}, appliedAt: 0, saved: {}, gpt: {}, cand: new Set(), gptOnly: false, mine: new Set(), filter: "모두", q: "", only: false, after: false, page: 0, db: null, local: false };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return "t" + (h >>> 0).toString(36) + s.length.toString(36); };
+// word diff (지운 말 / 새로 쓴 말) between the original and the current text
+function diffHtml(a, b) {
+  const T = s => s.match(/\n|\s+|[가-힣A-Za-z0-9{}:()\-]+|./g) || [];
+  const A = T(a), B = T(b), n = A.length, m = B.length;
+  if (n * m > 250000) return esc(b);
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  let i = 0, j = 0, out = "";
+  const put = (cls, t) => { out += cls ? `<${cls}>${esc(t)}</${cls}>` : esc(t); };
+  while (i < n && j < m) { if (A[i] === B[j]) { put("", A[i]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) { if (A[i].trim()) put("del", A[i]); i++; } else { put("ins", B[j]); j++; } }
+  while (i < n) { if (A[i].trim()) put("del", A[i]); i++; } while (j < m) put("ins", B[j++]);
+  return out.replace(/\n/g, "<br>");
+}
+const tokens = s => (s.match(/\{[\w:-]+\}/g) || []).sort().join(" ");
+const status = (msg, warn) => { const el = $("status"); el.textContent = msg; el.className = "status" + (warn ? " warn" : ""); };
+const rowOf = k => st.rowBy?.get(k);
+const current = r => r.k in st.edits ? st.edits[r.k] : r.s;
+function merge() {
+  const e = { ...st.applied, ...st.gpt };   // GPT's proposals stand until the user saves something newer over them
+  for (const [k, x] of Object.entries(st.saved)) if ((x.at || 0) > st.appliedAt) e[k] = x.text;
+  for (const k of Object.keys(e)) { const r = st.rowBy?.get(k); if (!r || e[k] === r.s) delete e[k]; }   // back to the original = no edit
+  st.edits = e;
+}
+
+function visible() {
+  const q = st.q.trim().toLowerCase(), pick = FILTERS.find(f => f[0] === st.filter)[1];
+  return st.cards.filter(c => {
+    const rs = st.byCard.get(c.c) || [];
+    if (!pick(c)) return false;
+    if (st.only && !rs.some(r => r.k in st.edits)) return false;
+    if (st.after && !rs.some(r => r.sec === "after")) return false;
+    if (st.who === "gpt" && !rs.some(r => r.k in st.gpt)) return false;
+    if (st.who === "mine" && !rs.some(r => st.mine.has(r.k) || (r.k in st.edits && !(r.k in st.gpt)))) return false;
+    if (st.who === "none" && rs.some(r => r.k in st.edits || r.k in st.gpt)) return false;
+    return !q || c.c.toLowerCase().includes(q) || c.t.toLowerCase().includes(q) || rs.some(r => current(r).toLowerCase().includes(q));
+  });
+}
+function renderTabs() {
+  $("tabs").innerHTML = FILTERS.map(([name, f], i) => `${i === 1 ? "<h3>본편</h3>" : i === 4 ? "<h3>그 밖의 사건</h3>" : i === 7 ? "<h3>사건 밖</h3>" : i === 10 ? "<h3>동료</h3>" : ""}<button class="tab" data-g="${esc(name)}" aria-pressed="${st.filter === name}">${esc(name.replace(/^본편 · /, ""))} <small>${name === "동료 정보" ? st.companions.length : st.cards.filter(f).length}</small></button>`).join("");
+}
+function field(r) {
+  if ((st.who === "gpt") && !(r.k in st.gpt)) return "";
+  const mod = r.k in st.edits, val = current(r), lost = tokens(r.s) !== tokens(val), g = st.gpt[r.k];
+  const who = st.mine.has(r.k) ? `<span class="who me">내가 쓴 문장</span>` : g && val === g ? `<span class="who gpt">GPT 수정</span>` : g ? `<span class="who me">GPT 수정을 내가 고침</span>` : "";
+  return `<div class="f${mod ? " mod" : ""}${g ? " g" : ""}" data-k="${esc(r.k)}"><label for="${hash(r.k)}">${esc(/^선택지 \d+$/.test(r.f) ? "고르는 문구" : r.f.replace(/^선택지 \d+ · /, ""))}</label>
+    <textarea id="${hash(r.k)}" rows="1">${esc(val)}</textarea>
+    ${r.note ? `<div class="note">${esc(r.note)}</div>` : ""}
+    ${mod || g ? `<div class="meta">${who}<span class="was">${esc(r.s)}</span>${mod ? `<span class="diff">${diffHtml(r.s, val)}</span>` : ""}${lost ? `<span class="warn">중괄호 자리표시가 원문과 다릅니다: ${esc(tokens(r.s) || "없음")}</span>` : ""}${mod ? `<button class="undo" data-undo="${esc(r.k)}">원문으로 되돌리기</button>` : ""}${g && val !== g ? `<button class="undo" data-gpt="${esc(r.k)}">GPT 문장으로</button>` : ""}</div>` : ""}</div>`;
+}
+const fxl = (title, list) => list?.length ? `<div class="fxl"><em>${esc(title)}</em>${list.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : "";
+function cardHtml(c) {
+  const rs = st.byCard.get(c.c) || [], head = rs.filter(r => r.sec === "head"), after = rs.filter(r => r.sec === "after");
+  const branches = (c.choices || []).map((ch, i) => {
+    const mine = rs.filter(r => r.sec === "choice:" + i);
+    if ((st.who === "gpt") && !mine.some(r => r.k in st.gpt)) return "";
+    const label = mine.filter(r => r.f === `선택지 ${i + 1}`), rest = mine.filter(r => r.f !== `선택지 ${i + 1}`);
+    return `<div class="branch"><div class="bh"><span class="no">선택지 ${i + 1}</span>${ch.check ? `<span class="chip">${esc(ch.check)}</span>` : `<span class="chip">판정 없음</span>`}${(ch.req || []).map(x => `<span class="chip lock">조건: ${esc(x)}</span>`).join("")}</div>
+      ${label.map(field).join("")}
+      ${fxl(ch.check ? "성공하면" : "고르면", ch.fx)}${fxl("실패하면", ch.fail)}${fxl("전투에서 이기면", ch.win)}${fxl("전투에서 지면", ch.lose)}
+      ${rest.map(field).join("")}</div>`;
+  }).join("");
+  return `<article class="card${rs.some(r => r.k in st.edits) ? " dirty" : ""}">
+    <div class="ch"><h2>${esc(c.t)}</h2><span class="id">${esc(c.c)}</span><span class="sub">${esc(c.sub)}</span>${st.cand.has(c.c) ? `<span class="cand">GPT: 삭제·통합 후보</span>` : ""}</div>
+    ${c.when?.length ? `<div class="when"><b>언제 나오나</b><ul>${c.when.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
+    <div class="sec">${head.map(field).join("")}${branches ? `<h4>선택지</h4>${branches}` : ""}</div>
+    ${after.length ? `<div class="after"><h4>사건 뒤 대사</h4>${after.map(field).join("")}</div>` : ""}
+  </article>`;
+}
+function companionSheet() {
+  const C = st.companions, cell = (law, good) => C.filter(c => c.law === law && c.good === good);
+  const L = [[1, "질서"], [0, "중립"], [-1, "혼돈"]], Gd = [[1, "선"], [0, "중립"], [-1, "악"]];
+  const grid = `<table class="ag"><tr><th></th>${L.map(([, l]) => `<th>${l}</th>`).join("")}</tr>${Gd.map(([g, gl]) => `<tr><th>${gl}</th>${L.map(([l]) => { const xs = cell(l, g); return `<td class="${xs.length ? "" : "empty-cell"}">${xs.length ? xs.map(c => esc(c.name.split(" ")[0])).join("<br>") : "비어 있음"}</td>`; }).join("")}</tr>`).join("")}</table>`;
+  return `<article class="card"><div class="ch"><h2>동료 정보</h2><span class="sub">게임 데이터에서 바로 읽어 온 표입니다</span></div>
+    <div class="sec"><div style="overflow-x:auto"><table class="ct"><thead><tr><th>이름</th><th>성별</th><th>종족</th><th>직업</th><th>성향</th><th>비고</th></tr></thead><tbody>${C.map(c => `<tr><td>${esc(c.name)}</td><td>${c.gender}</td><td>${esc(c.species)}</td><td>${esc(c.career)}</td><td>${esc(c.align)}</td><td>${esc(c.grudge)}</td></tr>`).join("")}</tbody></table></div>
+    <h4>성향 칸</h4><p class="lead" style="margin:0 0 8px">가로는 질서·중립·혼돈, 세로는 선·중립·악입니다. 빈 칸이 새 동료를 넣을 자리입니다.</p>${grid}
+    <h4>호감도 규칙</h4><ul>${(st.bondRules || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></article>`;
+}
+function render() {
+  if (st.filter === "동료 정보") { $("cards").innerHTML = companionSheet(); $("pager").innerHTML = ""; renderTabs(); return; }
+  const list = visible(), pages = Math.max(1, Math.ceil(list.length / PER));
+  st.page = Math.min(st.page, pages - 1);
+  const slice = list.slice(st.page * PER, st.page * PER + PER);
+  $("cards").innerHTML = slice.length ? slice.map(cardHtml).join("") : `<div class="empty">${st.only ? "아직 고친 문장이 없습니다." : "찾는 사건이 없습니다. 검색어나 분류를 바꿔 보세요."}</div>`;
+  $("pager").innerHTML = pages > 1 ? `<button data-p="-1" ${st.page === 0 ? "disabled" : ""}>이전</button><span>${st.page + 1} / ${pages} 쪽 · 카드 ${list.length}개</span><button data-p="1" ${st.page >= pages - 1 ? "disabled" : ""}>다음</button>` : `<span>카드 ${list.length}개</span>`;
+  document.querySelectorAll("textarea").forEach(grow);
+  $("nEdits").textContent = Object.keys(st.edits).length;
+  renderTabs();
+  $("who").innerHTML = WHO.map(([l, v]) => `<button class="tab" data-who="${v}" aria-pressed="${st.who === v}">${esc(l)} <small>${st.cards.filter(c => { const rs = st.byCard.get(c.c) || []; return v === "all" ? true : v === "gpt" ? rs.some(r => r.k in st.gpt) : v === "mine" ? rs.some(r => st.mine.has(r.k) || (r.k in st.edits && !(r.k in st.gpt))) : !rs.some(r => r.k in st.edits || r.k in st.gpt); }).length}</small></button>`).join("");
+}
+function grow(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
+
+const timers = {};
+async function save(key, text) {
+  const row = rowOf(key); if (!row) return;
+  const same = text === row.s, at = Date.now();
+  st.saved[key] = { text, at }; merge();
+  $("nEdits").textContent = Object.keys(st.edits).length;
+  try { localStorage.setItem("owc-text-edits-v2", JSON.stringify(st.saved)); } catch {}
+  if (!st.db) { status(st.local ? "이 기기에만 저장했습니다 (공유 저장소에 연결되지 않음)." : "저장소 연결을 기다리는 중입니다…", true); return; }
+  const ref = st.db.collection("edits").doc(hash(key));
+  try {
+    await ref.set({ key, text, before: row.s, at });   // a revert is saved too, so it outranks what was applied before
+    const card = st.cards.find(c => c.c === row.c);
+    status(same ? "원문으로 되돌렸습니다." : `저장했습니다 · ${card?.t ?? row.c} · ${row.f}`);
+  } catch (e) { status(e?.code === "quota_exceeded" ? "저장 공간이 가득 찼습니다." : "저장하지 못했습니다. 잠시 뒤 다시 고쳐 주세요.", true); }
+}
+function refreshField(key) {
+  const box = document.querySelector(`.f[data-k="${CSS.escape(key)}"]`); if (!box) return;
+  if (document.activeElement === box.querySelector("textarea")) { box.classList.toggle("mod", key in st.edits); return; }
+  const tmp = document.createElement("div"); tmp.innerHTML = field(rowOf(key)); box.replaceWith(tmp.firstElementChild);
+  const t = document.getElementById(hash(key)); if (t) grow(t);
+  const card = t?.closest(".card"); if (card) card.classList.toggle("dirty", !!card.querySelector(".f.mod"));
+}
+
+document.addEventListener("input", e => {
+  const t = e.target; if (t.tagName !== "TEXTAREA") return;
+  grow(t); const key = t.closest(".f").dataset.k;
+  t.closest(".f").classList.toggle("mod", t.value !== rowOf(key).s);
+  clearTimeout(timers[key]); timers[key] = setTimeout(() => save(key, t.value), 700);
+});
+document.addEventListener("focusout", e => {
+  const t = e.target; if (t.tagName !== "TEXTAREA") return;
+  const key = t.closest(".f").dataset.k; clearTimeout(timers[key]);
+  save(key, t.value).then(() => refreshField(key));
+});
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-g]"); if (g) { st.filter = g.dataset.g; st.page = 0; render(); return; }
+  const p = e.target.closest("[data-p]"); if (p) { st.page += Number(p.dataset.p); render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  const gb = e.target.closest("[data-gpt]"); if (gb) { const key = gb.dataset.gpt; save(key, st.gpt[key]).then(() => refreshField(key)); return; }
+  const u = e.target.closest("[data-undo]"); if (u) { const key = u.dataset.undo; save(key, rowOf(key).s).then(() => refreshField(key)); }
+});
+$("q").addEventListener("input", e => { st.q = e.target.value; st.page = 0; render(); });
+$("onlyMine").addEventListener("change", e => { st.only = e.target.checked; st.page = 0; render(); });
+$("onlyAfter").addEventListener("change", e => { st.after = e.target.checked; st.page = 0; render(); });
+$("who").addEventListener("click", e => { const b = e.target.closest("[data-who]"); if (!b) return; st.who = b.dataset.who; st.page = 0; render(); });
+
+async function start() {
+  try { const d = await (await fetch("texts.json")).json(); st.cards = d.cards; st.companions = d.companions || []; st.bondRules = d.bondRules || []; st.rows = d.rows; st.applied = d.applied || {}; st.appliedAt = d.appliedAt || 0; st.gpt = d.gpt || {}; st.cand = new Set(d.gptCandidates || []); st.mine = new Set(d.mine || Object.keys(st.applied)); st.rowBy = new Map(d.rows.map(r => [r.k, r])); merge(); }
+  catch { status("문장 목록을 불러오지 못했습니다. 페이지를 새로 열어 주세요.", true); return; }
+  for (const r of st.rows) (st.byCard.get(r.c) ?? st.byCard.set(r.c, []).get(r.c)).push(r);
+  try { const saved = JSON.parse(localStorage.getItem("owc-text-edits-v2") || "{}"); for (const [k, x] of Object.entries(saved)) if (rowOf(k) && x && typeof x.text === "string") st.saved[k] = x; merge(); } catch {}
+  render();
+  status(`사건과 대화 ${st.cards.length}장 · 문장 ${st.rows.length.toLocaleString()}줄 · 저장소에 연결하는 중…`);
+  const giveUp = setTimeout(() => { if (!st.db) { st.local = true; status("공유 저장소에 연결하지 못해 이 기기에만 저장됩니다.", true); } }, 10000);
+  const db = window.claude?.use ? await window.claude.use("db").catch(() => null) : null;
+  if (!db) { clearTimeout(giveUp); st.local = true; status("공유 저장소를 쓸 수 없어 이 기기에만 저장됩니다.", true); return; }
+  st.db = db;
+  db.collection("edits").onSnapshot(snap => {
+    clearTimeout(giveUp);
+    if (snap.metadata?.fromCache && !snap.docs.length) return;
+    const remote = {};
+    for (const d of snap.docs) { const x = d.data(); if (x?.key && typeof x.text === "string") remote[x.key] = { text: x.text, at: x.at || 0 }; }
+    const before = { ...st.edits };
+    if (!snap.metadata?.fromCache) st.saved = remote; else Object.assign(st.saved, remote);
+    merge();
+    const changed = new Set([...Object.keys(before), ...Object.keys(st.edits)].filter(k => before[k] !== st.edits[k]));
+    try { localStorage.setItem("owc-text-edits-v2", JSON.stringify(st.saved)); } catch {}
+    $("nEdits").textContent = Object.keys(st.edits).length;
+    changed.forEach(refreshField);
+    status(`사건과 대화 ${st.cards.length}장 · 문장 ${st.rows.length.toLocaleString()}줄 · 저장소에 연결됨 · 고친 것 ${Object.keys(st.edits).length}개`);
+  }, () => { clearTimeout(giveUp); st.local = true; status("저장소 연결이 끊겼습니다. 고친 내용은 이 기기에 남습니다.", true); });
+}
+start();
+}
+</script>

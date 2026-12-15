@@ -1,11 +1,11 @@
 import Phaser from "phaser";
 import { C, D, F } from "../rules/engine.js";
 import { BattleSetup, DEFAULT_SETUP, Roster, createDemoBattle, partyActors, playerControls } from "./setup";
-import { Pose, buildGenericTextures, hasPose, preloadSprites, spriteKey } from "./sprites";
-import { Hud, Speed } from "./hud";
+import { Pose, allyArt, artFor, buildGenericTextures, hasPose, isPainted, preloadSprites, relativeHeight, spriteKey, spriteMeta } from "./sprites";
+import { Hud, Speed, gradeColor } from "./hud";
 import * as K from "./ranks";
 import * as St from "./stress";
-import { RigPose, WeaponLook, drawRig, hasRig, resolveRig, rigDuration, rigsReady, weaponLook } from "./rig";
+import { RigPose, WeaponLook, drawRig, hasRig, resolveRig, rigBodyPx, rigDuration, rigSize, rigsReady, weaponLook } from "./rig";
 import demoParty from "../data/demo-party.json";
 
 const W = 640, H = 424;
@@ -26,13 +26,17 @@ interface Unit {
   rankTag: Phaser.GameObjects.Text;
   stressFill?: Phaser.GameObjects.Rectangle;
   badges: Phaser.GameObjects.Text;
+  nameTag: Phaser.GameObjects.Text;   // who it is, over the HP bar (user 2026-12-10)
   facing: 1 | -1;
   n: number;
   rig?: { id: string; tex: Phaser.Textures.CanvasTexture; pose: RigPose; start: number; weapon: WeaponLook | null };
+  // a rider drawn on their mount: the picture on foot for when rider and mount part (one down, 2026-12-14)
+  mounted?: { scale: number; origin: number; foot: string; footScale: number; footOrigin: number; onFoot: boolean };
 }
 
 // Rig canvas per unit, in world px (drawn at 2x for the zoomed camera).
 const RIG_W = 210, RIG_H = 170, RIG_FOOT = 8, RIG_HEIGHT = 108;
+const PAINTED_HUMAN = 84; // world px: a human's height in a delivered pose picture
 const POSE_TO_RIG: Record<Pose, RigPose> = { idle: "combat", move: "walk", melee: "attack", ranged: "attack", cast: "skill", hit: "hurt", death: "down" };
 const LOOPING: RigPose[] = ["combat", "walk", "afflicted", "victory", "camp"];
 const HIT_AT = 0.45; // share of an attack/skill animation before the blow lands
@@ -42,6 +46,20 @@ const HIT_AT = 0.45; // share of an attack/skill animation before the blow lands
  * ranks.ts decides what is legal and runs the engine; F turns the engine log into
  * ordered scenes and this scene plays them one at a time.
  */
+/** A battle handed in from outside (the campaign): its roster, and who to tell when it ends. */
+export interface ExternalBattle { battle: any; sprites: Record<string, string>; background: string; onFinish(b: any): void }
+let external: ExternalBattle | null = null;
+let liveScene: BattleScene | null = null;
+/** Starts a campaign battle on the battle scene (now, or as soon as the scene is ready). */
+/** The battle the scene is showing (or will show), and a way to forget the scene once its game is destroyed
+ *  (graphics recovery after a lost WebGL context, 2026-12-10). */
+export const currentExternal = () => external;
+export function forgetScene() { liveScene = null; }
+export function runExternalBattle(ext: ExternalBattle) {
+  external = ext;
+  if (liveScene) rigsReady.then(() => liveScene!.startExternal(ext));
+}
+
 export class BattleScene extends Phaser.Scene {
   private setup: BattleSetup = DEFAULT_SETUP;
   private roster!: Roster;
@@ -52,6 +70,7 @@ export class BattleScene extends Phaser.Scene {
   private speed: Speed = "normal";
   private busy = false;
   private choice: K.RankAction | null = null;
+  private spreadPick: string[] = [];   // targets named so far for a spread shot (the Grudge-raker)
   private error = "";
   private marks!: Phaser.GameObjects.Graphics;
   private stats: Record<string, { dealt: number; taken: number; actions: number }> = {};
@@ -64,6 +83,7 @@ export class BattleScene extends Phaser.Scene {
   private useFortune = false;                        // spend Fortune on the next roll
   private hoverId = "";
   private dim?: Phaser.GameObjects.Rectangle;        // close-up backdrop shade
+  private backdrop?: Phaser.GameObjects.Image;
 
   constructor() { super("battle"); }
 
@@ -81,7 +101,7 @@ export class BattleScene extends Phaser.Scene {
       const t = LOOPING.includes(pose) ? elapsed % D : Math.min(D, this.speed === "instant" ? D : elapsed);
       const ctx = tex.getContext();
       ctx.clearRect(0, 0, tex.width, tex.height);
-      drawRig(ctx, id, pose, t, tex.width / 2, tex.height - RIG_FOOT * 2, RIG_HEIGHT * 2 * u.n, u.facing < 0, weapon);
+      drawRig(ctx, id, pose, t, tex.width / 2, tex.height - RIG_FOOT * 2, RIG_HEIGHT * 2 * u.n * rigSize(id), u.facing < 0, weapon);
       tex.refresh();
     }
   }
@@ -103,19 +123,34 @@ export class BattleScene extends Phaser.Scene {
     this.input.on("pointermove", (p: Phaser.Input.Pointer) => this.onHover(p));
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => this.onClick(p));
     if (location.search.includes("debug")) (window as any).__battle = () => ({ scene: this, b: this.b, f: this.f, busy: this.busy, zoom: this.cameras.main.zoom, pos: (id: string) => { const u = this.units.get(id)!; return { x: u.box.x, y: u.box.y - 24 }; } });
-    rigsReady.then(() => this.start(this.hud.current));
+    liveScene = this;
+    rigsReady.then(() => external ? this.startExternal(external) : this.start(this.hud.current));
   }
 
   // ---------------------------------------------------------------- setup
 
-  private start(setup: BattleSetup) {
+  /** Campaign battle: every ally is player-controlled, the roster comes ready-made. */
+  startExternal(ext: ExternalBattle) {
+    external = ext;
+    this.start({ ...DEFAULT_SETUP, mode: "all", controlled: 0, enemies: [], background: ext.background, seed: 0 }, { battle: ext.battle, sprites: ext.sprites });
+  }
+
+  private start(setup: BattleSetup, roster?: Roster) {
     this.generation++;
     this.setup = setup;
-    this.roster = createDemoBattle(setup);
+    this.roster = roster ?? createDemoBattle(setup);
     this.f = K.makeFormation(this.b);
     this.stress = St.newBook(this.b);
     this.turnKey = ""; this.lastRound = 0; this.useFortune = false;
     this.units.forEach(u => { u.box.destroy(); if (u.rig) this.textures.remove(u.rig.tex); });
+    // Painted battle background (battle-<name>[-bright].webp) over the drawn fallback.
+    this.backdrop?.destroy();
+    const bgName = String(setup.background).replace(/^(forest|coast|town|temple|hall)$/, "battle-$1").replace(/^mountain$/, "battle-hall");
+    // a picture that failed to decode would be drawn as a broken-image icon stretched over the stage: skip it
+    const usable = (k: string) => { if (!this.textures.exists(k)) return false; const src: any = this.textures.get(k).getSourceImage(); return (src?.naturalWidth ?? src?.width ?? 0) > 64; };
+    const bgKey = [`bg:${bgName}`, `bg:${bgName.replace(/-bright$/, "")}`].find(usable) ?? "";
+    this.backdrop = bgKey ? this.add.image(W / 2, H / 2, bgKey).setDepth(1) : undefined;
+    if (this.backdrop) this.backdrop.setScale(Math.max(W / this.backdrop.width, H / this.backdrop.height));
     this.units.clear();
     this.tweens.killAll();
     this.time.removeAllEvents(); // a battle restarted mid-animation must not touch the old units
@@ -135,7 +170,12 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private makeUnit(a: any): Unit {
-    const sprite = this.roster.sprites[a.id] || "generic";
+    let sprite = this.roster.sprites[a.id] || "generic";
+    // a mount that stands on its own once its rider is down (2026-12-14: allyArt read the dragon as a human, "H3")
+    if (a.isMount) sprite = a.species === "Dragon" || a.mountKind === "Dragon" ? artFor("dragon") : "mount";
+    else if (a.team === "allies" && isPainted(allyArt(a))) sprite = allyArt(a);   // delivered pictures win over rigs
+    else if (a.team !== "allies") sprite = artFor(sprite);
+    const paintedFig = isPainted(sprite) ? PAINTED_HUMAN * relativeHeight(sprite, a) : 0;
     const n = C.footprint(a) > 1 && !C.trait(a, "Swarm") ? 1.5 : 1;
     const box = this.add.container(0, GROUND);
     const shadow = this.add.ellipse(0, -2, 34 * n, 9, 0x000000, 0.35);
@@ -143,10 +183,10 @@ export class BattleScene extends Phaser.Scene {
     const crowd: Phaser.GameObjects.Image[] = [];
     for (let i = 1; i < K.swarmSize(a); i++) {
       const c = this.add.image(i % 2 ? -18 : 18, -6, spriteKey(sprite, "idle")).setOrigin(0.5, 1).setTint(0xb8b8b8);
-      c.setScale((56 * n) / c.width);
+      c.setScale(paintedFig ? (paintedFig * 0.9) / c.height : (56 * n) / c.width);
       crowd.push(c);
     }
-    const rigId = resolveRig(a);
+    const rigId = paintedFig ? null : resolveRig(a);
     let rig: Unit["rig"];
     let body: Phaser.GameObjects.Image;
     if (hasRig(rigId)) {
@@ -154,11 +194,16 @@ export class BattleScene extends Phaser.Scene {
       const tex = this.textures.createCanvas(key, RIG_W * 2 * n, RIG_H * 2 * n)!;
       rig = { id: rigId!, tex, pose: "combat", start: this.time.now, weapon: weaponLook(a, rigId!) };
       body = this.add.image(0, 0, key).setOrigin(0.5, 1 - (RIG_FOOT * 2) / tex.height).setScale(0.5);
+    } else if (paintedFig) {
+      // Pose pictures share one scale per unit (tools/import_art.py), so idle sets it for all.
+      const meta = spriteMeta(sprite);
+      body = this.add.image(0, 0, spriteKey(sprite, "idle")).setOrigin(0.5, meta ? meta.baseline / meta.height : 1);
+      body.setScale(paintedFig / (meta?.body ?? body.height));
     } else {
       body = this.add.image(0, 0, spriteKey(sprite, "idle")).setOrigin(0.5, 1);
       body.setScale((64 * n) / body.width);
     }
-    const top = rig ? -RIG_HEIGHT * 0.8 * n : -Math.min(body.displayHeight, 60 * n) - 6;
+    const top = rig ? -rigBodyPx(rigId!, RIG_HEIGHT * n * rigSize(rigId!)) - 6 : paintedFig ? -paintedFig - 6 : -Math.min(body.displayHeight, 60 * n) - 6;
     const hpBack = this.add.rectangle(0, top, 36, 4, 0x000000, 0.7);
     const hpFill = this.add.rectangle(-18, top, 36, 4, a.team === "allies" ? 0x6be36b : 0xe35b5b).setOrigin(0, 0.5);
     const rankTag = this.add.text(0, 10, "", { fontFamily: "monospace", fontSize: "9px", color: "#a49c90" }).setOrigin(0.5, 0).setResolution(2);
@@ -169,10 +214,22 @@ export class BattleScene extends Phaser.Scene {
       stressFill = this.add.rectangle(-18, top + 5, 36, 3, 0xd8d8f0).setOrigin(0, 0.5).setScale(0, 1);
       parts.push(stressFill);
     }
-    const badges = this.add.text(0, top - 4, "", { fontFamily: "sans-serif", fontSize: "8px", color: "#ffd27a", stroke: "#000", strokeThickness: 2, align: "center" }).setOrigin(0.5, 1).setResolution(3);
-    parts.push(badges);
+    // the name over the HP bar (shortened to fit between ranks), the condition badges above it
+    // a rider and the mount drawn with it share one picture: "볼프강 · 군마"
+    const steed = a.mountId ? this.b.actors.find((x: any) => x.id === a.mountId) : null;
+    const nm = String(a.name ?? ""), short = (nm.length > 8 ? nm.slice(0, 7) + "…" : nm) + (steed ? ` · ${String(steed.name).slice(0, 6)}` : "");
+    const nameTag = this.add.text(0, top - 4, short, { fontFamily: "sans-serif", fontSize: "9px", color: a.team === "allies" ? "#cfe4ff" : "#ffd0c8", stroke: "#000", strokeThickness: 3, align: "center" }).setOrigin(0.5, 1).setResolution(3);
+    const badges = this.add.text(0, top - 15, "", { fontFamily: "sans-serif", fontSize: "8px", color: "#ffd27a", stroke: "#000", strokeThickness: 2, align: "center" }).setOrigin(0.5, 1).setResolution(3);
+    parts.push(nameTag, badges);
     box.add(parts);
-    const u: Unit = { id: a.id, sprite, team: a.team, box, body, crowd, hpFill, hpBack, rankTag, stressFill, badges, facing: a.team === "allies" ? 1 : -1, n, rig };
+    const u: Unit = { id: a.id, sprite, team: a.team, box, body, crowd, hpFill, hpBack, rankTag, stressFill, badges, nameTag, facing: a.team === "allies" ? 1 : -1, n, rig };
+    if (paintedFig && a.mountId && !a.isMount) {   // the same rider on foot, for when rider and mount part
+      const solo = { ...a, mountProfile: undefined, mountId: undefined }, foot = a.team === "allies" ? allyArt(solo) : "";
+      if (foot && foot !== sprite && isPainted(foot)) {
+        const fm = spriteMeta(foot), fig = PAINTED_HUMAN * relativeHeight(foot, solo), sm = spriteMeta(sprite);
+        u.mounted = { scale: body.scaleX, origin: sm ? sm.baseline / sm.height : 1, foot, footScale: fig / (fm?.body ?? body.height), footOrigin: fm ? fm.baseline / fm.height : 1, onFoot: false };
+      }
+    }
     this.setPose(u, "idle");
     this.setHp(u, a.wounds, a.maxWounds, false);
     return u;
@@ -192,9 +249,13 @@ export class BattleScene extends Phaser.Scene {
       this.f[team].forEach((id, i) => {
         const u = this.units.get(id);
         if (!u) return;
+        // a mount stands with its rider (width 0): the rider's mounted picture already shows it
+        if (!this.f.width[id]) { u.box.setVisible(false); return; }
+        if (this.b.actors.find((x: any) => x.id === id)?.isMount) u.box.setVisible(true);   // a riderless mount stands on its own
         const rs = K.ranksOf(this.f, id);
         u.rankTag.setText(rs.length > 1 ? `${rs[0]}·${rs[1]}열` : `${rs[0]}열`);
-        const x = (this.rankX(team, rs[0]) + this.rankX(team, rs[rs.length - 1])) / 2;
+        // a riderless mount takes two ranks: those beyond the fourth (the fallen at the back) stay at the edge, on screen
+        const x = (this.rankX(team, Math.min(rs[0], K.RANKS)) + this.rankX(team, Math.min(rs[rs.length - 1], K.RANKS))) / 2;
         u.facing = team === "allies" ? 1 : -1;
         this.setPose(u, "idle");
         if (animate && Math.abs(u.box.x - x) > 1 && this.ms(1)) {
@@ -226,7 +287,21 @@ export class BattleScene extends Phaser.Scene {
       u.rig.pose = rp;
       return;
     }
-    u.body.setTexture(spriteKey(u.sprite, pose));
+    // A fallen unit rests on its death picture when it has one.
+    const a = this.b?.actors.find((x: any) => x.id === u.id);
+    // a rider whose mount stands on its own (rider down) or has fallen (rider up) is drawn on foot; both down, together
+    let spr = u.sprite;
+    if (u.mounted && a) {
+      const steed = this.b.actors.find((x: any) => x.id === a.mountId);
+      const onFoot = !!steed && (C.conscious(a) !== C.conscious(steed) || !!this.f?.width[steed.id]);
+      if (onFoot !== u.mounted.onFoot) {
+        u.mounted.onFoot = onFoot;
+        u.body.setOrigin(0.5, onFoot ? u.mounted.footOrigin : u.mounted.origin).setScale(onFoot ? u.mounted.footScale : u.mounted.scale);
+      }
+      if (onFoot) spr = u.mounted.foot;
+    }
+    if (pose === "idle" && a && !C.conscious(a) && hasPose(spr, "death")) pose = "death";
+    u.body.setTexture(spriteKey(spr, pose));
     u.body.setFlipX(u.facing < 0);
     u.crowd.forEach(c => { c.setTexture(spriteKey(u.sprite, pose)); c.setFlipX(u.facing < 0); });
   }
@@ -250,15 +325,27 @@ export class BattleScene extends Phaser.Scene {
       if (cur && `${this.b.round}:${this.b.turn}:${cur.id}` !== this.turnKey) await this.beginTurn(cur);
       if (this.b.status !== "running") break;
       this.hud.order(this.b, this.view, cur?.id, this.stress);
-      if (!cur || K.cannotAct(cur)) {
+      if (!cur || K.cannotAct(cur, this.b)) {
         const why = cur && C.conscious(cur) ? K.stuckReason(cur) : "";
         if (why) this.hud.log(`${cur.name} · ${why}로 행동하지 못함`, cur.team);
         await this.resolve(() => K.skipTurn(this.b, cur));
         continue;
       }
+      // hit-and-run boss (Queek): falls back to heal, or comes back to the front
+      if (cur && cur.team === "enemies" && cur.boss) {
+        const spent = K.bossTurn(this.b, this.f, cur);
+        if (spent) { this.hud.log(spent, cur.team); await this.resolve(() => K.skipTurn(this.b, cur)); continue; }
+        await this.layout(true);
+      }
       if (playerControls(this.setup, this.b, cur)) {
         this.b.controlled = cur.id;
         const acts = K.actionsFor(this.b, this.f, cur).filter(x => K.usable(this.b, this.f, cur, x));
+        // nothing left to do (action spent, or nothing reaches from this rank): the turn ends by itself (user 2026-12-10)
+        if (!acts.length) {
+          this.hud.log(`${cur.name} · 할 수 있는 행동이 없어 차례를 마침`, cur.team);
+          await this.resolve(() => K.skipTurn(this.b, cur));
+          continue;
+        }
         this.choice = acts.find(x => ["attack", "cast", "skill", "charge"].includes(x.kind) && x.to.length) ?? acts.find(x => x.kind !== "defend" && x.kind !== "swap") ?? null;
         this.refreshControls();
         return; // resumes from a click / end turn
@@ -296,6 +383,7 @@ export class BattleScene extends Phaser.Scene {
       if (blow && this.speed !== "instant") await this.closeUp(blow.actor, felled.id, false);
       for (const a of this.b.actors) { const u = this.units.get(a.id); if (u) this.setHp(u, a.wounds, a.maxWounds, false); }
       await this.showStress(St.settle(this.b, this.stress, before, actorId));
+      K.refreshDoors(this.b);
       this.refreshBadges();
       K.compact(this.b, this.f);
       await this.layout(true);
@@ -322,13 +410,15 @@ export class BattleScene extends Phaser.Scene {
     this.hud.order(this.b, this.view, undefined);
     this.hud.idle("전투 종료");
     this.hud.log(this.b.winner === "allies" ? "아군 승리" : this.b.winner === "enemies" ? "아군 패배" : "전투 종료", "round");
-    this.hud.result(this.b, this.view, this.stats);
+    const ext = external;
+    this.hud.result(this.b, this.view, this.stats, ext ? () => { external = null; ext.onFinish(this.b); } : undefined);
   }
 
   // ---------------------------------------------------------------- player input
 
   private choose(c: K.RankAction) {
     this.choice = c;
+    this.spreadPick = [];
     this.error = "";
     const a = C.current(this.b);
     if (c.kind === "defend") { this.act(a, c); return; }
@@ -358,24 +448,36 @@ export class BattleScene extends Phaser.Scene {
     g.lineStyle(2, 0xd5b878, 0.9).strokeEllipse(this.units.get(a.id)!.box.x, GROUND - 2, 46, 14);
     if (!this.choice) return;
     if (this.choice.kind === "swap" || this.choice.kind === "guard") {
-      const side = this.f[a.team as K.Side], i = side.indexOf(a.id);
-      [side[i - 1], side[i + 1]].filter(Boolean).forEach(id => box(id, 0x5aa0ff));
-    } else for (const id of K.legalTargets(this.b, this.f, a, this.choice)) box(id, 0xff4444);
+      const g = K.standGroups(this.f, a.team as K.Side), me = a.isMount && !this.f.width[a.id] ? a.riderId : a.id, i = g.findIndex(x => x.includes(me));
+      [g[i - 1], g[i + 1]].filter(Boolean).forEach(x => box(x.find(id => this.f.width[id]) ?? x[x.length - 1], 0x5aa0ff));
+    } else for (const id of K.legalTargets(this.b, this.f, a, this.choice)) box(id, this.spreadPick.includes(id) ? 0xffd34a : 0xff4444);
   }
 
   private onClick(p: Phaser.Input.Pointer) {
     const a = C.current(this.b);
     if (this.busy || !a || !this.choice || this.b.status !== "running" || !playerControls(this.setup, this.b, a)) return;
     let hit: Unit | null = null;
-    for (const u of this.units.values()) if (Math.abs(p.worldX - u.box.x) < 26 * u.n && p.worldY > GROUND - 75 * u.n && p.worldY < GROUND + 12) hit = u;
-    if (hit) this.act(a, this.choice, hit.id);
+    for (const u of this.units.values()) if (u.box.visible && Math.abs(p.worldX - u.box.x) < 26 * u.n && p.worldY > GROUND - 75 * u.n && p.worldY < GROUND + 12) hit = u;
+    if (!hit) return;
+    // a spread shot: name up to its Spread number of targets, then it fires (user 2026-12-12)
+    const w = this.choice.kind === "attack" && this.choice.weaponId ? a.weapons.find((x: any) => x.id === this.choice!.weaponId) : null;
+    const legal = K.legalTargets(this.b, this.f, a, this.choice), n = w?.ranged ? Math.min(K.spreadOf(w), legal.length) : 1;
+    if (n > 1 && legal.includes(hit.id)) {
+      const i = this.spreadPick.indexOf(hit.id);
+      if (i >= 0) this.spreadPick.splice(i, 1); else this.spreadPick.push(hit.id);
+      if (this.spreadPick.length < n) { this.error = `산탄 · 대상 ${this.spreadPick.length}/${n} 선택 (다시 누르면 취소)`; this.refreshControls(); return; }
+      const [first, ...rest] = this.spreadPick; this.spreadPick = []; this.error = "";
+      this.act(a, this.choice, first, rest);
+      return;
+    }
+    this.act(a, this.choice, hit.id);
   }
 
-  private async act(a: any, act: K.RankAction, target?: string) {
+  private async act(a: any, act: K.RankAction, target?: string, more?: string[]) {
     const gen = this.generation;
     let err: string | null = null;
     const fortune = this.useFortune && (a.fortune || 0) > 0;
-    await this.resolve(() => { err = K.perform(this.b, this.f, a, act, target, { fortune, shieldPush: "ask" }); });
+    await this.resolve(() => { err = K.perform(this.b, this.f, a, act, target, { fortune, shieldPush: "ask", ...(more?.length ? { targets: more } : {}) }); });
     if (gen !== this.generation) return;
     const push = this.f.pendingPush;
     if (push) { // Shieldsman: the player decides after winning the exchange
@@ -398,6 +500,13 @@ export class BattleScene extends Phaser.Scene {
     this.turnKey = `${this.b.round}:${this.b.turn}:${cur.id}`;
     if (this.b.round !== this.lastRound) {
       this.lastRound = this.b.round;
+      // horde bosses call reinforcements into free ranks at each new round
+      for (const a of K.hordeRound(this.b, this.f)) {
+        this.roster.sprites[a.id] = String(a.profileId || "").replace(/-swarm$/, "");
+        this.units.set(a.id, this.makeUnit(a));
+        this.hud.log(`${a.name} 합류 — 빈 열을 메운다`, a.team);
+      }
+      if (this.lastRound > 1) await this.layout(true);
       this.hud.log(`── ${this.b.round}라운드 ── 행동 순서: ${this.b.order.map((id: string) => this.b.actors.find((x: any) => x.id === id)?.name).join(" → ")}`, "round");
       await this.roundBanner(this.b.round);
     }
@@ -449,6 +558,7 @@ export class BattleScene extends Phaser.Scene {
       if (this.f.guard[a.id]) tags.push("🛡보호");
       for (const [c, n] of Object.entries(a.conditions || {}) as [string, number][]) if (n > 0) tags.push(`${D.CONDITION_NAMES[c] || c}${n > 1 ? n : ""}`);
       u.badges.setText(a.dead || a.escaped ? "" : tags.join(" "));
+      u.nameTag.setAlpha(a.dead || a.escaped ? 0.35 : 1);
       if (u.stressFill) {
         const v = this.stress[a.id]?.value ?? 0;
         u.stressFill.scaleX = v / St.STRESS_MAX;
@@ -462,7 +572,7 @@ export class BattleScene extends Phaser.Scene {
     const a = C.current(this.b);
     if (this.busy || !a || !this.choice || !playerControls(this.setup, this.b, a)) return;
     let hit: Unit | null = null;
-    for (const u of this.units.values()) if (Math.abs(p.worldX - u.box.x) < 26 * u.n && p.worldY > GROUND - 75 * u.n && p.worldY < GROUND + 12) hit = u;
+    for (const u of this.units.values()) if (u.box.visible && Math.abs(p.worldX - u.box.x) < 26 * u.n && p.worldY > GROUND - 75 * u.n && p.worldY < GROUND + 12) hit = u;
     const id = hit?.id ?? "";
     if (id === this.hoverId) return;
     this.hoverId = id;
@@ -601,7 +711,7 @@ export class BattleScene extends Phaser.Scene {
       this.shield(u);
       await this.wait(350);
     } else {
-      this.floatText(this.center(u), scene.label || scene.action, "#e8e0c8");
+      this.floatText(this.center(u), scene.label || scene.action, gradeColor(scene.label || scene.action || "") ?? "#e8e0c8");
       await this.wait(350);
     }
     this.setPose(u, "idle");

@@ -1,0 +1,621 @@
+{
+ "_note": "겉으로 드러나는 변이 88개. conceal을 채워 돌려준다: clothes(옷·망토로 가려짐) / hard(가릴 수는 있으나 조심해야 함) / none(가릴 수 없음). 원문 각주(1·2·3)를 확인할 수 있으면 source에 쪽수.",
+ "mutations": [
+  {
+   "id": "eis-physical-animalistic-legs",
+   "name_ko": "짐승 다리",
+   "name_en": "Animalistic Legs",
+   "text_ko": "M +1.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-beaked-face",
+   "name_ko": "부리 얼굴",
+   "name_en": "Beaked Face",
+   "text_ko": "Bite +3 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-beast-head",
+   "name_ko": "짐승 머리",
+   "name_en": "Beast Head",
+   "text_ko": "짐승 머리 하위표를 같은 카오스 신 열로 추가 굴림.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-beweaponed-extremities",
+   "name_ko": "무기로 변한 말단",
+   "name_en": "Beweaponed Extremities",
+   "text_ko": "Dex가 영구적으로 0. 무장 해제당하지 않음.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-big-ears",
+   "name_ko": "큰 귀",
+   "name_en": "Big Ears",
+   "text_ko": "Acute Sense (Hearing) 재능.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-bird-s-feet",
+   "name_ko": "새의 발",
+   "name_en": "Bird’s Feet",
+   "text_ko": "Arboreal 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-blank-face",
+   "name_ko": "빈 얼굴",
+   "name_en": "Blank Face",
+   "text_ko": "Fear 2 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-bulging-eyes",
+   "name_ko": "돌출된 눈",
+   "name_en": "Bulging Eyes",
+   "text_ko": "I +10.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-burning-skin",
+   "name_ko": "불타는 피부",
+   "name_en": "Burning Skin",
+   "text_ko": "직접 접촉한 생물·물건은 Athletics 판정 실패 시 Ablaze 1.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-carapace",
+   "name_ko": "갑각",
+   "name_en": "Carapace",
+   "text_ko": "무작위 명중 부위 두 곳에 AP +1.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-claws",
+   "name_ko": "발톱",
+   "name_en": "Claws",
+   "text_ko": "손이 피해 SB의 크리처 무기가 됨.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-cloud-of-flies",
+   "name_ko": "파리 떼",
+   "name_en": "Cloud of Flies",
+   "text_ko": "Distracting 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-corpulent",
+   "name_ko": "비대",
+   "name_en": "Corpulent",
+   "text_ko": "M -1, S +5, T +5.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-crested-head",
+   "name_ko": "볏 달린 머리",
+   "name_en": "Crested Head",
+   "text_ko": "돌연변이·비스트맨 상대에게 Attractive 재능 적용.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-distended-digits",
+   "name_ko": "늘어난 손가락",
+   "name_en": "Distended Digits",
+   "text_ko": "Dex +10.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-elastic-arms",
+   "name_ko": "탄력 있는 팔",
+   "name_en": "Elastic Arms",
+   "text_ko": "근접 무기의 Reach를 최대 두 단계 길게 취급할 수 있음.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-emaciated",
+   "name_ko": "수척",
+   "name_en": "Emaciated",
+   "text_ko": "S -10, Ag +5.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-evil-eye",
+   "name_ko": "사악한 눈",
+   "name_en": "Evil Eye",
+   "text_ko": "행운점(Fortune) 1을 써 Evil Eye를 판정 없이 시전하고 즉시 소규모 오시전. 운명점(Fate) 소비가 아님.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-extra-leg-joints",
+   "name_ko": "추가 다리 관절",
+   "name_en": "Extra Leg Joints",
+   "text_ko": "Ag +5.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-extra-mouth",
+   "name_ko": "추가 입",
+   "name_en": "Extra Mouth",
+   "text_ko": "명중 부위 표로 입의 위치 결정.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-eyestalks",
+   "name_ko": "눈자루",
+   "name_en": "Eyestalks",
+   "text_ko": "장애물 너머·주위를 볼 수 있음.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-fleshy-tentacle",
+   "name_ko": "살덩이 촉수",
+   "name_en": "Fleshy Tentacle",
+   "text_ko": "Tentacles 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-foul-odour",
+   "name_ko": "악취",
+   "name_en": "Foul Odour",
+   "text_ko": "Distracting 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-furred-skin",
+   "name_ko": "털가죽",
+   "name_en": "Furred Skin",
+   "text_ko": "추운 기후의 노출 효과를 받지 않지만 더운 기후의 노출 효과는 두 배.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-gills",
+   "name_ko": "아가미",
+   "name_en": "Gills",
+   "text_ko": "물속에서 호흡 가능.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-glowing-skin",
+   "name_ko": "빛나는 피부",
+   "name_en": "Glowing Skin",
+   "text_ko": "촛불 수준의 빛을 냄.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-headless",
+   "name_ko": "머리 없음",
+   "name_en": "Headless",
+   "text_ko": "Fear 2. 머리 명중은 빗나감으로 취급.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-hopper",
+   "name_ko": "뜀뛰는 몸",
+   "name_en": "Hopper",
+   "text_ko": "M이 2로 고정되고 증가 불가. Bounce 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-inhuman-beauty",
+   "name_ko": "비인간적 아름다움",
+   "name_en": "Inhuman Beauty",
+   "text_ko": "Fel +10. 흉터가 남지 않음.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-iron-skin",
+   "name_ko": "철 피부",
+   "name_en": "Iron Skin",
+   "text_ko": "모든 부위 AP +2, Ag -10.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-lolling-tongue",
+   "name_ko": "늘어진 혀",
+   "name_en": "Lolling Tongue",
+   "text_ko": "말하는 모든 Language 판정 -10.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-long-arms",
+   "name_ko": "긴 팔",
+   "name_en": "Long Arms",
+   "text_ko": "상대와 무기의 Reach가 같으면 자신의 것을 더 길게 취급.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-long-legs",
+   "name_ko": "긴 다리",
+   "name_en": "Long Legs",
+   "text_ko": "M +2.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-long-neck",
+   "name_ko": "긴 목",
+   "name_en": "Long Neck",
+   "text_ko": "몸통 명중의 절반이 머리 명중이 됨.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-multiple-arms",
+   "name_ko": "여러 팔",
+   "name_en": "Multiple Arms",
+   "text_ko": "Free Attack 1회 획득. 자유 행동 전체를 무제한 추가하지 않음.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-multiple-legs",
+   "name_ko": "여러 다리",
+   "name_en": "Multiple Legs",
+   "text_ko": "M +1.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-one-eye",
+   "name_ko": "외눈",
+   "name_en": "One Eye",
+   "text_ko": "BS -20.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-patchy-feathers",
+   "name_ko": "군데군데 난 깃털",
+   "name_en": "Patchy Feathers",
+   "text_ko": "명중 부위 표를 두 번 굴려 위치 결정.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-pin-head",
+   "name_ko": "작은 머리",
+   "name_en": "Pin Head",
+   "text_ko": "Stupid 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-pointed-head",
+   "name_ko": "뾰족한 머리",
+   "name_en": "Pointed Head",
+   "text_ko": "Stupid 크리처 특성. 투구 착용 불가.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-rearranged-face",
+   "name_ko": "뒤섞인 얼굴",
+   "name_en": "Rearranged Face",
+   "text_ko": "Fear 1. 자신의 거짓말을 판별하려는 상대의 Intuition -20.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-rotting-flesh",
+   "name_ko": "썩는 살",
+   "name_en": "Rotting Flesh",
+   "text_ko": "Fear 2와 Infected 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-shifting-colours",
+   "name_ko": "변하는 색",
+   "name_en": "Shifting Colours",
+   "text_ko": "Distracting 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-short-legs",
+   "name_ko": "짧은 다리",
+   "name_en": "Short Legs",
+   "text_ko": "M -1.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-skull-face",
+   "name_ko": "해골 얼굴",
+   "name_en": "Skull Face",
+   "text_ko": "Fear 2 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-spiked-skin",
+   "name_ko": "가시 피부",
+   "name_en": "Spiked Skin",
+   "text_ko": "갑옷 착용 불가. 모든 부위 AP +1. 돌격 시 Weapon +4의 Free Attack.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-suckered-hands-and-feet",
+   "name_ko": "흡반 손발",
+   "name_en": "Suckered Hands and Feet",
+   "text_ko": "Wallcrawler 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-tail",
+   "name_ko": "꼬리",
+   "name_en": "Tail",
+   "text_ko": "Tail Attack +3 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-thorny-scales",
+   "name_ko": "가시 비늘",
+   "name_en": "Thorny Scales",
+   "text_ko": "모든 부위 AP +1.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-three-eyes",
+   "name_ko": "세 눈",
+   "name_en": "Three Eyes",
+   "text_ko": "Acute Sense (Vision) 재능.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-transparent-skin",
+   "name_ko": "투명한 피부",
+   "name_en": "Transparent Skin",
+   "text_ko": "Fear 2 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-two-heads",
+   "name_ko": "두 머리",
+   "name_en": "Two Heads",
+   "text_ko": "Ambidextrous 재능.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-uneven-horns",
+   "name_ko": "불균형한 뿔",
+   "name_en": "Uneven Horns",
+   "text_ko": "머리 AP +1. 피해 SB의 크리처 무기로 취급.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-unusual-skin",
+   "name_ko": "특이한 피부",
+   "name_en": "Unusual Skin",
+   "text_ko": "기이한 색·무늬·질감. 원문에 별도 능력치 변화 없음.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-webbed-feet",
+   "name_ko": "물갈퀴 발",
+   "name_en": "Webbed Feet",
+   "text_ko": "Amphibious 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-weeping-pus",
+   "name_ko": "흐르는 고름",
+   "name_en": "Weeping Pus",
+   "text_ko": "명중 부위 표로 고름이 나오는 위치 결정.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-whiskered-snout",
+   "name_ko": "수염 난 주둥이",
+   "name_en": "Whiskered Snout",
+   "text_ko": "Track +10.",
+   "conceal": null
+  },
+  {
+   "id": "eis-physical-wings",
+   "name_ko": "날개",
+   "name_en": "Wings",
+   "text_ko": "Flight 60 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "beast-head-bear",
+   "name_ko": "곰",
+   "name_en": "Bear",
+   "text_ko": "머리 AP +1, Bite +9.",
+   "conceal": null
+  },
+  {
+   "id": "beast-head-boar",
+   "name_ko": "멧돼지",
+   "name_en": "Boar",
+   "text_ko": "머리 AP +1, Horns (Tusks).",
+   "conceal": null
+  },
+  {
+   "id": "beast-head-bull",
+   "name_ko": "황소",
+   "name_en": "Bull",
+   "text_ko": "머리 AP +1, Horns.",
+   "conceal": null
+  },
+  {
+   "id": "beast-head-dog",
+   "name_ko": "개",
+   "name_en": "Dog",
+   "text_ko": "Bite +5.",
+   "conceal": null
+  },
+  {
+   "id": "beast-head-eagle",
+   "name_ko": "독수리",
+   "name_en": "Eagle",
+   "text_ko": "Bite +4.",
+   "conceal": null
+  },
+  {
+   "id": "beast-head-rat",
+   "name_ko": "쥐",
+   "name_en": "Rat",
+   "text_ko": "Bite +4, Infected.",
+   "conceal": null
+  },
+  {
+   "id": "beast-head-giant-spider",
+   "name_ko": "거대 거미",
+   "name_en": "Giant Spider",
+   "text_ko": "Bite +3, Venom (Average).",
+   "conceal": null
+  },
+  {
+   "id": "beast-head-goat",
+   "name_ko": "염소",
+   "name_en": "Goat",
+   "text_ko": "Horns.",
+   "conceal": null
+  },
+  {
+   "id": "beast-head-wolf",
+   "name_ko": "늑대",
+   "name_en": "Wolf",
+   "text_ko": "머리 AP +1, Bite +6, Acute Senses (Smell).",
+   "conceal": null
+  },
+  {
+   "id": "beast-head-snake",
+   "name_ko": "뱀",
+   "name_en": "Snake",
+   "text_ko": "머리 AP +1, Bite +3, Venom (Average).",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-animalistic-legs",
+   "name_ko": "짐승 다리",
+   "name_en": "Animalistic Legs",
+   "text_ko": "M +1.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-corpulent",
+   "name_ko": "비대",
+   "name_en": "Corpulent",
+   "text_ko": "M -1, S +5, T +5.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-distended-digits",
+   "name_ko": "늘어난 손가락",
+   "name_en": "Distended Digits",
+   "text_ko": "Dex +10.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-emaciated",
+   "name_ko": "수척",
+   "name_en": "Emaciated",
+   "text_ko": "S -10, Ag +5.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-enormous-eye",
+   "name_ko": "거대한 눈",
+   "name_en": "Enormous Eye",
+   "text_ko": "시각 지각 판정 +10.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-extra-leg-joints",
+   "name_ko": "추가 다리 관절",
+   "name_en": "Extra Leg Joints",
+   "text_ko": "Ag +5.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-extra-mouth",
+   "name_ko": "추가 입",
+   "name_en": "Extra Mouth",
+   "text_ko": "명중 부위 표로 입의 위치 결정.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-fleshy-tentacle",
+   "name_ko": "살덩이 촉수",
+   "name_en": "Fleshy Tentacle",
+   "text_ko": "Tentacles 크리처 특성.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-glowing-skin",
+   "name_ko": "빛나는 피부",
+   "name_en": "Glowing Skin",
+   "text_ko": "촛불 수준의 빛을 냄.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-inhuman-beauty",
+   "name_ko": "비인간적 아름다움",
+   "name_en": "Inhuman Beauty",
+   "text_ko": "Fel +10. 흉터가 남지 않음.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-inverted-face",
+   "name_ko": "뒤집힌 얼굴",
+   "name_en": "Inverted Face",
+   "text_ko": "모든 Fellowship 기반 판정 -20.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-iron-skin",
+   "name_ko": "철 피부",
+   "name_en": "Iron Skin",
+   "text_ko": "모든 부위 AP +2, Ag -10.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-lolling-tongue",
+   "name_ko": "늘어진 혀",
+   "name_en": "Lolling Tongue",
+   "text_ko": "말하는 모든 Language 판정 -10.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-patchy-feathers",
+   "name_ko": "군데군데 난 깃털",
+   "name_en": "Patchy Feathers",
+   "text_ko": "명중 부위 표를 두 번 굴려 위치 결정.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-short-legs",
+   "name_ko": "짧은 다리",
+   "name_en": "Short Legs",
+   "text_ko": "M -1.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-thorny-scales",
+   "name_ko": "가시 비늘",
+   "name_en": "Thorny Scales",
+   "text_ko": "모든 부위 AP +1.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-uneven-horns",
+   "name_ko": "불균형한 뿔",
+   "name_en": "Uneven Horns",
+   "text_ko": "머리 AP +1. 피해 SB의 크리처 무기로 취급.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-weeping-pus",
+   "name_ko": "흐르는 고름",
+   "name_en": "Weeping Pus",
+   "text_ko": "명중 부위 표로 고름이 나오는 위치 결정.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-whiskered-snout",
+   "name_ko": "수염 난 주둥이",
+   "name_en": "Whiskered Snout",
+   "text_ko": "Track +10.",
+   "conceal": null
+  },
+  {
+   "id": "core-physical-gm-s-choice",
+   "name_ko": "GM 선택",
+   "name_en": "GM's Choice",
+   "text_ko": "GM이 변이 또는 생물 특성을 선택한다.",
+   "conceal": null
+  }
+ ]
+}

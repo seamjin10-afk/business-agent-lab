@@ -1,0 +1,2711 @@
+[
+ {
+  "key": "events|[\"major-nkari-bound\",\"text\"]",
+  "event": "major-nkari-bound",
+  "title": "사슬에 묶인 것",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "본문",
+  "before": "말레리온의 사슬이 그것을 완전히 붙들고 있다. 움직이지도, 말하지도 못한다. 지금이라면 끝낼 수 있다.",
+  "after": "마술사왕 말레리온의 사슬이 그것을 완전히 붙들고 있다. 움직이지도, 말하지도 못한다. 지금이라면 끝낼 수 있다."
+ },
+ {
+  "key": "events|[\"major-nkari-bound\",\"choices\",0,\"label\"]",
+  "event": "major-nkari-bound",
+  "title": "사슬에 묶인 것",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "선택지 1",
+  "before": "사슬째로 베어 낸다",
+  "after": "저항하지 못하는 그것에게 다가가 끝을 낸다."
+ },
+ {
+  "key": "events|[\"major-nkari-bound\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "major-nkari-bound",
+  "title": "사슬에 묶인 것",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "선택지 1 · 결과",
+  "before": "봉인석 아래의 것은 저항조차 하지 못했다. 그 이름은 다시 불리지 않을 것이다.",
+  "after": "사슬 아래의 것은 저항조차 하지 못했다. 그 이름은 다시 불리지 않을 것이다."
+ },
+ {
+  "key": "events|[\"major-nkari-stir\",\"choices\",0,\"label\"]",
+  "event": "major-nkari-stir",
+  "title": "속삭이는 사슬",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "선택지 1",
+  "before": "속삭임을 버티며 끝낸다",
+  "after": "유혹에 저항하려 시도한다."
+ },
+ {
+  "key": "events|[\"major-nkari-half\",\"choices\",0,\"label\"]",
+  "event": "major-nkari-half",
+  "title": "반쯤 풀린 사슬",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "선택지 1",
+  "before": "맞선다 (룬이나 마법 무기 없이는 승산이 거의 없다)",
+  "after": "맞선다. 숱한 영웅들이 그리했듯이."
+ },
+ {
+  "key": "events|[\"major-nkari-half\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"lose\",\"text\"]",
+  "event": "major-nkari-half",
+  "title": "반쯤 풀린 사슬",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "선택지 1 · 결과 · 패배",
+  "before": "막지 못했다. 그것은 다시 봉인석 아래로 스며들었다. 기반이 남아 있는 한 다시 나타날 것이다.",
+  "after": "막지 못했다. 그것은 다시 자유의 몸이 되었다.\n다시 한번 아에나리온의 후손들을 노릴 것이다."
+ },
+ {
+  "key": "events|[\"major-nkari-half\",\"choices\",1,\"label\"]",
+  "event": "major-nkari-half",
+  "title": "반쯤 풀린 사슬",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "선택지 2",
+  "before": "물러선다 — 사슬이 풀린 채로 두고 떠난다",
+  "after": "물러선다."
+ },
+ {
+  "key": "events|[\"major-nkari-half\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "major-nkari-half",
+  "title": "반쯤 풀린 사슬",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "당신은 봉인석에서 등을 돌렸다.",
+  "after": "사슬이 부서질 듯 위태로운 모습이다.\n곧 저 흉물은 세상에 풀려나겠지."
+ },
+ {
+  "key": "events|[\"major-nkari-free\",\"text\"]",
+  "event": "major-nkari-free",
+  "title": "풀려난 이름",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "본문",
+  "before": "세상이 너무 어두워졌다. 사슬은 끊어졌고, 쾌락의 대악마가 온전한 모습으로 봉인석 위에 섰다.",
+  "after": "세상이 너무 어두워졌다.\n그것을 가둬두던 사슬은 끊어졌고,\n마침내 쾌락의 대악마가 온전한 모습으로 대지 위에 섰다."
+ },
+ {
+  "key": "events|[\"major-nkari-free\",\"choices\",0,\"label\"]",
+  "event": "major-nkari-free",
+  "title": "풀려난 이름",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "선택지 1",
+  "before": "맞선다 (룬이나 마법 무기 없이는 승산이 거의 없다)",
+  "after": "당신의 죄와 마주하라."
+ },
+ {
+  "key": "events|[\"major-nkari-free\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"win\",\"text\"]",
+  "event": "major-nkari-free",
+  "title": "풀려난 이름",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "선택지 1 · 결과 · 승리",
+  "before": "믿을 수 없는 일이 일어났다. 현현체는 쫓겨났다.",
+  "after": "이제껏 살며 수많은 잘못을 저질러온 당신이지만\n오늘만큼은 당당하게 말할 수 있다.\n\n코티크는 {hero}에게 구원받았노라고."
+ },
+ {
+  "key": "events|[\"major-nkari-free\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"lose\",\"text\"]",
+  "event": "major-nkari-free",
+  "title": "풀려난 이름",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "선택지 1 · 결과 · 패배",
+  "before": "막지 못했다. 그것은 다시 봉인석 아래로 스며들었다. 기반이 남아 있는 한 다시 나타날 것이다.",
+  "after": "저 멀리서 비명소리가 들려온다.\n대악마는 결국 쓰러지겠지만, 마지막 순간까지 아에나리온의 후손들의 피로 목욕할 것이다."
+ },
+ {
+  "key": "events|[\"major-nkari-free\",\"choices\",1,\"label\"]",
+  "event": "major-nkari-free",
+  "title": "풀려난 이름",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "선택지 2",
+  "before": "물러선다 — 사슬이 풀린 채로 두고 떠난다",
+  "after": "죄로부터 도망치려 시도한다."
+ },
+ {
+  "key": "events|[\"major-nkari-free\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "major-nkari-free",
+  "title": "풀려난 이름",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "당신은 봉인석에서 등을 돌렸다.",
+  "after": "도망칠 수 없다."
+ },
+ {
+  "key": "events|[\"major-nkari-massacre\",\"text\"]",
+  "event": "major-nkari-massacre",
+  "title": "코티크의 피",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "본문",
+  "before": "사슬을 끊고 나온 그것은 곧장 코티크로 향했다. 아에나리온의 피를 이은 가문들이 하룻밤 사이에 사라졌다. 저택마다 웃음소리가 들렸다고 한다. 그리고 그것은 바다 너머로 떠났다. 울수안은 그날 밤을 잊지 않을 것이다.",
+  "after": "사슬을 끊고 나온 그것은 곧장 코티크로 향했다. 아에나리온의 피를 이은 가문들이 하룻밤 사이에 사라졌다. 울수안은 그날 밤을 잊지 않을 것이다."
+ },
+ {
+  "key": "events|[\"major-nkari-massacre\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "major-nkari-massacre",
+  "title": "코티크의 피",
+  "where": "대형 퀘스트 · 어디서나",
+  "field": "선택지 1 · 결과",
+  "before": "느카리는 울수안을 떠났다. 어디로 갔는지는 아무도 모른다.",
+  "after": "목마른 그녀의 웃음소리가 울려 퍼진다."
+ },
+ {
+  "key": "events|[\"co-tainted-grain\",\"title\"]",
+  "event": "co-tainted-grain",
+  "title": "수상한 곡물 상단",
+  "where": "일반 · 어디서나",
+  "field": "제목",
+  "before": "수상한 곡물 상단",
+  "after": "썩은 곡물 유통"
+ },
+ {
+  "key": "events|[\"co-tainted-grain\",\"text\"]",
+  "event": "co-tainted-grain",
+  "title": "수상한 곡물 상단",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "곡물 수레에서 단내가 난다. 자루 몇 개가 검게 썩어 있다. 상인은 싼값에 넘기겠다고 속삭인다.",
+  "after": "곡물 더미에서 단내가 난다.\n자루 몇 개가 검게 썩어 있다. 상인은 눈감아 주면 큰돈을 건네주겠다고 제안한다."
+ },
+ {
+  "key": "events|[\"co-tainted-grain\",\"choices\",0,\"label\"]",
+  "event": "co-tainted-grain",
+  "title": "수상한 곡물 상단",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "관리에게 신고한다",
+  "after": "관리에게 신고한다."
+ },
+ {
+  "key": "events|[\"co-tainted-grain\",\"choices\",1,\"label\"]",
+  "event": "co-tainted-grain",
+  "title": "수상한 곡물 상단",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "사서 되판다",
+  "after": "저 곡물 중 일부를 싸게 넘기라 협박한 뒤 되판다.\n대신 톱밥을 사용해 단내를 숨기는 법을 알려 주었다.\n이제 당신도 저들과 공범이다."
+ },
+ {
+  "key": "events|[\"co-tainted-grain\",\"choices\",2,\"label\"]",
+  "event": "co-tainted-grain",
+  "title": "수상한 곡물 상단",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3",
+  "before": "못 본 척한다",
+  "after": "못 본 척한다."
+ },
+ {
+  "key": "events|[\"co-tainted-grain\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "co-tainted-grain",
+  "title": "수상한 곡물 상단",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3 · 결과",
+  "before": "수레는 시장으로 들어갔다.",
+  "after": "수레는 시장으로 들어갔다.\n저렇게 허술해서야, 얼마 안 가 아마 들킬 것 같다."
+ },
+ {
+  "key": "events|[\"co-wounded\",\"choices\",0,\"label\"]",
+  "event": "co-wounded",
+  "title": "길가의 부상자",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "치료한다",
+  "after": "치료해 준다."
+ },
+ {
+  "key": "events|[\"co-wounded\",\"choices\",0,\"fail\",\"text\"]",
+  "event": "co-wounded",
+  "title": "길가의 부상자",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 실패",
+  "before": "손을 써 보았지만 늦었다.",
+  "after": "손을 써 보았지만 늦었다.\n길가에 작은 무덤을 만들어 주었다."
+ },
+ {
+  "key": "events|[\"co-wounded\",\"choices\",1,\"label\"]",
+  "event": "co-wounded",
+  "title": "길가의 부상자",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "지나간다",
+  "after": "움직이지 못하는 상대에게서 쓸만한 것들을 훔친다.\n모르의 영역에선 필요 없는 물건일 테니까."
+ },
+ {
+  "key": "events|[\"co-bounty\",\"text\"]",
+  "event": "co-bounty",
+  "title": "현상금 공고",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "광장 게시판에 근처를 어지럽히는 무리의 현상금이 붙었다.",
+  "after": "광장 게시판에 근처를 어지럽히는 도적 무리의 현상금이 붙었다."
+ },
+ {
+  "key": "events|[\"co-bounty\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"win\",\"text\"]",
+  "event": "co-bounty",
+  "title": "현상금 공고",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 결과 · 승리",
+  "before": "현상금을 받았다. 사람들이 모험단의 이름을 입에 올린다.",
+  "after": "현상금을 받았다. 이 근방은 조금이나마 안전한 곳이 되었다."
+ },
+ {
+  "key": "events|[\"co-dwarf-caravan\",\"choices\",0,\"label\"]",
+  "event": "co-dwarf-caravan",
+  "title": "드워프 상단 호위",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "호위한다",
+  "after": "몇 번의 가격 흥정 끝에 호위 임무를 수락하기로 결정했다."
+ },
+ {
+  "key": "events|[\"co-dwarf-caravan\",\"choices\",1,\"label\"]",
+  "event": "co-dwarf-caravan",
+  "title": "드워프 상단 호위",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "거절한다",
+  "after": "보수가 너무 짜다.\n의뢰를 거절한다."
+ },
+ {
+  "key": "events|[\"co-elf-patrol\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"win\",\"text\"]",
+  "event": "co-elf-patrol",
+  "title": "엘프 순찰대",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 결과 · 승리",
+  "before": "순찰대장이 처음으로 고개를 끄덕였다.",
+  "after": "순찰대장이 처음으로 이쪽을 보고 고개를 끄덕였다."
+ },
+ {
+  "key": "events|[\"co-militia\",\"text\"]",
+  "event": "co-militia",
+  "title": "마을 민병대",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "마을 민병대가 숲에서 나오는 짐승인간을 막을 손을 구한다.",
+  "after": "마을 민병대가 숲에서 나오는 비스트맨을 막을 손을 구한다."
+ },
+ {
+  "key": "events|[\"co-militia\",\"choices\",0,\"label\"]",
+  "event": "co-militia",
+  "title": "마을 민병대",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "돕는다",
+  "after": "기꺼이 손을 보탠다. 비스트맨은 문명의 적이다.\n그런 것들을 베는 데 보상은 필요 없다."
+ },
+ {
+  "key": "events|[\"co-militia\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"win\",\"text\"]",
+  "event": "co-militia",
+  "title": "마을 민병대",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 결과 · 승리",
+  "before": "마을이 잔치를 열었다.",
+  "after": "조촐한 연회가 열렸다.\n와인은 시어 꼬부라져 식초나 다름없고, 치즈에선 이상한 냄새가 났지만\n연회는 연회다."
+ },
+ {
+  "key": "events|[\"co-militia\",\"choices\",1,\"label\"]",
+  "event": "co-militia",
+  "title": "마을 민병대",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "보수를 먼저 정한다",
+  "after": "보수를 먼저 정한다."
+ },
+ {
+  "key": "events|[\"gr-merchant\",\"text\"]",
+  "event": "gr-merchant",
+  "title": "상인의 냉대",
+  "where": "원한 · 어디서나",
+  "field": "본문",
+  "before": "당신을 알아본 상인이 값을 두 배로 부른다.",
+  "after": "당신을 알아본 상인이 거래를 하지 않으려 한다."
+ },
+ {
+  "key": "events|[\"gr-merchant\",\"choices\",0,\"label\"]",
+  "event": "gr-merchant",
+  "title": "상인의 냉대",
+  "where": "원한 · 어디서나",
+  "field": "선택지 1",
+  "before": "그 값을 치른다",
+  "after": "돈을 찔러주며 설득한다."
+ },
+ {
+  "key": "events|[\"gr-merchant\",\"choices\",1,\"label\"]",
+  "event": "gr-merchant",
+  "title": "상인의 냉대",
+  "where": "원한 · 어디서나",
+  "field": "선택지 2",
+  "before": "그냥 나간다",
+  "after": "지나간다."
+ },
+ {
+  "key": "events|[\"dm-blood-rain\",\"title\"]",
+  "event": "dm-blood-rain",
+  "title": "피의 비",
+  "where": "파멸 · 어디서나",
+  "field": "제목",
+  "before": "피의 비",
+  "after": "만월"
+ },
+ {
+  "key": "events|[\"dm-blood-rain\",\"text\"]",
+  "event": "dm-blood-rain",
+  "title": "피의 비",
+  "where": "파멸 · 어디서나",
+  "field": "본문",
+  "before": "하늘에서 붉은 비가 내렸다. 사람들은 종말을 이야기한다.",
+  "after": "게하임니슈나흐트 밤하늘에서 붉은 비가 내렸다.\n다음날 아침 온 세상이 핏빛으로 물든 걸 보고 사람들은 종말을 이야기한다."
+ },
+ {
+  "key": "events|[\"dm-blood-rain\",\"choices\",0,\"fail\",\"text\"]",
+  "event": "dm-blood-rain",
+  "title": "피의 비",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1 · 실패",
+  "before": "군중은 이방인을 탓하기 시작했다.",
+  "after": "군중은 이방인인 당신을 탓하기 시작했다."
+ },
+ {
+  "key": "events|[\"dm-blood-rain\",\"choices\",1,\"label\"]",
+  "event": "dm-blood-rain",
+  "title": "피의 비",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 2",
+  "before": "떠난다",
+  "after": "조용히 떠난다"
+ },
+ {
+  "key": "events|[\"dm-rift\",\"text\"]",
+  "event": "dm-rift",
+  "title": "현실의 균열",
+  "where": "파멸 · 어디서나",
+  "field": "본문",
+  "before": "들판 한가운데 공기가 찢어져 있다. 무언가가 넘어오려 한다.",
+  "after": "현실의 장벽이 무너졌다. 그 틈 사이로 무언가가 넘어오려 한다."
+ },
+ {
+  "key": "events|[\"dm-rift\",\"choices\",0,\"label\"]",
+  "event": "dm-rift",
+  "title": "현실의 균열",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1",
+  "before": "막아선다",
+  "after": "균열을 막는 붕대가 되기로 결심한다."
+ },
+ {
+  "key": "events|[\"dm-rift\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"win\",\"text\"]",
+  "event": "dm-rift",
+  "title": "현실의 균열",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1 · 결과 · 승리",
+  "before": "균열은 닫혔다. 이번에는.",
+  "after": "현실의 상처는 봉합되었다. 이번에는."
+ },
+ {
+  "key": "events|[\"dm-greater\",\"title\"]",
+  "event": "dm-greater",
+  "title": "불길한 예감",
+  "where": "파멸 · 어디서나",
+  "field": "제목",
+  "before": "불길한 예감",
+  "after": "종말의 전조"
+ },
+ {
+  "key": "events|[\"dm-greater\",\"text\"]",
+  "event": "dm-greater",
+  "title": "불길한 예감",
+  "where": "파멸 · 어디서나",
+  "field": "본문",
+  "before": "하늘이 낮아지고 짐승들이 울부짖는다. 거대한 존재가 이 땅을 걷고 있다.",
+  "after": "분노로 지평선 너머가 일렁이기 시작한다."
+ },
+ {
+  "key": "events|[\"dm-greater\",\"choices\",0,\"label\"]",
+  "event": "dm-greater",
+  "title": "불길한 예감",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1",
+  "before": "이 길로 간다",
+  "after": "본능과 맞선다."
+ },
+ {
+  "key": "events|[\"dm-greater\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"label\"]",
+  "event": "dm-greater",
+  "title": "불길한 예감",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1 · 결과 · 전투 이름",
+  "before": "대악마",
+  "after": "분노 그리고 피"
+ },
+ {
+  "key": "events|[\"dm-greater\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"win\",\"text\"]",
+  "event": "dm-greater",
+  "title": "불길한 예감",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1 · 결과 · 승리",
+  "before": "대악마가 쓰러졌다. 세상은 아직 버티고 있다.",
+  "after": "분노의 화신이 쓰러졌다. 세상은 아직 버티고 있다.\n심장을 불태우는 듯한 이 감정은 더 이상 당신을 괴롭히지 못한다."
+ },
+ {
+  "key": "events|[\"dm-greater\",\"choices\",1,\"label\"]",
+  "event": "dm-greater",
+  "title": "불길한 예감",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 2",
+  "before": "돌아선다",
+  "after": "도망친다. 현명한 선택이다."
+ },
+ {
+  "key": "events|[\"dm-greater\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "dm-greater",
+  "title": "불길한 예감",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "멀리서 도시 하나가 불탔다.",
+  "after": "세상이 불길 속에 휩싸였다."
+ },
+ {
+  "key": "events|[\"dm-nkari\",\"title\"]",
+  "event": "dm-nkari",
+  "title": "달콤한 안개",
+  "where": "파멸 · 어디서나",
+  "field": "제목",
+  "before": "달콤한 안개",
+  "after": "쾌락과 집착"
+ },
+ {
+  "key": "events|[\"dm-nkari\",\"text\"]",
+  "event": "dm-nkari",
+  "title": "달콤한 안개",
+  "where": "파멸 · 어디서나",
+  "field": "본문",
+  "before": "향 냄새가 마을을 덮었다. 사람들이 웃으며 문을 열어 두었다. 안개 너머에서 누군가 노래하듯 이름을 부른다. 슬라네쉬의 사자 느카리가 울수안 밖까지 걸어 나왔다.",
+  "after": "향 냄새가 마을을 덮었다. 사람들이 웃으며 문을 열어 두었다.\n안개 너머에서 누군가 노래하듯 이름을 부른다."
+ },
+ {
+  "key": "events|[\"dm-nkari\",\"choices\",0,\"label\"]",
+  "event": "dm-nkari",
+  "title": "달콤한 안개",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1",
+  "before": "안개 속으로 들어간다",
+  "after": "따라가게 해 달라고 무릎을 꿇고 애원하고 싶은 충동을 참아내며,\n안개 속으로 걸어 들어간다"
+ },
+ {
+  "key": "events|[\"dm-nkari\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"label\"]",
+  "event": "dm-nkari",
+  "title": "달콤한 안개",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1 · 결과 · 전투 이름",
+  "before": "대악마",
+  "after": "쾌락"
+ },
+ {
+  "key": "events|[\"dm-nkari\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"win\",\"text\"]",
+  "event": "dm-nkari",
+  "title": "달콤한 안개",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1 · 결과 · 승리",
+  "before": "노랫소리가 끊겼다. 사람들이 하나둘 문을 닫았다.",
+  "after": "노랫소리가 끊겼다.\n여태 쌓아둔 집착들을 바람에 흘려보내 주었다."
+ },
+ {
+  "key": "events|[\"dm-nkari\",\"choices\",1,\"label\"]",
+  "event": "dm-nkari",
+  "title": "달콤한 안개",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 2",
+  "before": "문을 닫고 지나친다",
+  "after": "마음을 열고 들려오는 노랫가락의 리듬을 흥얼거려 본다."
+ },
+ {
+  "key": "events|[\"dm-nkari\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "dm-nkari",
+  "title": "달콤한 안개",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "안개는 다음 마을로 흘러갔다.",
+  "after": "이 마을에서 저 마을로 노래는 계속된다.\n이 노래에는 끝이 없다."
+ },
+ {
+  "key": "events|[\"dm-unclean\",\"title\"]",
+  "event": "dm-unclean",
+  "title": "역병의 종",
+  "where": "파멸 · 어디서나",
+  "field": "제목",
+  "before": "역병의 종",
+  "after": "역병과 순환"
+ },
+ {
+  "key": "events|[\"dm-unclean\",\"text\"]",
+  "event": "dm-unclean",
+  "title": "역병의 종",
+  "where": "파멸 · 어디서나",
+  "field": "본문",
+  "before": "종소리가 울릴 때마다 우물에서 거품이 올라왔다. 파리 떼가 하늘을 덮고, 그 아래에서 거대한 것이 껄껄 웃는다. 너글의 대악마가 이 땅에 선물을 나눠 주러 왔다.",
+  "after": "종소리가 울릴 때마다 우물에서 거품이 올라온다.\n 파리 떼가 하늘을 덮고, 그 아래에서 껄껄 웃는 소리가 여기까지 들려온다.\n너글의 대악마가 이 땅에 자비를 나눠 주러 왔다."
+ },
+ {
+  "key": "events|[\"dm-unclean\",\"choices\",0,\"label\"]",
+  "event": "dm-unclean",
+  "title": "역병의 종",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1",
+  "before": "종을 멈추러 간다",
+  "after": "세상을 좀 더 청결한 곳으로 만들려 시도한다.\n악취는 질색이다."
+ },
+ {
+  "key": "events|[\"dm-unclean\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"label\"]",
+  "event": "dm-unclean",
+  "title": "역병의 종",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1 · 결과 · 전투 이름",
+  "before": "대악마",
+  "after": "절망"
+ },
+ {
+  "key": "events|[\"dm-unclean\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"win\",\"text\"]",
+  "event": "dm-unclean",
+  "title": "역병의 종",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1 · 결과 · 승리",
+  "before": "종이 깨졌다. 우물의 거품이 가라앉았다.",
+  "after": "너글 할아버지의 냄새나는 선물은 누구도 반기지 않는다.\n다른 어둠의 신들을 포함해서."
+ },
+ {
+  "key": "events|[\"dm-unclean\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "dm-unclean",
+  "title": "역병의 종",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "종소리는 사흘 밤낮 이어졌다.",
+  "after": "몇 번이고 목욕을 해도 악취가 여전히 몸속 깊이 배어 있다.\n이 냄새는 지워지지 않는다."
+ },
+ {
+  "key": "events|[\"dm-change\",\"text\"]",
+  "event": "dm-change",
+  "title": "뒤틀린 하늘",
+  "where": "파멸 · 어디서나",
+  "field": "본문",
+  "before": "하늘의 색이 한 시간마다 바뀌었다. 점쟁이들이 같은 꿈을 꾸고 미쳐 갔다. 푸른 불꽃 속에서 깃털 달린 거대한 형체가 모험단의 이름을 먼저 말했다. 젠취의 대악마다.",
+  "after": "어떠한 규칙성도 없었을 터인 무작위한 외침들이 마치 메트로놈이 그 진동을 주고받으며 정렬되듯 하나 되어 노래한다. 변화를!\n그 곡조에 맞추어 젠취의 대악마가 한바탕 춤사위를 벌이려 한다."
+ },
+ {
+  "key": "events|[\"dm-change\",\"choices\",0,\"label\"]",
+  "event": "dm-change",
+  "title": "뒤틀린 하늘",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1",
+  "before": "불꽃 속으로 들어간다",
+  "after": "꼿꼿이 허리를 편 채로 저 시끄러운 연회를 망쳐 주자."
+ },
+ {
+  "key": "events|[\"dm-change\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"label\"]",
+  "event": "dm-change",
+  "title": "뒤틀린 하늘",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1 · 결과 · 전투 이름",
+  "before": "대악마",
+  "after": "변화"
+ },
+ {
+  "key": "events|[\"dm-change\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"win\",\"text\"]",
+  "event": "dm-change",
+  "title": "뒤틀린 하늘",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 1 · 결과 · 승리",
+  "before": "깃털이 재가 되어 흩날렸다. 하늘이 제 색을 찾았다.",
+  "after": "깃털이 재가 되어 흩날렸다. 푸른 별들은 더 이상 노래하지 않는다."
+ },
+ {
+  "key": "events|[\"dm-change\",\"choices\",1,\"label\"]",
+  "event": "dm-change",
+  "title": "뒤틀린 하늘",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 2",
+  "before": "눈을 돌리고 지나친다",
+  "after": "곡조에 맞추어 춤춘다."
+ },
+ {
+  "key": "events|[\"dm-change\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "dm-change",
+  "title": "뒤틀린 하늘",
+  "where": "파멸 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "그날 밤 점쟁이 셋이 더 미쳤다.",
+  "after": "푸른 달빛이 가라앉아 당신의 얼굴 위로 창백히 물들였다.\n광기와 즐거움이 온 마음을 가득 채운다."
+ },
+ {
+  "key": "events|[\"gromril-01\",\"text\"]",
+  "event": "gromril-01",
+  "title": "무너진 무덤의 갑옷",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "본문",
+  "before": "무너진 드워프 무덤에서 그롬릴 흉갑을 찾았다. 가문의 문장이 새겨져 있다. 이 정도 갑옷이면 지금 당장 목숨을 지켜 줄 것이다.",
+  "after": "무너진 드워프 무덤에서 그롬릴 흉갑을 찾았다.\n어떤 클랜의 문장이 새겨져 있다.\n나중에 문제가 될 수도 있겠지만, 그걸 감수할 만한 가치는 충분하다."
+ },
+ {
+  "key": "events|[\"gromril-01\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "gromril-01",
+  "title": "무너진 무덤의 갑옷",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 1 · 결과",
+  "before": "갑옷은 몸에 꼭 맞았다. 문장은 망토로 가렸다.",
+  "after": "갑옷은 몸에 꼭 맞았다. 문장은 갈아서 지워냈다.\n갈아냈다는 흔적은 남아 있다."
+ },
+ {
+  "key": "events|[\"gromril-01\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "gromril-01",
+  "title": "무너진 무덤의 갑옷",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 2 · 결과",
+  "before": "늙은 드워프는 말없이 갑옷을 받아 들고, 당신의 이름을 맹세서에 적었다.",
+  "after": "늙은 드워프는 말없이 갑옷을 받아 든다.\n당신은 당신 종족에서 보기 드물게 신의 있는 존재로 여겨질 것이다."
+ },
+ {
+  "key": "events|[\"gromril-02\",\"text\"]",
+  "event": "gromril-02",
+  "title": "룬스미스의 보답",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "본문",
+  "before": "갑옷을 돌려받은 가문의 룬스미스가 찾아왔다. '빚은 갚는 것이 드워프의 법이다.' 그가 망치를 든다.",
+  "after": "갑옷을 돌려받은 가문의 룬스미스가 찾아왔다.\n'다위는 은혜를 잊지 않는다.' 그가 망치를 든다."
+ },
+ {
+  "key": "events|[\"gromril-03\",\"choices\",0,\"label\"]",
+  "event": "gromril-03",
+  "title": "원한서에 오른 이름",
+  "where": "원한 · 카라즈 앙코르",
+  "field": "선택지 1",
+  "before": "갑옷 값을 치른다 (골드 60)",
+  "after": "갑옷을 돌려주고 대가를 치른다."
+ },
+ {
+  "key": "events|[\"gromril-03\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "gromril-03",
+  "title": "원한서에 오른 이름",
+  "where": "원한 · 카라즈 앙코르",
+  "field": "선택지 1 · 결과",
+  "before": "원한은 장부에서 지워졌다. 그러나 잊히지는 않았다.",
+  "after": "원한은 장부에서 지워졌다. 그러나 완전히 잊히지는 않았다."
+ },
+ {
+  "key": "events|[\"gift-dwarf\",\"title\"]",
+  "event": "gift-dwarf",
+  "title": "은혜의 장부",
+  "where": "이야기 · 어디서나",
+  "field": "제목",
+  "before": "은혜의 장부",
+  "after": "다위의 친구"
+ },
+ {
+  "key": "events|[\"gift-dwarf\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "gift-dwarf",
+  "title": "은혜의 장부",
+  "where": "이야기 · 어디서나",
+  "field": "선택지 1 · 결과",
+  "before": "그롬릴은 차갑고 가벼웠다. 장로들은 그것을 입은 모습을 한참 바라보다 고개를 끄덕였다.",
+  "after": "그롬릴은 차갑고 가벼웠다. 장로들은 그것을 입은 모습을 한참 바라보다 고개를 끄덕이곤 돌아갔다."
+ },
+ {
+  "key": "events|[\"gift-elf\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "gift-elf",
+  "title": "탑에서 온 상자",
+  "where": "이야기 · 어디서나",
+  "field": "선택지 1 · 결과",
+  "before": "엘프들은 감사 인사를 길게 하지 않는다. 그 대신 오래 남는 것을 준다.",
+  "after": "엘프들은 감사 인사를 길게 하지 않는다.\n그 대신 선물 받는 이보다 세상에 더 오래 남을 것을 준다."
+ },
+ {
+  "key": "events|[\"title-1\",\"title\"]",
+  "event": "title-1",
+  "title": "황궁에서 온 봉인",
+  "where": "이야기 · 제국",
+  "field": "제목",
+  "before": "황궁에서 온 봉인",
+  "after": "알트도르프 황궁에서 온 봉인"
+ },
+ {
+  "key": "events|[\"title-1\",\"text\"]",
+  "event": "title-1",
+  "title": "황궁에서 온 봉인",
+  "where": "이야기 · 제국",
+  "field": "본문",
+  "before": "황제의 문장이 찍힌 봉인 서신이 도착한다. 제국에 쌓은 공을 헤아려 칭호를 한 단계 높인다는 내용이다. 영지는 따르지 않는다. 서임식은 짧았다. 칼등이 어깨에 닿고, 서기관이 이름 앞에 새 칭호를 적는다.",
+  "after": "황제의 문장이 찍힌 봉인 서신이 도착한다.\n제국에 쌓은 공을 헤아려 칭호를 한 단계 높인다는 내용이다.\n명예직이기에 영지는 따르지 않는다.\n서임식은 짧았다. 칼등이 어깨에 닿고, 서기관이 이름 앞에 새 칭호를 적는다."
+ },
+ {
+  "key": "events|[\"title-2\",\"text\"]",
+  "event": "title-2",
+  "title": "궁정의 반지",
+  "where": "이야기 · 제국",
+  "field": "본문",
+  "before": "궁정은 모험단의 이름을 더는 모르는 척하지 않는다. 대신들이 모인 자리에서 칭호가 하나 더 높아진다. 반지에는 땅의 이름 대신 모험단의 문장이 새겨져 있다.",
+  "after": "궁정은 모험단의 이름을 더는 모르는 척하지 않는다.\n대신들이 모인 자리에서 칭호가 하나 더 높아진다. 반지에는 땅의 이름 대신 모험단의 문장이 새겨져 있다."
+ },
+ {
+  "key": "events|[\"title-2\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "title-2",
+  "title": "궁정의 반지",
+  "where": "이야기 · 제국",
+  "field": "선택지 1 · 결과",
+  "before": "귀족들의 인사가 달라졌다. 몇몇은 질투를 숨기지 않았다.",
+  "after": "당신을 바라보는 귀족들의 시선이 달라졌다. 몇몇은 질투를 숨기지 않았다."
+ },
+ {
+  "key": "events|[\"title-3\",\"text\"]",
+  "event": "title-3",
+  "title": "제국이 빚진 이름",
+  "where": "이야기 · 제국",
+  "field": "본문",
+  "before": "제국 전역에서 모험단을 부르는 이름이 같아졌다. 황제는 영지 없는 칭호를 한 단계 더 높인다. 신하가 아니라 제국이 빚진 사람에게 주는 이름이다.",
+  "after": "제국 전역에서 모험단을 찬양하는 이들로 가득하다.\n인간들은 드워프들보다 빨리 잊는다지만 당신의 이름은 제국 역사책 한 귀퉁이를 언제까지고 장식할 것이다."
+ },
+ {
+  "key": "events|[\"title-3\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "title-3",
+  "title": "제국이 빚진 이름",
+  "where": "이야기 · 제국",
+  "field": "선택지 1 · 결과",
+  "before": "새 망토는 무거웠다. 그것을 입은 사람이 무엇을 지켰는지 모두가 알기 때문이다.",
+  "after": "영지가 없다고 한들 그 사실로 당신을 깔보는 이는 더 이상 없다.\n모두가 당신이 무엇을 했고 또 할 수 있는지 알기 때문이다."
+ },
+ {
+  "key": "events|[\"title-4\",\"text\"]",
+  "event": "title-4",
+  "title": "빈 선제후의 자리",
+  "where": "이야기 · 제국",
+  "field": "본문",
+  "before": "아스바르 검은돛의 손에 쓰러진 노르틀란드 선제후의 자리가 아직 비어 있다. 보라색 손을 무너뜨리고 북방을 지켜 낸 공작, 검술대회의 우승자에게 선제후들이 사절을 보낸다. 황제 선출에 한 표를 던지는 자리다. 다만 그 표를 모으려면 귀족들의 주머니부터 채워야 한다. 1만 골드는 있어야 한다는 말이 돈다.",
+  "after": "아스바르 검은돛의 손에 쓰러진 노르틀란드 선제후의 자리가 아직 비어 있다.\n보라색 손을 무너뜨리고 북방을 지켜 낸 공작이자 검술대회의 우승자\n카오스의 재앙에게 선제후들이 사절을 보낸다.\n\n이제 노르틀란드 귀족들의 약간의 지지만 있다면 그 공석이 된 자리를 차지할 수 있다.\n다만 그 표를 모으려면 귀족들의 주머니부터 채워줘야 한다."
+ },
+ {
+  "key": "events|[\"title-4\",\"choices\",0,\"label\"]",
+  "event": "title-4",
+  "title": "빈 선제후의 자리",
+  "where": "이야기 · 제국",
+  "field": "선택지 1",
+  "before": "귀족들에게 1만 골드를 뿌려 선제후의 자리에 오른다",
+  "after": "귀족들의 지지를 얻어 선제후의 자리에 오른다"
+ },
+ {
+  "key": "events|[\"title-4\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "title-4",
+  "title": "빈 선제후의 자리",
+  "where": "이야기 · 제국",
+  "field": "선택지 1 · 결과",
+  "before": "선제후의 관이 머리에 얹혔다. 이제 제국의 운명을 정하는 일곱 손 가운데 하나가 되었다.",
+  "after": "선제후의 관이 머리에 얹혔다. 이제 제국의 운명을 정하는 16개의 손 가운데 하나가 되었다."
+ },
+ {
+  "key": "events|[\"title-4\",\"choices\",1,\"label\"]",
+  "event": "title-4",
+  "title": "빈 선제후의 자리",
+  "where": "이야기 · 제국",
+  "field": "선택지 2",
+  "before": "자리는 노르틀란드 사람에게 돌려준다",
+  "after": "노르틀란트의 운명은 노르틀란트 사람이 결정해야 한다."
+ },
+ {
+  "key": "events|[\"title-4\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "title-4",
+  "title": "빈 선제후의 자리",
+  "where": "이야기 · 제국",
+  "field": "선택지 2 · 결과",
+  "before": "공작은 고개를 저었다. 그 땅의 일은 그 땅 사람이 정해야 한다. 북방은 그 결정을 오래 기억했다.",
+  "after": "그 땅의 일은 그 땅 사람이 정해야 한다.\n절대 귀족들에게 줄 돈이 아까워서가 아니다."
+ },
+ {
+  "key": "events|[\"temple-sigmar\",\"text\"]",
+  "event": "temple-sigmar",
+  "title": "망치의 사제",
+  "where": "이야기 · 제국",
+  "field": "본문",
+  "before": "지그마 신전의 늙은 사제가 모험단을 불러 세운다. 소문을 들었다고 한다. 백성을 지킨 손이 드는 무기라면 망치의 축복을 내릴 수 있다고 말한다. 축복받은 쇠는 어둠의 것들에게도 상처를 낸다.",
+  "after": "지그마 신전의 늙은 사제가 모험단을 불러 세운다.\n그는 지그마로부터 그들을 도우라는 계시를 받았다고 주장한다."
+ },
+ {
+  "key": "events|[\"temple-sigmar\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "temple-sigmar",
+  "title": "망치의 사제",
+  "where": "이야기 · 제국",
+  "field": "선택지 1 · 결과",
+  "before": "사제가 성수를 가져오라고 이른다.",
+  "after": "사제는 무기를 들고 사라진다.\n조금 제정신이 아닌 것 같아 걱정된다."
+ },
+ {
+  "key": "events|[\"temple-sigmar\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "temple-sigmar",
+  "title": "망치의 사제",
+  "where": "이야기 · 제국",
+  "field": "선택지 2 · 결과",
+  "before": "사제는 문을 열어 둔 채 기다리겠다고 했다.",
+  "after": "사제는 문을 열어 둔 채 언제나 기다리겠다고 했다."
+ },
+ {
+  "key": "events|[\"rune-lore\",\"text\"]",
+  "event": "rune-lore",
+  "title": "잊혀진 룬 지식",
+  "where": "이야기 · 어디서나",
+  "field": "본문",
+  "before": "무너진 드워프 대장간의 바닥에서 반쯤 깨진 석판이 나온다. 룬로드들이 제자에게만 보여 주던 기록이다. 글자 대부분은 닳았지만 몇 줄은 아직 읽을 수 있을 것 같다. 파티의 룬스미스가 숨을 죽이고 석판 앞에 무릎을 꿇는다.",
+  "after": "드워프들의 은밀한 룬 제작 의식에 대한 고대 기록물들을 찾아냈다.\n룬스미스들은 구전으로만 그 비밀을 전하는 만큼\n누군가 그 비밀을 훔쳐내려 시도했던 게 분명하다."
+ },
+ {
+  "key": "events|[\"rune-lore\",\"choices\",0,\"label\"]",
+  "event": "rune-lore",
+  "title": "잊혀진 룬 지식",
+  "where": "이야기 · 어디서나",
+  "field": "선택지 1",
+  "before": "룬스미스가 석판을 해독한다",
+  "after": "룬스미스가 기록물의 내용들을 검증해 본다."
+ },
+ {
+  "key": "events|[\"rune-lore\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "rune-lore",
+  "title": "잊혀진 룬 지식",
+  "where": "이야기 · 어디서나",
+  "field": "선택지 1 · 성공",
+  "before": "닳은 획이 이어지며 오래전에 잊힌 룬 하나가 떠오른다. 룬스미스는 그것을 몇 번이고 손가락으로 따라 그었다.",
+  "after": "닳은 획이 이어지며 오래전에 잊힌 룬 제작법 하나가 현대에 되살아났다.\n룬스미스는 그 룬을 몇 번이고 손가락으로 따라 그었다."
+ },
+ {
+  "key": "events|[\"rune-lore\",\"choices\",0,\"fail\",\"text\"]",
+  "event": "rune-lore",
+  "title": "잊혀진 룬 지식",
+  "where": "이야기 · 어디서나",
+  "field": "선택지 1 · 실패",
+  "before": "획이 너무 닳아 뜻을 잇지 못했다. 그래도 탁본은 떠 두었다. 언젠가 다른 조각을 찾으면 맞춰 볼 수 있을 것이다.",
+  "after": "실패했다. 그 기록물을 기록한 자도 완전히 그 비밀을 훔쳐 내는 데에는 실패한 듯하다."
+ },
+ {
+  "key": "events|[\"rune-lore\",\"choices\",1,\"label\"]",
+  "event": "rune-lore",
+  "title": "잊혀진 룬 지식",
+  "where": "이야기 · 어디서나",
+  "field": "선택지 2",
+  "before": "석판을 가까운 드워프 홀드의 장로에게 맡긴다",
+  "after": "기록물들을 가까운 드워프 홀드의 장로에게 맡긴다"
+ },
+ {
+  "key": "events|[\"rune-lore\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "rune-lore",
+  "title": "잊혀진 룬 지식",
+  "where": "이야기 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "장로는 석판을 두 손으로 받았다. 잊힌 지식이 제자리로 돌아갔다.",
+  "after": "룬스미스는 기록물들을 보더니 그 자리에서 파기했다.\n저것으로부터 알아낸 것이 무엇이든지 영원히 함구할 것을 당신에게도 강요했다."
+ },
+ {
+  "key": "events|[\"career-ironbreaker\",\"text\"]",
+  "event": "career-ironbreaker",
+  "title": "지하 길의 수호자들",
+  "where": "이야기 · 카라즈 앙코르",
+  "field": "본문",
+  "before": "그롬릴 갑옷을 입은 드워프들이 관문 아래 지하 길에서 올라온다. 아이언 브레이커 대장이 {who:dwarf-ironbreaker}을(를) 한참 바라본다. '네 이름을 들었다. 쥐와 고블린이 드나드는 어둠 속에서 등을 맡길 수 있는 자라면, 우리와 같은 맹세를 해도 된다.'",
+  "after": "그로비와 다고라키를 상대로 수많은 경험을 쌓았음이 인정되었다.\n아이언브레이커의 왕도, 군주도, 테인도 곁에 없을지라도 용감히 맞서겠다는 맹세를 하는 것이 허용되었다.\n이렇게 맹세를 하고 선발된 아이언브레이커에게는 귀중한 그롬릴 갑옷 한 벌이 수여된다."
+ },
+ {
+  "key": "events|[\"career-ironbreaker\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "career-ironbreaker",
+  "title": "지하 길의 수호자들",
+  "where": "이야기 · 카라즈 앙코르",
+  "field": "선택지 1 · 결과",
+  "before": "맹세는 짧았다. 그날부터 그는 방패 벽의 일원이다. 모험단을 떠나지는 않는다. 지하 길이 부를 때 돌아올 뿐이다.",
+  "after": "맹세는 짧았다. 왕이나 귀족이 지켜보지 않는 곳에서도 자신의 임무를 완수하겠다는 맹세를 했다. 당신도 이제 지하 통로의 수호자들 중 하나다."
+ },
+ {
+  "key": "events|[\"career-ironbreaker\",\"choices\",1,\"label\"]",
+  "event": "career-ironbreaker",
+  "title": "지하 길의 수호자들",
+  "where": "이야기 · 카라즈 앙코르",
+  "field": "선택지 2",
+  "before": "지금은 모험단의 길이 먼저라며 사양한다",
+  "after": "자신의 길에 만족한다며 맹세를 거절한다."
+ },
+ {
+  "key": "events|[\"career-ironbreaker\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "career-ironbreaker",
+  "title": "지하 길의 수호자들",
+  "where": "이야기 · 카라즈 앙코르",
+  "field": "선택지 2 · 결과",
+  "before": "대장은 고개를 끄덕였다. '지하 길은 기다린다. 늘 그래 왔다.'",
+  "after": "맹세의 무게는 당신에겐 너무 무거웠다."
+ },
+ {
+  "key": "events|[\"career-hammerer\",\"text\"]",
+  "event": "career-hammerer",
+  "title": "왕의 망치",
+  "where": "이야기 · 카라즈 앙코르",
+  "field": "본문",
+  "before": "벨레가르 왕의 근위대 해머러들이 원정 보고를 들으러 왔다. 근위대장은 {who:dwarf-hammerer}의 이름을 장부에서 찾아 짚는다. '왕 곁에 설 자는 피로 증명한 자뿐이다. 너는 증명했다. 맹세하겠느냐?'",
+  "after": "당신의 용맹을 눈여겨본 한 드워프 홀드왕이 망치의 맹세를 받고 싶어 한다.\n근위대장은 {who:dwarf-hammerer}의 이름을 장부에서 찾아 짚는다.\n'왕께서는 너에게 망치를 내려 주고 싶어 하신다. 너는 그분의 망치가 되겠느냐?'"
+ },
+ {
+  "key": "events|[\"career-hammerer\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "career-hammerer",
+  "title": "왕의 망치",
+  "where": "이야기 · 카라즈 앙코르",
+  "field": "선택지 1 · 결과",
+  "before": "대망치가 손에 쥐어졌다. 왕의 이름 앞에서 맹세한 자는 왕이 부를 때 반드시 간다.",
+  "after": "당신은 이제 왕의 가장 무거운 망치다."
+ },
+ {
+  "key": "events|[\"career-hammerer\",\"choices\",1,\"label\"]",
+  "event": "career-hammerer",
+  "title": "왕의 망치",
+  "where": "이야기 · 카라즈 앙코르",
+  "field": "선택지 2",
+  "before": "지금은 사양한다",
+  "after": "사양한다"
+ },
+ {
+  "key": "events|[\"career-runesmith\",\"text\"]",
+  "event": "career-runesmith",
+  "title": "룬 대장간의 문",
+  "where": "이야기 · 카라즈 앙코르",
+  "field": "본문",
+  "before": "늙은 룬로드가 대장간 문 앞에서 {who:dwarf-runesmith}을(를) 불러 세운다. '주인 있는 물건을 주인에게 돌려준 자라고 들었다. 룬은 정직한 손에만 머문다. 내 도제가 되겠느냐? 비밀을 지키는 것도 일이다.'",
+  "after": "늙은 룬로드 하나가 대장간 문 앞에서 {who:dwarf-runesmith}을(를) 불러 세운다. '네 혈통에는 그룽니의 피가 진하게 흐르는구나. 나에게 배우고 지식을 보호하겠느냐, 애송아?'"
+ },
+ {
+  "key": "events|[\"career-runesmith\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "career-runesmith",
+  "title": "룬 대장간의 문",
+  "where": "이야기 · 카라즈 앙코르",
+  "field": "선택지 1 · 결과",
+  "before": "모루 앞에서 첫 맹세를 했다. 룬의 이름 하나를 배우는 데도 몇 해가 걸린다고 한다. 그래도 시작이다.",
+  "after": "모루 앞에서 첫 맹세를 했다.\n가장 간단한 룬을 새기는 데도 몇 해가 넘게 걸린다고 한다.\n\n그래도 이제 시작이다."
+ },
+ {
+  "key": "events|[\"career-thane\",\"text\"]",
+  "event": "career-thane",
+  "title": "가문의 이름",
+  "where": "이야기 · 카라즈 앙코르",
+  "field": "본문",
+  "before": "카라크 여덟 봉우리와 관문을 지킨 공으로 원로회가 {who:dwarf-thane}에게 가문의 영지와 이름을 내리겠다고 한다. 테인이 된다는 것은 가문의 원한과 맹세까지 짊어진다는 뜻이다.",
+  "after": "카라크 여덟 봉우리와 관문을 지킨 공으로 벨레가르가 {who:dwarf-thane}에게 가문의 영지와 이름을 내리겠다고 한다. 테인이 된다는 것은 영지 수호의 의무까지 짊어진다는 뜻이다."
+ },
+ {
+  "key": "events|[\"career-thane\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "career-thane",
+  "title": "가문의 이름",
+  "where": "이야기 · 카라즈 앙코르",
+  "field": "선택지 1 · 결과",
+  "before": "원로들이 가문의 반지를 건넸다. 이제 그의 결정은 가문의 결정이 된다.",
+  "after": "당신 클랜의 원로들이 가문의 반지를 건넸다.\n이제 당신의 결정은 가문의 결정이 된다."
+ },
+ {
+  "key": "events|[\"career-slayer\",\"text\"]",
+  "event": "career-slayer",
+  "title": "치욕의 맹세",
+  "where": "이야기 · 카라즈 앙코르",
+  "field": "본문",
+  "before": "{who:94}은(는) 관문에서 있었던 일을 잊지 못한다. 버려두고 온 사람들, 팔아넘긴 것들. 밤새 수염을 쥐어뜯던 그가 이발사를 찾는다. 슬레이어의 맹세는 죽음으로만 끝난다.",
+  "after": "{who:94}은(는) 관문에서 있었던 일을 잊지 못한다. 버려두고 온 사람들, 팔아넘긴 것들. 밤새 수염을 쥐어뜯던 그가 맹세를 한다.\n죽음으로만 끝나는 맹세를."
+ },
+ {
+  "key": "events|[\"career-slayer\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "career-slayer",
+  "title": "치욕의 맹세",
+  "where": "이야기 · 카라즈 앙코르",
+  "field": "선택지 1 · 결과",
+  "before": "주황빛으로 세운 머리, 새로 새긴 문신. 그는 더 이상 수치를 숨기지 않는다. 명예로운 죽음을 찾을 뿐이다.",
+  "after": "주황빛으로 세운 머리, 새로 새긴 문신. 그는 더 이상 수치를 숨기지 않는다. 명예로운 죽음을 찾을 뿐이다.\n하지만 그림니르께서 그러셨듯이 삶은 가장 큰 도전이니!\n이 맹세는 자포자기한 채 편해지기 위함이 아니다."
+ },
+ {
+  "key": "events|[\"career-slayer\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "career-slayer",
+  "title": "치욕의 맹세",
+  "where": "이야기 · 카라즈 앙코르",
+  "field": "선택지 2 · 결과",
+  "before": "그는 이발사의 가게 앞에서 발길을 돌렸다.",
+  "after": "그래도 살아간다."
+ },
+ {
+  "key": "events|[\"career-sword-1\",\"text\"]",
+  "event": "career-sword-1",
+  "title": "잊혀진 검식",
+  "where": "이야기 · 어디서나",
+  "field": "본문",
+  "before": "무너진 감시탑 지하에서 엘프 글자가 새겨진 석판이 나온다. 아에나리온이 카오스의 대군과 싸우던 시절, 아직 백색탑이 검무를 맡기 전에 떠돌던 검사가 남긴 검식이다. 울수안에서는 잊힌 형태이고, 이것을 익히는 데 백색탑의 허락은 필요 없다. {who:elf-swordmaster}이(가) 석판 앞에 오래 서 있다.",
+  "after": "무너진 감시탑 지하에서 엘프 글자가 새겨진 석판이 나온다.\n아에나리온이 카오스의 대군과 싸우던 시절, 아직 백색탑이 검무를 맡기 전에 떠돌던 검사가 남긴 검식이다. 울수안에서는 잊힌 형태이고, 이것을 익히는 데 백색탑의 허락은 필요 없다. {who:elf-swordmaster}이(가) 석판 앞에 오래 서 있다."
+ },
+ {
+  "key": "events|[\"career-sword-1\",\"choices\",0,\"label\"]",
+  "event": "career-sword-1",
+  "title": "잊혀진 검식",
+  "where": "이야기 · 어디서나",
+  "field": "선택지 1",
+  "before": "석판의 동작을 하나하나 해독한다",
+  "after": "글자 하나하나를 짚어 가며 하나의 춤동작으로 이어 가려 시도한다."
+ },
+ {
+  "key": "events|[\"career-sword-1\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "career-sword-1",
+  "title": "잊혀진 검식",
+  "where": "이야기 · 어디서나",
+  "field": "선택지 1 · 성공",
+  "before": "흐릿한 그림과 글귀가 하나의 흐름으로 이어졌다. 이것은 검을 휘두르는 법이 아니라 숨 쉬는 법에 가깝다.",
+  "after": "잊힌 시대의 춤들을 다시 한번 세상에 선보인다."
+ },
+ {
+  "key": "events|[\"career-sword-1\",\"choices\",1,\"label\"]",
+  "event": "career-sword-1",
+  "title": "잊혀진 검식",
+  "where": "이야기 · 어디서나",
+  "field": "선택지 2",
+  "before": "석판을 수집가에게 판다",
+  "after": "석판을 인간 귀족 수집가에게 판매한다."
+ },
+ {
+  "key": "events|[\"career-sword-1\",\"choices\",2,\"label\"]",
+  "event": "career-sword-1",
+  "title": "잊혀진 검식",
+  "where": "이야기 · 어디서나",
+  "field": "선택지 3",
+  "before": "그대로 묻어 두고 떠난다",
+  "after": "그대로 묻어 두고 떠난다."
+ },
+ {
+  "key": "events|[\"career-sword-2\",\"choices\",0,\"label\"]",
+  "event": "career-sword-2",
+  "title": "백색탑 밖의 검무",
+  "where": "이야기 · 어디서나",
+  "field": "선택지 1",
+  "before": "{who:elf-swordmaster}이(가) 검식을 몸에 새긴다 (소드마스터로 전직)",
+  "after": "{who:elf-swordmaster}이(가) 석판을 두고두고 연구하며\n스스로 부족한 부분을 찾아 나간다."
+ },
+ {
+  "key": "events|[\"career-sword-2\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "career-sword-2",
+  "title": "백색탑 밖의 검무",
+  "where": "이야기 · 어디서나",
+  "field": "선택지 1 · 결과",
+  "before": "며칠 밤을 새운 끝에 검이 몸의 일부가 되었다. 백색탑의 이름은 없지만, 검은 검마스터의 것이다.",
+  "after": "며칠 밤을 새운 끝에 검이 몸의 일부가 되었다."
+ },
+ {
+  "key": "events|[\"career-shadow-warrior\",\"text\"]",
+  "event": "career-shadow-warrior",
+  "title": "나가리스의 그림자",
+  "where": "이야기 · 울쑤안",
+  "field": "본문",
+  "before": "광산에서 드루키와 싸운 소식을 들은 회색 망토의 엘프가 {who:elf-shadow-warrior}에게 다가온다. 나가리스의 쉐도우 워리어다. '그들은 우리의 형제였다. 그래서 우리가 그들을 사냥한다. 함께하겠느냐?'",
+  "after": "광산에서 드루키와 싸운 소식을 들은 회색 망토의 엘프가 {who:elf-shadow-warrior}에게 다가온다. 나가리스의 쉐도우 워리어다.\n'우리는 얼굴 없는 정의의 집행자다. 드루키에게 안식을 주는 일에 동참하겠느냐?'"
+ },
+ {
+  "key": "events|[\"career-silver-helm\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "career-silver-helm",
+  "title": "실버 헬름",
+  "where": "이야기 · 울쑤안",
+  "field": "선택지 1 · 결과",
+  "before": "은빛 투구가 햇빛에 빛났다. 기사단의 이름이 그의 이름 뒤에 붙었다.",
+  "after": "은빛 투구가 햇빛에 빛났다."
+ },
+ {
+  "key": "events|[\"career-dragon-prince\",\"text\"]",
+  "event": "career-dragon-prince",
+  "title": "칼레도르의 불꽃",
+  "where": "이야기 · 울쑤안",
+  "field": "본문",
+  "before": "카엘라의 추천장이 칼레도르의 드래곤 프린스들에게 닿았다. 코티크를 구한 자라면 칼레도르의 기사단에 설 자격이 있다는 답이 왔다. {who:elf-dragon-prince}에게 용의 비늘 갑주를 입을 길이 열렸다.",
+  "after": "당신 {who:elf-dragon-prince}은(는) 본디 칼레도르의 피를 이었다.\n어린 시절에 행하는 드래곤 결속 의식은 실패로 끝났지만\n용의 비늘 갑주를 입을 길이 열렸다.\n\n어쩌면 실패한 결속 의식을 만회할 기회가 생길지도 모른다."
+ },
+ {
+  "key": "events|[\"career-dragon-prince\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "career-dragon-prince",
+  "title": "칼레도르의 불꽃",
+  "where": "이야기 · 울쑤안",
+  "field": "선택지 1 · 결과",
+  "before": "칼레도르의 불꽃 문장이 망토에 새겨졌다. 화염을 막는 드래곤 아머 한 벌이 함께 내려졌다. 잠든 용들이 깨어나는 날, 그는 그 곁에 설 것이다.",
+  "after": "칼레도르의 불꽃 문장이 망토에 새겨졌다.\n잠든 용들이 깨어나는 날, 당신은 그 곁에 설 것이다."
+ },
+ {
+  "key": "events|[\"career-dragon-tame\",\"title\"]",
+  "event": "career-dragon-tame",
+  "title": "용의 산",
+  "where": "이야기 · 울쑤안",
+  "field": "제목",
+  "before": "용의 산",
+  "after": "용의 노래"
+ },
+ {
+  "key": "events|[\"career-dragon-tame\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"win\",\"text\"]",
+  "event": "career-dragon-tame",
+  "title": "용의 산",
+  "where": "이야기 · 울쑤안",
+  "field": "선택지 1 · 결과 · 승리",
+  "before": "용이 고개를 숙였다. 노래가 닿았다. 이제 그 등에 오를 수 있다.",
+  "after": "다시 한번 아수르와 용들 사이의 맹약이 이행되었다.\n새로운 용 군주의 탄생이다."
+ },
+ {
+  "key": "events|[\"career-dragon-tame\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"rare\",\"note\"]",
+  "event": "career-dragon-tame",
+  "title": "용의 산",
+  "where": "이야기 · 울쑤안",
+  "field": "선택지 1 · 결과 · 드문 적",
+  "before": "비늘에 오래된 흉터가 가득한 늙은 용이 깨어났다. 보통 용보다 훨씬 강한 정예 용이다.",
+  "after": "비늘에 오래된 흉터가 가득한 늙은 용이 깨어났다."
+ },
+ {
+  "key": "events|[\"career-dragon-tame\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"rare\",\"win\",\"text\"]",
+  "event": "career-dragon-tame",
+  "title": "용의 산",
+  "where": "이야기 · 울쑤안",
+  "field": "선택지 1 · 결과 · 드문 적 · 승리",
+  "before": "늙은 용이 마침내 고개를 숙였다. 이런 용을 길들인 드래곤 프린스는 칼레도르의 노래에 이름을 남긴다.",
+  "after": "늙은 용이 마침내 고개를 숙였다.\n작은 산에 비견될 만큼 거대한 용이 함께한다면 파멸의 힘조차 당신의 적수는 아니다."
+ },
+ {
+  "key": "events|[\"career-ghost-strider\",\"text\"]",
+  "event": "career-ghost-strider",
+  "title": "숲의 유령",
+  "where": "이야기 · 제국",
+  "field": "본문",
+  "before": "제국의 깊은 숲에서 기척 없는 궁수가 {who:wood-ghost-strider}의 앞에 나타난다. 아셀 로렌을 떠나 숲을 지키는 고스트 스트라이더다. '숲이 너를 기억한다. 우리처럼 걸어 보겠느냐?'",
+  "after": "제국의 깊은 숲에서 기척 없는 궁수가 {who:wood-ghost-strider}의 앞에 나타난다. 아델 로렌을 떠나 숲을 지키는 고스트 스트라이더다. '숲이 너를 기억한다. 우리와 함께 걸어 보겠느냐?'"
+ },
+ {
+  "key": "events|[\"career-ghost-strider\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "career-ghost-strider",
+  "title": "숲의 유령",
+  "where": "이야기 · 제국",
+  "field": "선택지 1 · 결과",
+  "before": "발자국을 남기지 않는 걸음을 배우기 시작했다. 숲은 그를 받아들였다.",
+  "after": "발자국을 남기지 않는 걸음을 배우기 시작했다. 숲은 당신을 받아들였다."
+ },
+ {
+  "key": "events|[\"sp-hu1\",\"text\"]",
+  "event": "sp-hu1",
+  "title": "망치와 늑대의 자리",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "길가의 작은 제단에 망치 문양과 늑대 문양이 나란히 놓여 있다. 지나가던 순례자 둘이 인간인 주인공에게 어느 쪽 공물을 먼저 정리할지 묻는다.",
+  "after": "길가의 작은 신전에 망치 문양과 늑대 문양이 나란히 놓여 있다.\n지나가던 순례자 둘이 인간인 주인공에게 어느 쪽에 공물을 먼저 바칠지 묻는다.\n울릭 교단과 지그마 교단 사이의 갈등에는 껴서 좋을 게 하나 없다."
+ },
+ {
+  "key": "events|[\"sp-hu1\",\"choices\",0,\"label\"]",
+  "event": "sp-hu1",
+  "title": "망치와 늑대의 자리",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "두 제단을 차례로 정리한다.",
+  "after": "두 제단 모두에 공물을 올린다."
+ },
+ {
+  "key": "events|[\"sp-hu1\",\"choices\",1,\"label\"]",
+  "event": "sp-hu1",
+  "title": "망치와 늑대의 자리",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "공물 일부를 배고픈 길손에게 나눠 주자고 제안한다.",
+  "after": "바칠 돈이 없으니, 공물 대신 기도를 하는 걸로 마무리한다."
+ },
+ {
+  "key": "events|[\"sp-hu1\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-hu1",
+  "title": "망치와 늑대의 자리",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "형식보다 먼저 끼니를 챙긴 길손이 짧게 감사를 전했다.",
+  "after": "두 순례자는 둘 다 조금 실망한 듯한 표정을 짓는다."
+ },
+ {
+  "key": "events|[\"sp-hu1\",\"choices\",2,\"label\"]",
+  "event": "sp-hu1",
+  "title": "망치와 늑대의 자리",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3",
+  "before": "대신 정리해 준다며 공물값을 부풀린다.",
+  "after": "신들에게 걸맞은 공물이 있는 법이라고 입을 놀렸다.\n\n그 둘이 노할 수 있으니 지금 잘못 올려진 공물을 거두고\n당신에게 약간의 돈을 준다면\n자신이 새로 구해다 주겠다 제안했다."
+ },
+ {
+  "key": "events|[\"sp-hu1\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-hu1",
+  "title": "망치와 늑대의 자리",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3 · 결과",
+  "before": "순례자들은 돈을 냈지만 정리 비용을 서로 대조하기 시작했다.",
+  "after": "당신은 돌아가지 않았다.\n분노한 지그마 교단과 울릭 교단의 사제들이 언젠가 쫓아올지도 모른다."
+ },
+ {
+  "key": "events|[\"sp-hu2\",\"text\"]",
+  "event": "sp-hu2",
+  "title": "고향 이름의 철자",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "통행 서류를 적는 관리가 주인공의 인간 마을 이름을 낯선 철자로 옮긴다. 고치지 않으면 같은 고향에서 온 다음 여행자도 다른 마을 사람으로 기록될 듯하다.",
+  "after": "통행 서류를 적는 관리가 당신의 고향 마을 이름을 잘못된 철자로 옮긴다.\n고치지 않으면 같은 고향에서 온 다음 여행자도 더 먼 마을 사람으로 기록될 듯하다."
+ },
+ {
+  "key": "events|[\"sp-hu2\",\"choices\",0,\"label\"]",
+  "event": "sp-hu2",
+  "title": "고향 이름의 철자",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "이름을 바로잡고 뒤에 올 사람을 위한 표기를 남긴다.",
+  "after": "마을 이름을 바로잡고 뒤에 올 사람을 위한 표기를 남긴다.\n귀찮아하는 모습이 대놓고 보였다."
+ },
+ {
+  "key": "events|[\"sp-hu2\",\"choices\",1,\"label\"]",
+  "event": "sp-hu2",
+  "title": "고향 이름의 철자",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "다른 마을의 면제 서류와 비슷하게 적어 달라고 한다.",
+  "after": "오히려 더 가까운 다른 마을의 철자로 바꿔두었다.\n이때까지 기록한 다른 관문의 기록물과 대조하면 금방 들킬 여지가 있다."
+ },
+ {
+  "key": "events|[\"sp-hu2\",\"choices\",2,\"label\"]",
+  "event": "sp-hu2",
+  "title": "고향 이름의 철자",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3",
+  "before": "내 서류만 읽을 수 있게 확인하고 길을 간다.",
+  "after": "내 서류만 제대로 적게 한 뒤 길을 간다."
+ },
+ {
+  "key": "events|[\"sp-hu3\",\"text\"]",
+  "event": "sp-hu3",
+  "title": "늦게 도착한 편지",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "짐을 정리하던 배달부가 주인공의 말씨를 듣고 같은 지방으로 갈 편지를 맡아 달라고 한다. 봉투에는 오래전에 떠나온 인간 마을의 익숙한 지명이 적혀 있다.",
+  "after": "짐을 정리하던 배달부가 주인공의 말씨를 듣고 같은 지방으로 갈 편지를 대신 맡아 줄 수 있을지 물어본다.\n봉투에는 오래전에 떠나온 인간 마을의 익숙한 지명이 적혀 있다.\n되돌아가려면 상당한 시간이 들어간다."
+ },
+ {
+  "key": "events|[\"sp-hu3\",\"choices\",0,\"label\"]",
+  "event": "sp-hu3",
+  "title": "늦게 도착한 편지",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "가는 길의 우편 담당자에게 제대로 넘긴다.",
+  "after": "그쪽으로 가는 길의 우편 담당자에게 넘긴다."
+ },
+ {
+  "key": "events|[\"sp-hu3\",\"choices\",1,\"label\"]",
+  "event": "sp-hu3",
+  "title": "늦게 도착한 편지",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "봉투의 마을 표시를 읽어 더 가까운 전달처를 찾는다.",
+  "after": "직접 찾아가 편지를 전한다."
+ },
+ {
+  "key": "events|[\"sp-hu3\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-hu3",
+  "title": "늦게 도착한 편지",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 성공",
+  "before": "우회할 필요 없는 전달처를 찾아 배달을 도왔다.",
+  "after": "급한 편지였던 듯하다. 편지를 받은 이가 감사를 표한다.\n옳은 일을 한 듯해 조금 가슴이 따뜻해진다."
+ },
+ {
+  "key": "events|[\"sp-hu3\",\"choices\",1,\"fail\",\"text\"]",
+  "event": "sp-hu3",
+  "title": "늦게 도착한 편지",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 실패",
+  "before": "지명을 잘못 읽어 결국 원래 배달부에게 돌려줬다.",
+  "after": "지명을 잘못 읽어 결국 다른 배달부에게 들려줬다.\n결과적으론 더 오랜 시간에 걸쳐 배달되었다."
+ },
+ {
+  "key": "events|[\"sp-hu3\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-hu3",
+  "title": "늦게 도착한 편지",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3 · 결과",
+  "before": "수고비는 챙겼지만 편지는 다음 짐 아래 남았다.",
+  "after": "편지는 끝내 전해지지 못한 채 땅속 아래 묻혔다.\n전해져야만 했던 소식과 함께."
+ },
+ {
+  "key": "events|[\"sp-hu5\",\"text\"]",
+  "event": "sp-hu5",
+  "title": "길드 표식 없는 수선",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "인간 장인이 주인공에게 찢어진 작업 앞치마를 잠시 맡아 달라고 한다. 돌아온 길드 심부름꾼은 표식 없는 외지인의 작업은 싼값에 쳐도 된다고 말한다.",
+  "after": "외지인 출신의 장인이 주인공에게 망가진 대장간 수리를 도와달라 요청했다.\n그에 필요한 몇 가지 간단한 재료들을 구해 달라는 요청이었는데.\n현지 길드 소속이 아닌 외지인의 작업은 문제의 소지가 있다."
+ },
+ {
+  "key": "events|[\"sp-hu5\",\"choices\",0,\"label\"]",
+  "event": "sp-hu5",
+  "title": "길드 표식 없는 수선",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "맡긴 물건을 돌려주고 장인의 작업값을 확인해 준다.",
+  "after": "현지 대장장이 길드에 외지인을 신고한다."
+ },
+ {
+  "key": "events|[\"sp-hu5\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-hu5",
+  "title": "길드 표식 없는 수선",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 결과",
+  "before": "외지 장인은 약속한 품삯을 받았다.",
+  "after": "감사 인사를 들었다.\n저 뒤에서 인간 하나를 단체로 두들겨 패는 소리가 들려온다."
+ },
+ {
+  "key": "events|[\"sp-hu5\",\"choices\",1,\"label\"]",
+  "event": "sp-hu5",
+  "title": "길드 표식 없는 수선",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "길드의 확인 절차를 거쳐 정당한 값을 정하자고 한다.",
+  "after": "길드에 가입해 정당하게 일하는 걸 돕는다."
+ },
+ {
+  "key": "events|[\"sp-hu5\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-hu5",
+  "title": "길드 표식 없는 수선",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "작업은 잠시 늦었지만 가격을 정할 근거가 남았다.",
+  "after": "오늘도 거리의 질서는 지켜졌다."
+ },
+ {
+  "key": "events|[\"sp-hu5\",\"choices\",2,\"label\"]",
+  "event": "sp-hu5",
+  "title": "길드 표식 없는 수선",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3",
+  "before": "헐값에 대신 받아 주겠다며 차액을 챙긴다.",
+  "after": "재료를 구해다 주고 영업을 눈감아준다."
+ },
+ {
+  "key": "events|[\"sp-hu5\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-hu5",
+  "title": "길드 표식 없는 수선",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3 · 결과",
+  "before": "장인은 일감을 얻었지만 자기 몫이 줄어든 이유를 알게 됐다.",
+  "after": "누군가 우리가 외지인을 도운 사실을 알아차렸다."
+ },
+ {
+  "key": "events|[\"sp-hu6\",\"title\"]",
+  "event": "sp-hu6",
+  "title": "같은 말의 다른 높이",
+  "where": "일반 · 어디서나",
+  "field": "제목",
+  "before": "같은 말의 다른 높이",
+  "after": "같은 하늘 다른 높이"
+ },
+ {
+  "key": "events|[\"sp-hu6\",\"text\"]",
+  "event": "sp-hu6",
+  "title": "같은 말의 다른 높이",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "귀족의 하인이 주인공의 인간식 인사를 듣고 출신을 묻는다. 같은 말을 써도 이름 앞에 붙는 호칭에 따라 자리를 안내하는 태도가 달라진다.",
+  "after": "귀족의 하인이 주인공의 인간식 인사를 듣고 출신을 묻는다.\n같은 말을 써도 이름 앞에 붙는 호칭에 따라 자리를 안내하는 태도가 달라진다."
+ },
+ {
+  "key": "events|[\"sp-hu6\",\"choices\",0,\"label\"]",
+  "event": "sp-hu6",
+  "title": "같은 말의 다른 높이",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "자기 신분을 밝히고 약속된 자리만 요청한다.",
+  "after": "내 신분을 밝히고 약속된 자리만 요청한다."
+ },
+ {
+  "key": "events|[\"sp-hu6\",\"choices\",1,\"label\"]",
+  "event": "sp-hu6",
+  "title": "같은 말의 다른 높이",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "하인과 격식을 누그러뜨리며 이야기한다.",
+  "after": "동료들의 평범한 출신성분을 미려한 말솜씨로 화려하게 꾸며낸다."
+ },
+ {
+  "key": "events|[\"sp-hu6\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-hu6",
+  "title": "같은 말의 다른 높이",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 성공",
+  "before": "하인은 주인공 뒤의 평민 손님에게도 의자를 내줬다.",
+  "after": "하인은 주인공 뒤의 평민 동료들에게도 의자를 내줬다."
+ },
+ {
+  "key": "events|[\"sp-hu6\",\"choices\",1,\"fail\",\"text\"]",
+  "event": "sp-hu6",
+  "title": "같은 말의 다른 높이",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 실패",
+  "before": "농담이 통하지 않아 대기석에서 차례를 기다렸다.",
+  "after": "뇌물이 통하지 않아 동료들은 대기석에서 차례를 기다렸다."
+ },
+ {
+  "key": "events|[\"sp-hu6\",\"choices\",2,\"label\"]",
+  "event": "sp-hu6",
+  "title": "같은 말의 다른 높이",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3",
+  "before": "없는 후원자를 내세워 안내 수고비를 남에게 떠넘긴다.",
+  "after": "없는 귀족작위를 내세워 동료들을 입장시킨다."
+ },
+ {
+  "key": "events|[\"sp-hu6\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-hu6",
+  "title": "같은 말의 다른 높이",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3 · 결과",
+  "before": "좋은 자리를 얻었지만 거짓 후원자의 이름도 함께 퍼졌다.",
+  "after": "그 안의 귀족들과 몇 마디 대화를 나누자 진짜 신분이 들통났다."
+ },
+ {
+  "key": "events|[\"sp-hu7\",\"text\"]",
+  "event": "sp-hu7",
+  "title": "서로 다른 축일",
+  "where": "일반 · 제국",
+  "field": "본문",
+  "before": "장터에 지그마의 망치를 내건 천막과 울릭의 늑대를 내건 천막이 나란히 섰다. 인간 주민들은 주인공의 말씨로 고향을 짐작하며 자기 천막의 일손을 청한다.",
+  "after": "축제날 지그마의 망치를 내건 천막과 울릭의 늑대를 내건 천막이 나란히 섰다.\n 인간 주민들은 주인공의 말씨로 고향을 짐작하며 자기 천막의 일손을 청한다."
+ },
+ {
+  "key": "events|[\"sp-hu7\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-hu7",
+  "title": "서로 다른 축일",
+  "where": "일반 · 제국",
+  "field": "선택지 1 · 결과",
+  "before": "어느 신을 먼저 섬기는지 따지기 전에 장터의 일이 끝났다.",
+  "after": "어느 신을 먼저 섬기는지 따지기 전에 축제의 일이 끝났다."
+ },
+ {
+  "key": "events|[\"sp-hu7\",\"choices\",2,\"label\"]",
+  "event": "sp-hu7",
+  "title": "서로 다른 축일",
+  "where": "일반 · 제국",
+  "field": "선택지 3",
+  "before": "양쪽에 상대 천막이 더 높은 품삯을 약속했다고 거짓말한다.",
+  "after": "양쪽에 상대 천막이 더 높은 품삯을 약속했다고 거짓말한다.\n지그마 교단과 울릭 교단의 갈등은 돈이 된다."
+ },
+ {
+  "key": "events|[\"sp-hu7\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-hu7",
+  "title": "서로 다른 축일",
+  "where": "일반 · 제국",
+  "field": "선택지 3 · 결과",
+  "before": "품삯을 올려 받았지만 장터 사람들은 나중에 말을 맞춰 봤다.",
+  "after": "품삯을 올려 받았지만 사람들은 나중에 말을 맞춰 봤다."
+ },
+ {
+  "key": "events|[\"sp-hu8\",\"title\"]",
+  "event": "sp-hu8",
+  "title": "장터의 목검 우승자",
+  "where": "일반 · 제국",
+  "field": "제목",
+  "before": "장터의 목검 우승자",
+  "after": "도시의 검술대회 우승자"
+ },
+ {
+  "key": "events|[\"sp-hu8\",\"text\"]",
+  "event": "sp-hu8",
+  "title": "장터의 목검 우승자",
+  "where": "일반 · 제국",
+  "field": "본문",
+  "before": "장터 검술대회에서 인간 참가자들이 고향과 직업을 적고 목검을 든다. 귀족의 문장을 빌리지 않은 주인공도 실력으로 그날의 마당 투사라는 호칭을 얻을 수 있다.",
+  "after": "검술대회에서 인간 참가자들이 고향과 직업을 적고 목검을 든다.\n귀족의 문장을 빌리지 않은 주인공도 실력으로 도시의 투사라는 호칭을 얻을 수 있다."
+ },
+ {
+  "key": "events|[\"sp-hu8\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-hu8",
+  "title": "장터의 목검 우승자",
+  "where": "일반 · 제국",
+  "field": "선택지 1 · 성공",
+  "before": "대회에서 이겨 마당 투사라 불리게 됐다.",
+  "after": "대회에서 이겨 이 도시의 투사라 불리게 됐다."
+ },
+ {
+  "key": "events|[\"sp-hu8\",\"choices\",0,\"fail\",\"text\"]",
+  "event": "sp-hu8",
+  "title": "장터의 목검 우승자",
+  "where": "일반 · 제국",
+  "field": "선택지 1 · 실패",
+  "before": "한 수를 놓쳐 졌지만 경기를 끝까지 마쳤다.",
+  "after": "졌다. 패배의 쓰라림은 언제나 익숙해지지 않는다."
+ },
+ {
+  "key": "events|[\"sp-hu8\",\"choices\",1,\"label\"]",
+  "event": "sp-hu8",
+  "title": "장터의 목검 우승자",
+  "where": "일반 · 제국",
+  "field": "선택지 2",
+  "before": "초보 참가자의 보호구를 살피고 연습을 돕는다.",
+  "after": "대회 보호구를 살피고 싹수가 있어 보이는 다른 참가자의 연습을 돕는다."
+ },
+ {
+  "key": "events|[\"sp-hu8\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-hu8",
+  "title": "장터의 목검 우승자",
+  "where": "일반 · 제국",
+  "field": "선택지 2 · 결과",
+  "before": "처음 나온 참가자가 다치지 않고 경기를 마쳤다.",
+  "after": "도시 유력자가 된 참가자와 친분을 얻었다."
+ },
+ {
+  "key": "events|[\"sp-hu8\",\"choices\",2,\"label\"]",
+  "event": "sp-hu8",
+  "title": "장터의 목검 우승자",
+  "where": "일반 · 제국",
+  "field": "선택지 3",
+  "before": "자기 승산을 부풀려 내기를 중개하고 수수료를 챙긴다.",
+  "after": "허풍으로 내 승산을 부풀려 배당률을 올린 뒤\n동료들을 시켜 은밀히 패배에 돈을 건 뒤 일부러 패배한다.\n\n베팅은 그 자신의 몫이다."
+ },
+ {
+  "key": "events|[\"sp-hu8\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-hu8",
+  "title": "장터의 목검 우승자",
+  "where": "일반 · 제국",
+  "field": "선택지 3 · 결과",
+  "before": "내기판에서 돈을 벌었지만 과장한 전적이 드러났다.",
+  "after": "돈을 꼴아박은 사람들이 날 죽이고 싶어한다.\n죽고 싶지 않다면 도시에서 황급히 빠져나와야 했다."
+ },
+ {
+  "key": "events|[\"sp-hu9\",\"title\"]",
+  "event": "sp-hu9",
+  "title": "열흘 뒤의 답장",
+  "where": "일반 · 울쑤안",
+  "field": "제목",
+  "before": "열흘 뒤의 답장",
+  "after": "열흘 뒤의 허가"
+ },
+ {
+  "key": "events|[\"sp-hu9\",\"text\"]",
+  "event": "sp-hu9",
+  "title": "열흘 뒤의 답장",
+  "where": "일반 · 울쑤안",
+  "field": "본문",
+  "before": "항구의 엘프 서기는 열흘 뒤에 다시 오라며 인간인 주인공에게 서류를 돌려준다. 곁의 인간 선원은 그때까지 기다리면 고향의 추수 소식을 놓칠 것이라고 말한다.",
+  "after": "항구의 엘프 서기는 출항 허가 접수는 열흘 뒤에 다시 오라며 인간인 주인공에게 서류를 돌려준다.\n엘프들의 시간 감각과 공무원의 직업 정신이 결합되면 작업 속도는 정말 끔찍하리만큼 느리다.\n\n곁의 인간 선원은 그때까지 기다리면 고향의 추수 시기를 놓칠 것이라고 말한다."
+ },
+ {
+  "key": "events|[\"sp-hu9\",\"choices\",0,\"label\"]",
+  "event": "sp-hu9",
+  "title": "열흘 뒤의 답장",
+  "where": "일반 · 울쑤안",
+  "field": "선택지 1",
+  "before": "인간 방문객들이 기다리는 이유를 설명한다.",
+  "after": "인간 방문객들이 기다리는 사정을 설명한다.\n빠른 일처리를 애원한다."
+ },
+ {
+  "key": "events|[\"sp-hu9\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-hu9",
+  "title": "열흘 뒤의 답장",
+  "where": "일반 · 울쑤안",
+  "field": "선택지 1 · 성공",
+  "before": "서기는 급한 서류를 따로 모아 먼저 살폈다.",
+  "after": "서기는 게으름 피우길 멈춘 뒤, 급한 서류를 따로 모아 먼저 살폈다."
+ },
+ {
+  "key": "events|[\"sp-hu10\",\"text\"]",
+  "event": "sp-hu10",
+  "title": "익숙한 바다의 다른 물결",
+  "where": "일반 · 울쑤안",
+  "field": "본문",
+  "before": "엘프 항해사가 인간 선원들이 쓰는 해류 이름을 묻는다. 인간인 주인공이 설명하자 같은 바다를 오래된 이름과 새 이름으로 부르고 있었다는 것을 알게 된다.",
+  "after": "엘프 항해사가 인간 선원들이 쓰는 항로 이름을 묻는다.\n인간인 주인공이 설명하자 같은 항로를 오래된 이름과 새 이름으로 부르고 있었다는 것을 알게 된다."
+ },
+ {
+  "key": "events|[\"sp-hu10\",\"choices\",1,\"label\"]",
+  "event": "sp-hu10",
+  "title": "익숙한 바다의 다른 물결",
+  "where": "일반 · 울쑤안",
+  "field": "선택지 2",
+  "before": "서로의 말을 짧게 옮겨 적어 나눠 준다.",
+  "after": "인간 선원들에게 엘프들만 아는 항로를 몰래 귀띔해 준다."
+ },
+ {
+  "key": "events|[\"sp-hu10\",\"choices\",2,\"label\"]",
+  "event": "sp-hu10",
+  "title": "익숙한 바다의 다른 물결",
+  "where": "일반 · 울쑤안",
+  "field": "선택지 3",
+  "before": "틀린 약도를 특별한 지름길이라고 판다.",
+  "after": "엘프들에겐 잘못된 지식과 비밀을 전하여 교환한 뒤,\n인간들에게 엘프들만의 항로를 돈을 받고 팔아넘긴다."
+ },
+ {
+  "key": "events|[\"sp-hu11\",\"title\"]",
+  "event": "sp-hu11",
+  "title": "할아버지의 방문 기록",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "제목",
+  "before": "할아버지의 방문 기록",
+  "after": "드워프는 잊지 않는다."
+ },
+ {
+  "key": "events|[\"sp-hu11\",\"text\"]",
+  "event": "sp-hu11",
+  "title": "할아버지의 방문 기록",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "본문",
+  "before": "드워프 숙소 관리인이 인간인 주인공을 보고 오래된 방문객의 친척인지 묻는다. 장부 속 이름의 주인은 이미 늙어 고향에 돌아간 사람인데 관리인은 얼마 전 손님처럼 이야기한다.",
+  "after": "드워프 숙소 관리인이 인간인 주인공의 성씨를 보고 오래된 방문객의 친척인지 묻는다. 장부 속 이름의 주인은 이미 늙어 고향에 돌아간 친척인데 관리인은 얼마 전 손님처럼 이야기한다."
+ },
+ {
+  "key": "events|[\"sp-hu11\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-hu11",
+  "title": "할아버지의 방문 기록",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 1 · 결과",
+  "before": "관리인은 방문 기록 옆에 새 소식을 덧붙였다.",
+  "after": "친우의 소식을 오랜만에 들려주어 고맙다는 말을 들었다."
+ },
+ {
+  "key": "events|[\"sp-hu11\",\"choices\",1,\"label\"]",
+  "event": "sp-hu11",
+  "title": "할아버지의 방문 기록",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 2",
+  "before": "대화를 짧게 마치고 자기 이름으로 새 기록을 남긴다.",
+  "after": "잘 모르겠다며 얼버무린다.\n드워프의 원한은 일가친척에게도 돌아가기에 별로 엮이고 싶지 않다."
+ },
+ {
+  "key": "events|[\"sp-hu11\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-hu11",
+  "title": "할아버지의 방문 기록",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 2 · 결과",
+  "before": "오래된 손님과 혼동되지 않는 숙소 자리를 얻었다.",
+  "after": "조용히 숙소 자리를 얻었다."
+ },
+ {
+  "key": "events|[\"sp-hu11\",\"choices\",2,\"label\"]",
+  "event": "sp-hu11",
+  "title": "할아버지의 방문 기록",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 3",
+  "before": "그 사람의 친척인 척하며 남아 있던 외상 환급금을 받는다.",
+  "after": "실제보다 더 가까운 인척 관계인 척 말을 꾸며낸다.\n잘 모르는 친척이지만 이렇게 쓸모 있을 때가 있다."
+ },
+ {
+  "key": "events|[\"sp-hu11\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-hu11",
+  "title": "할아버지의 방문 기록",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 3 · 결과",
+  "before": "돈을 받았지만 다른 인간 방문객에게 친척 관계를 확인한다는 말이 돌았다.",
+  "after": "드워프에게 삼촌처럼 생각하라며 극진한 대우를 받았다.\n대화를 나누던 중 말실수로 인해 그 정도 인척이 아니란걸 들켜버렸다.\n\n이쪽을 바라보는 눈초리가 따갑다.\n도끼를 만지작거리는 게 두려워 그날은 노숙을 해야 했다.\n돈은 아꼈다..."
+ },
+ {
+  "key": "events|[\"sp-hu12\",\"text\"]",
+  "event": "sp-hu12",
+  "title": "인간이 읽을 수 있는 쪽지",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "본문",
+  "before": "인간 짐꾼들이 드워프식 작업 표지를 잘못 읽어 상자를 두 번 옮긴다. 주인공에게는 사람들 사이에서 쓰는 짧은 구호로 설명해 달라는 부탁이 온다.",
+  "after": "인간 짐꾼들이 드워프식 작업 표지를 잘못 읽어 상자를 두 번 옮긴다.\n당신에게는 인간들 사이에서 쓰는 짧은 구호로 표지를 새로 정리해 달라는 부탁이 온다."
+ },
+ {
+  "key": "events|[\"sp-hu12\",\"choices\",0,\"label\"]",
+  "event": "sp-hu12",
+  "title": "인간이 읽을 수 있는 쪽지",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 1",
+  "before": "짐꾼과 장인의 구호를 맞춰 정리한다.",
+  "after": "짐꾼과 장인의 공용 신호를 새로이 맞춰 정리한다."
+ },
+ {
+  "key": "events|[\"sp-hu12\",\"choices\",0,\"fail\",\"text\"]",
+  "event": "sp-hu12",
+  "title": "인간이 읽을 수 있는 쪽지",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 1 · 실패",
+  "before": "설명이 길어져 작업반장이 다시 순서를 잡았다.",
+  "after": "설명이 길어져 작업반장이 원래의 방식으로 돌아가라 했다."
+ },
+ {
+  "key": "events|[\"sp-hu12\",\"choices\",1,\"label\"]",
+  "event": "sp-hu12",
+  "title": "인간이 읽을 수 있는 쪽지",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 2",
+  "before": "인간 짐꾼들과 함께 직접 상자를 옮긴다.",
+  "after": "그런 일에는 자신이 없기에\n차라리 인간 짐꾼들과 함께 직접 상자를 옮긴다."
+ },
+ {
+  "key": "events|[\"sp-hu12\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-hu12",
+  "title": "인간이 읽을 수 있는 쪽지",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 2 · 결과",
+  "before": "작업은 조금 느려도 누구의 실수인지 따지는 말은 줄었다.",
+  "after": "오늘만큼은 작업이 평소보다 빨리 끝났다."
+ },
+ {
+  "key": "events|[\"sp-hu12\",\"choices\",2,\"label\"]",
+  "event": "sp-hu12",
+  "title": "인간이 읽을 수 있는 쪽지",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 3",
+  "before": "오역을 바로잡는 중개료를 양쪽에 따로 청구한다.",
+  "after": "작업 체계를 바로잡는 중개료를 양쪽에 따로 청구한다.\n엉망으로 진행하고 도망친다."
+ },
+ {
+  "key": "events|[\"sp-hu12\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-hu12",
+  "title": "인간이 읽을 수 있는 쪽지",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 3 · 결과",
+  "before": "중개료를 받았지만 같은 설명에 두 번 돈을 받았다는 것이 알려졌다.",
+  "after": "드워프들은 이 원한을 잊지 않을 것이다."
+ },
+ {
+  "key": "events|[\"sp-dw1\",\"text\"]",
+  "event": "sp-dw1",
+  "title": "빌린 숫돌",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "떠날 채비를 하는 주인공에게 장인이 빌려준 숫돌을 돌려달라고 한다. 주변 사람들은 작은 물건 하나쯤 잊어도 된다지만 드워프에게는 빌릴 때 한 말이 남아 있다.",
+  "after": "떠날 채비를 하는 주인공에게, 어떤 장인에게 숫돌을 빌렸다는 사실이 떠올랐다.\n주변 사람들은 작은 물건 하나쯤 잊어도 된다지만 진정한 다위는 원한도 은혜도 잊지 않는다."
+ },
+ {
+  "key": "events|[\"sp-dw1\",\"choices\",0,\"label\"]",
+  "event": "sp-dw1",
+  "title": "빌린 숫돌",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "숫돌을 닦아 직접 돌려준다.",
+  "after": "작업장으로 돌아가 숫돌을 닦아 직접 돌려준다.\n가문에만 내려오는 작은 몇 가지 작업 팁과 함께."
+ },
+ {
+  "key": "events|[\"sp-dw1\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-dw1",
+  "title": "빌린 숫돌",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 결과",
+  "before": "장인은 작은 약속을 기억한 드워프의 이름을 적어 두었다.",
+  "after": "사소한 조언이지만 대형 클랜 소속이 아닌 신참 장인에겐 큰 자산이 됐다."
+ },
+ {
+  "key": "events|[\"sp-dw1\",\"choices\",1,\"label\"]",
+  "event": "sp-dw1",
+  "title": "빌린 숫돌",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "다음 전달자를 찾아 반환을 맡긴다.",
+  "after": "심부름꾼을 찾아 동전 몇 푼과 함께 반환을 맡긴다."
+ },
+ {
+  "key": "events|[\"sp-dw1\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-dw1",
+  "title": "빌린 숫돌",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "돌아갈 길은 정했지만 직접 인사는 나누지 못했다.",
+  "after": "숫돌은 반환되었지만 직접 인사는 나누지 못했다."
+ },
+ {
+  "key": "events|[\"sp-dw1\",\"choices\",2,\"label\"]",
+  "event": "sp-dw1",
+  "title": "빌린 숫돌",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3",
+  "before": "숫돌을 팔고 돌려줬다고 말한다.",
+  "after": "그런 사소한 일은 잊고 떠난다.\n숫돌 살 돈도 아껴야 잘산다."
+ },
+ {
+  "key": "events|[\"sp-dw1\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-dw1",
+  "title": "빌린 숫돌",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3 · 결과",
+  "before": "작은 돈을 얻었지만 장인은 자기 물건의 판매처를 알아냈다.",
+  "after": "다위는 사소한 원한도 언제까지고 잊지 않는다."
+ },
+ {
+  "key": "events|[\"sp-dw2\",\"text\"]",
+  "event": "sp-dw2",
+  "title": "같은 이름의 다른 맥주",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "주막은 드워프식 맥주라고 적은 통을 내놓는다. 주인공이 잔을 들자 근처 손님들이 정말 그 이름에 맞는 맛인지 평가를 기다린다.",
+  "after": "주점 주인은 드워프식 맥주라고 적힌 통을 내놓았다.\n당신이 잔을 들자 근처 손님들이 정말 그 이름에 맞는 맛인지 평가를 기다린다."
+ },
+ {
+  "key": "events|[\"sp-dw2\",\"choices\",0,\"label\"]",
+  "event": "sp-dw2",
+  "title": "같은 이름의 다른 맥주",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "재료와 보관 상태를 살펴 실제 차이를 말한다.",
+  "after": "혀끝에 남은 알코올의 부드러움으로 맥주를 감정한다."
+ },
+ {
+  "key": "events|[\"sp-dw2\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-dw2",
+  "title": "같은 이름의 다른 맥주",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 성공",
+  "before": "다른 맥주를 잘못 표시한 사실을 확인해 간판을 고쳤다.",
+  "after": "움기 맥주를 다위 맥주로 잘못 표시한 사실을 확인했다.\n주점을 때려 부쉈다.\n분노한 드워프들 또한 합세해 이 원한을 갚아주었다."
+ },
+ {
+  "key": "events|[\"sp-dw2\",\"choices\",1,\"label\"]",
+  "event": "sp-dw2",
+  "title": "같은 이름의 다른 맥주",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "자기 잔을 나누며 맛의 차이를 설명한다.",
+  "after": "맥주는 맥주다. 남들과 감상을 나누는 그런 귀찮은 짓 따윈 안 한다."
+ },
+ {
+  "key": "events|[\"sp-dw2\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-dw2",
+  "title": "같은 이름의 다른 맥주",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "손님들은 원산지를 따지기 전에 잔을 비우며 이야기를 들었다.",
+  "after": "제국 드워프들의 맥주라 맛이 밍밍하고 이상한 걸지도 모른다.\n움가위들은 원래 덜 되어먹은 놈들이니까.\n손님들은 원산지를 따지기 전에 잔을 비우며 이야기를 들었다."
+ },
+ {
+  "key": "events|[\"sp-dw2\",\"choices\",2,\"label\"]",
+  "event": "sp-dw2",
+  "title": "같은 이름의 다른 맥주",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3",
+  "before": "멀쩡한 맥주도 상했다고 몰아붙여 환급을 받는다.",
+  "after": "멀쩡한 맥주도 상했다고 몰아붙여 환불을 받는다."
+ },
+ {
+  "key": "events|[\"sp-dw2\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-dw2",
+  "title": "같은 이름의 다른 맥주",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3 · 결과",
+  "before": "환급금을 챙겼지만 주막 주인은 남은 술을 다른 드워프에게도 보여 줬다.",
+  "after": "공짜 맥주와 환불액 모두를 챙겼지만 주막 주인은 남은 술을 다른 드워프에게도 보여 줬다.\n당신의 맥주에 대한 지식이 의심받는다....."
+ },
+ {
+  "key": "events|[\"sp-dw3\",\"title\"]",
+  "event": "sp-dw3",
+  "title": "수염 끝의 장식",
+  "where": "일반 · 어디서나",
+  "field": "제목",
+  "before": "수염 끝의 장식",
+  "after": "드워프의 수염"
+ },
+ {
+  "key": "events|[\"sp-dw3\",\"text\"]",
+  "event": "sp-dw3",
+  "title": "수염 끝의 장식",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "떠돌이 상인이 드워프 노장의 수염 장식을 평범한 철사와 같은 값에 내놓는다. 드워프인 주인공이 표식을 알아보자 노장은 흥정이 아니라 자기 체면이 걸린 일이라고 말한다.",
+  "after": "떠돌이 상인이 드워프의 수염으로 땋은 망토를 판매합니다.\n그 자신은 드워프 수염이란 사실을 모르는 것 같지만 이 원한은 넘어가선 안됩니다."
+ },
+ {
+  "key": "events|[\"sp-dw3\",\"choices\",0,\"label\"]",
+  "event": "sp-dw3",
+  "title": "수염 끝의 장식",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "장식의 출처를 확인해 노장에게 돌려준다.",
+  "after": "망토를 불태우고 다른 드워프들에게도 알려\n이 엘기 앞잡이 자식들을 구타합니다."
+ },
+ {
+  "key": "events|[\"sp-dw3\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-dw3",
+  "title": "수염 끝의 장식",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 결과",
+  "before": "상인은 값을 바로잡고 노장에게 물건을 넘겼다.",
+  "after": "상인을 몰랐다는 말을 반복하며 흐느낍니다.\n팔다리가 모두 부러져 바닥에서 숨을 헐떡입니다."
+ },
+ {
+  "key": "events|[\"sp-dw3\",\"choices\",1,\"label\"]",
+  "event": "sp-dw3",
+  "title": "수염 끝의 장식",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "노장에게 직접 고를 자리를 주고 사람들을 물린다.",
+  "after": "주위 사람들을 물리고, 상인에게 스스로 망토를 불태울 기회를 줍니다."
+ },
+ {
+  "key": "events|[\"sp-dw3\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-dw3",
+  "title": "수염 끝의 장식",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "물건의 값보다 체면을 먼저 지킬 수 있었다.",
+  "after": "종족의 수치를 조용하고 현명하게 처리했습니다.\n상인에게도 고의는 없었던 것 같으니 이번만 넘어가 주겠다며 엄중히 경고합니다."
+ },
+ {
+  "key": "events|[\"sp-dw4\",\"text\"]",
+  "event": "sp-dw4",
+  "title": "이름을 남기는 망치질",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "수리한 물건의 바닥에 장인이 자기 표식을 새긴다. 손님은 주인공도 드워프이니 그 표식만 보고 품질을 보증해 줄 것이라 기대한다.",
+  "after": "수리가 들어온 물건의 바닥에 어느 드워프 장인의 표식이 새겨져 있다.\n손님은 주인공도 드워프이니 그 표식만 보고 품질을 보증해 줄 것이라 기대한다."
+ },
+ {
+  "key": "events|[\"sp-dw4\",\"choices\",0,\"label\"]",
+  "event": "sp-dw4",
+  "title": "이름을 남기는 망치질",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "표식보다 먼저 접합부를 살핀다.",
+  "after": "품질 보증을 받아들여 준다."
+ },
+ {
+  "key": "events|[\"sp-dw4\",\"choices\",0,\"fail\",\"text\"]",
+  "event": "sp-dw4",
+  "title": "이름을 남기는 망치질",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 실패",
+  "before": "겉만 보고 판단하지 않고 장인의 설명을 기다렸다.",
+  "after": "겉만 봐서는 뭐가 문제인지 잘 파악하지 못하겠다.\n제작자의 손에 돌려 보내져 수리가 이뤄진다."
+ },
+ {
+  "key": "events|[\"sp-dw4\",\"choices\",2,\"label\"]",
+  "event": "sp-dw4",
+  "title": "이름을 남기는 망치질",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3",
+  "before": "확인 없이 좋은 물건이라고 보증하고 수수료를 받는다.",
+  "after": "다른 드워프 대장장이의 솜씨를 헐뜯고\n흠을 과장해 더 많은 수리비를 우려낸다."
+ },
+ {
+  "key": "events|[\"sp-dw4\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-dw4",
+  "title": "이름을 남기는 망치질",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3 · 결과",
+  "before": "보증료는 받았지만 나중에 생긴 불만에도 이름이 남았다.",
+  "after": "보증료는 받았지만 나중에 당신이 제기한 흠들에\n그 드워프 대장장이가 불쾌해했단 말이 들려온다."
+ },
+ {
+  "key": "events|[\"sp-dw5\",\"title\"]",
+  "event": "sp-dw5",
+  "title": "지우기 전에 적는 말",
+  "where": "일반 · 어디서나",
+  "field": "제목",
+  "before": "지우기 전에 적는 말",
+  "after": "다위는 기억한다?"
+ },
+ {
+  "key": "events|[\"sp-dw5\",\"text\"]",
+  "event": "sp-dw5",
+  "title": "지우기 전에 적는 말",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "다른 드워프가 밀린 잔값을 갚으러 와 주인공의 작은 원한 수첩을 바라본다. 돈만 맞는지보다 그때 어떤 약속을 했는지 확인하는 자리가 된다.",
+  "after": "다른 드워프가 오래전 클랜 간에 진 빚을 갚으러 왔다.\n돈만 맞는지보다 그때 어떤 약속을 했는지 확인하는 자리가 된다."
+ },
+ {
+  "key": "events|[\"sp-dw5\",\"choices\",0,\"label\"]",
+  "event": "sp-dw5",
+  "title": "지우기 전에 적는 말",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "실제 받은 만큼 정산하고 해결된 일만 지운다.",
+  "after": "실제 확인되는 만큼 정산하고 해결된 일만 정리한다."
+ },
+ {
+  "key": "events|[\"sp-dw5\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-dw5",
+  "title": "지우기 전에 적는 말",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 결과",
+  "before": "작은 원한 하나가 서로 보는 앞에서 끝났다.",
+  "after": "작은 은원 하나가 서로 보는 앞에서 끝났다."
+ },
+ {
+  "key": "events|[\"sp-dw5\",\"choices\",1,\"label\"]",
+  "event": "sp-dw5",
+  "title": "지우기 전에 적는 말",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "잔값 대신 필요한 심부름을 맡기고 합의한다.",
+  "after": "확인되는 커다란 빚들만 정리하고, 작은 빚들은 사소한 부탁 하나를 나중에 들어주는 조건으로 탕감해 주었다."
+ },
+ {
+  "key": "events|[\"sp-dw5\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-dw5",
+  "title": "지우기 전에 적는 말",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "돈을 덜 받았지만 둘 다 받아들일 마무리를 찾았다.",
+  "after": "돈을 덜 받았지만 둘 다 받아들일 타협점을 찾았다."
+ },
+ {
+  "key": "events|[\"sp-dw5\",\"choices\",2,\"label\"]",
+  "event": "sp-dw5",
+  "title": "지우기 전에 적는 말",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3",
+  "before": "쓰지 않았던 이자까지 있었다며 더 받아낸다.",
+  "after": "사소한 이자까지 있었다며 모두 받아낸다. 반론은 받지 않는다."
+ },
+ {
+  "key": "events|[\"sp-dw5\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-dw5",
+  "title": "지우기 전에 적는 말",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3 · 결과",
+  "before": "돈은 더 받았지만 상대의 수첩에는 다른 이야기가 남았다.",
+  "after": "돈은 더 받았지만 상대의 기억에는 다른 이야기가 남았다."
+ },
+ {
+  "key": "events|[\"sp-dw6\",\"text\"]",
+  "event": "sp-dw6",
+  "title": "말판 위의 옛 전쟁",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "북부를 여행한 손님이 알바타플 판을 펼친다. 엘프 왕자를 둘러싼 드워프 말들을 본 주변 손님들이 드워프인 주인공에게 실력을 보여 달라고 한다.",
+  "after": "북부를 여행한 엘프 손님이 알바타플 판을 펼친다.\n주변 손님들이 드워프인 주인공에게 실력을 보여 달라고 한다."
+ },
+ {
+  "key": "events|[\"sp-dw6\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-dw6",
+  "title": "말판 위의 옛 전쟁",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 성공",
+  "before": "왕자의 탈출로를 막아 그날의 말판 승자가 됐다.",
+  "after": "엘프 대공의 탈출로를 막아 복수 전쟁의 재현에 성공했다."
+ },
+ {
+  "key": "events|[\"sp-dw6\",\"choices\",0,\"fail\",\"text\"]",
+  "event": "sp-dw6",
+  "title": "말판 위의 옛 전쟁",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 실패",
+  "before": "왕자를 놓쳤지만 상대의 마지막 수는 기억했다.",
+  "after": "졌다... 엘기놈이 웃으며 수염을 미는 시늉을 했다.\n승부는 주먹질로 넘어갔다. 이것에선 승리했다."
+ },
+ {
+  "key": "events|[\"sp-dw6\",\"choices\",1,\"label\"]",
+  "event": "sp-dw6",
+  "title": "말판 위의 옛 전쟁",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "처음 보는 손님에게 두 편의 움직임을 알려 준다.",
+  "after": "다른 손님에게 기회를 넘긴다."
+ },
+ {
+  "key": "events|[\"sp-dw6\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-dw6",
+  "title": "말판 위의 옛 전쟁",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "옛 전쟁 이야기는 규칙을 설명하는 웃음 섞인 대화가 됐다.",
+  "after": "옛 전쟁 이야기는 규칙을 설명하는 웃음 섞인 대화가 됐다.\n사실 제국 드워프와 엘프 사이의 원한은 카라크 드워프의 것보다는 가벼워\n이리 유희로써 사용된다."
+ },
+ {
+  "key": "events|[\"sp-dw6\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-dw6",
+  "title": "말판 위의 옛 전쟁",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3 · 결과",
+  "before": "판돈은 챙겼지만 말이 남는다는 사실을 다른 손님이 알아챘다.",
+  "after": "판돈은 챙겼지만, 동족의 얼굴에 먹칠을 했다는 평판이 생겼다."
+ },
+ {
+  "key": "events|[\"sp-dw7\",\"text\"]",
+  "event": "sp-dw7",
+  "title": "의자보다 낮은 계산대",
+  "where": "일반 · 제국",
+  "field": "본문",
+  "before": "인간 주막의 주인은 드워프인 주인공에게 어린이용 의자를 내민다. 문제는 키보다 허리띠와 장비가 걸리는 좁은 팔걸이다.",
+  "after": "인간 주막의 주인은 드워프인 주인공에게 어린이용 의자를 내민다.\n문제는 키보다 허리띠와 장비가 걸리는 좁은 팔걸이다."
+ },
+ {
+  "key": "events|[\"sp-dw7\",\"choices\",0,\"label\"]",
+  "event": "sp-dw7",
+  "title": "의자보다 낮은 계산대",
+  "where": "일반 · 제국",
+  "field": "선택지 1",
+  "before": "필요한 의자 모양을 설명하고 다른 작은 손님도 쓸 자리를 만든다.",
+  "after": "화를 내지 않고 침착하게 드워프용 의자를 만들어낸다."
+ },
+ {
+  "key": "events|[\"sp-dw7\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-dw7",
+  "title": "의자보다 낮은 계산대",
+  "where": "일반 · 제국",
+  "field": "선택지 1 · 결과",
+  "before": "주인은 의자 하나를 바꾸고 드워프 손님의 짐 둘 곳도 마련했다.",
+  "after": "의자가 순식간에 조립되는 모습을 보고선 다들 감탄했다.\n이런 일에 화를 내지 않고 친절한 드워프는 당신이 처음이라고 한다."
+ },
+ {
+  "key": "events|[\"sp-dw7\",\"choices\",2,\"label\"]",
+  "event": "sp-dw7",
+  "title": "의자보다 낮은 계산대",
+  "where": "일반 · 제국",
+  "field": "선택지 3",
+  "before": "모욕의 배상금이라며 실제 손해보다 큰 돈을 요구한다.",
+  "after": "모욕에 대한 배상금이라며 돈을 요구한다."
+ },
+ {
+  "key": "events|[\"sp-dw7\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-dw7",
+  "title": "의자보다 낮은 계산대",
+  "where": "일반 · 제국",
+  "field": "선택지 3 · 결과",
+  "before": "배상은 받았지만 주막은 다음 드워프 손님을 더 경계했다.",
+  "after": "배상은 받았지만 주점은 다음 드워프 손님을 더 경계했다."
+ },
+ {
+  "key": "events|[\"sp-dw8\",\"text\"]",
+  "event": "sp-dw8",
+  "title": "장인의 이름을 빌린 총",
+  "where": "일반 · 제국",
+  "field": "본문",
+  "before": "무기 상인이 드워프 손님이 왔다며 자기 수리품을 높이 들어 보인다. 주인공은 금속의 광택보다 덜 조여진 작은 나사를 먼저 보게 된다.",
+  "after": "인간 엔지니어가 드워프 손님이 왔다며 자기 발명품을 높이 들어 보인다.\n당신은 금속의 광택보다 덜 조여진 작은 나사를 먼저 보게 됐다."
+ },
+ {
+  "key": "events|[\"sp-dw8\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-dw8",
+  "title": "장인의 이름을 빌린 총",
+  "where": "일반 · 제국",
+  "field": "선택지 1 · 성공",
+  "before": "상인은 들뜬 연결부를 다시 고정하고 시연했다.",
+  "after": "엔지니어는 들뜬 연결부를 다시 고정하고 시연했다."
+ },
+ {
+  "key": "events|[\"sp-dw8\",\"choices\",0,\"fail\",\"text\"]",
+  "event": "sp-dw8",
+  "title": "장인의 이름을 빌린 총",
+  "where": "일반 · 제국",
+  "field": "선택지 1 · 실패",
+  "before": "문제를 단정하지 못해 다른 장인의 검수를 권했다.",
+  "after": "발명품은 그 장인의 손 안에서 폭발했다.\n움기들이 발명품이란 늘 이런 식이다."
+ },
+ {
+  "key": "events|[\"sp-dw8\",\"choices\",1,\"label\"]",
+  "event": "sp-dw8",
+  "title": "장인의 이름을 빌린 총",
+  "where": "일반 · 제국",
+  "field": "선택지 2",
+  "before": "시연의 보증인이 되지 않고 구경만 한다.",
+  "after": "조언을 하진 않겠다고 미리 밝힌다."
+ },
+ {
+  "key": "events|[\"sp-dw8\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-dw8",
+  "title": "장인의 이름을 빌린 총",
+  "where": "일반 · 제국",
+  "field": "선택지 2 · 결과",
+  "before": "구매자는 상인의 설명을 자기 판단으로 들었다.",
+  "after": "실망한 표정으로 발명품을 도로 집어넣었다.\n저런 엉터리 발명품도 누군가에게 판매되겠지?"
+ },
+ {
+  "key": "events|[\"sp-dw8\",\"choices\",2,\"label\"]",
+  "event": "sp-dw8",
+  "title": "장인의 이름을 빌린 총",
+  "where": "일반 · 제국",
+  "field": "선택지 3",
+  "before": "드워프가 확인한 물건이라고 이름을 빌려주고 돈을 받는다.",
+  "after": "드워프가 보증한 물건이라고 이름을 빌려주며 돈을 받는다."
+ },
+ {
+  "key": "events|[\"sp-dw8\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-dw8",
+  "title": "장인의 이름을 빌린 총",
+  "where": "일반 · 제국",
+  "field": "선택지 3 · 결과",
+  "before": "추천료를 얻었지만 수리 이력에도 이름이 붙었다.",
+  "after": "얼마 후 폭발 사고가 벌어졌단 소식이 귀에 들려왔다.\n다위의 이름에 먹칠을 했다."
+ },
+ {
+  "key": "events|[\"sp-dw9\",\"title\"]",
+  "event": "sp-dw9",
+  "title": "기념석 앞의 두 이름",
+  "where": "일반 · 울쑤안",
+  "field": "제목",
+  "before": "기념석 앞의 두 이름",
+  "after": "기념비 앞의 두 이름"
+ },
+ {
+  "key": "events|[\"sp-dw9\",\"text\"]",
+  "event": "sp-dw9",
+  "title": "기념석 앞의 두 이름",
+  "where": "일반 · 울쑤안",
+  "field": "본문",
+  "before": "엘프 안내인이 옛 전쟁을 새긴 기념석을 보여 준다. 드워프인 주인공이 기억하는 지명과 엘프가 읽는 지명은 다르지만 같은 골짜기를 가리킨다.",
+  "after": "엘프 안내인이 옛 전쟁을 기록한 기념비를 보여 준다.\n그룽니의 첫째 아들이신 스노리께서 하이킹이던 시절, 드워프와 엘프가 아직 친구이던 시절의 기록들이다."
+ },
+ {
+  "key": "events|[\"sp-dw9\",\"choices\",0,\"label\"]",
+  "event": "sp-dw9",
+  "title": "기념석 앞의 두 이름",
+  "where": "일반 · 울쑤안",
+  "field": "선택지 1",
+  "before": "양쪽의 이름을 적고 지금의 길을 확인한다.",
+  "after": "이 땅에서 카오스의 잔재를 몰아내기 위해 싸우다 죽은\n모든 이들에게 조의를 표한다."
+ },
+ {
+  "key": "events|[\"sp-dw9\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-dw9",
+  "title": "기념석 앞의 두 이름",
+  "where": "일반 · 울쑤안",
+  "field": "선택지 1 · 결과",
+  "before": "안내인은 처음 듣는 드워프식 지명을 기록 옆에 남겼다.",
+  "after": "엘기들을 추모하는 기념비지만,\n드워프와 엘프가 서로 아직 친구이던 시절의 희생들이니\n못난 후손들과 달리 존중받아야 한다.\n\n안내인은 처음 듣는 드워프식 추모 문구를 기록 옆에 새겼다."
+ },
+ {
+  "key": "events|[\"sp-dw9\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-dw9",
+  "title": "기념석 앞의 두 이름",
+  "where": "일반 · 울쑤안",
+  "field": "선택지 2 · 결과",
+  "before": "서로의 기억을 지우지 않고 다음 표지로 걸어갔다.",
+  "after": "서로의 기억을 모욕하지 않고 넘어간다."
+ },
+ {
+  "key": "events|[\"sp-dw9\",\"choices\",2,\"label\"]",
+  "event": "sp-dw9",
+  "title": "기념석 앞의 두 이름",
+  "where": "일반 · 울쑤안",
+  "field": "선택지 3",
+  "before": "안내인의 설명을 조롱하며 다른 손님까지 부추겨 요금을 깎는다.",
+  "after": "안내인의 설명을 조롱하며 드워프 역사의 기록과 어떻게 다른지 하나하나 지적한다."
+ },
+ {
+  "key": "events|[\"sp-dw9\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-dw9",
+  "title": "기념석 앞의 두 이름",
+  "where": "일반 · 울쑤안",
+  "field": "선택지 3 · 결과",
+  "before": "안내료는 줄었지만 오늘 손님을 향한 드워프의 조롱이 남았다.",
+  "after": "다위의 정신을 엘기놈들에게 보여주었다.\n엘기놈들의 기억력보다 다위의 것이 정확하단 건 자명한 사실이니까."
+ },
+ {
+  "key": "events|[\"sp-dw10\",\"text\"]",
+  "event": "sp-dw10",
+  "title": "바다 건너온 작은 술통",
+  "where": "일반 · 울쑤안",
+  "field": "본문",
+  "before": "항구에서 드워프식 맥주를 들여온 상인이 주인공에게 통을 열어도 되는지 묻는다. 엘프 손님들은 향이 옅다는 이유로 이미 오래된 술이라고 생각한다.",
+  "after": "항구에서 드워프식 맥주를 들여온 상인이 주인공에게 통을 열어도 되는지 묻는다. 엘프 손님들은 향이 옅다는 이유로 이미 오래전 상해 버린 술이라고 생각한다."
+ },
+ {
+  "key": "events|[\"sp-dw10\",\"choices\",1,\"label\"]",
+  "event": "sp-dw10",
+  "title": "바다 건너온 작은 술통",
+  "where": "일반 · 울쑤안",
+  "field": "선택지 2",
+  "before": "서로 다른 잔에 조금씩 나눠 맛보게 한다.",
+  "after": "서로 다른 잔에 조금씩 나눠 맛보게 한다.\n당신의 식견이 옳았다는 걸 증명하기 위해 엘기들에게도"
+ },
+ {
+  "key": "events|[\"sp-dw10\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-dw10",
+  "title": "바다 건너온 작은 술통",
+  "where": "일반 · 울쑤안",
+  "field": "선택지 2 · 결과",
+  "before": "엘프 손님들은 익숙하지 않은 맛을 천천히 비교했다.",
+  "after": "엘프 손님들은 익숙하지 않은 맛을 천천히 음미했고\n곧 헤실거리며 당신의 안목을 칭찬한다.\n\n세상만사 뭐가 그리 좋은지 짜증이 났다."
+ },
+ {
+  "key": "events|[\"sp-dw10\",\"choices\",2,\"label\"]",
+  "event": "sp-dw10",
+  "title": "바다 건너온 작은 술통",
+  "where": "일반 · 울쑤안",
+  "field": "선택지 3",
+  "before": "함께 기다리던 선원 몫을 가로채 더 비싼 값에 되판다.",
+  "after": "보관이 잘못되어 증발해 버린 술통이라고 주장한다."
+ },
+ {
+  "key": "events|[\"sp-dw10\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-dw10",
+  "title": "바다 건너온 작은 술통",
+  "where": "일반 · 울쑤안",
+  "field": "선택지 3 · 결과",
+  "before": "차액은 얻었지만 선원들은 주인공과 다시 잔을 나누려 하지 않았다.",
+  "after": "나중에 술통을 따 판매한 걸 엘프들에게 들켰다.\n그 뾰족귀들은 남 하는 일에 뭐 그리 관심이 많은지 모르겠다."
+ },
+ {
+  "key": "events|[\"sp-dw11\",\"text\"]",
+  "event": "sp-dw11",
+  "title": "연습장에 남는 이름",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "본문",
+  "before": "관문 수비대의 작은 연습대회에서 드워프 참가자들이 목제 무기를 고른다. 주인공에게도 가문 이름 대신 자기 이름으로 경기를 마칠 기회가 주어진다.",
+  "after": "관문 수비대의 작은 대회에서 드워프 참가자들이 목제 무기를 고른다.\n주인공에게도 가문 이름 대신 자기 이름으로 경기를 마칠 기회가 주어진다."
+ },
+ {
+  "key": "events|[\"sp-dw11\",\"choices\",0,\"label\"]",
+  "event": "sp-dw11",
+  "title": "연습장에 남는 이름",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 1",
+  "before": "합의한 무기로 수비대의 연습경기를 치른다.",
+  "after": "대회에 참가한다."
+ },
+ {
+  "key": "events|[\"sp-dw11\",\"choices\",0,\"fail\",\"text\"]",
+  "event": "sp-dw11",
+  "title": "연습장에 남는 이름",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 1 · 실패",
+  "before": "발 디딜 자리를 놓쳐 졌지만 경기는 제대로 마쳤다.",
+  "after": "패배했지만 부끄럽지 않은 싸움을 벌였다."
+ },
+ {
+  "key": "events|[\"sp-dw11\",\"choices\",1,\"label\"]",
+  "event": "sp-dw11",
+  "title": "연습장에 남는 이름",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 2",
+  "before": "출전 대신 익숙하지 않은 참가자의 장비를 살핀다.",
+  "after": "출전 대신 다른 다위 참가자들의 장비를 살펴준다."
+ },
+ {
+  "key": "events|[\"sp-dw11\",\"choices\",2,\"label\"]",
+  "event": "sp-dw11",
+  "title": "연습장에 남는 이름",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 3",
+  "before": "하지 않은 전과를 내세워 장비 협찬금을 받는다.",
+  "after": "하지 않은 수리를 내세워 돈을 받는다."
+ },
+ {
+  "key": "events|[\"sp-dw11\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-dw11",
+  "title": "연습장에 남는 이름",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 3 · 결과",
+  "before": "돈은 받았지만 전과를 기억하는 사람이 확인을 요구했다.",
+  "after": "나중에 속은 걸 알아차린 드워프들이 분통을 터트렸다.\n이미 당신은 떠난 뒤다."
+ },
+ {
+  "key": "events|[\"sp-dw12\",\"text\"]",
+  "event": "sp-dw12",
+  "title": "돌아온 물건의 자리",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "본문",
+  "before": "예전에 가보를 돌려받은 가문이 주인공을 작은 식탁에 부른다. 같은 드워프끼리라도 누가 어디서 그 물건을 지켰는지는 다시 말해 남길 일이다.",
+  "after": "예전에 가보를 돌려받은 클랜이 주인공을 작은 식탁에 불렀다.\n같은 드워프끼리라도 누가 어디서 그 물건을 되찾았고\n다시 주인의 품으로 안겨주었는지는 명예의 빚으로 기록될 만한 일이다."
+ },
+ {
+  "key": "events|[\"sp-dw12\",\"choices\",0,\"label\"]",
+  "event": "sp-dw12",
+  "title": "돌아온 물건의 자리",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 1",
+  "before": "아는 경위만 말하고 회수에 힘쓴 사람의 이름도 남긴다.",
+  "after": "아는 경위만 말하고 회수에 힘쓴 다른 사람의 이름도 남긴다."
+ },
+ {
+  "key": "events|[\"sp-dw12\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-dw12",
+  "title": "돌아온 물건의 자리",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 1 · 결과",
+  "before": "가문은 가보 옆 기록에 빠졌던 이름을 적었다.",
+  "after": "원한의 서에 비하면 얇디얇은 채무의 서가 오랜만에 두꺼워졌다.\n명예의 빚은 클랜 외부의 누군가가 클랜에 큰 공헌을 하거나 은혜를 베풀었을 때만 발생한다."
+ },
+ {
+  "key": "events|[\"sp-dw12\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-dw12",
+  "title": "돌아온 물건의 자리",
+  "where": "일반 · 카라즈 앙코르",
+  "field": "선택지 2 · 결과",
+  "before": "옛 물건보다 살아 있는 사람들의 이야기를 듣고 돌아왔다.",
+  "after": "원하지 않는 이의 은혜를 기록할 만큼 다위는 한가하지 않다."
+ },
+ {
+  "key": "events|[\"sp-he1\",\"title\"]",
+  "event": "sp-he1",
+  "title": "같은 간판의 다른 손",
+  "where": "일반 · 어디서나",
+  "field": "제목",
+  "before": "같은 간판의 다른 손",
+  "after": "같은 하늘 다른 시간"
+ },
+ {
+  "key": "events|[\"sp-he1\",\"text\"]",
+  "event": "sp-he1",
+  "title": "같은 간판의 다른 손",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "인간 상인의 답장을 기다리던 주인공에게 그 자녀의 이름으로 쓴 편지가 온다. 엘프에게는 이어지는 거래였지만 인간 가게에서는 이미 세대가 바뀌고 있었다.",
+  "after": "인간 상인의 답장을 기다리던 당신에게 그 자녀의 이름으로 쓴 편지가 왔다.\n체감상 엘프에게는 잠깐의 시간이지만, 인간 가게에서는 이미 세대가 바뀌고 있었다."
+ },
+ {
+  "key": "events|[\"sp-he1\",\"choices\",0,\"label\"]",
+  "event": "sp-he1",
+  "title": "같은 간판의 다른 손",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "먼저 거래하던 사람의 안부를 묻고 새 주인에게 인사한다.",
+  "after": "먼저 거래하던 사람의 안부를 묻고 새 주인에게 인사한다.\n예전 거래 조건 그대로 거래를 이어간다."
+ },
+ {
+  "key": "events|[\"sp-he1\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-he1",
+  "title": "같은 간판의 다른 손",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 결과",
+  "before": "오래된 거래가 새 이름으로 이어졌다.",
+  "after": "요즘 세상의 상식으론 너무나도 후한 조건이었다.\n오래된 거래가 새 이름으로 이어졌다."
+ },
+ {
+  "key": "events|[\"sp-he1\",\"choices\",1,\"label\"]",
+  "event": "sp-he1",
+  "title": "같은 간판의 다른 손",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "옛 계약과 현재의 조건만 차분히 대조한다.",
+  "after": "옛 계약과 현재의 조건을 차분히 대조해 거래를 갱신한다."
+ },
+ {
+  "key": "events|[\"sp-he1\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-he1",
+  "title": "같은 간판의 다른 손",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "어느 세대의 약속인지 혼동하지 않게 됐다.",
+  "after": "단명종과의 거래는 이래서 피곤하다."
+ },
+ {
+  "key": "events|[\"sp-he2\",\"text\"]",
+  "event": "sp-he2",
+  "title": "바다 냄새가 남은 천",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "주인공의 짐에서 울수안산 천 조각이 나온다. 지나가던 선원은 무늬만 보고도 바다 건너 고향을 떠난 아수르냐고 묻는다.",
+  "after": "주인공의 짐에서 울수안산 천 조각이 나온다.\n지나가던 엘프 선원은 무늬만 보고도 바다를 건너 고향을 떠나온 아수르냐고 묻는다.\n오랜만에 보는 동향 사람이다."
+ },
+ {
+  "key": "events|[\"sp-he2\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-he2",
+  "title": "바다 냄새가 남은 천",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 결과",
+  "before": "낯선 숙소에서 서로 아는 바다의 이름을 나눴다.",
+  "after": "낯선 숙소에서 서로 이야기를 나누던 중 그들이 먼 친척뻘이란 걸 알게 됐다."
+ },
+ {
+  "key": "events|[\"sp-he2\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-he2",
+  "title": "바다 냄새가 남은 천",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3 · 결과",
+  "before": "천값은 높게 받았지만 장식의 출처를 묻는 말이 남았다.",
+  "after": "피는 물보다 진하다지만, 돈은 피보다 진하다."
+ },
+ {
+  "key": "events|[\"sp-he3\",\"title\"]",
+  "event": "sp-he3",
+  "title": "같은 귀를 가진 사람",
+  "where": "일반 · 어디서나",
+  "field": "제목",
+  "before": "같은 귀를 가진 사람",
+  "after": "귀쟁이는 귀쟁이"
+ },
+ {
+  "key": "events|[\"sp-he3\",\"text\"]",
+  "event": "sp-he3",
+  "title": "같은 귀를 가진 사람",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "한 여행자가 드루키 해적에게 들은 말을 흉내 내며 주인공도 알아듣는지 묻는다. 같은 엘프의 말처럼 들린다는 이유로 둘 사이의 차이를 쉽게 넘기려 한다.",
+  "after": "한 여행자가 인근에 위치한 드루키 해적에게 들은 말을 흉내 내며 주인공도 알아듣는지 묻는다. 같은 엘프의 말처럼 들린다는 이유로 둘 사이의 차이를 쉽게 넘기려 한다."
+ },
+ {
+  "key": "events|[\"sp-he3\",\"choices\",0,\"label\"]",
+  "event": "sp-he3",
+  "title": "같은 귀를 가진 사람",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "알아들은 말과 자신의 출신을 구분해 설명한다.",
+  "after": "어린아이에게 설명하듯,\n이 단명종에게 드루키와 아수르의 차이를 하나하나 설명해 준다."
+ },
+ {
+  "key": "events|[\"sp-he3\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-he3",
+  "title": "같은 귀를 가진 사람",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 결과",
+  "before": "여행자는 같은 혈연의 언어가 같은 편이라는 뜻은 아님을 이해했다.",
+  "after": "여행자는 같은 혈연의 언어가 같은 편이라는 뜻은 아님을 이해했다.\n세월이 흐르면 또 까먹겠지만 말이다."
+ },
+ {
+  "key": "events|[\"sp-he3\",\"choices\",1,\"label\"]",
+  "event": "sp-he3",
+  "title": "같은 귀를 가진 사람",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2",
+  "before": "불안한 여행자를 진정시키고 실제 목격 내용을 듣는다.",
+  "after": "불안한 여행자를 진정시키고 실제 목격 내용을 듣는다.\n인근에서 활동하는 드루키를 몇 추적해 사살했다."
+ },
+ {
+  "key": "events|[\"sp-he3\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-he3",
+  "title": "같은 귀를 가진 사람",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 성공",
+  "before": "여행자는 주인공을 해적과 혼동하지 않고 자기 경험을 말할 수 있었다.",
+  "after": "그 여행자는 당신을 해적과 혼동하지 않고 자기 경험을 말할 수 있었다."
+ },
+ {
+  "key": "events|[\"sp-he3\",\"choices\",2,\"label\"]",
+  "event": "sp-he3",
+  "title": "같은 귀를 가진 사람",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3",
+  "before": "해적의 연락법을 안다고 속여 보호료를 받는다.",
+  "after": "일바토이(열등종) 주제에 감히 아수르를 모욕한 대가를 치르게 해 준다."
+ },
+ {
+  "key": "events|[\"sp-he3\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-he3",
+  "title": "같은 귀를 가진 사람",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3 · 결과",
+  "before": "보호료는 얻었지만 지키지 못할 약속을 남겼다.",
+  "after": "당신을 바라보는 시선에 두려움이 담기게 되었다.\n세계의 수호자인 아수르를 바라보는 자세는 응당 그러해야 한다."
+ },
+ {
+  "key": "events|[\"sp-he4\",\"text\"]",
+  "event": "sp-he4",
+  "title": "차 한 잔의 순서",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "하이 엘프 손님을 맞은 주인은 가장 비싼 잔부터 내놓으려 한다. 정작 함께 온 다른 손님들의 물잔은 비어 있어 주인공에게 먼저 권하는 손이 잠시 멈춘다.",
+  "after": "당신이란 하이 엘프 손님을 맞은 주인은 외모에 홀려 헤실거리며 가장 비싼 잔부터 내놓으려 한다.\n정작 함께 온 다른 손님들의 물잔은 비어 있어 주인공에게 먼저 권하는 손이 잠시 멈춘다."
+ },
+ {
+  "key": "events|[\"sp-he4\",\"choices\",0,\"label\"]",
+  "event": "sp-he4",
+  "title": "차 한 잔의 순서",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "다른 사람들의 잔도 채운 뒤 함께 마신다.",
+  "after": "다른 사람들의 잔부터 채워 달라고 권한 뒤 마신다."
+ },
+ {
+  "key": "events|[\"sp-he4\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-he4",
+  "title": "차 한 잔의 순서",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 결과",
+  "before": "주인은 한 사람을 위한 접대 대신 식탁 전체를 살폈다.",
+  "after": "주인은 당신의 눈치를 보더니 한 사람을 위한 접대 대신 식탁 전체를 살폈다."
+ },
+ {
+  "key": "events|[\"sp-he4\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-he4",
+  "title": "차 한 잔의 순서",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "주인은 준비한 접대를 무리 없이 마쳤다.",
+  "after": "주인장은 당신에게 먼저 잔을 건넸다.\n은근히 추파를 던지는 걸 무시해야 했다."
+ },
+ {
+  "key": "events|[\"sp-he4\",\"choices\",2,\"label\"]",
+  "event": "sp-he4",
+  "title": "차 한 잔의 순서",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3",
+  "before": "접대가 부족하다며 값비싼 차를 무료로 더 받아 간다.",
+  "after": "아수르의 격에 걸맞지 않는 찻잎을 대접하려 든다며 화를 낸다."
+ },
+ {
+  "key": "events|[\"sp-he4\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-he4",
+  "title": "차 한 잔의 순서",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3 · 결과",
+  "before": "차값은 아꼈지만 주인은 다음 아수르 손님을 부담스럽게 여겼다.",
+  "after": "싸구려 차에 비싼 값을 지불하는 일은 피했지만\n주인은 다음 아수르 손님을 부담스럽게 여겼다."
+ },
+ {
+  "key": "events|[\"sp-he5\",\"text\"]",
+  "event": "sp-he5",
+  "title": "지도에서 사라진 길",
+  "where": "일반 · 어디서나",
+  "field": "본문",
+  "before": "하이 엘프 주인공이 짐 속의 오래된 지도를 펼치자 인간 여행자는 그 길이 이미 다른 이름이라고 말한다. 아수르가 보존한 이름과 현지 사람이 매일 쓰는 이름이 한 장에 겹친다.",
+  "after": "하이 엘프 주인공이 짐 속의 오래된 지도를 펼치자 인간 여행자는 그 길이 이미 다른 이름이라고 말한다.\n아수르가 기억하는 이름과 현지 사람이 매일 쓰는 이름이 갈린다.\n\n시대가 변하며 길도 변했다."
+ },
+ {
+  "key": "events|[\"sp-he5\",\"choices\",0,\"label\"]",
+  "event": "sp-he5",
+  "title": "지도에서 사라진 길",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1",
+  "before": "옛 길과 새 표지를 대조해 여백에 적는다.",
+  "after": "엘프들만이 아는 잊혀진 도로를 널리 알린다."
+ },
+ {
+  "key": "events|[\"sp-he5\",\"choices\",0,\"ok\",\"text\"]",
+  "event": "sp-he5",
+  "title": "지도에서 사라진 길",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 성공",
+  "before": "두 지명이 이어지는 곳을 확인해 길을 잘못 드는 일을 줄였다.",
+  "after": "개중 현대에도 쓸모 있는 루트가 몇 가지 발견되었다."
+ },
+ {
+  "key": "events|[\"sp-he5\",\"choices\",0,\"fail\",\"text\"]",
+  "event": "sp-he5",
+  "title": "지도에서 사라진 길",
+  "where": "일반 · 어디서나",
+  "field": "선택지 1 · 실패",
+  "before": "표지 하나가 맞지 않아 현지 안내인에게 확인을 맡겼다.",
+  "after": "도로가 사라져 길을 잃고 빙빙 헤매었다."
+ },
+ {
+  "key": "events|[\"sp-he5\",\"choices\",2,\"ok\",\"text\"]",
+  "event": "sp-he5",
+  "title": "지도에서 사라진 길",
+  "where": "일반 · 어디서나",
+  "field": "선택지 3 · 결과",
+  "before": "지도값은 받았지만 없어진 길을 찾는 손님이 다시 돌아왔다.",
+  "after": "지도값은 받았지만 없어진 길을 찾지 못한 손님이 다시 돌아와 따졌다."
+ },
+ {
+  "key": "events|[\"sp-he6\",\"choices\",1,\"ok\",\"text\"]",
+  "event": "sp-he6",
+  "title": "짧게 옮긴 노래",
+  "where": "일반 · 어디서나",
+  "field": "선택지 2 · 결과",
+  "before": "짧은 구절에 담긴 뜻을 듣느라 휴식 시간이 조용히 흘렀다.",
+  "after": "그렇군요,라며 다들 고개를 끄덕이지만 귀담아듣는 것 같지는 않아 기분이 상했다."
+ },
+ {
+  "key": "events|[\"black-market\",\"text\"]",
+  "event": "black-market",
+  "title": "암상인",
+  "where": "이야기 · 어디서나",
+  "field": "본문",
+  "before": "장부에 없는 물건을 다루는 사람이 모험단을 골목 안쪽으로 부른다. 이번에 들어온 물건은 출처를 묻지 않는 대신 시세보다 싸다. 원하는 물건을 대어 주면 값은 두 배지만 두 달 안에 구해 오겠다고 한다.",
+  "after": "장부에 없는 물건을 다루는 사람이 모험단을 골목 안쪽으로 부른다. 이번에 들어온 물건은 출처를 묻지 않는 대신 시세보다 싸다. 원하는 물건의 이름을 대면 값은 두 배지만 두 달 안에 구해 오겠다고 한다."
+ },
+ {
+  "key": "events|[\"tourney-emperor\",\"text\"]",
+  "event": "tourney-emperor",
+  "title": "황제의 검술대회",
+  "where": "이야기 · 제국",
+  "field": "본문",
+  "before": "광장에 깃발이 오르고 제국 각지의 검객이 모여든다. 우승자에게는 황제가 영지 없는 작위를 내린다는 포고가 붙었다. 예선을 통과한 출전자는 결승에서 지난 대회의 챔피언과 홀로 맞선다. 상대가 항복하면 끝나는 경기다.",
+  "after": "광장에 깃발이 오르고 제국 각지의 검객이 모여든다. 우승자에게는 황제가 작위를 내린다는 포고가 붙었다. 예선을 통과한 출전자는 결승에서 지난 대회의 챔피언과 홀로 맞선다. 상대가 항복하면 끝나는 경기다."
+ },
+ {
+  "key": "events|[\"tourney-emperor\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"win\",\"text\"]",
+  "event": "tourney-emperor",
+  "title": "황제의 검술대회",
+  "where": "이야기 · 제국",
+  "field": "선택지 1 · 결과 · 승리",
+  "before": "챔피언의 검이 모래 위에 떨어졌다. 전령이 이름을 외치고, 황실 관리가 작위 증서를 건넨다.",
+  "after": "챔피언의 검이 모래 위에 떨어졌다. 전령이 당신의 이름을 외친다.\n이제 당신은 제국의 공식적인 최강자다."
+ },
+ {
+  "key": "events|[\"tourney-emperor\",\"choices\",0,\"ok\",\"fx\",\"fight\",\"lose\",\"text\"]",
+  "event": "tourney-emperor",
+  "title": "황제의 검술대회",
+  "where": "이야기 · 제국",
+  "field": "선택지 1 · 결과 · 패배",
+  "before": "무릎이 모래에 닿았다. 관중은 박수를 보냈지만 우승자의 이름은 다른 사람의 것이 되었다. 대회는 다시 열린다.",
+  "after": "무릎이 모래에 닿았다. 관중은 박수를 보냈지만 우승자의 이름은 다른 사람의 것이 되었다. 대회는 언젠가 다시 열린다."
+ },
+ {
+  "key": "exchanges|[\"High Elf\",\"Halfling\",0,0]",
+  "event": "talk-High Elf-Halfling",
+  "title": "하이엘프 주인공 ↔ 하플링 동료",
+  "where": "모험 중 아무 때나 · 신뢰가 오를수록 다음 대화",
+  "field": "대화 1 · 주인공",
+  "before": "작은 이여, 무트에서도 족보를 남기는 법을 아시오?",
+  "after": "모든 하플링은 뛰어난 요리사라고 하던데."
+ }
+]
