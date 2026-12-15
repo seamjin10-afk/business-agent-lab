@@ -25,7 +25,7 @@ Old World Company: 워해머 판타지 롤플레이(WFRP) 규칙으로 돌아가
 
 ### 2. 화면 캡처 (슬라이드 그림)
 
-폴더: https://github.com/seamjin10-afk/business-agent-lab/tree/claude/gifted-carson-1fg6yd/docs/presentation
+폴더: https://github.com/seamjin10-afk/business-agent-lab/tree/main/docs/presentation
 
 | 파일 | 내용 | 쓸 슬라이드 |
 |---|---|---|
